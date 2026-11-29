@@ -1,6 +1,6 @@
 # Source and reference coverage
 
-This document records the catalog/reference and shared-control checkpoint. It distinguishes source coverage, implemented behavior and visual acceptance. The native authority is ExoSnap 0.11.0, `69a17774178de752f59305330ba05a3a8ec08a8a`.
+This document records the catalog/reference, shared-control and current window-simulation checkpoint. It distinguishes source coverage, implemented behavior and visual acceptance. The native authority is ExoSnap 0.11.0, `69a17774178de752f59305330ba05a3a8ec08a8a`.
 
 ## Reference data
 
@@ -23,9 +23,11 @@ The Foundations section contains Welcome, Colors, Typography, Spacing and shape,
 
 The Components section groups examples into seven stories: Buttons, Fields, Selection, Feedback, Overlays, Media and Patterns. Examples use the shared React exports. They exercise controlled fields, bounded numbers, toggles, sliders, segmented choice, progress, notices, menus, dialogs, disclosure, tables, media fixtures and pipeline state. Forced button states are inspectable alongside actual pointer and keyboard interaction. Source footnotes identify the related QML files.
 
-[component-coverage.json](../references/component-coverage.json) maps all 145 native items. Its initial shared-component snapshot records 21 principal controls as implemented, four as composed, 17 as partial and 103 as not implemented. These labels describe a reusable counterpart, not every native property or pixel equivalence. Full-window implementations are developed separately and do not automatically change this conservative source map. Update individual mappings only after reviewing the actual corresponding source and React behavior.
+[component-coverage.json](../references/component-coverage.json) maps all 145 native items after auditing the shared controls, pattern stories and current windows: **13 implemented, 12 composed, 91 partial and 29 not implemented**. Among the 47 native controls, 13 have their principal semantic behavior implemented, 10 are shared compositions, 23 are partial and one (`ExoLedgerCard`) has no dedicated counterpart. All 11 screens are partial simulations. Every row remains visually unqualified and now records a concrete scope note plus a relevant story when available. See [native-mapping.md](native-mapping.md) for the property-level differences, corrected source paths and the adopted native dimensions.
 
-An `implemented` entry has an explicit reusable counterpart implementing the principal semantic control behavior. A `composed` entry is represented inside shared composition or styling. A `partial` entry has a material native drawing rule, behavior or property still absent. A `notimplemented` entry is catalogued without claiming a complete dedicated counterpart.
+An `implemented` entry has an explicit reusable counterpart implementing the principal semantic control behavior. A `composed` entry is represented by a reusable assembly of shared controls or inline composition, without claiming the full native component contract. A `partial` entry has a material native drawing rule, behavior or property still absent. A `notimplemented` entry is catalogued without claiming a complete dedicated counterpart.
+
+Seven additional Patterns stories cover settings sections, keyed audio tracks, diagnostic stages/issues, session summaries/events, expandable reference checks, auxiliary progress, and navigation/help/overflow. They reuse eleven source-linked wrappers, including an explicit keyboard/pointer scrollbar, while preserving the distinction between a composition and the complete native contract.
 
 Original controller art is excluded pending asset-specific attribution. The Brand story's small generic controller is a newly code-drawn teaching fixture and is labeled as a replacement. Synthetic waveform and Editor preview illustrations are similarly distinct from native screenshot evidence.
 
@@ -33,7 +35,9 @@ Original controller art is excluded pending asset-specific attribution. The Bran
 
 The reference browser searches capture paths, page/state labels and hashes. It filters by suite and public availability, with bounded pagination. Metadata-only entries disclose why an image is absent and allow a local PNG, JPEG or WebP to be opened without uploading it.
 
-The scenario browser groups the 614 rows into 219 families. It exposes source links, configuration counts, native capture availability and launch links to the window simulator. A launch link does not claim that every source scenario is simulated; unsupported states remain source catalog entries. The native application ledger and the active simulator's supported states must be reconciled separately.
+The scenario browser groups the 614 rows into 219 families. [scenario-support.json](../references/scenario-support.json) explicitly maps every family: **47 have a local preset and 172 are reference-only**. The ledger contains 44 supported local initialization presets; 38 are linked by a native family. These are counts of partial prototypes and routing relationships, not native-equivalent states. Each row exposes source links, configuration counts, native capture availability, the exact target preset and its limitations.
+
+Known aliases are normalized deliberately: native `edit-export-done` opens `edit-export-complete`, and capitalized Settings `Expert` opens `settings-expert`. Logs, Setup, Updater and overlays use their own actual stories. A reference-only family offers a clearly labelled related baseline; its unsupported native state name is never forwarded to a reducer that would silently fall back to ready. An unknown area has no launch link. The support filter separates local presets from reference-only records.
 
 `ReferenceCompare` accepts the real React composition as `children` and a reviewed reference ID, capture path or composition key. It supports side-by-side, opacity overlay and CSS `mix-blend-mode: difference` views. It labels dimensional mismatches, offers a browser-local image, and preserves native-image provenance. Image URLs are revoked when replaced or removed. No image is uploaded or added to public evidence by this browser action.
 
@@ -41,8 +45,8 @@ Visual difference is qualitative. It is not a numeric pixel metric, tolerance th
 
 ## Verification
 
-Run `npm run verify:references` to check asset hashes and sizes, PNG signatures/dimensions/hashes, safe repository paths, baseline consistency, source-map completeness, composition identities, scenario references and license notices. The initial execution passed 3,799 integrity assertions. It does not requalify native files omitted from the public repository or inspect every possible secret format.
+Run `npm run verify:references` to check asset hashes and sizes, PNG signatures/dimensions/hashes, safe repository paths, baseline consistency, source-map completeness, composition identities, scenario references and license notices. The verifier also checks literal window QML provenance, coverage source hashes, coverage totals and the complete scenario support ledger. The original 3,799-assertion inventory run was expanded as these checks were added; use the current command output for the latest assertion count. It does not requalify native files omitted from the public repository or inspect every possible secret format.
 
-TypeScript compilation passed after the catalog/reference stories were added. Browser workflow, responsive behavior and visual qualification belong to the actual implementation acceptance run. This document does not claim a browser or pixel-equivalence pass from compilation.
+TypeScript compilation passed after the catalog/reference stories and reusable pattern wrappers were added. The scoped lint and integrity checks are rerun for the final combined checkpoint. Browser workflow, responsive behavior and visual qualification belong to the actual implementation acceptance run. This document does not claim a browser or pixel-equivalence pass from compilation.
 
 See [input-inventory.md](input-inventory.md) for full archive integrity, sensitivity and exclusion findings, and [source-notices.md](source-notices.md) for licensing provenance.

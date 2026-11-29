@@ -523,14 +523,14 @@
   background: var(--exo-surface-raised, #252b34);
   border-radius: 8px;
 }
-.studio-added-button {
+.studio-added-button > .exo-button {
   border: 1px solid transparent;
   border-radius: 6px;
   padding: 10px 16px;
   background: var(--exo-accent, #67d7dc);
   color: var(--exo-accent-ink, #10252b);
 }
-.studio-added-badge {
+.studio-added-badge > .exo-badge {
   display: inline-flex;
   border-radius: 4px;
   padding: 3px 8px;

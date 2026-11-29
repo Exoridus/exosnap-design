@@ -6,6 +6,13 @@
     14px 'Hanken Grotesk',
     sans-serif;
 }
+.reference-disabled > :not(.reference-canvases),
+.reference-disabled .reference-canvas-label {
+  display: none;
+}
+.reference-disabled .reference-stage {
+  border: 0;
+}
 .reference-toolbar {
   display: flex;
   align-items: end;

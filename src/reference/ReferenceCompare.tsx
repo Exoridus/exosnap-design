@@ -53,9 +53,11 @@ export interface ReferenceCompareProps {
   referenceId?: string;
   mode?: ComparisonMode;
   theme?: 'dark' | 'light';
+  accent?: string;
   locale?: 'de' | 'en';
   width?: number;
   height?: number;
+  onModeChange?: (mode: ComparisonMode) => void;
 }
 
 /** Compares the actual supplied React child with original native evidence.
@@ -66,9 +68,11 @@ export function ReferenceCompare({
   referenceId,
   mode = 'off',
   theme,
+  accent,
   locale,
   width = 1280,
   height = 800,
+  onModeChange,
 }: ReferenceCompareProps) {
   const [selected, setSelected] = useState<string>();
   const [localMode, setLocalMode] = useState<ComparisonMode>();
@@ -76,7 +80,7 @@ export function ReferenceCompare({
   const [localImage, setLocalImage] = useState<{ url: string; name: string }>();
   const [error, setError] = useState('');
   const imageRef = useRef<HTMLInputElement>(null);
-  const activeMode = localMode ?? mode;
+  const activeMode = onModeChange ? mode : (localMode ?? mode);
   const requested = selected ?? referenceId;
   const sample = publicSamples.find(
     (item) =>
@@ -95,7 +99,6 @@ export function ReferenceCompare({
     },
     [localImage],
   );
-  if (activeMode === 'off') return <>{children}</>;
   const image = source ? (
     <img
       src={source}
@@ -110,7 +113,10 @@ export function ReferenceCompare({
   const dimensionalMismatch =
     !localImage && sample && (sample.width !== width || sample.height !== height);
   return (
-    <section className="reference-compare" aria-label="Native reference comparison">
+    <section
+      className={`reference-compare${activeMode === 'off' ? ' reference-disabled' : ''}`}
+      aria-label={activeMode === 'off' ? 'Application canvas' : 'Native reference comparison'}
+    >
       <div className="reference-toolbar">
         <Select
           label="Reference"
@@ -132,7 +138,10 @@ export function ReferenceCompare({
             { value: 'overlay', label: 'Overlay' },
             { value: 'difference', label: 'Visual difference' },
           ]}
-          onChange={(value) => setLocalMode(value as ComparisonMode)}
+          onChange={(value) => {
+            setLocalMode(value as ComparisonMode);
+            onModeChange?.(value as ComparisonMode);
+          }}
         />
         {activeMode === 'overlay' && (
           <label className="reference-opacity">
@@ -192,6 +201,16 @@ export function ReferenceCompare({
           Choose a matching viewport before judging geometry.
         </p>
       )}
+      {!localImage &&
+        sample &&
+        ((theme && sample.appearance !== theme) ||
+          (locale && sample.locale !== locale) ||
+          (accent && sample.accent !== accent)) && (
+          <p className="reference-warning">
+            This capture uses {sample.appearance}, {sample.accent}, {sample.locale.toUpperCase()}.
+            Match appearance, accent and language before judging fidelity.
+          </p>
+        )}
       {!source && (
         <div className="reference-missing">
           <strong>No public capture selected</strong>
@@ -206,7 +225,7 @@ export function ReferenceCompare({
           <div className="reference-canvas-label">Current React composition</div>
           <ScaledStage width={width} height={height}>
             <div className="reference-live-content">{children}</div>
-            {activeMode !== 'side-by-side' && image && (
+            {activeMode !== 'off' && activeMode !== 'side-by-side' && image && (
               <div
                 className="reference-image-layer"
                 style={

@@ -48,7 +48,7 @@ export function Settings({
     bitrate: 160,
     channels: 'Stereo',
     limiter: true,
-    output: '/Videos/ExoSnap',
+    output: 'C:\\Videos\\ExoSnap',
     pattern: '{datetime}_{app}_{title}',
     webcam: false,
     webcamDevice: 'Integrated Camera',
@@ -67,6 +67,7 @@ export function Settings({
     updateChannel: 'Stable',
   });
   const [tracks, setTracks] = useState(['Audio 1']);
+  const [trackSources, setTrackSources] = useState<Record<string, string>>({ 'Audio 1': 'System' });
   const [notice, setNotice] = useState('');
   const set = (key: string, value: string | number | boolean) =>
     setValues((v) => ({ ...v, [key]: value }));
@@ -162,7 +163,7 @@ export function Settings({
             <Editable
               id="settings.format"
               name="RecordingFormatCard"
-              source="app/quick/ExoSnap/Quick/SettingsFormatCard.qml"
+              source="app/quick/ExoSnap/Quick/SettingsFormatSection.qml"
               layout="flow"
               container
             >
@@ -190,7 +191,7 @@ export function Settings({
             <Editable
               id="settings.audio"
               name="AudioRoutingCard"
-              source="app/quick/ExoSnap/Quick/SettingsAudioSourcesCard.qml"
+              source="app/quick/ExoSnap/Quick/SettingsAudioSourcesSection.qml"
               container
             >
               <Card
@@ -228,22 +229,28 @@ export function Settings({
                           icon={i === 0 ? 'speaker' : 'mic'}
                           size="compact"
                           onClick={() =>
-                            setNotice(text('Audioquelle ausgewählt', 'Audio source selected'))
+                            setTrackSources((old) => ({
+                              ...old,
+                              [name]: old[name] === 'Microphone' ? 'System' : 'Microphone',
+                            }))
                           }
                         >
-                          {i === 0 ? 'System' : t('microphone')}
+                          {trackSources[name] === 'Microphone'
+                            ? t('microphone')
+                            : (trackSources[name] ?? 'System')}
                         </Button>
                         <Button
                           size="compact"
                           quiet
                           icon="plus"
                           onClick={() =>
-                            setNotice(
-                              text(
-                                'Quellenauswahl: Mikrofon oder Systemaudio',
-                                'Source selection: microphone or system audio',
-                              ),
-                            )
+                            setTrackSources((old) => ({
+                              ...old,
+                              [name]:
+                                old[name] === 'System + Microphone'
+                                  ? 'System'
+                                  : 'System + Microphone',
+                            }))
                           }
                         >
                           {t('source')}
@@ -257,7 +264,7 @@ export function Settings({
             <Editable
               id="settings.output"
               name="OutputCard"
-              source="app/quick/ExoSnap/Quick/SettingsOutputCard.qml"
+              source="app/quick/ExoSnap/Quick/SettingsOutputSection.qml"
               container
             >
               <Card
@@ -317,7 +324,7 @@ export function Settings({
             <Editable
               id="settings.appearance"
               name="AppearanceCard"
-              source="app/quick/ExoSnap/Quick/SettingsAppearanceCard.qml"
+              source="app/quick/ExoSnap/Quick/SettingsAppearanceSection.qml"
               container
             >
               <Card title={t('appearance')}>
@@ -357,11 +364,30 @@ export function Settings({
               <Card title={text('Entwickler & Support', 'Developer & support')}>
                 <Button
                   icon="copy"
-                  onClick={() =>
-                    setNotice(
-                      text('Anonymisierte Konfiguration kopiert', 'Sanitized configuration copied'),
-                    )
-                  }
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        JSON.stringify(
+                          { ...values, tracks, trackSources, synthetic: true },
+                          null,
+                          2,
+                        ),
+                      );
+                      setNotice(
+                        text(
+                          'Anonymisierte Konfiguration kopiert',
+                          'Sanitized configuration copied',
+                        ),
+                      );
+                    } catch {
+                      setNotice(
+                        text(
+                          'Zwischenablage nicht verfügbar. Nutze den JSON-Export.',
+                          'Clipboard unavailable. Use the JSON export.',
+                        ),
+                      );
+                    }
+                  }}
                 >
                   {text('Konfiguration kopieren', 'Copy configuration')}
                 </Button>
@@ -384,7 +410,7 @@ export function Settings({
             <Editable
               id="settings.quality"
               name="VideoQualityCard"
-              source="app/quick/ExoSnap/Quick/SettingsQualityCard.qml"
+              source="app/quick/ExoSnap/Quick/SettingsQualitySection.qml"
               container
             >
               <Card title={t('videoQuality')}>

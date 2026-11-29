@@ -3,6 +3,13 @@ import indexData from '../../references/native-screenshot-index.json';
 import scenarioData from '../../references/scenarios.json';
 import { assetUrl, Badge, Button, KeyValueTable, SearchField, Select } from '../components';
 import { publicSamples } from './ReferenceCompare';
+import {
+  getScenarioSupport,
+  getScenarioTarget,
+  scenarioStoryUrl,
+  scenarioSupportCounts,
+} from './scenarioSupport';
+export { scenarioStoryUrl } from './scenarioSupport';
 import './reference.css';
 
 interface ImageRecord {
@@ -244,26 +251,10 @@ export function ReferenceCatalog() {
   );
 }
 
-function launchSurface(area: string) {
-  return (
-    (
-      {
-        Editor: 'edit',
-        Settings: 'settings',
-        Diagnostics: 'diagnostics',
-        About: 'about',
-        Logs: 'diagnostics',
-      } as Record<string, string>
-    )[area] ?? 'record'
-  );
-}
-export function scenarioStoryUrl(item: Pick<Composition, 'area' | 'scenario'>) {
-  return `./?path=/story/windows-application--live&args=${encodeURIComponent(`surface:${launchSurface(item.area)};scenario:${item.scenario}`)}`;
-}
-
 export function ScenarioCatalog() {
   const [query, setQuery] = useState('');
   const [area, setArea] = useState('all');
+  const [supportFilter, setSupportFilter] = useState('all');
   const [page, setPage] = useState(0);
   const families = useMemo(() => {
     const map = new Map<string, Composition[]>();
@@ -276,6 +267,7 @@ export function ScenarioCatalog() {
   const filtered = families.filter(
     (items) =>
       (area === 'all' || items[0].productArea === area) &&
+      (supportFilter === 'all' || getScenarioSupport(items[0]).support === supportFilter) &&
       `${items[0].scenario} ${items[0].productArea} ${items.flatMap((item) => item.sourcePaths).join(' ')}`
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -290,6 +282,12 @@ export function ScenarioCatalog() {
           219 scenario families organize 614 prepared compositions. The registered application
           ledger contains 171 scenarios. These counts measure reference data, not implemented or
           visually accepted screens.
+        </p>
+        <p>
+          {scenarioSupportCounts.familiesWithLocalPreset} families have an explicit local preset;{' '}
+          {scenarioSupportCounts.referenceOnlyFamilies} are reference-only. Every local preset is a
+          partial prototype. Unsupported states offer a labelled related fixture and never pass
+          their unknown state name to the simulator.
         </p>
       </header>
       <div className="reference-search-bar">
@@ -314,6 +312,19 @@ export function ScenarioCatalog() {
           ]}
         />
         <span className="reference-count">{filtered.length} families</span>
+        <Select
+          label="Simulation support"
+          value={supportFilter}
+          onChange={(value) => {
+            setSupportFilter(value);
+            setPage(0);
+          }}
+          options={[
+            { value: 'all', label: 'All support levels' },
+            { value: 'local-preset', label: 'Local preset · partial prototype' },
+            { value: 'reference-only', label: 'Reference-only state' },
+          ]}
+        />
       </div>
       <div className="scenario-table-scroll">
         <table className="scenario-table">
@@ -328,6 +339,9 @@ export function ScenarioCatalog() {
           <tbody>
             {filtered.slice(start, start + 25).map((items) => {
               const first = items[0];
+              const support = getScenarioSupport(first);
+              const target = getScenarioTarget(first);
+              const href = scenarioStoryUrl(first);
               const captures = new Set(
                 items.flatMap((item) =>
                   item.nativeReferences
@@ -381,12 +395,25 @@ export function ScenarioCatalog() {
                     <small>Web fidelity not qualified</small>
                   </td>
                   <td>
-                    <a href={scenarioStoryUrl(first)} target="_top">
-                      Open simulator ↗
-                    </a>
-                    <small>
-                      Only supported states simulate behavior; other references remain catalogued.
-                    </small>
+                    <Badge tone={support.support === 'local-preset' ? 'accent' : 'neutral'}>
+                      {support.support === 'local-preset'
+                        ? 'Local preset · partial'
+                        : 'Reference-only state'}
+                    </Badge>
+                    {href && target && (
+                      <a href={href} target="_top">
+                        {support.support === 'local-preset'
+                          ? 'Open preset'
+                          : 'Open related baseline'}
+                        : {target.label} ↗
+                      </a>
+                    )}
+                    <small>{support.explanation}</small>
+                    {target && (
+                      <small>
+                        Target: <code>{target.scenario}</code>
+                      </small>
+                    )}
                   </td>
                 </tr>
               );

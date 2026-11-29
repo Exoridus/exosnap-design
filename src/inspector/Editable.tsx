@@ -1,4 +1,5 @@
 import { createElement, useContext, useEffect, useRef } from 'react';
+import { Badge, Button } from '../components';
 import { ParentContext, useDesign } from './context';
 import type { AddedElement, EditableProps } from './types';
 
@@ -17,11 +18,9 @@ function Added({ item }: { item: AddedElement }) {
       className={`studio-added studio-added-${item.component.toLowerCase()}`}
     >
       {item.component === 'Button' ? (
-        <button type="button" className="studio-added-button">
-          {text}
-        </button>
+        <Button tone="primary">{text}</Button>
       ) : item.component === 'Badge' ? (
-        <span className="studio-added-badge">{text}</span>
+        <Badge>{text}</Badge>
       ) : (
         text
       )}

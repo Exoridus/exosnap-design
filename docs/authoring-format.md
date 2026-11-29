@@ -25,7 +25,7 @@ A document has `format: "exosnap.design-experiment"`, `version: 1`, `componentVe
 
 ## Validation boundary
 
-JSON and shared links pass through `parseDocument` before entering history or persistence. Validation rejects unknown root or override properties, unsupported format/component versions, a different native baseline, invalid IDs, prototype-related keys, invalid scalar types, parent cycles and unsupported component names. Limits are 500,000 JSON characters, 300 overridden elements, 100 additions, 4,000 characters per text field, 200 characters per CSS value and a 240–4096 px viewport.
+JSON and shared links pass through `parseDocument` before entering history or persistence. Validation rejects unknown root or override properties, unsupported format/component versions, a different native baseline, invalid IDs, prototype-related keys, invalid scalar types, parent cycles and unsupported component names. Limits are 500,000 JSON characters, 300 overridden elements, 100 additions, 4,000 characters per text field, 200 characters per CSS value, a 240–4096 px viewport width and 120–4096 px height (including compact auxiliary windows).
 
 Styles use an explicit property allowlist. URL values, JavaScript/expression syntax, CSS statements, comments, escapes, HTML delimiters and unknown token references are rejected. Positioning values do not include fixed or sticky; absolute positioning is applied only to children of metadata-declared free-layout parents. Exports are authoring suggestions, not executable scripts or native QML modifications.
 
@@ -50,3 +50,11 @@ Share links carry a UTF-8 base64url document in `#design=` while preserving the 
 ## Verification boundary
 
 Model tests cover validation rejection, version compatibility, source-oriented CSS output, Unicode-capable share round trips, undo branching, gesture coalescing, snapping and zoom-corrected dimensions. DOM tests exercise real preview controls, text editing with undo and added component removal/restoration. DOM tests use an inert ResizeObserver because jsdom has no layout engine; real pixel geometry, pointer capture, IndexedDB reload and manager/preview communication require browser qualification.
+
+### Browser result, 2026-11-29
+
+`tests/inspector.spec.ts` contains a complete 15-step authoring workflow and a separate Storybook manager-channel test. Both passed against the production build in a real Firefox browser. The workflow exercised native preview events, orthogonal appearance settings, selection geometry at 50% scale, sizing/spacing, pointer resize, single-gesture undo/redo, keyboard nudge, sibling reorder, added component lifecycle, named IndexedDB save/reload, JSON and source-CSS exports, reset/import equivalence, unsafe-import rejection, share-link reload and restored preview interaction.
+
+Local verification used cached Firefox revision 1543 with its matching existing Playwright 1.63 runtime. The repository remains pinned to Playwright 1.65.1. Its configured Chromium launch could not run locally because the installed launcher lacked its browser binary; attempting the newer runner against the cached Firefox correctly failed protocol negotiation. The successful compatibility run used a temporary copy of the canonical spec with only the test-runner import redirected. No browser binaries or repository dependencies were replaced. Chromium-specific acceptance is not claimed by that local result.
+
+The browser tests exposed and verified fixes for duplicate added-control wrapper styling and a Storybook build transformation of a dynamic external API import. The manager bridge now loads a local module whose official `storybook/preview-api` import is static; both manager selection and edit-mode switching were subsequently verified.

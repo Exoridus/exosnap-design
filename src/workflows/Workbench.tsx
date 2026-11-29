@@ -1,23 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Brand, Icon, IconButton } from '../components';
 import { StudioEditor } from '../inspector/StudioEditor';
 import {
   ThemeProvider,
   defaultGlobals,
   type Accent,
-  type DesignGlobals,
   type Locale,
   type Theme,
 } from '../tokens/theme';
 import { EnvironmentContext } from './environment';
+import { ReferenceCompare, publicSamples } from '../reference/ReferenceCompare';
+import { fitScale, normalizeWorkbenchGlobals, type WorkbenchGlobals } from './viewport';
+export type { WorkbenchGlobals } from './viewport';
 import './workbench.css';
-export interface WorkbenchGlobals extends DesignGlobals {
-  width: number;
-  height: number;
-  scale: string;
-  edit: boolean;
-  compare: string;
-}
 export const DEFAULT_WORKBENCH: WorkbenchGlobals = {
   ...defaultGlobals,
   width: 1280,
@@ -41,11 +36,19 @@ export function Workbench({
 }) {
   const [local, setLocal] = useState<WorkbenchGlobals>({
     ...DEFAULT_WORKBENCH,
-    ...globals,
+    ...normalizeWorkbenchGlobals(globals ?? {}, windowSize ? [320, 176] : [860, 700]),
     ...(windowSize ? { width: windowSize[0], height: windowSize[1] } : {}),
   });
+  const previousDimensions = useRef([globals?.width, globals?.height]);
   useEffect(() => {
-    if (globals) setLocal((s) => ({ ...s, ...globals }));
+    if (!globals) return;
+    const next = normalizeWorkbenchGlobals(globals, windowSize ? [320, 176] : [860, 700]);
+    // An auxiliary story owns its initial native dimensions. Subsequent explicit
+    // viewport changes from the manager still propagate normally.
+    if (windowSize && globals.width === previousDimensions.current[0]) delete next.width;
+    if (windowSize && globals.height === previousDimensions.current[1]) delete next.height;
+    previousDimensions.current = [globals.width, globals.height];
+    setLocal((s) => ({ ...s, ...next }));
   }, [
     globals?.theme,
     globals?.accent,
@@ -57,21 +60,62 @@ export function Workbench({
     globals?.compare,
   ]);
   const set = (value: Partial<WorkbenchGlobals>) => {
-    setLocal((s) => ({ ...s, ...value }));
-    onGlobalsChange?.(value);
+    const next = normalizeWorkbenchGlobals(value, windowSize ? [320, 176] : [860, 700]);
+    setLocal((s) => ({ ...s, ...next }));
+    onGlobalsChange?.(next);
   };
-  const host = useRef<HTMLDivElement>(null);
-  const [available, setAvailable] = useState(1200);
-  useEffect(() => {
-    const observer = new ResizeObserver((entries) =>
-      setAvailable(entries[0]?.contentRect.width || 1200),
+  const [reference, setReferenceState] = useState({ surface: 'record', scenario: 'ready' });
+  const setReference = useCallback((surface: string, scenario: string) => {
+    setReferenceState((old) =>
+      old.surface === surface && old.scenario === scenario ? old : { surface, scenario },
     );
-    if (host.current) observer.observe(host.current);
-    return () => observer.disconnect();
   }, []);
+  const referenceId = publicSamples.find((sample) => {
+    const path = sample.nativeCapture;
+    const scenario =
+      reference.surface === 'edit' && ['ready', 'default'].includes(reference.scenario)
+        ? 'edit-default'
+        : reference.scenario;
+    return (
+      (path.startsWith(`application/${reference.surface}/${scenario}_`) ||
+        (reference.surface === 'setup' &&
+          scenario === 'ready' &&
+          path === 'setup/install-dark-1x-de.png') ||
+        (reference.surface === 'updater' &&
+          scenario === 'running' &&
+          path === 'updater/download-dark-1x-de.png')) &&
+      sample.appearance === local.theme &&
+      sample.accent === local.accent &&
+      sample.locale === local.locale &&
+      sample.width === local.width &&
+      sample.height === local.height
+    );
+  })?.id;
+  const host = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState({ width: 1200, height: 800 });
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    const measure = () => {
+      const bounds = element.getBoundingClientRect();
+      const next = {
+        width: Math.max(100, element.clientWidth - 48),
+        height: Math.max(80, window.innerHeight - bounds.top - 110),
+      };
+      setAvailable((old) => (old.width === next.width && old.height === next.height ? old : next));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [local.edit, local.compare]);
   const scale =
     local.scale === 'fit'
-      ? Math.min(1, Math.max(0.2, (available - 48) / local.width))
+      ? fitScale(local.width, local.height, available.width, available.height)
       : Number(local.scale) / 100;
   const dimensions = [local.width, local.height];
   const onResize = (event: React.PointerEvent) => {
@@ -108,6 +152,7 @@ export function Workbench({
         value={{
           setGlobals: (v) => set(v),
           setViewport: (width, height) => set({ width, height }),
+          setReference,
         }}
       >
         <div className="workbench">
@@ -213,6 +258,18 @@ export function Workbench({
                   </option>
                 ))}
               </select>
+              <select
+                aria-label="Reference comparison"
+                value={local.compare}
+                onChange={(event) =>
+                  set({ compare: event.target.value as WorkbenchGlobals['compare'] })
+                }
+              >
+                <option value="off">Reference off</option>
+                <option value="side-by-side">Side by side</option>
+                <option value="overlay">Overlay</option>
+                <option value="difference">Difference</option>
+              </select>
               <button
                 type="button"
                 className="workbench-edit"
@@ -245,24 +302,41 @@ export function Workbench({
                 </span>
               </div>
               <div
-                className="viewport-footprint"
-                style={{ width: local.width * scale, height: local.height * scale }}
+                className={local.compare === 'off' ? 'viewport-footprint' : 'viewport-comparison'}
+                style={
+                  local.compare === 'off'
+                    ? { width: local.width * scale, height: local.height * scale }
+                    : { width: '100%' }
+                }
               >
-                <div
-                  className="desktop-viewport"
-                  data-testid="desktop-viewport"
-                  style={{ width: local.width, height: local.height, transform: `scale(${scale})` }}
+                <ReferenceCompare
+                  referenceId={referenceId}
+                  mode={local.compare}
+                  onModeChange={(compare) => set({ compare })}
+                  theme={local.theme}
+                  accent={local.accent}
+                  locale={local.locale}
+                  width={local.width}
+                  height={local.height}
                 >
-                  {children}
-                  <button
-                    className="viewport-resize"
-                    type="button"
-                    aria-label="Resize application window"
-                    onPointerDown={onResize}
+                  <div
+                    className="desktop-viewport"
+                    data-testid="desktop-viewport"
+                    style={{ width: local.width, height: local.height }}
                   >
-                    <Icon name="grip" size={14} />
-                  </button>
-                </div>
+                    {children}
+                    {local.compare === 'off' && (
+                      <button
+                        className="viewport-resize"
+                        type="button"
+                        aria-label="Resize application window"
+                        onPointerDown={onResize}
+                      >
+                        <Icon name="grip" size={14} />
+                      </button>
+                    )}
+                  </div>
+                </ReferenceCompare>
               </div>
               <div className="viewport-caption">
                 <span>

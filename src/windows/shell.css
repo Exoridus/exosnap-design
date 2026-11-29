@@ -33,7 +33,7 @@
   min-width: 25px;
   opacity: 0.6;
 }
-.app-device-status .exo-icon-button:first-child {
+.app-device-status .exo-icon-button[aria-pressed='true'] {
   opacity: 1;
   color: var(--exo-success);
 }
@@ -50,6 +50,13 @@
   height: 6px;
   background: var(--exo-success);
   border-radius: 50%;
+}
+.app-ready[data-status='recording'] i,
+.app-ready[data-status='failed'] i {
+  background: var(--exo-error);
+}
+.app-ready[data-status='paused'] i {
+  background: var(--exo-warning);
 }
 .window-controls {
   display: flex;

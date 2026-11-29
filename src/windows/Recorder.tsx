@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useState, type Dispatch } from 'react';
 import {
   AudioMeter,
   Badge,
@@ -18,32 +18,49 @@ import {
   TextField,
 } from '../components';
 import { Editable } from '../inspector/Editable';
-import { createRecorder, formatDuration, recorderReducer } from '../mocks/recorder';
+import {
+  createRecorder,
+  formatDuration,
+  recorderReducer,
+  type RecorderState,
+  type RecorderAction,
+} from '../mocks/recorder';
 import { useT, useText } from '../locales';
+import { useEnvironment } from '../workflows/environment';
 import './recorder.css';
 
 export function Recorder({
   scenario = 'ready',
   onEdit,
+  state: controlledState,
+  dispatch: controlledDispatch,
 }: {
   scenario?: string;
   onEdit?: () => void;
+  state?: RecorderState;
+  dispatch?: Dispatch<RecorderAction>;
 }) {
-  const [state, dispatch] = useReducer(recorderReducer, scenario, createRecorder);
+  const [internalState, internalDispatch] = useReducer(recorderReducer, scenario, createRecorder);
+  const state = controlledState ?? internalState;
+  const dispatch = controlledDispatch ?? internalDispatch;
+  const { setReference } = useEnvironment();
+  useEffect(() => setReference('record', state.status), [setReference, state.status]);
   const [picker, setPicker] = useState(false);
   const [sourceType, setSourceType] = useState('display');
   const [chosen, setChosen] = useState('Display 1');
   const [deviceDialog, setDeviceDialog] = useState<'audio' | 'webcam' | null>(null);
   const [volume, setVolume] = useState(80);
   const [device, setDevice] = useState('Default');
+  const [resolution, setResolution] = useState('1920×1080');
   const [notice, setNotice] = useState('');
   const text = useText(),
     t = useT();
   useEffect(() => {
+    if (controlledState) return;
     if (state.status !== 'recording' && state.status !== 'countdown') return;
     const timer = window.setInterval(() => dispatch({ type: 'tick', milliseconds: 250 }), 250);
     return () => clearInterval(timer);
-  }, [state.status]);
+  }, [state.status, controlledState, dispatch]);
   const locked = state.status === 'recording' || state.status === 'paused';
   const status =
     state.status === 'recording'
@@ -65,7 +82,7 @@ export function Recorder({
       <Editable
         id="recorder.preview"
         name="RecordPreviewStage"
-        source="app/quick/ExoSnap/Quick/RecordPreviewStage.qml"
+        source="app/quick/ExoSnap/Quick/RecordPage.qml"
         className="record-preview"
       >
         {state.source ? (
@@ -420,11 +437,9 @@ export function Recorder({
               </SettingRow>
               <Select
                 label={text('Auflösung', 'Resolution')}
-                value="1920×1080"
+                value={resolution}
                 options={['1920×1080', '1280×720']}
-                onChange={() =>
-                  setNotice(text('Webcam-Auflösung geändert', 'Webcam resolution changed'))
-                }
+                onChange={setResolution}
               />
             </>
           ) : (

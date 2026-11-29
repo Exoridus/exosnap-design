@@ -499,8 +499,8 @@
   gap: 0;
 }
 .editor-navigator-label {
-  width: 162px;
-  flex: 0 0 162px;
+  width: calc(var(--editor-track-header, 168px) - 6px);
+  flex: 0 0 calc(var(--editor-track-header, 168px) - 6px);
 }
 .editor-overview {
   flex: 1;
@@ -556,6 +556,7 @@
 }
 .editor-timeline-content {
   position: relative;
+  height: 100%;
   min-width: 100%;
 }
 .editor-ruler {
@@ -565,7 +566,7 @@
   background: var(--exo-surface);
 }
 .editor-ruler-corner {
-  width: 168px;
+  width: var(--editor-track-header, 168px);
   height: 26px;
   position: sticky;
   left: 0;
@@ -628,8 +629,8 @@
   position: sticky;
   left: 0;
   z-index: 4;
-  width: 168px;
-  flex: 0 0 168px;
+  width: var(--editor-track-header, 168px);
+  flex: 0 0 var(--editor-track-header, 168px);
   display: flex;
   flex-direction: column;
   padding: 1px 6px 1px 2px;
@@ -659,6 +660,11 @@
   padding: 0;
   cursor: grab;
 }
+.editor-track-title > .editor-track-state {
+  flex: 0 0 auto;
+  color: var(--exo-accent);
+  font-size: 10px;
+}
 .editor-track-title .exo-menu summary {
   display: flex;
   align-items: center;
@@ -673,6 +679,10 @@
 .editor-track-title .exo-menu .exo-icon {
   width: 13px !important;
   height: 13px !important;
+}
+.editor-track-title .exo-menu-items {
+  left: 0;
+  right: auto;
 }
 .editor-track-actions {
   display: flex;
@@ -876,7 +886,7 @@
 }
 .editor-empty-timeline {
   position: absolute;
-  left: 168px;
+  left: var(--editor-track-header, 168px);
   right: 0;
   bottom: 10px;
   display: flex;
@@ -934,10 +944,6 @@
   }
   .editor-tool-group {
     flex-shrink: 0;
-  }
-  .editor-navigator-label {
-    width: 96px;
-    flex-basis: 96px;
   }
   .editor-side-panel {
     max-width: calc(100% - 80px);

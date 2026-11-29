@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import references from '../references/scenarios.json';
+import supportData from '../references/scenario-support.json';
+import { createEditorState } from '../src/mocks/editor';
+import { createRecorder } from '../src/mocks/recorder';
+import {
+  getScenarioSupport,
+  getScenarioTarget,
+  scenarioStoryUrl,
+} from '../src/reference/scenarioSupport';
+
+function argsFor(item: { area: string; scenario: string }) {
+  const href = scenarioStoryUrl(item);
+  expect(href).not.toBeNull();
+  return new URL(href!, 'https://design.example/storybook/').searchParams;
+}
+
+describe('truthful native-scenario routing', () => {
+  it('keeps an unsupported native state reference-only and opens a named baseline', () => {
+    const item = { area: 'Record', scenario: 'preparing' };
+    expect(getScenarioSupport(item).support).toBe('reference-only');
+    expect(getScenarioSupport(item).presetId).toBeNull();
+    expect(argsFor(item).get('args')).toBe('surface:record;scenario:ready');
+    expect(createRecorder(getScenarioTarget(item)!.scenario).status).toBe('ready');
+  });
+
+  it('never infers a preset from a state-name substring', () => {
+    const item = { area: 'Record', scenario: 'recording-not-in-the-audit' };
+    expect(getScenarioSupport(item).support).toBe('reference-only');
+    expect(argsFor(item).get('args')).not.toContain(item.scenario);
+    expect(getScenarioTarget(item)?.scenario).toBe('ready');
+    expect(scenarioStoryUrl({ area: 'Unknown native app', scenario: 'recording' })).toBeNull();
+  });
+
+  it('maps the native export-done alias to an actual completed editor state', () => {
+    const item = { area: 'Editor', scenario: 'edit-export-done' };
+    expect(getScenarioSupport(item).support).toBe('local-preset');
+    const target = getScenarioTarget(item)!;
+    expect(target.scenario).toBe('edit-export-complete');
+    expect(argsFor(item).get('path')).toBe('/story/windows-editor--workspace');
+    const state = createEditorState(target.scenario);
+    expect(state.rightPanel).toBe('export');
+    expect(state.exportJob).toEqual({ status: 'complete', progress: 100 });
+  });
+
+  it('retains actual degraded recording behavior through a supported route', () => {
+    const target = getScenarioTarget({ area: 'Record', scenario: 'recording-audio-degraded' })!;
+    const state = createRecorder(target.scenario);
+    expect(state.status).toBe('recording');
+    expect(state.failure).toBe('audio');
+  });
+
+  it('does not claim the native crossfade popup just because the editor has a crossfade toggle', () => {
+    const item = { area: 'Editor', scenario: 'edit-crossfade-popup' };
+    expect(getScenarioSupport(item).support).toBe('reference-only');
+    const target = getScenarioTarget(item)!;
+    expect(target.scenario).toBe('edit-default');
+    expect(createEditorState(target.scenario).crossfade).toBe(false);
+  });
+
+  it('normalizes capitalized Expert and routes Logs and auxiliary windows to their actual stories', () => {
+    expect(getScenarioTarget({ area: 'Settings', scenario: 'Expert' })?.scenario).toBe(
+      'settings-expert',
+    );
+    expect(argsFor({ area: 'Logs', scenario: 'default' }).get('args')).toBe(
+      'surface:logs;scenario:default',
+    );
+    expect(argsFor({ area: 'Setup', scenario: 'progress' }).get('path')).toBe(
+      '/story/windows-auxiliary--setup-installing',
+    );
+    expect(argsFor({ area: 'Updater', scenario: 'download' }).get('path')).toBe(
+      '/story/windows-auxiliary--updater',
+    );
+    expect(argsFor({ area: 'Overlay', scenario: 'hud-countdown' }).get('args')).toBe(
+      'surface:countdown;scenario:ready',
+    );
+  });
+
+  it('maps every reference family once while preserving all composition identities and unqualified status', () => {
+    const expectedFamilies = new Set(
+      references.compositions.map((item) => `${item.area}/${item.scenario}`),
+    );
+    expect(new Set(supportData.families.map((item) => item.key))).toEqual(expectedFamilies);
+    expect(expectedFamilies.size).toBe(219);
+    expect(new Set(supportData.families.flatMap((item) => item.compositionKeys))).toEqual(
+      new Set(references.compositions.map((item) => item.key)),
+    );
+    const live = supportData.families.filter((item) => item.support === 'local-preset');
+    expect(live).toHaveLength(supportData.counts.familiesWithLocalPreset);
+    expect(supportData.families.filter((item) => item.support === 'reference-only')).toHaveLength(
+      supportData.counts.referenceOnlyFamilies,
+    );
+    for (const family of supportData.families) {
+      expect(family.visualQualification).toBe('not-qualified');
+      expect(getScenarioTarget(family)).not.toBeNull();
+      if (family.support === 'reference-only') expect(family.presetId).toBeNull();
+    }
+  });
+});

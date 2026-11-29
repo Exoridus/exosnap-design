@@ -220,9 +220,9 @@ export function parseDocument(json: string): DesignDocument {
     assert(
       typeof d.globals[dimension] === 'number' &&
         Number.isFinite(d.globals[dimension]) &&
-        Number(d.globals[dimension]) >= 240 &&
+        Number(d.globals[dimension]) >= (dimension === 'height' ? 120 : 240) &&
         Number(d.globals[dimension]) <= 4096,
-      'Viewport dimensions must be between 240 and 4096.',
+      'Viewport width must be 240–4096 px and height 120–4096 px.',
     );
   assert(
     safeObject(d.overrides) && Object.keys(d.overrides).length <= 300,
@@ -335,6 +335,8 @@ export function cssSuggestions(document: DesignDocument, metadata: EditableMetad
     'flexShrink',
     'fontWeight',
     'lineHeight',
+    'gridColumn',
+    'gridRow',
   ]);
   const clean = (value: string) => value.replace(/[\r\n]/g, ' ').replace(/\*\//g, '');
   return [

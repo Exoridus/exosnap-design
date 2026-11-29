@@ -18,6 +18,7 @@ export interface RecorderState {
   countdown: number;
 }
 export type RecorderAction =
+  | { type: 'load'; scenario: string }
   | { type: 'start' | 'pause' | 'resume' | 'stop' | 'reset' | 'recover' | 'countdown' }
   | { type: 'tick'; milliseconds: number }
   | { type: 'source'; source: string }
@@ -68,6 +69,8 @@ export function createRecorder(scenario = 'ready'): RecorderState {
 export function recorderReducer(s: RecorderState, a: RecorderAction): RecorderState {
   const locked = s.status === 'recording' || s.status === 'paused';
   switch (a.type) {
+    case 'load':
+      return createRecorder(a.scenario);
     case 'start':
       return s.status === 'ready' && s.source && s.failure !== 'encoder' && s.failure !== 'output'
         ? { ...s, status: 'recording', elapsed: 0 }

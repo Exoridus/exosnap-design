@@ -4,6 +4,7 @@ import {
   useReducer,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
@@ -39,7 +40,6 @@ import {
 import './editor.css';
 
 const SOURCE = 'app/quick/ExoSnap/Quick/';
-const HEADER_WIDTH = 168;
 type Drag = {
   id: string;
   pointerId: number;
@@ -79,10 +79,14 @@ function EditorSession({ scenario }: { scenario: string }) {
   const [projectName, setProjectName] = useState('Ridge Run');
   const end = timelineEnd(state.document);
   const duration = Math.max(30, end + Math.max(2, end / 50));
-  const laneWidth = Math.max(260, timelineWidth - HEADER_WIDTH);
+  const headerWidth = timelineWidth < 1000 ? 96 : 168;
+  const laneWidth = Math.max(260, timelineWidth - headerWidth);
   const scale = (laneWidth * state.zoom) / duration;
-  const contentWidth = HEADER_WIDTH + Math.max(laneWidth, duration * scale);
+  const contentWidth = headerWidth + Math.max(laneWidth, duration * scale);
   const selected = state.document.clips.filter((c) => state.selection.includes(c.id));
+  const selectedAudio = selected.filter(
+    (c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'audio',
+  );
   const selectedClip =
     selected.find((c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'video') ||
     selected[0];
@@ -251,7 +255,7 @@ function EditorSession({ scenario }: { scenario: string }) {
             scrollLeft: body.scrollLeft,
           },
           scale,
-          HEADER_WIDTH,
+          headerWidth,
         ),
       });
     };
@@ -441,12 +445,29 @@ function EditorSession({ scenario }: { scenario: string }) {
                   (c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'video',
                 ).length
               }{' '}
-              Video
+              Video;{' '}
+              {text(
+                `${selected.length} Ziele mit bearbeitbarer Zeit`,
+                `${selected.length} editable timing targets`,
+              )}
             </p>
           )}
           <p className="editor-secondary">
-            {t('duration')}: {timecode(selectedClip.duration)}
+            {t('duration')}:{' '}
+            {selected.length > 1
+              ? Math.round(selectedClip.duration * 1000) / 1000
+              : timecode(selectedClip.duration)}
           </p>
+          {selected.length > 1 && selectedAudio.length > 0 && (
+            <p className="editor-secondary">
+              {text('Verstärkung', 'Gain')}: {selectedAudio[0].gain} dB (
+              {text(
+                `${selectedAudio.length} kompatible Ziele`,
+                `${selectedAudio.length} compatible targets`,
+              )}
+              )
+            </p>
+          )}
           {selectedClip.missing && (
             <Notice title={text('Quelle nicht gefunden', 'Source not found')}>
               <Button size="compact" onClick={() => dispatch({ type: 'RELINK' })}>
@@ -462,113 +483,135 @@ function EditorSession({ scenario }: { scenario: string }) {
               )}
             </Notice>
           )}
-          <Editable
-            id="editor.inspector.transform"
-            name="Clip transform"
-            source={`${SOURCE}EditInspector.qml`}
-            layout="grid"
-            container
-            className="editor-property-grid"
-          >
-            {state.document.tracks.find((t) => t.id === selectedClip.trackId)?.kind === 'video' &&
-              (
-                [
-                  ['x', 'Position X', -1920, 1920],
-                  ['y', 'Position Y', -1080, 1080],
-                  ['scale', text('Skalierung', 'Scale'), 1, 400],
-                  ['rotation', text('Drehung', 'Rotation'), -360, 360],
-                  ['opacity', text('Deckkraft', 'Opacity'), 0, 100],
-                ] as const
-              ).map(([field, label, min, max]) => (
-                <Editable
-                  key={field}
-                  id={`editor.inspector.${field}`}
-                  name={label}
-                  source={`${SOURCE}EditInspector.qml`}
-                  layout="flow"
-                >
-                  <NumberField
-                    label={label}
-                    value={selectedClip[field]}
-                    min={min}
-                    max={max}
-                    disabled={!canEdit}
-                    onChange={(value) =>
-                      dispatch({ type: 'CLIP_PROPERTY', id: selectedClip.id, field, value })
-                    }
-                  />
-                </Editable>
-              ))}
-          </Editable>
-          <NumberField
-            label={text('Audioverstärkung (dB)', 'Audio gain (dB)')}
-            value={
-              (
-                selected.find(
-                  (c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'audio',
-                ) || selectedClip
-              ).gain
-            }
-            min={-60}
-            max={24}
-            step={0.5}
-            disabled={!canEdit}
-            onChange={(value) =>
-              dispatch({
-                type: 'CLIP_PROPERTY',
-                id: (
+          {selected.length === 1 && (
+            <Editable
+              id="editor.inspector.transform"
+              name="Clip transform"
+              source={`${SOURCE}EditInspector.qml`}
+              layout="grid"
+              container
+              className="editor-property-grid"
+            >
+              {state.document.tracks.find((t) => t.id === selectedClip.trackId)?.kind === 'video' &&
+                (
+                  [
+                    ['x', 'Position X', -1920, 1920],
+                    ['y', 'Position Y', -1080, 1080],
+                    ['scale', text('Skalierung', 'Scale'), 1, 400],
+                    ['rotation', text('Drehung', 'Rotation'), -360, 360],
+                    ['opacity', text('Deckkraft', 'Opacity'), 0, 100],
+                  ] as const
+                ).map(([field, label, min, max]) => (
+                  <Editable
+                    key={field}
+                    id={`editor.inspector.${field}`}
+                    name={label}
+                    source={`${SOURCE}EditInspector.qml`}
+                    layout="flow"
+                  >
+                    <NumberField
+                      label={label}
+                      value={selectedClip[field]}
+                      min={min}
+                      max={max}
+                      disabled={!canEdit}
+                      onChange={(value) =>
+                        dispatch({ type: 'CLIP_PROPERTY', id: selectedClip.id, field, value })
+                      }
+                    />
+                  </Editable>
+                ))}
+            </Editable>
+          )}
+          {selectedAudio.length > 0 && (
+            <NumberField
+              label={
+                selected.length > 1
+                  ? text(
+                      `Audioverstärkung (${selectedAudio.length} Clips)`,
+                      `Audio gain (${selectedAudio.length} clips)`,
+                    )
+                  : text('Audioverstärkung (dB)', 'Audio gain (dB)')
+              }
+              value={
+                (
                   selected.find(
                     (c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'audio',
                   ) || selectedClip
-                ).id,
-                field: 'gain',
-                value,
-              })
-            }
-          />
-          <button
-            className="editor-section-toggle"
-            type="button"
-            aria-expanded={timingOpen}
-            onClick={() => setTimingOpen(!timingOpen)}
-          >
-            {text('Timing', 'Timing')}
-            <span>{timingOpen ? '−' : '+'}</span>
-          </button>
-          {timingOpen && (
-            <div className="editor-timing-fields">
-              <NumberField
-                label={text('Start (s)', 'Start (s)')}
-                value={Math.round(selectedClip.start * 1000) / 1000}
-                min={0}
-                step={FRAME}
-                disabled={!canEdit}
-                onChange={(value) => dispatch({ type: 'MOVE', id: selectedClip.id, start: value })}
-              />
-              <NumberField
-                label={text('Dauer (s)', 'Duration (s)')}
-                value={Math.round(selectedClip.duration * 1000) / 1000}
-                min={FRAME}
-                step={FRAME}
-                disabled={!canEdit}
-                onChange={(value) =>
-                  dispatch({
-                    type: 'TRIM',
-                    id: selectedClip.id,
-                    edge: 'end',
-                    time: selectedClip.start + value,
-                  })
-                }
-              />
-              <p className="editor-secondary">
-                {text('Quellbereich', 'Source range')}: {timecode(selectedClip.sourceIn)} —{' '}
-                {timecode(selectedClip.sourceIn + selectedClip.duration)}
-              </p>
-            </div>
+                ).gain
+              }
+              min={-60}
+              max={24}
+              step={0.5}
+              disabled={!canEdit}
+              onChange={(value) =>
+                dispatch({
+                  type: 'CLIP_PROPERTY',
+                  id: (
+                    selected.find(
+                      (c) =>
+                        state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'audio',
+                    ) || selectedClip
+                  ).id,
+                  field: 'gain',
+                  value,
+                })
+              }
+            />
           )}
-          <Button size="compact" disabled={!canSplit} onClick={() => dispatch({ type: 'SPLIT' })}>
-            {text('An Abspielposition teilen', 'Split at playhead')}
-          </Button>
+          {selected.length === 1 && (
+            <>
+              <button
+                className="editor-section-toggle"
+                type="button"
+                aria-expanded={timingOpen}
+                onClick={() => setTimingOpen(!timingOpen)}
+              >
+                {text('Timing', 'Timing')}
+                <span>{timingOpen ? '−' : '+'}</span>
+              </button>
+              {timingOpen && (
+                <div className="editor-timing-fields">
+                  <NumberField
+                    label={text('Start (s)', 'Start (s)')}
+                    value={Math.round(selectedClip.start * 1000) / 1000}
+                    min={0}
+                    step={FRAME}
+                    disabled={!canEdit}
+                    onChange={(value) =>
+                      dispatch({ type: 'MOVE', id: selectedClip.id, start: value })
+                    }
+                  />
+                  <NumberField
+                    label={text('Dauer (s)', 'Duration (s)')}
+                    value={Math.round(selectedClip.duration * 1000) / 1000}
+                    min={FRAME}
+                    step={FRAME}
+                    disabled={!canEdit}
+                    onChange={(value) =>
+                      dispatch({
+                        type: 'TRIM',
+                        id: selectedClip.id,
+                        edge: 'end',
+                        time: selectedClip.start + value,
+                      })
+                    }
+                  />
+                  <p className="editor-secondary">
+                    {text('Quellbereich', 'Source range')}: {timecode(selectedClip.sourceIn)} —{' '}
+                    {timecode(selectedClip.sourceIn + selectedClip.duration)}
+                  </p>
+                </div>
+              )}
+              <Button
+                size="compact"
+                disabled={!canSplit}
+                onClick={() => dispatch({ type: 'SPLIT' })}
+              >
+                {text('An Abspielposition teilen', 'Split at playhead')}
+              </Button>
+            </>
+          )}
         </>
       ) : (
         <div className="editor-panel-empty">
@@ -735,6 +778,7 @@ function EditorSession({ scenario }: { scenario: string }) {
       layout="grid"
       container
       className="editor-root"
+      style={{ '--editor-track-header': `${headerWidth}px` } as CSSProperties}
     >
       <div
         ref={rootRef}
@@ -1328,8 +1372,7 @@ function EditorSession({ scenario }: { scenario: string }) {
                   state.document.tracks.reduce(
                     (height, track) => height + (track.kind === 'video' ? 64 : 44),
                     0,
-                  ) +
-                  54,
+                  ),
               }}
             >
               <Editable
@@ -1342,7 +1385,7 @@ function EditorSession({ scenario }: { scenario: string }) {
                 <div className="editor-ruler-corner" />
                 <div
                   className="editor-ruler-times"
-                  style={{ left: HEADER_WIDTH }}
+                  style={{ left: headerWidth }}
                   role="slider"
                   tabIndex={0}
                   aria-label={t('seek')}
@@ -1417,9 +1460,39 @@ function EditorSession({ scenario }: { scenario: string }) {
                         <Icon name="grip" size={12} />
                       </button>
                       <span>{track.name}</span>
+                      {headerWidth < 120 && (track.muted || track.solo || track.locked) && (
+                        <span className="editor-track-state" aria-hidden="true">
+                          {[track.muted ? 'M' : '', track.solo ? 'S' : '', track.locked ? 'L' : '']
+                            .filter(Boolean)
+                            .join(' ')}
+                        </span>
+                      )}
                       <Menu
                         label={`${track.name} ${text('Spuraktionen', 'track actions')}`}
                         items={[
+                          {
+                            label:
+                              track.kind === 'video'
+                                ? text('Sichtbarkeit umschalten', 'Toggle visibility')
+                                : text('Stummschaltung umschalten', 'Toggle mute'),
+                            disabled: track.locked,
+                            onClick: () =>
+                              dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'muted' }),
+                          },
+                          ...(track.kind === 'audio'
+                            ? [
+                                {
+                                  label: text('Solo umschalten', 'Toggle solo'),
+                                  onClick: () =>
+                                    dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'solo' }),
+                                },
+                              ]
+                            : []),
+                          {
+                            label: text('Sperre umschalten', 'Toggle lock'),
+                            onClick: () =>
+                              dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'locked' }),
+                          },
                           {
                             label: text('Spur nach oben', 'Move track up'),
                             disabled: index === 0,
@@ -1435,49 +1508,53 @@ function EditorSession({ scenario }: { scenario: string }) {
                         ]}
                       />
                     </div>
-                    <div className="editor-track-actions">
-                      {track.kind === 'video' ? (
-                        <IconButton
-                          icon={track.muted ? 'eye-closed' : 'eye'}
-                          label={text(`${track.name} Sichtbarkeit`, `${track.name} visibility`)}
-                          selected={!track.muted}
-                          onClick={() =>
-                            dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'muted' })
-                          }
-                        />
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            aria-label={`${track.name} ${text('stumm', 'mute')}`}
-                            aria-pressed={track.muted}
+                    {headerWidth >= 120 && (
+                      <div className="editor-track-actions">
+                        {track.kind === 'video' ? (
+                          <IconButton
+                            icon={track.muted ? 'eye-closed' : 'eye'}
+                            label={text(`${track.name} Sichtbarkeit`, `${track.name} visibility`)}
+                            selected={!track.muted}
+                            disabled={track.locked}
                             onClick={() =>
                               dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'muted' })
                             }
-                          >
-                            M
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`${track.name} Solo`}
-                            aria-pressed={track.solo}
-                            onClick={() =>
-                              dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'solo' })
-                            }
-                          >
-                            S
-                          </button>
-                        </>
-                      )}
-                      <IconButton
-                        icon={track.locked ? 'lock' : 'unlock'}
-                        label={text(`${track.name} sperren`, `${track.name} lock`)}
-                        selected={track.locked}
-                        onClick={() =>
-                          dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'locked' })
-                        }
-                      />
-                    </div>
+                          />
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              aria-label={`${track.name} ${text('stumm', 'mute')}`}
+                              aria-pressed={track.muted}
+                              disabled={track.locked}
+                              onClick={() =>
+                                dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'muted' })
+                              }
+                            >
+                              M
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`${track.name} Solo`}
+                              aria-pressed={track.solo}
+                              onClick={() =>
+                                dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'solo' })
+                              }
+                            >
+                              S
+                            </button>
+                          </>
+                        )}
+                        <IconButton
+                          icon={track.locked ? 'lock' : 'unlock'}
+                          label={text(`${track.name} sperren`, `${track.name} lock`)}
+                          selected={track.locked}
+                          onClick={() =>
+                            dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'locked' })
+                          }
+                        />
+                      </div>
+                    )}
                   </Editable>
                   <Editable
                     id={`editor.track.${track.id}.lane`}
@@ -1486,7 +1563,7 @@ function EditorSession({ scenario }: { scenario: string }) {
                     layout="free"
                     container
                     className="editor-track-lane"
-                    style={{ width: contentWidth - HEADER_WIDTH }}
+                    style={{ width: contentWidth - headerWidth }}
                   >
                     <div
                       className="editor-track-drop-area"
@@ -1636,7 +1713,7 @@ function EditorSession({ scenario }: { scenario: string }) {
               )}
               <div
                 className="editor-playhead"
-                style={{ left: HEADER_WIDTH + state.playhead * scale }}
+                style={{ left: headerWidth + state.playhead * scale }}
               >
                 <button
                   type="button"

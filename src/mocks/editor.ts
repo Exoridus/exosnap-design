@@ -267,6 +267,8 @@ function commit(
     ...state,
     document,
     selection,
+    playhead: Math.min(state.playhead, timelineEnd(document)),
+    playing: state.playing && timelineEnd(document) > 0,
     past: [...state.past, { document: state.document, selection: state.selection }].slice(-100),
     future: [],
   };
@@ -431,7 +433,14 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return commit(state, { ...state.document, clips: remaining }, []);
     }
     case 'CLIP_PROPERTY': {
-      const clips = affected(state, action.id);
+      const clips =
+        action.field === 'gain' && state.selection.includes(action.id)
+          ? state.document.clips.filter(
+              (c) =>
+                state.selection.includes(c.id) &&
+                state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'audio',
+            )
+          : state.document.clips.filter((c) => c.id === action.id);
       if (!unlocked(state, clips) || !Number.isFinite(action.value)) return state;
       const limits = {
         gain: [-60, 24],
@@ -445,7 +454,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return commit(state, {
         ...state.document,
         clips: state.document.clips.map((c) =>
-          c.id === action.id ? { ...c, [action.field]: clamp(action.value, min, max) } : c,
+          clips.includes(c) ? { ...c, [action.field]: clamp(action.value, min, max) } : c,
         ),
       });
     }

@@ -31,7 +31,7 @@ import {
 import type { AddedElement, DesignDocument, EditableMetadata, ElementOverride } from './types';
 import './inspector.css';
 import { PropertyInput } from './PropertyInput';
-import { INSPECTOR_ACTION, INSPECTOR_STATE, type InspectorAction } from '../addons/events';
+import type { InspectorAction } from '../addons/events';
 export { useDesign } from './context';
 export interface StudioEditorProps {
   children: ReactNode;
@@ -523,26 +523,12 @@ export function StudioEditor({
     if (!window.location.pathname.endsWith('iframe.html')) return;
     let clean: (() => void) | undefined,
       disposed = false;
-    void import('storybook/preview-api')
-      .then(({ addons }) => {
+    void import('../addons/preview')
+      .then(({ connectInspector }) => {
         if (disposed) return;
-        const channel = addons.getChannel();
-        const publish = () => {
-          const state = bridgeState.current;
-          channel.emit(INSPECTOR_STATE, {
-            enabled: state.enabled,
-            selected: state.selected,
-            storyId: state.storyId,
-            changes: Object.keys(state.document.overrides).length,
-            layers: [...state.registry.values()].map(
-              ({ element: _element, ...metadata }) => metadata,
-            ),
-          });
-        };
         const receive = (action: InspectorAction) => {
           if (!action || typeof action !== 'object') return;
-          if (action.type === 'request') publish();
-          else if (action.type === 'edit' && typeof action.enabled === 'boolean')
+          if (action.type === 'edit' && typeof action.enabled === 'boolean')
             bridgeActions.current.setEnabled(action.enabled);
           else if (action.type === 'select' && bridgeState.current.registry.has(action.id)) {
             select(action.id);
@@ -550,13 +536,18 @@ export function StudioEditor({
           } else if (action.type === 'undo') bridgeActions.current.undo();
           else if (action.type === 'redo') bridgeActions.current.redo();
         };
-        channel.on(INSPECTOR_ACTION, receive);
-        publish();
-        const timer = window.setInterval(publish, 500);
-        clean = () => {
-          channel.off(INSPECTOR_ACTION, receive);
-          window.clearInterval(timer);
-        };
+        clean = connectInspector(receive, () => {
+          const state = bridgeState.current;
+          return {
+            enabled: state.enabled,
+            selected: state.selected,
+            storyId: state.storyId,
+            changes: Object.keys(state.document.overrides).length,
+            layers: [...state.registry.values()].map(
+              ({ element: _element, ...metadata }) => metadata,
+            ),
+          };
+        });
       })
       .catch(() => {
         /* The standalone studio has no Storybook channel. */

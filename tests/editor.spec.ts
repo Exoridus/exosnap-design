@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 async function openEditor(page: import('@playwright/test').Page, story = 'workspace') {
-  await page.goto(
-    `/iframe.html?id=windows-editor--${story}&globals=locale:en;theme:dark;edit:false`,
-  );
+  await page.goto(`/iframe.html?id=windows-editor--${story}&globals=locale:en;theme:dark`);
   await expect(page.locator('.editor-root')).toBeVisible();
+  const preview = page
+    .getByTestId('studio-editor')
+    .getByRole('button', { name: 'Preview', exact: true });
+  if (await preview.count()) await preview.click();
+  await expect(page.getByText('LIVE APPLICATION', { exact: true })).toBeVisible();
 }
 
 test('editor splits linked clips and restores them with undo/redo', async ({ page }) => {
@@ -48,6 +51,9 @@ test('editor pointer move and trim each undo as one transaction', async ({ page 
 
 test('editor inspector properties and panel resizing remain interactive', async ({ page }) => {
   await openEditor(page, 'selected-clip-inspector');
+  await expect(page.getByRole('spinbutton', { name: 'Scale', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Linked selection', exact: true }).click();
+  await page.locator('[data-editable-id="editor.clip.video-3"] .editor-clip-content').click();
   const scale = page.getByRole('spinbutton', { name: 'Scale', exact: true });
   await scale.fill('125');
   await expect(scale).toHaveValue('125');
@@ -75,4 +81,30 @@ test('editor export supports configuration, progress and cancellation', async ({
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByText('Export cancelled', { exact: true })).toBeVisible();
   await expect(page.getByLabel('File name', { exact: true })).toHaveValue('My cut');
+});
+
+test('editor narrow timeline keeps compact labels and full track controls', async ({ page }) => {
+  await openEditor(page);
+  await page.getByRole('spinbutton', { name: 'Window width', exact: true }).fill('860');
+  await page.getByRole('combobox', { name: 'Preview scale', exact: true }).selectOption('100');
+  await expect
+    .poll(async () => (await page.locator('.editor-track-header').first().boundingBox())!.width)
+    .toBe(96);
+  await expect(page.getByRole('button', { name: 'A1 Game mute', exact: true })).toHaveCount(0);
+  await page.locator('summary[aria-label="A1 Game track actions"]').click();
+  await page.getByRole('menuitem', { name: 'Toggle mute', exact: true }).click();
+  await expect(
+    page.locator('.editor-track-header').nth(1).locator('.editor-track-state'),
+  ).toHaveText('M');
+  const contentHeight = () =>
+    page.locator('.editor-timeline-content').evaluate((element) => element.clientHeight);
+  const viewportHeight = () =>
+    page.locator('.editor-timeline-scroll').evaluate((element) => element.clientHeight);
+  await expect.poll(async () => (await contentHeight()) - (await viewportHeight())).toBe(0);
+  await page.getByRole('spinbutton', { name: 'Window width', exact: true }).fill('1920');
+  await page.getByRole('spinbutton', { name: 'Window height', exact: true }).fill('1080');
+  await expect
+    .poll(async () => (await page.locator('.editor-track-header').first().boundingBox())!.width)
+    .toBe(168);
+  await expect.poll(async () => (await contentHeight()) - (await viewportHeight())).toBe(0);
 });

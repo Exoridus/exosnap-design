@@ -52,12 +52,21 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    compare: {
+      description: 'Native reference comparison',
+      toolbar: {
+        icon: 'mirror',
+        items: ['off', 'side-by-side', 'overlay', 'difference'],
+        dynamicTitle: true,
+      },
+    },
   },
   decorators: [
     (Story, context) => {
       const [globals, updateGlobals] = useGlobals();
       return context.parameters.desktop ? (
         <Workbench
+          key={context.id}
           globals={globals as Partial<WorkbenchGlobals>}
           onGlobalsChange={updateGlobals}
           storyId={context.id}

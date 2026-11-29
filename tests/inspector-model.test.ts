@@ -18,6 +18,10 @@ describe('portable inspector documents', () => {
     );
     expect(decodeShare(encodeShare(document))).toEqual(document);
   });
+  it('preserves compact auxiliary window dimensions through validation and sharing', () => {
+    const document = createDocument('windows-auxiliary--updater', { width: 480, height: 176 });
+    expect(decodeShare(encodeShare(document)).globals).toMatchObject({ width: 480, height: 176 });
+  });
   it.each([
     { background: 'url(https://tracker.invalid/pixel)' },
     { color: 'var(--unknown-token)' },
@@ -49,12 +53,16 @@ describe('portable inspector documents', () => {
   });
   it('exports source-oriented CSS without executable content', () => {
     const document = createDocument('recorder');
-    document.overrides['record.button'] = { text: 'Start', style: { paddingLeft: 24 } };
+    document.overrides['record.button'] = {
+      text: 'Start',
+      style: { paddingLeft: 24, gridColumn: 2 },
+    };
     const css = cssSuggestions(document, [
       { id: 'record.button', name: 'Record', source: 'qml/Recorder.qml' },
     ]);
     expect(css).toContain('qml/Recorder.qml');
     expect(css).toContain('padding-left: 24px');
+    expect(css).toContain('grid-column: 2;');
     expect(css).toContain('[data-editable-id="record.button"]');
   });
 });

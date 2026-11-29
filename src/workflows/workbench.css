@@ -151,7 +151,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 9px;
-  border: 1px solid var(--exo-line-strong);
+  box-shadow: inset 0 0 0 1px var(--exo-line-strong);
   background: var(--exo-background);
 }
 .viewport-resize {
@@ -180,4 +180,8 @@
 }
 .workbench > .studio-editor {
   flex: 1;
+}
+.workbench-stage > .reference-compare {
+  width: 100%;
+  max-width: 1800px;
 }

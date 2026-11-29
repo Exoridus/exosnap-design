@@ -1,0 +1,94 @@
+# Native source mapping and browser differences
+
+This audit compares the React implementation with the supplied ExoSnap 0.11.0 source snapshot at **`69a17774178de752f59305330ba05a3a8ec08a8a`**. Source correspondence means that the documented QML file is a real, hash-verified native authority. It does not establish that the React implementation has every property, every captured state, or matching pixels.
+
+The complete, searchable mapping is [component-coverage.json](../references/component-coverage.json). Each of its 145 rows preserves the native path and SHA-256, names the current React implementation when present, identifies a relevant story, and explains the remaining scope. [source-inventory.json](../references/source-inventory.json) retains the broader native property, dependency, geometry and accessibility inventory. [source-manifest.json](../references/source-manifest.json) pins all 173 supplied source files.
+
+## What the current map claims
+
+| Native role       | Principal behavior implemented | Shared composition | Partial counterpart | No counterpart claimed |   Total |
+| ----------------- | -----------------------------: | -----------------: | ------------------: | ---------------------: | ------: |
+| Shared control    |                             13 |                 10 |                  23 |                      1 |      47 |
+| Surface component |                              0 |                  2 |                  57 |                     28 |      87 |
+| Screen            |                              0 |                  0 |                  11 |                      0 |      11 |
+| **Total**         |                         **13** |             **12** |              **91** |                 **29** | **145** |
+
+An implemented control has a reusable counterpart for its principal semantic behavior. A composition combines existing shared controls to represent the native item. Partial means a material drawing rule, behavior or model is missing. No counterpart claimed means generic resemblance has not been treated as implementation coverage. The count is deliberately not “47 native controls complete”: one control, `ExoLedgerCard`, has no dedicated counterpart; the other control rows have varying scopes, and **all 145 rows remain visually unqualified**.
+
+The 614 prepared reference compositions form 219 scenario families. Those records describe evidence and configuration, not 614 implemented or accepted browser screens. Their `webFidelity` field remains `not-qualified`. The public set contains 14 individually reviewed, unchanged native screenshots; the remaining native image rows retain metadata and provenance without publishing their pixels. See [coverage.md](coverage.md) and [input-inventory.md](input-inventory.md).
+
+## Inspector provenance corrections
+
+The following inspector source strings were corrected after checking the pinned manifest. Display names may describe a browser composition; the source field must name a real native file.
+
+| Browser area         | Removed source filename        | Verified native authority         |
+| -------------------- | ------------------------------ | --------------------------------- |
+| Recorder preview     | `RecordPreviewStage.qml`       | `RecordPage.qml`                  |
+| Settings format      | `SettingsFormatCard.qml`       | `SettingsFormatSection.qml`       |
+| Settings audio       | `SettingsAudioSourcesCard.qml` | `SettingsAudioSourcesSection.qml` |
+| Settings output      | `SettingsOutputCard.qml`       | `SettingsOutputSection.qml`       |
+| Settings appearance  | `SettingsAppearanceCard.qml`   | `SettingsAppearanceSection.qml`   |
+| Settings quality     | `SettingsQualityCard.qml`      | `SettingsQualitySection.qml`      |
+| Synthetic controller | `GamepadOverlay.qml`           | `GamepadOverlayControls.qml`      |
+| Recording HUD        | `RecordingHud.qml`             | `OverlayRecording.qml`            |
+| Countdown            | `CountdownOverlay.qml`         | `OverlayCountdown.qml`            |
+| Notifications        | `NotificationCenter.qml`       | `NotificationHub.qml`             |
+| Recovery             | `RecoveryDialog.qml`           | `RecoveryOverlay.qml`             |
+
+These authorities are in `app/quick/ExoSnap/Quick/`. Setup and Updater use their own `apps/setup/quick/` and `apps/updater/quick/` sources. The reference verifier now rejects literal window provenance paths that are absent from the pinned manifest, including the Editor's shared source-path prefix. This prevents invented filenames from becoming apparently authoritative metadata.
+
+## Concrete primitive corrections
+
+The shared layer was corrected where the native contract could be adopted without changing application state ownership.
+
+| Primitive    | Native contract used                                                                               | Current browser behavior                                                                                                                                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button       | Normal 36 px, compact 30 px, primary 44 px; labelled nonquiet normal actions have an 88 px minimum | Default primary intent selects 44 px. An explicit `size` still wins, so dense toolbars retain deliberate compact sizing. Icon buttons retain their square width. Disabled text uses `textDim`; only chrome loses strength. |
+| Switch       | 44 × 24 px track, 18 px thumb, 90 ms movement; neutral disabled on/off rendering                   | Dimensions and neutral disabled states are adopted. Motion uses a CSS easing approximation; the browser focus outline remains distinct from Qt's border.                                                                   |
+| Search field | Compact 30 px field with a clear affordance                                                        | The custom clear button empties the controlled value and restores input focus. It is disabled with the field. Browser-native clear decoration is suppressed where supported.                                               |
+| Progress bar | 6 px bar and 120 ms OutQuad value motion                                                           | Height and duration are adopted with a CSS cubic-bezier approximation. The React API uses percentages from 0 to 100; the QML normalized value is an adapter difference.                                                    |
+| Meter scale  | Marks at −60, −40, −20, −6 and 0 dBFS, with `(db + 60) / 60` positions                             | Labels sit at 0%, 33⅓%, 66⅔%, 90% and 100%; first/last labels remain inside the width. Three-pixel ticks, 9 px mono type and the inactive role are represented.                                                            |
+
+Primary authorities: [ExoButton.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoButton.qml), [ExoSwitch.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSwitch.qml), [ExoSearchField.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSearchField.qml), [ExoProgressBar.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoProgressBar.qml), [ExoLevelMeterScale.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoLevelMeterScale.qml).
+
+These corrections improve source alignment. They are not a pixel acceptance result: button leading glyph size, trailing-glyph support, state blending, native focus drawing and browser text metrics still differ.
+
+## Editing, focus and browser-native controls
+
+The largest behavioral difference in a shared field is ownership of an in-progress edit. [ExoTextField.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoTextField.qml) keeps a focused draft, suppresses conflicting external canonical updates while editing and commits through editing completion. The reusable React `TextField` updates its controlled value on each input event. It intentionally retains that existing contract so settings and inspector editing do not suddenly lose typed changes. A future native-compatible draft adapter should be designed with each caller's commit/cancel model. The Editor time field has its own temporary draft, but that does not make the general field a port of the native draft contract.
+
+The same distinction affects `NumberField`: the browser input provides bounded stepping, while native code has its own draft, commit, reset and validation signals. `Select` is a browser select, not a port of the native rich popup. It does not reproduce native option detail rows, error/marked states, missing-value presentation, a preferred popup width of 360 px or the 280 px popup-height limit. `Checkbox` and `Slider` likewise use browser form controls; their accessibility and keyboard behavior are useful, but native indicator/track/thumb drawing is different. These items are partial in the mapping. Authorities: [ExoNumberField.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoNumberField.qml), [ExoSelect.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSelect.qml), [ExoCheckBox.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoCheckBox.qml), [ExoSlider.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSlider.qml).
+
+The browser dialog traps focus, restores focus on exit and handles Escape. Native confirmation defaults to the cancel action and has different minimum width/footer placement. The current dialog's first focusable close action and 520 px composition do not reproduce that 420 px native confirmation contract. Native popup positioning, tooltip delays and menu keyboard behavior also require separate acceptance. See [ExoConfirmDialog.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoConfirmDialog.qml).
+
+## Density and composition
+
+Canonical tokens preserve the source palettes, Hanken Grotesk and IBM Plex Mono, both appearances, four accents, fixed-dark overlay roles, 40 px titlebar and 30/36/44 px control families. The native application's minimum is 860 × 700; its preferred 1280 × 720 size differs from the regular 1280 × 800 reference capture. Qt implicit text measurement, device-scale rasterization and CSS font fallback can still produce different line breaks and baseline positions. The imported fonts reduce that discrepancy but do not remove it.
+
+Settings uses a constrained content column and changes to two columns around the native 1000 px content threshold, equivalent to roughly 1064 px window width after side margins. Shared `SettingRow` remains partial because native stacking, readout/warning slots and truncated-hint tooltip behavior are richer than its current flexible DOM layout. `Card` lacks the native landed attention pulse. The Recorder uses a compact preview and transport composition, but its preview radius and media drawing are not qualified against the native frame.
+
+The Editor carries the most detailed browser state model: keyed clips, selection, split/trim/move, snapping, undo/redo, track controls, side panels and export fixtures. Its layout follows the native 40 px rails, nominal 300 px panels, minimum 240 px panels, viewer-space constraints and timeline split. Each Edit QML item remains partial because native media services, all captured scenarios, temporal precision and exact drawing are not fully ported. Authorities: [SettingsPage.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsPage.qml), [ExoSettingRow.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSettingRow.qml), [EditPage.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditPage.qml), [RecordPage.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordPage.qml).
+
+## Reusable patterns and remaining window gaps
+
+Seven `Patterns/Native compositions` stories expose settings sections, audio track lists, diagnostics stages/issues, last-session events, reference disclosures, auxiliary progress and navigation/overflow. They use reusable `IssueCard`, `LastSessionCard`, `ReferenceRow`, `PipelineStepCard`, `SetupHeader`, `SetupProgress`, `SessionTimeline`, `NavTab`, `LinkButton`, `FieldErrorMark` and `ScrollBar` exports. These examples demonstrate local actions and stable item identities. A wrapper does not silently convert the corresponding native component into a complete port. In particular, the explicit scrollbar has a fixed 20% thumb instead of the source content-ratio thumb.
+
+| Window family      | Useful local behavior                                                                      | Material native gap                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Recorder           | Source fixtures, start/countdown/pause/stop/review, retry and device controls              | Asynchronous source discovery, capture encoding, source lifetime and the complete native failure matrix |
+| Editor             | Local document operations, selected-clip properties, playback clock and export progression | Real decoding/mixing/encoding, filesystem projects and all native fixture states                        |
+| Settings           | Controlled values, expert visibility, theme/locale and audio fixtures                      | Persistence, capabilities, native preset/file dialogs and global hotkey capture                         |
+| Diagnostics / Logs | Healthy/degraded fixtures, details, searchable/filterable/copyable synthetic logs          | Live probes, device-capability matrix, full native telemetry and process logs                           |
+| Setup / Updater    | Compact decision/progress/failure/completion fixtures                                      | Installer/download/signature/apply/rollback work and every captured branch                              |
+| Desktop overlays   | Countdown, HUD actions, notifications, recovery and fixed region fixtures                  | Native desktop ownership, free selection geometry, queue/lifetime services and real recovery work       |
+| Controller overlay | Labelled generic controller illustration and local interaction                             | Original controller asset families and hardware input                                                   |
+
+The Setup simulator currently uses a generic browser fixture destination rather than the native Windows destination. The compact Updater pattern preserves the original reference fixture version labels `0.9.0-rc4 → 0.9.0-rc5`; this does not change the pinned application baseline. The About simulator presents 0.11.0 while its native evidence includes `0.11.0-dev`. These are recorded fixture differences, not evidence that the archive baseline has changed.
+
+Runtime `Brand` is an approximate code-drawn mark and live-text wordmark. Original brand SVGs remain available in Foundations for correct reuse. Waveforms, test cards, Editor preview scenes and audio levels are synthetic. Original controller artwork and ambiguous media were excluded for provenance reasons. See [source-notices.md](source-notices.md).
+
+## Acceptance boundary
+
+`npm run verify:references` checks source hashes, paths, inventory counts, assets, PNG metadata and provenance. TypeScript/lint checks establish build consistency. Browser workflow checks establish only the interactions they execute. A qualitative overlay/difference view helps review dimensions and drawing, but does not produce a numerical pixel score or mark any reference qualified.
+
+Native visual acceptance still needs a matching source scenario, appearance, accent, locale, logical size, device scale and font environment, followed by an explicit review of the actual React render against the unchanged native capture. A successful build or a source-linked inspector selection cannot substitute for that review.

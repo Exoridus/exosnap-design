@@ -6,6 +6,7 @@ import {
   type ButtonHTMLAttributes,
   type CSSProperties,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useText } from '../locales';
 
@@ -46,7 +47,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({
   children,
   tone = 'neutral',
-  size = 'normal',
+  size,
   selected,
   quiet,
   pill,
@@ -61,7 +62,7 @@ export function Button({
       {...props}
       className={`exo-button ${className}`}
       data-tone={tone}
-      data-size={size}
+      data-size={size ?? (tone === 'primary' ? 'large' : 'normal')}
       data-selected={selected || undefined}
       data-quiet={quiet || undefined}
       data-pill={pill || undefined}
@@ -137,10 +138,26 @@ export function TextField({
   );
 }
 export function SearchField(props: Parameters<typeof TextField>[0]) {
+  const root = useRef<HTMLDivElement>(null);
+  const text = useText();
   return (
-    <div className="exo-search">
+    <div className="exo-search" ref={root}>
       <Icon name="search" size={16} />
       <TextField {...props} type="search" />
+      {props.value && (
+        <button
+          type="button"
+          className="exo-search-clear"
+          aria-label={text('Suche löschen', 'Clear search')}
+          disabled={props.disabled}
+          onClick={() => {
+            props.onChange('');
+            root.current?.querySelector('input')?.focus();
+          }}
+        >
+          <Icon name="close" size={12} />
+        </button>
+      )}
     </div>
   );
 }
@@ -891,14 +908,9 @@ export function Tabs({
   return (
     <nav className="exo-tabs" aria-label="Tabs">
       {options.map((o) => (
-        <button
-          type="button"
-          key={o.value}
-          aria-current={value === o.value ? 'page' : undefined}
-          onClick={() => onChange(o.value)}
-        >
+        <NavTab key={o.value} selected={value === o.value} onClick={() => onChange(o.value)}>
           {o.label}
-        </button>
+        </NavTab>
       ))}
     </nav>
   );
@@ -958,11 +970,13 @@ export function ConfirmDialog({
     </Dialog>
   );
 }
-export function LevelMeterScale() {
+export function LevelMeterScale({ active = true }: { active?: boolean } = {}) {
   return (
-    <div className="exo-level-scale">
-      {['−60', '−36', '−18', '−6', '0 dB'].map((v) => (
-        <span key={v}>{v}</span>
+    <div className="exo-level-scale" aria-hidden="true" data-active={active}>
+      {[-60, -40, -20, -6, 0].map((db) => (
+        <span key={db} style={{ left: `${((db + 60) / 60) * 100}%` }}>
+          {db}
+        </span>
       ))}
     </div>
   );
@@ -988,6 +1002,327 @@ export function InfoButton({ text }: { text: string }) {
     </span>
   );
 }
+
+/** Source: ExoLinkButton.qml. A quiet action keeps button semantics. */
+export function LinkButton(props: ButtonProps) {
+  return <Button {...props} quiet />;
+}
+
+/** Source: ExoNavTab.qml. Shared by the shell and isolated navigation patterns. */
+export function NavTab({
+  selected,
+  children,
+  className = '',
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`exo-nav-tab ${className}`}
+      aria-current={selected ? 'page' : undefined}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Source: ExoFieldErrorMark.qml. The error is discoverable by keyboard focus. */
+export function FieldErrorMark({ message }: { message: string }) {
+  if (!message) return null;
+  return (
+    <Tooltip text={message}>
+      <IconButton icon="warning" label={message} size="compact" quiet className="exo-error-mark" />
+    </Tooltip>
+  );
+}
+
+/** Source: ExoIssueCard.qml. Actions are explicit and local to the caller. */
+export function IssueCard({
+  title,
+  description,
+  tone = 'warning',
+  action,
+  onAction,
+}: {
+  title: string;
+  description: string;
+  tone?: 'warning' | 'error';
+  action?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <Card className="exo-issue-card">
+      <Notice title={title} tone={tone}>
+        {description}
+      </Notice>
+      {action && onAction && (
+        <div className="exo-issue-action">
+          <Button size="compact" onClick={onAction}>
+            {action}
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** Source: ExoLastSessionCard.qml. Fixture values never imply live telemetry. */
+export function LastSessionCard({
+  title = 'Last session',
+  filename,
+  duration,
+  size,
+  status = 'Complete',
+}: {
+  title?: string;
+  filename: string;
+  duration: string;
+  size: string;
+  status?: string;
+}) {
+  const text = useText();
+  return (
+    <Card title={title} action={<StatusPill>{status}</StatusPill>}>
+      <KeyValueTable
+        rows={[
+          { label: text('Aufnahme', 'Recording'), value: filename },
+          { label: text('Dauer', 'Duration'), value: <code>{duration}</code> },
+          { label: text('Größe', 'Size'), value: <code>{size}</code> },
+        ]}
+      />
+    </Card>
+  );
+}
+
+/** Source: ExoReferenceRow.qml. The expanded body is an inspectable shared slot. */
+export function ReferenceRow({
+  title,
+  summary,
+  status = 'PASS',
+  tone = 'success',
+  children,
+  onRun,
+}: {
+  title: string;
+  summary: string;
+  status?: string;
+  tone?: StatusTone;
+  children: ReactNode;
+  onRun?: () => void;
+}) {
+  const text = useText();
+  return (
+    <section className="exo-reference-row">
+      <header>
+        <Badge tone={tone}>{status}</Badge>
+        <span>{summary}</span>
+        {onRun && (
+          <Button quiet size="compact" onClick={onRun}>
+            {text('Erneut ausführen', 'Run again')}
+          </Button>
+        )}
+      </header>
+      <Disclosure title={title}>{children}</Disclosure>
+    </section>
+  );
+}
+
+/** Source: ExoPipelineStepCard.qml. Kept distinct from the process-step list. */
+export function PipelineStepCard({
+  title,
+  value,
+  detail,
+  tone = 'success',
+}: {
+  title: string;
+  value: string;
+  detail?: string;
+  tone?: StatusTone;
+}) {
+  return (
+    <section className="exo-pipeline-step" data-tone={tone}>
+      <StatusPill tone={tone}>{title}</StatusPill>
+      <strong>{value}</strong>
+      {detail && <small>{detail}</small>}
+    </section>
+  );
+}
+
+/** Source: ExoSetupHeader.qml. App-owned chrome only; no OS permission surface. */
+export function SetupHeader({
+  mode = 'Setup',
+  version = '0.11.0',
+  onClose,
+}: {
+  mode?: string;
+  version?: string;
+  onClose?: () => void;
+}) {
+  const text = useText();
+  return (
+    <header className="exo-setup-header">
+      <Brand />
+      <span>{mode}</span>
+      <code>{version}</code>
+      <span className="exo-spacer" />
+      {onClose && (
+        <IconButton
+          icon="close"
+          label={text('Schließen', 'Close')}
+          quiet
+          size="compact"
+          onClick={onClose}
+        />
+      )}
+    </header>
+  );
+}
+
+/** Source: ExoSetupProgress.qml. Uses the shared, bounded progress primitive. */
+export function SetupProgress({
+  title,
+  detail,
+  value,
+  onCancel,
+}: {
+  title: string;
+  detail?: string;
+  value: number;
+  onCancel?: () => void;
+}) {
+  const text = useText();
+  return (
+    <section className="exo-setup-progress">
+      <h3>{title}</h3>
+      <Progress value={value} />
+      <div>
+        <span>{detail}</span>
+        {onCancel && (
+          <Button quiet size="compact" onClick={onCancel}>
+            {text('Abbrechen', 'Cancel')}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export interface SessionEvent {
+  id: string;
+  time: string;
+  label: string;
+  detail?: string;
+  tone?: StatusTone;
+}
+/** Source: ExoSessionTimeline.qml. Callers supply deterministic events. */
+export function SessionTimeline({ events }: { events: SessionEvent[] }) {
+  return (
+    <ol className="exo-session-timeline">
+      {events.map((event) => (
+        <li key={event.id}>
+          <time>{event.time}</time>
+          <div>
+            <Badge tone={event.tone ?? 'neutral'} dot>
+              {event.label}
+            </Badge>
+            {event.detail && <p>{event.detail}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Source: ExoScrollBar.qml. This optional control drives an explicit scroll target. */
+export function ScrollBar({
+  controls,
+  label = 'Scroll position',
+  value,
+  onChange,
+  orientation = 'vertical',
+}: {
+  controls: string;
+  label?: string;
+  value: number;
+  onChange: (value: number) => void;
+  orientation?: 'horizontal' | 'vertical';
+}) {
+  const pointerValue = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const ratio =
+      orientation === 'vertical'
+        ? (event.clientY - bounds.top) / bounds.height
+        : (event.clientX - bounds.left) / bounds.width;
+    onChange(Math.max(0, Math.min(100, ratio * 100)));
+  };
+  return (
+    <div
+      className="exo-scrollbar-control"
+      role="scrollbar"
+      tabIndex={0}
+      aria-label={label}
+      aria-controls={controls}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(value)}
+      aria-orientation={orientation}
+      data-orientation={orientation}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        pointerValue(event);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) pointerValue(event);
+      }}
+      onPointerUp={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}
+      onKeyDown={(event) => {
+        const delta = (
+          {
+            ArrowDown: 2,
+            ArrowRight: 2,
+            ArrowUp: -2,
+            ArrowLeft: -2,
+            PageDown: 20,
+            PageUp: -20,
+          } as Record<string, number>
+        )[event.key];
+        if (delta !== undefined || event.key === 'Home' || event.key === 'End') {
+          event.preventDefault();
+          onChange(
+            event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? 100
+                : Math.max(0, Math.min(100, value + delta)),
+          );
+        }
+      }}
+    >
+      <span
+        style={
+          orientation === 'vertical'
+            ? { top: `${Math.max(0, Math.min(100, value)) * 0.8}%` }
+            : { left: `${Math.max(0, Math.min(100, value)) * 0.8}%` }
+        }
+      />
+    </div>
+  );
+}
+
+export {
+  LinkButton as ExoLinkButton,
+  NavTab as ExoNavTab,
+  FieldErrorMark as ExoFieldErrorMark,
+  IssueCard as ExoIssueCard,
+  LastSessionCard as ExoLastSessionCard,
+  ReferenceRow as ExoReferenceRow,
+  PipelineStepCard as ExoPipelineStepCard,
+  SetupHeader as ExoSetupHeader,
+  SetupProgress as ExoSetupProgress,
+  SessionTimeline as ExoSessionTimeline,
+  ScrollBar as ExoScrollBar,
+};
 export {
   Button as ExoButton,
   IconButton as EditActionButton,

@@ -1,5 +1,5 @@
 import './runtime-compat.mjs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 // Hosting preview runners append Vite's --strictPort. Storybook already binds
 // the supplied port; its CLI does not recognize that Vite-specific flag.
 const extra = process.argv.slice(2).filter((arg) => arg !== '--strictPort');

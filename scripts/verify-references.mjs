@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,7 @@ async function json(relative) {
   return JSON.parse(contents);
 }
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const [assets, samples, images, sources, components, scenarios, coverage, tokens] =
+const [assets, samples, images, sources, components, scenarios, coverage, tokens, support] =
   await Promise.all([
     json('references/assets.json'),
     json('references/public-samples.json'),
@@ -39,6 +39,7 @@ const [assets, samples, images, sources, components, scenarios, coverage, tokens
     json('references/scenarios.json'),
     json('references/component-coverage.json'),
     json('src/tokens/native-tokens.json'),
+    json('references/scenario-support.json'),
   ]);
 for (const [name, document] of Object.entries({
   assets,
@@ -49,6 +50,7 @@ for (const [name, document] of Object.entries({
   scenarios,
   coverage,
   tokens,
+  support,
 })) {
   assert(document.sourceRevision === revision, `Baseline mismatch in ${name}`);
 }
@@ -98,6 +100,21 @@ assert(
 );
 assert(sources.sourceFiles.length === 173, 'Expected 173 source manifest entries');
 const sourceByPath = new Map(sources.sourceFiles.map((source) => [source.path, source]));
+// Inspector provenance must resolve to real pinned files, including Editor's static prefix.
+for (const filename of await readdir(safePath('src/windows'))) {
+  if (!filename.endsWith('.tsx')) continue;
+  const contents = await readFile(safePath(`src/windows/${filename}`), 'utf8');
+  const literals = [...contents.matchAll(/source=["']([^"']+\.qml)["']/g)].map((match) => match[1]);
+  const prefix = contents.match(/const SOURCE = ['"]([^'"]+)['"]/u)?.[1];
+  if (prefix)
+    for (const match of contents.matchAll(/source=\{`\$\{SOURCE\}([^`]+\.qml)`\}/g))
+      literals.push(prefix + match[1]);
+  for (const sourcePath of literals)
+    assert(
+      sourceByPath.has(sourcePath),
+      `Unrecognized QML provenance in ${filename}: ${sourcePath}`,
+    );
+}
 assert(components.components.length === 145, 'Expected 145 native components');
 assert(
   new Set(components.components.map((item) => item.id)).size === 145,
@@ -122,12 +139,25 @@ for (const item of coverage.components) {
     ['implemented', 'composed', 'partial', 'notimplemented'].includes(item.status),
     `Unknown coverage status: ${item.nativeName}`,
   );
+  assert(
+    sourceByPath.get(item.sourcePath)?.sha256 === item.sourceSha256,
+    `Coverage source hash mismatch: ${item.nativeName}`,
+  );
+  assert(
+    item.qualification === 'not-qualified',
+    `Unreviewed visual qualification: ${item.nativeName}`,
+  );
   if (item.implementationFile)
     assert(
       (await stat(safePath(item.implementationFile))).isFile(),
       `Missing implementation file: ${item.nativeName}`,
     );
 }
+for (const status of ['implemented', 'composed', 'partial', 'notimplemented'])
+  assert(
+    coverage.counts[status] === coverage.components.filter((item) => item.status === status).length,
+    `Coverage count mismatch: ${status}`,
+  );
 assert(scenarios.compositions.length === 614, 'Expected 614 reference compositions');
 const keys = new Set(scenarios.compositions.map((item) => item.key));
 assert(
@@ -167,6 +197,66 @@ for (const composition of scenarios.compositions) {
 for (const scenario of scenarios.registeredApplicationScenarios)
   for (const key of scenario.referenceCompositions)
     assert(keys.has(key), `Unknown scenario composition: ${key}`);
+const supportedFamilies = new Set(support.families.map((item) => item.key));
+const nativeFamilies = new Set(
+  scenarios.compositions.map((item) => `${item.area}/${item.scenario}`),
+);
+assert(
+  support.families.length === 219 && supportedFamilies.size === 219,
+  'Expected 219 unique support rows',
+);
+assert(
+  [...nativeFamilies].every((key) => supportedFamilies.has(key)),
+  'Missing native support family',
+);
+const presets = new Map(support.presets.map((item) => [item.id, item]));
+assert(
+  presets.size === support.presets.length && presets.size === support.counts.localPresets,
+  'Local preset count mismatch',
+);
+for (const preset of support.presets) {
+  assert(
+    (await stat(safePath(preset.implementationFile))).isFile(),
+    `Missing preset implementation: ${preset.id}`,
+  );
+  assert(
+    preset.visualQualification === 'not-qualified',
+    `Unreviewed preset fidelity: ${preset.id}`,
+  );
+}
+let supportCompositionCount = 0;
+for (const family of support.families) {
+  assert(
+    ['local-preset', 'reference-only'].includes(family.support),
+    `Unknown simulation status: ${family.key}`,
+  );
+  assert(
+    family.visualQualification === 'not-qualified',
+    `Unreviewed family fidelity: ${family.key}`,
+  );
+  assert(presets.has(family.baselinePresetId), `Unknown related baseline: ${family.key}`);
+  assert(
+    family.support === 'local-preset' ? presets.has(family.presetId) : family.presetId === null,
+    `Invalid preset claim: ${family.key}`,
+  );
+  assert(
+    family.compositionCount === family.compositionKeys.length &&
+      family.compositionKeys.every((key) => keys.has(key)),
+    `Invalid support composition mapping: ${family.key}`,
+  );
+  supportCompositionCount += family.compositionCount;
+}
+assert(supportCompositionCount === 614, 'Support ledger must preserve all 614 compositions');
+assert(
+  support.families.filter((item) => item.support === 'local-preset').length ===
+    support.counts.familiesWithLocalPreset,
+  'Local-family count mismatch',
+);
+assert(
+  support.families.filter((item) => item.support === 'reference-only').length ===
+    support.counts.referenceOnlyFamilies,
+  'Reference-only count mismatch',
+);
 for (const relative of [
   'LICENSES/native-GPL-3.0.txt',
   'public/assets/licenses/Hanken-Grotesk-OFL.txt',

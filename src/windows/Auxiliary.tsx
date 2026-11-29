@@ -23,6 +23,7 @@ import {
 import { Editable } from '../inspector/Editable';
 import { useT, useText } from '../locales';
 import './auxiliary.css';
+import { useEnvironment } from '../workflows/environment';
 
 const logRecords = [
   {
@@ -419,11 +420,13 @@ export function Auxiliary({
           : 'ready',
   );
   const [progress, setProgress] = useState(phase === 'done' ? 100 : 26);
-  const [folder, setFolder] = useState('/Applications/ExoSnap');
+  const [folder, setFolder] = useState('C:\\Program Files\\ExoSnap');
   const [shortcut, setShortcut] = useState(true);
   const [count, setCount] = useState(3);
   const [paused, setPaused] = useState(false);
   const [pressed, setPressed] = useState('');
+  const { setReference } = useEnvironment();
+  useEffect(() => setReference(surface, phase), [setReference, surface, phase]);
   useEffect(() => {
     if (phase !== 'running') return;
     const id = setInterval(
@@ -449,7 +452,7 @@ export function Auxiliary({
       <Editable
         id="gamepad.root"
         name="GamepadOverlay"
-        source="app/quick/ExoSnap/Quick/GamepadOverlay.qml"
+        source="app/quick/ExoSnap/Quick/GamepadOverlayControls.qml"
         className="overlay-stage"
         container
       >
@@ -533,7 +536,7 @@ export function Auxiliary({
       <Editable
         id="hud.root"
         name="RecordingHud"
-        source="app/quick/ExoSnap/Quick/RecordingHud.qml"
+        source="app/quick/ExoSnap/Quick/OverlayRecording.qml"
         className="overlay-stage"
         container
       >
@@ -556,7 +559,7 @@ export function Auxiliary({
       <Editable
         id="countdown.root"
         name="CountdownOverlay"
-        source="app/quick/ExoSnap/Quick/CountdownOverlay.qml"
+        source="app/quick/ExoSnap/Quick/OverlayCountdown.qml"
         className="overlay-stage countdown-demo"
         container
       >
@@ -586,7 +589,7 @@ export function Auxiliary({
       <Editable
         id="notifications.root"
         name="Notifications"
-        source="app/quick/ExoSnap/Quick/NotificationCenter.qml"
+        source="app/quick/ExoSnap/Quick/NotificationHub.qml"
         className="notifications-demo"
         container
       >
@@ -614,7 +617,7 @@ export function Auxiliary({
       <Editable
         id="recovery.root"
         name="RecoveryDialog"
-        source="app/quick/ExoSnap/Quick/RecoveryDialog.qml"
+        source="app/quick/ExoSnap/Quick/RecoveryOverlay.qml"
         className="overlay-stage"
         container
       >
@@ -709,6 +712,13 @@ export function Auxiliary({
                 {t('install')}
               </Button>
             </div>
+          </>
+        ) : phase === 'ready' && surface === 'updater' ? (
+          <>
+            <h3>{text('Download angehalten', 'Download stopped')}</h3>
+            <Button tone="primary" size="compact" onClick={() => setPhase('running')}>
+              {text('Fortsetzen', 'Resume')}
+            </Button>
           </>
         ) : phase === 'done' ? (
           <>

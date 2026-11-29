@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { addons, types, useChannel } from 'storybook/manager-api';
 import { AddonPanel } from 'storybook/internal/components';
 import { INSPECTOR_ACTION, INSPECTOR_STATE, type InspectorState } from './events';

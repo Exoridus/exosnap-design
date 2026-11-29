@@ -17,6 +17,29 @@ function selected(): EditorState {
 }
 
 describe('editor timeline transactions', () => {
+  it('applies the multi-selection gain to audio targets without changing video transforms', () => {
+    let state = selected();
+    state = editorReducer(state, { type: 'SELECT', id: 'video-3', additive: true });
+    state = editorReducer(state, {
+      type: 'CLIP_PROPERTY',
+      id: 'audio-1',
+      field: 'gain',
+      value: -6,
+    });
+    expect(
+      state.document.clips
+        .filter((c) => c.id === 'audio-1' || c.id === 'audio-3')
+        .map((c) => c.gain),
+    ).toEqual([-6, -6]);
+    expect(state.document.clips.find((c) => c.id === 'video-1')?.gain).toBe(0);
+    expect(state.past).toHaveLength(1);
+  });
+  it('keeps a paused playhead inside the new timeline after deleting its ending clips', () => {
+    let state = editorReducer(createEditorState(), { type: 'SELECT', id: 'video-3' });
+    state = editorReducer(state, { type: 'SEEK', time: 150 });
+    state = editorReducer(state, { type: 'DELETE' });
+    expect(state.playhead).toBeCloseTo(95.2, 8);
+  });
   it('seeks at the same logical time when the workbench preview is scaled and scrolled', () => {
     expect(
       timelineTimeAt(234, { left: 100, width: 545, logicalWidth: 1090, scrollLeft: 0 }, 10),
@@ -162,6 +185,14 @@ describe('editor controls', () => {
       createElement(ThemeProvider, { locale: 'en', children: createElement(Editor, { scenario }) }),
     );
   }
+
+  it('shows only compatible multi-selection controls and restores transforms for one video clip', () => {
+    mount('edit-selected-clip');
+    expect(screen.queryByRole('spinbutton', { name: 'Scale' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Linked selection' }));
+    fireEvent.click(screen.getByRole('button', { name: /Summit Loop.mkv, V1/ }));
+    expect(screen.getByRole('spinbutton', { name: 'Scale' })).toHaveValue(100);
+  });
 
   it('connects time entry, linked split and undo to the timeline', () => {
     const { container } = mount();

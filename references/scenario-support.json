@@ -1,0 +1,4154 @@
+{
+  "schemaVersion": "exosnap-design.scenario-support.v1",
+  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "snapshotDate": "2026-11-29",
+  "scope": "Audited local initialization presets and explicit reference-only routes. Local presets are partial prototypes; no native visual equivalence is claimed.",
+  "counts": {
+    "families": 219,
+    "compositions": 614,
+    "localPresets": 44,
+    "familiesWithLocalPreset": 47,
+    "referenceOnlyFamilies": 172,
+    "presetsLinkedByFamilies": 38
+  },
+  "statusDefinitions": {
+    "local-preset": "An explicit supported local preset is available. Its route uses a known canonical initialization case and remains a partial prototype.",
+    "reference-only": "No dedicated initial preset for this native state is claimed. An explicitly labelled related baseline may be opened."
+  },
+  "defaultPresetByArea": {
+    "About": "about-default",
+    "Diagnostics": "diagnostics-healthy",
+    "Editor": "editor-default",
+    "Logs": "logs-default",
+    "Overlay": "notifications",
+    "Record workflow": "record-ready",
+    "Record": "record-ready",
+    "Settings": "settings-standard",
+    "Setup": "setup-ready",
+    "Updater": "updater-progress"
+  },
+  "presets": [
+    {
+      "id": "record-ready",
+      "label": "Recorder ready",
+      "surface": "record",
+      "scenario": "ready",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "Display 1 is selected and recording can start.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-no-source",
+      "label": "Recorder without a source",
+      "surface": "record",
+      "scenario": "no-source",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "No source is selected; the source picker can be opened.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-recording",
+      "label": "Recording",
+      "surface": "record",
+      "scenario": "recording",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "The local recording clock is running.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-paused",
+      "label": "Paused recording",
+      "surface": "record",
+      "scenario": "paused",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "The local recording clock is paused.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-completed",
+      "label": "Completed recording",
+      "surface": "record",
+      "scenario": "completed",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "The local review card and edit action are visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-countdown",
+      "label": "Recording countdown",
+      "surface": "record",
+      "scenario": "countdown",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "A three-second local countdown advances into recording.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-audio-degraded",
+      "label": "Recording with degraded audio",
+      "surface": "record",
+      "scenario": "recording-audio-degraded",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "Recording continues with the synthetic audio failure notice.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-encoder-unavailable",
+      "label": "Encoder failure",
+      "surface": "record",
+      "scenario": "encoder-unavailable",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "Generic encoder failure and local recovery actions are visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-audio-unavailable",
+      "label": "Audio failure",
+      "surface": "record",
+      "scenario": "audio-unavailable",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "An audio failure fixture is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-output-unwritable",
+      "label": "Output failure",
+      "surface": "record",
+      "scenario": "output-unwritable",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "The output failure fixture is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "record-recovery",
+      "label": "Recorder recovery",
+      "surface": "record",
+      "scenario": "recovery",
+      "storyId": "windows-recorder--live",
+      "implementationFile": "src/mocks/recorder.ts",
+      "behavior": "The interrupted-recording recovery fixture is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-default",
+      "label": "Editor workspace",
+      "surface": "edit",
+      "scenario": "edit-default",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "Default deterministic two-track timeline.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-empty",
+      "label": "Empty editor",
+      "surface": "edit",
+      "scenario": "edit-empty",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "Empty timeline with project panel.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-missing",
+      "label": "Editor missing media",
+      "surface": "edit",
+      "scenario": "edit-missing-media",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "A linked pair is missing; the details panel and relink action are visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-multitrack",
+      "label": "Multitrack editor",
+      "surface": "edit",
+      "scenario": "edit-multitrack",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "An additional microphone track and fixture clip are present.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-selected",
+      "label": "Selected clip inspector",
+      "surface": "edit",
+      "scenario": "edit-selected-clip",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "A linked clip pair is selected with the details panel open.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-project",
+      "label": "Editor project panel",
+      "surface": "edit",
+      "scenario": "edit-project",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "The project side panel is open.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-media",
+      "label": "Editor media panel",
+      "surface": "edit",
+      "scenario": "edit-media",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "The media side panel is open.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-mix",
+      "label": "Editor mix panel",
+      "surface": "edit",
+      "scenario": "edit-mix",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "The mix side panel is open.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-export",
+      "label": "Editor export options",
+      "surface": "edit",
+      "scenario": "edit-export",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "The export options panel is open.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-export-running",
+      "label": "Editor export running",
+      "surface": "edit",
+      "scenario": "edit-export-running",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "The synthetic export begins at 38 percent and advances locally.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-export-complete",
+      "label": "Editor export complete",
+      "surface": "edit",
+      "scenario": "edit-export-complete",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "The synthetic export completion message is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-playing",
+      "label": "Editor playback",
+      "surface": "edit",
+      "scenario": "edit-playing",
+      "storyId": "windows-editor--workspace",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "The local timeline playback clock is running.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "settings-standard",
+      "label": "Standard settings",
+      "surface": "settings",
+      "scenario": "settings-standard",
+      "storyId": "windows-settings-and-diagnostics--settings",
+      "implementationFile": "src/windows/Settings.tsx",
+      "behavior": "Expert rows are hidden.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "settings-expert",
+      "label": "Expert settings",
+      "surface": "settings",
+      "scenario": "settings-expert",
+      "storyId": "windows-settings-and-diagnostics--settings",
+      "implementationFile": "src/windows/Settings.tsx",
+      "behavior": "Expert rows are shown.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "diagnostics-healthy",
+      "label": "Healthy diagnostics",
+      "surface": "diagnostics",
+      "scenario": "diagnostics-healthy",
+      "storyId": "windows-settings-and-diagnostics--diagnostics",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Synthetic healthy state; detail disclosures closed.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "diagnostics-healthy-expanded",
+      "label": "Expanded healthy diagnostics",
+      "surface": "diagnostics",
+      "scenario": "diagnostics-healthy-expanded",
+      "storyId": "windows-settings-and-diagnostics--diagnostics",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Synthetic healthy state; detail disclosures open.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "diagnostics-degraded",
+      "label": "Degraded diagnostics",
+      "surface": "diagnostics",
+      "scenario": "diagnostics-degraded",
+      "storyId": "windows-settings-and-diagnostics--diagnostics",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Synthetic degraded audio state; detail disclosures closed.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "diagnostics-degraded-expanded",
+      "label": "Expanded degraded diagnostics",
+      "surface": "diagnostics",
+      "scenario": "diagnostics-degraded-expanded",
+      "storyId": "windows-settings-and-diagnostics--diagnostics",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Synthetic degraded audio state; detail disclosures open.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "logs-default",
+      "label": "Log fixture",
+      "surface": "logs",
+      "scenario": "default",
+      "storyId": "windows-settings-and-diagnostics--logs",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Search, filters and copy use the fixed synthetic log rows.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "about-default",
+      "label": "About fixture",
+      "surface": "about",
+      "scenario": "default",
+      "storyId": "windows-settings-and-diagnostics--about",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Application/version/source summary is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "setup-ready",
+      "label": "Setup decision",
+      "surface": "setup",
+      "scenario": "ready",
+      "storyId": "windows-auxiliary--live",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "The install destination and shortcut fixture can be edited.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "setup-progress",
+      "label": "Setup progress",
+      "surface": "setup",
+      "scenario": "progress",
+      "storyId": "windows-auxiliary--setup-installing",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Local setup progress advances from 26 percent.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "setup-done",
+      "label": "Setup complete",
+      "surface": "setup",
+      "scenario": "done",
+      "storyId": "windows-auxiliary--live",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "The local setup completion phase is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "setup-failed",
+      "label": "Setup failed",
+      "surface": "setup",
+      "scenario": "failed",
+      "storyId": "windows-auxiliary--live",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "The local setup failure phase is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "updater-progress",
+      "label": "Updater download",
+      "surface": "updater",
+      "scenario": "progress",
+      "storyId": "windows-auxiliary--updater",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Local updater progress advances from 26 percent.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "updater-done",
+      "label": "Updater complete",
+      "surface": "updater",
+      "scenario": "done",
+      "storyId": "windows-auxiliary--updater",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "The local updater completion phase is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "updater-failed",
+      "label": "Updater failed",
+      "surface": "updater",
+      "scenario": "failed",
+      "storyId": "windows-auxiliary--updater-failed",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "The local updater failure phase is visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "region-drawn",
+      "label": "Drawn region fixture",
+      "surface": "region",
+      "scenario": "ready",
+      "storyId": "windows-auxiliary--region-selection",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "A fixed selection rectangle is drawn; it is not free pointer selection.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "hud-recording",
+      "label": "Recording HUD fixture",
+      "surface": "hud",
+      "scenario": "ready",
+      "storyId": "windows-auxiliary--recording-hud",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "The HUD starts recording; pause/stop are local actions.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "overlay-countdown",
+      "label": "Countdown overlay",
+      "surface": "countdown",
+      "scenario": "ready",
+      "storyId": "windows-auxiliary--countdown",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "A local countdown and cancel action are visible.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "notifications",
+      "label": "Notification fixture",
+      "surface": "notifications",
+      "scenario": "ready",
+      "storyId": "windows-auxiliary--notifications",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "A small fixed notification list supports dismissal.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "gamepad",
+      "label": "Synthetic controller fixture",
+      "surface": "gamepad",
+      "scenario": "ready",
+      "storyId": "windows-auxiliary--synthetic-gamepad",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Generic code-drawn controller with local button interaction.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "recovery",
+      "label": "Recovery fixture",
+      "surface": "recovery",
+      "scenario": "ready",
+      "storyId": "windows-auxiliary--recovery",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "One interrupted-recording fixture offers local recovery actions.",
+      "visualQualification": "not-qualified"
+    }
+  ],
+  "families": [
+    {
+      "key": "About/default",
+      "area": "About",
+      "scenario": "default",
+      "productArea": "About",
+      "compositionCount": 7,
+      "compositionKeys": [
+        "About / default / Dark / DE / 1280×800",
+        "About / default / Dark / DE / 860×700",
+        "About / default / Dark / DE / 1600×1000",
+        "About / default / Light / DE / 1280×800",
+        "About / default / Light / DE / 860×700",
+        "About / default / Light / DE / 1600×1000",
+        "About / default / Light / EN / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "about-default",
+      "baselinePresetId": "about-default",
+      "explanation": "Opens the existing About fixture; native metadata and exact layout remain partial.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "About/copying",
+      "area": "About",
+      "scenario": "copying",
+      "productArea": "About",
+      "compositionCount": 1,
+      "compositionKeys": [
+        "About / copying / Dark / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "about-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "About/copied",
+      "area": "About",
+      "scenario": "copied",
+      "productArea": "About",
+      "compositionCount": 1,
+      "compositionKeys": [
+        "About / copied / Dark / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "about-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/collapsed",
+      "area": "Diagnostics",
+      "scenario": "collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 3,
+      "compositionKeys": [
+        "Diagnostics / collapsed / Dark / DE / 1280×800",
+        "Diagnostics / collapsed / Light / DE / 1280×800",
+        "Diagnostics / collapsed / Dark / DE / 860×700"
+      ],
+      "support": "local-preset",
+      "presetId": "diagnostics-healthy",
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "Initializes the matching local health/detail fixture. Native live telemetry and the complete diagnostic composition are not reproduced.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/default",
+      "area": "Diagnostics",
+      "scenario": "default",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / default / Dark / DE / 1280×800",
+        "Diagnostics / default / Light / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "diagnostics-healthy",
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "Initializes the matching local health/detail fixture. Native live telemetry and the complete diagnostic composition are not reproduced.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/expanded",
+      "area": "Diagnostics",
+      "scenario": "expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 3,
+      "compositionKeys": [
+        "Diagnostics / expanded / Dark / DE / 1280×800",
+        "Diagnostics / expanded / Light / DE / 1280×800",
+        "Diagnostics / expanded / Light / EN / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "diagnostics-healthy-expanded",
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "Initializes the matching local health/detail fixture. Native live telemetry and the complete diagnostic composition are not reproduced.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/full-collapsed",
+      "area": "Diagnostics",
+      "scenario": "full-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / full-collapsed / Dark / DE / 1280×831",
+        "Diagnostics / full-collapsed / Light / DE / 1280×831"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/full-expanded",
+      "area": "Diagnostics",
+      "scenario": "full-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / full-expanded / Dark / DE / 1280×2289",
+        "Diagnostics / full-expanded / Light / DE / 1280×2289"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/issues-collapsed",
+      "area": "Diagnostics",
+      "scenario": "issues-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / issues-collapsed / Dark / DE / 1280×800",
+        "Diagnostics / issues-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/issues-expanded",
+      "area": "Diagnostics",
+      "scenario": "issues-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / issues-expanded / Dark / DE / 1280×800",
+        "Diagnostics / issues-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-after-stop-collapsed",
+      "area": "Diagnostics",
+      "scenario": "live-after-stop-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-after-stop-collapsed / Dark / DE / 1280×800",
+        "Diagnostics / live-after-stop-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-after-stop-expanded",
+      "area": "Diagnostics",
+      "scenario": "live-after-stop-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-after-stop-expanded / Dark / DE / 1280×800",
+        "Diagnostics / live-after-stop-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-degraded-collapsed",
+      "area": "Diagnostics",
+      "scenario": "live-degraded-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-degraded-collapsed / Dark / DE / 1280×800",
+        "Diagnostics / live-degraded-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "diagnostics-degraded",
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "Initializes the matching local health/detail fixture. Native live telemetry and the complete diagnostic composition are not reproduced.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-degraded-expanded",
+      "area": "Diagnostics",
+      "scenario": "live-degraded-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-degraded-expanded / Dark / DE / 1280×800",
+        "Diagnostics / live-degraded-expanded / Light / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "diagnostics-degraded-expanded",
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "Initializes the matching local health/detail fixture. Native live telemetry and the complete diagnostic composition are not reproduced.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-healthy-collapsed",
+      "area": "Diagnostics",
+      "scenario": "live-healthy-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 3,
+      "compositionKeys": [
+        "Diagnostics / live-healthy-collapsed / Dark / DE / 1280×800",
+        "Diagnostics / live-healthy-collapsed / Light / DE / 1280×800",
+        "Diagnostics / live-healthy-collapsed / Light / DE / 1600×1000"
+      ],
+      "support": "local-preset",
+      "presetId": "diagnostics-healthy",
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "Initializes the matching local health/detail fixture. Native live telemetry and the complete diagnostic composition are not reproduced.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-healthy-expanded",
+      "area": "Diagnostics",
+      "scenario": "live-healthy-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-healthy-expanded / Dark / DE / 1280×800",
+        "Diagnostics / live-healthy-expanded / Light / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "diagnostics-healthy-expanded",
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "Initializes the matching local health/detail fixture. Native live telemetry and the complete diagnostic composition are not reproduced.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-in-depth-collapsed",
+      "area": "Diagnostics",
+      "scenario": "live-in-depth-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 3,
+      "compositionKeys": [
+        "Diagnostics / live-in-depth-collapsed / Dark / DE / 1280×800",
+        "Diagnostics / live-in-depth-collapsed / Light / DE / 1280×800",
+        "Diagnostics / live-in-depth-collapsed / Dark / DE / 860×700"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-in-depth-expanded",
+      "area": "Diagnostics",
+      "scenario": "live-in-depth-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-in-depth-expanded / Dark / DE / 1280×800",
+        "Diagnostics / live-in-depth-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-opt-in-unelevated-collapsed",
+      "area": "Diagnostics",
+      "scenario": "live-opt-in-unelevated-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-opt-in-unelevated-collapsed / Dark / DE / 1280×800",
+        "Diagnostics / live-opt-in-unelevated-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-opt-in-unelevated-expanded",
+      "area": "Diagnostics",
+      "scenario": "live-opt-in-unelevated-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-opt-in-unelevated-expanded / Dark / DE / 1280×800",
+        "Diagnostics / live-opt-in-unelevated-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-paused-collapsed",
+      "area": "Diagnostics",
+      "scenario": "live-paused-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-paused-collapsed / Dark / DE / 1280×800",
+        "Diagnostics / live-paused-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-paused-expanded",
+      "area": "Diagnostics",
+      "scenario": "live-paused-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-paused-expanded / Dark / DE / 1280×800",
+        "Diagnostics / live-paused-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-present-no-data-collapsed",
+      "area": "Diagnostics",
+      "scenario": "live-present-no-data-collapsed",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-present-no-data-collapsed / Dark / DE / 1280×800",
+        "Diagnostics / live-present-no-data-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Diagnostics/live-present-no-data-expanded",
+      "area": "Diagnostics",
+      "scenario": "live-present-no-data-expanded",
+      "productArea": "Diagnostics",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Diagnostics / live-present-no-data-expanded / Dark / DE / 1280×800",
+        "Diagnostics / live-present-no-data-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "diagnostics-healthy",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-empty",
+      "area": "Editor",
+      "scenario": "edit-empty",
+      "productArea": "Editor",
+      "compositionCount": 6,
+      "compositionKeys": [
+        "Editor / edit-empty / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-empty / Light / Aqua / DE / 1280×800",
+        "Editor / edit-empty / Dark / Aqua / DE / 860×700",
+        "Editor / edit-empty / Light / Aqua / DE / 860×700",
+        "Editor / edit-empty / Dark / Aqua / DE / 1600×1000",
+        "Editor / edit-empty / Light / Aqua / DE / 1600×1000"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-empty",
+      "baselinePresetId": "editor-default",
+      "explanation": "Initializes the existing empty editor. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-default",
+      "area": "Editor",
+      "scenario": "edit-default",
+      "productArea": "Editor",
+      "compositionCount": 10,
+      "compositionKeys": [
+        "Editor / edit-default / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-default / Light / Aqua / DE / 1280×800",
+        "Editor / edit-default / Dark / Aqua / DE / 860×700",
+        "Editor / edit-default / Light / Aqua / DE / 860×700",
+        "Editor / edit-default / Dark / Aqua / DE / 1600×1000",
+        "Editor / edit-default / Light / Aqua / DE / 1600×1000",
+        "Editor / edit-default / Light / Aqua / EN / 1280×800",
+        "Editor / edit-default / Dark / Sky / DE / 1280×800",
+        "Editor / edit-default / Dark / Violet / DE / 1280×800",
+        "Editor / edit-default / Dark / Magenta / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-default",
+      "baselinePresetId": "editor-default",
+      "explanation": "Initializes the existing editor workspace. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-multitrack",
+      "area": "Editor",
+      "scenario": "edit-multitrack",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-multitrack / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-multitrack / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-multitrack",
+      "baselinePresetId": "editor-default",
+      "explanation": "Initializes the existing multitrack editor. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-missing-media",
+      "area": "Editor",
+      "scenario": "edit-missing-media",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-missing-media / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-missing-media / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-missing",
+      "baselinePresetId": "editor-media",
+      "explanation": "Initializes the existing editor missing media. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-selected-clip",
+      "area": "Editor",
+      "scenario": "edit-selected-clip",
+      "productArea": "Editor",
+      "compositionCount": 3,
+      "compositionKeys": [
+        "Editor / edit-selected-clip / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-selected-clip / Light / Aqua / DE / 1280×800",
+        "Editor / edit-selected-clip / Light / Aqua / EN / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-selected",
+      "baselinePresetId": "editor-default",
+      "explanation": "Initializes the existing selected clip inspector. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-video-automation",
+      "area": "Editor",
+      "scenario": "edit-video-automation",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-video-automation / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-video-automation / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-transition-selected",
+      "area": "Editor",
+      "scenario": "edit-transition-selected",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-transition-selected / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-transition-selected / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-gap",
+      "area": "Editor",
+      "scenario": "edit-gap",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-gap / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-gap / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-project-menu",
+      "area": "Editor",
+      "scenario": "edit-project-menu",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-project-menu / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-project-menu / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-project",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-project-discard",
+      "area": "Editor",
+      "scenario": "edit-project-discard",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-project-discard / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-project-discard / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-project",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-media-panel",
+      "area": "Editor",
+      "scenario": "edit-media-panel",
+      "productArea": "Editor",
+      "compositionCount": 6,
+      "compositionKeys": [
+        "Editor / edit-media-panel / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-media-panel / Light / Aqua / DE / 1280×800",
+        "Editor / edit-media-panel / Dark / Aqua / DE / 860×700",
+        "Editor / edit-media-panel / Light / Aqua / DE / 860×700",
+        "Editor / edit-media-panel / Dark / Aqua / DE / 1600×1000",
+        "Editor / edit-media-panel / Light / Aqua / DE / 1600×1000"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-media",
+      "baselinePresetId": "editor-media",
+      "explanation": "Initializes the existing editor media panel. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-panels-pinned",
+      "area": "Editor",
+      "scenario": "edit-panels-pinned",
+      "productArea": "Editor",
+      "compositionCount": 6,
+      "compositionKeys": [
+        "Editor / edit-panels-pinned / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-panels-pinned / Light / Aqua / DE / 1280×800",
+        "Editor / edit-panels-pinned / Dark / Aqua / DE / 860×700",
+        "Editor / edit-panels-pinned / Light / Aqua / DE / 860×700",
+        "Editor / edit-panels-pinned / Dark / Aqua / DE / 1600×1000",
+        "Editor / edit-panels-pinned / Light / Aqua / DE / 1600×1000"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-monitoring",
+      "area": "Editor",
+      "scenario": "edit-monitoring",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-monitoring / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-monitoring / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-mix",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-crossfade-popup",
+      "area": "Editor",
+      "scenario": "edit-crossfade-popup",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-crossfade-popup / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-crossfade-popup / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-volume-popup",
+      "area": "Editor",
+      "scenario": "edit-volume-popup",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-volume-popup / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-volume-popup / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-export-review",
+      "area": "Editor",
+      "scenario": "edit-export-review",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-export-review / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-export-review / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-export",
+      "baselinePresetId": "editor-export",
+      "explanation": "Initializes the existing editor export options. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-export-running",
+      "area": "Editor",
+      "scenario": "edit-export-running",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-export-running / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-export-running / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-export-running",
+      "baselinePresetId": "editor-export",
+      "explanation": "Initializes the existing editor export running. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-export-done",
+      "area": "Editor",
+      "scenario": "edit-export-done",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-export-done / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-export-done / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-export-complete",
+      "baselinePresetId": "editor-export",
+      "explanation": "Initializes the existing editor export complete. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-export-failed",
+      "area": "Editor",
+      "scenario": "edit-export-failed",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-export-failed / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-export-failed / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-export",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-long-filename",
+      "area": "Editor",
+      "scenario": "edit-long-filename",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-long-filename / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-long-filename / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-folders-empty",
+      "area": "Editor",
+      "scenario": "edit-folders-empty",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-folders-empty / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-folders-empty / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-media",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-folders-expanded",
+      "area": "Editor",
+      "scenario": "edit-folders-expanded",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-folders-expanded / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-folders-expanded / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-media",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-recordings",
+      "area": "Editor",
+      "scenario": "edit-recordings",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-recordings / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-recordings / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-project",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-media-empty",
+      "area": "Editor",
+      "scenario": "edit-media-empty",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-media-empty / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-media-empty / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-media",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-audio-selected",
+      "area": "Editor",
+      "scenario": "edit-audio-selected",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-audio-selected / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-audio-selected / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-audio-envelope",
+      "area": "Editor",
+      "scenario": "edit-audio-envelope",
+      "productArea": "Editor",
+      "compositionCount": 6,
+      "compositionKeys": [
+        "Editor / edit-audio-envelope / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-audio-envelope / Light / Aqua / DE / 1280×800",
+        "Editor / edit-audio-envelope / Dark / Aqua / DE / 860×700",
+        "Editor / edit-audio-envelope / Light / Aqua / DE / 860×700",
+        "Editor / edit-audio-envelope / Dark / Aqua / DE / 1600×1000",
+        "Editor / edit-audio-envelope / Light / Aqua / DE / 1600×1000"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-multiselection",
+      "area": "Editor",
+      "scenario": "edit-multiselection",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-multiselection / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-multiselection / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-range",
+      "area": "Editor",
+      "scenario": "edit-range",
+      "productArea": "Editor",
+      "compositionCount": 6,
+      "compositionKeys": [
+        "Editor / edit-range / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-range / Light / Aqua / DE / 1280×800",
+        "Editor / edit-range / Dark / Aqua / DE / 860×700",
+        "Editor / edit-range / Light / Aqua / DE / 860×700",
+        "Editor / edit-range / Dark / Aqua / DE / 1600×1000",
+        "Editor / edit-range / Light / Aqua / DE / 1600×1000"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-loop",
+      "area": "Editor",
+      "scenario": "edit-loop",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-loop / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-loop / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-clip-fades",
+      "area": "Editor",
+      "scenario": "edit-clip-fades",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-clip-fades / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-clip-fades / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-hard-cut-selected",
+      "area": "Editor",
+      "scenario": "edit-hard-cut-selected",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-hard-cut-selected / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-hard-cut-selected / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-move-preview",
+      "area": "Editor",
+      "scenario": "edit-move-preview",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-move-preview / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-move-preview / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-trim-preview",
+      "area": "Editor",
+      "scenario": "edit-trim-preview",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-trim-preview / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-trim-preview / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-remove-time-preview",
+      "area": "Editor",
+      "scenario": "edit-remove-time-preview",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-remove-time-preview / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-remove-time-preview / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-spacer-selected",
+      "area": "Editor",
+      "scenario": "edit-spacer-selected",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-spacer-selected / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-spacer-selected / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-tracks-collapsed",
+      "area": "Editor",
+      "scenario": "edit-tracks-collapsed",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-tracks-collapsed / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-tracks-collapsed / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-track-locked",
+      "area": "Editor",
+      "scenario": "edit-track-locked",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-track-locked / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-track-locked / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-track-solo",
+      "area": "Editor",
+      "scenario": "edit-track-solo",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-track-solo / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-track-solo / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-preview-opening",
+      "area": "Editor",
+      "scenario": "edit-preview-opening",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-preview-opening / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-preview-opening / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-preview-buffering",
+      "area": "Editor",
+      "scenario": "edit-preview-buffering",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-preview-buffering / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-preview-buffering / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-preview-degraded",
+      "area": "Editor",
+      "scenario": "edit-preview-degraded",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-preview-degraded / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-preview-degraded / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-preview-failed",
+      "area": "Editor",
+      "scenario": "edit-preview-failed",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / edit-preview-failed / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-preview-failed / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-source-audio-choice",
+      "area": "Editor",
+      "scenario": "edit-source-audio-choice",
+      "productArea": "Editor",
+      "compositionCount": 3,
+      "compositionKeys": [
+        "Editor / edit-source-audio-choice / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-source-audio-choice / Light / Aqua / DE / 1280×800",
+        "Editor / edit-source-audio-choice / Light / Aqua / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/edit-source-relink-review",
+      "area": "Editor",
+      "scenario": "edit-source-relink-review",
+      "productArea": "Editor",
+      "compositionCount": 3,
+      "compositionKeys": [
+        "Editor / edit-source-relink-review / Dark / Aqua / DE / 1280×800",
+        "Editor / edit-source-relink-review / Light / Aqua / DE / 1280×800",
+        "Editor / edit-source-relink-review / Light / Aqua / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/source-supported-open-export-review",
+      "area": "Editor",
+      "scenario": "source-supported-open-export-review",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / source-supported-open-export-review / Dark / Aqua / DE / 1280×800",
+        "Editor / source-supported-open-export-review / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-export",
+      "baselinePresetId": "editor-export",
+      "explanation": "Initializes the existing editor export options. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/source-supported-open-export-running",
+      "area": "Editor",
+      "scenario": "source-supported-open-export-running",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / source-supported-open-export-running / Dark / Aqua / DE / 1280×800",
+        "Editor / source-supported-open-export-running / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-export-running",
+      "baselinePresetId": "editor-export",
+      "explanation": "Initializes the existing editor export running. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/source-supported-open-export-done",
+      "area": "Editor",
+      "scenario": "source-supported-open-export-done",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / source-supported-open-export-done / Dark / Aqua / DE / 1280×800",
+        "Editor / source-supported-open-export-done / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-export-complete",
+      "baselinePresetId": "editor-export",
+      "explanation": "Initializes the existing editor export complete. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/source-supported-open-export-failed",
+      "area": "Editor",
+      "scenario": "source-supported-open-export-failed",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / source-supported-open-export-failed / Dark / Aqua / DE / 1280×800",
+        "Editor / source-supported-open-export-failed / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-export",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/source-supported-mix-default",
+      "area": "Editor",
+      "scenario": "source-supported-mix-default",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / source-supported-mix-default / Dark / Aqua / DE / 1280×800",
+        "Editor / source-supported-mix-default / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "editor-mix",
+      "baselinePresetId": "editor-mix",
+      "explanation": "Initializes the existing editor mix panel. Media, export and source services remain synthetic; the full native composition is unqualified.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Editor/source-supported-mix-monitoring",
+      "area": "Editor",
+      "scenario": "source-supported-mix-monitoring",
+      "productArea": "Editor",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Editor / source-supported-mix-monitoring / Dark / Aqua / DE / 1280×800",
+        "Editor / source-supported-mix-monitoring / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "editor-mix",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Logs/default",
+      "area": "Logs",
+      "scenario": "default",
+      "productArea": "Logs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Logs / default / Dark / DE / 1280×800",
+        "Logs / default / Light / DE / 1280×800",
+        "Logs / default / Dark / DE / 860×700",
+        "Logs / default / Light / EN / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "logs-default",
+      "baselinePresetId": "logs-default",
+      "explanation": "Opens the existing synthetic log fixture, not a live process log.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Logs/empty",
+      "area": "Logs",
+      "scenario": "empty",
+      "productArea": "Logs",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Logs / empty / Dark / DE / 1280×800",
+        "Logs / empty / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "logs-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Logs/long-message",
+      "area": "Logs",
+      "scenario": "long-message",
+      "productArea": "Logs",
+      "compositionCount": 3,
+      "compositionKeys": [
+        "Logs / long-message / Dark / DE / 1280×800",
+        "Logs / long-message / Light / DE / 1280×800",
+        "Logs / long-message / Light / DE / 1600×1000"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "logs-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/whats-new",
+      "area": "Overlay",
+      "scenario": "whats-new",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / whats-new / Dark / DE / 1280×800",
+        "Overlay / whats-new / Light / DE / 1280×800",
+        "Overlay / whats-new / Dark / EN / 1280×800",
+        "Overlay / whats-new / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "about-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/whats-new-post-update",
+      "area": "Overlay",
+      "scenario": "whats-new-post-update",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / whats-new-post-update / Dark / DE / 1280×800",
+        "Overlay / whats-new-post-update / Light / DE / 1280×800",
+        "Overlay / whats-new-post-update / Dark / EN / 1280×800",
+        "Overlay / whats-new-post-update / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "about-default",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/recovery",
+      "area": "Overlay",
+      "scenario": "recovery",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / recovery / Dark / DE / 1280×800",
+        "Overlay / recovery / Light / DE / 1280×800",
+        "Overlay / recovery / Dark / EN / 1280×800",
+        "Overlay / recovery / Light / EN / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "recovery",
+      "baselinePresetId": "recovery",
+      "explanation": "Opens the existing local recovery fixture. Native desktop ownership, services and full visual/state behavior remain partial.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/recovery-multi",
+      "area": "Overlay",
+      "scenario": "recovery-multi",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / recovery-multi / Dark / DE / 1280×800",
+        "Overlay / recovery-multi / Light / DE / 1280×800",
+        "Overlay / recovery-multi / Dark / EN / 1280×800",
+        "Overlay / recovery-multi / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "recovery",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/recording-error",
+      "area": "Overlay",
+      "scenario": "recording-error",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / recording-error / Dark / DE / 1280×800",
+        "Overlay / recording-error / Light / DE / 1280×800",
+        "Overlay / recording-error / Dark / EN / 1280×800",
+        "Overlay / recording-error / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/crash-report",
+      "area": "Overlay",
+      "scenario": "crash-report",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / crash-report / Dark / DE / 1280×800",
+        "Overlay / crash-report / Light / DE / 1280×800",
+        "Overlay / crash-report / Dark / EN / 1280×800",
+        "Overlay / crash-report / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "recovery",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/crash-report-recording",
+      "area": "Overlay",
+      "scenario": "crash-report-recording",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / crash-report-recording / Dark / DE / 1280×800",
+        "Overlay / crash-report-recording / Light / DE / 1280×800",
+        "Overlay / crash-report-recording / Dark / EN / 1280×800",
+        "Overlay / crash-report-recording / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "recovery",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/crash-report-no-dump",
+      "area": "Overlay",
+      "scenario": "crash-report-no-dump",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / crash-report-no-dump / Dark / DE / 1280×800",
+        "Overlay / crash-report-no-dump / Light / DE / 1280×800",
+        "Overlay / crash-report-no-dump / Dark / EN / 1280×800",
+        "Overlay / crash-report-no-dump / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "recovery",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/crash-report-no-folder",
+      "area": "Overlay",
+      "scenario": "crash-report-no-folder",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / crash-report-no-folder / Dark / DE / 1280×800",
+        "Overlay / crash-report-no-folder / Light / DE / 1280×800",
+        "Overlay / crash-report-no-folder / Dark / EN / 1280×800",
+        "Overlay / crash-report-no-folder / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "recovery",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/crash-report-remember",
+      "area": "Overlay",
+      "scenario": "crash-report-remember",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / crash-report-remember / Dark / DE / 1280×800",
+        "Overlay / crash-report-remember / Light / DE / 1280×800",
+        "Overlay / crash-report-remember / Dark / EN / 1280×800",
+        "Overlay / crash-report-remember / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "recovery",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/crash-report-expanded",
+      "area": "Overlay",
+      "scenario": "crash-report-expanded",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / crash-report-expanded / Dark / DE / 1280×800",
+        "Overlay / crash-report-expanded / Light / DE / 1280×800",
+        "Overlay / crash-report-expanded / Dark / EN / 1280×800",
+        "Overlay / crash-report-expanded / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "recovery",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/crash-report-long",
+      "area": "Overlay",
+      "scenario": "crash-report-long",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / crash-report-long / Dark / DE / 1280×800",
+        "Overlay / crash-report-long / Light / DE / 1280×800",
+        "Overlay / crash-report-long / Dark / EN / 1280×800",
+        "Overlay / crash-report-long / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "recovery",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/region-selection-empty",
+      "area": "Overlay",
+      "scenario": "region-selection-empty",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / region-selection-empty / Dark / DE / 1280×800",
+        "Overlay / region-selection-empty / Light / DE / 1280×800",
+        "Overlay / region-selection-empty / Dark / EN / 1280×800",
+        "Overlay / region-selection-empty / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "region-drawn",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/region-selection-drawn",
+      "area": "Overlay",
+      "scenario": "region-selection-drawn",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / region-selection-drawn / Dark / DE / 1280×800",
+        "Overlay / region-selection-drawn / Light / DE / 1280×800",
+        "Overlay / region-selection-drawn / Dark / EN / 1280×800",
+        "Overlay / region-selection-drawn / Light / EN / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "region-drawn",
+      "baselinePresetId": "region-drawn",
+      "explanation": "Opens the existing local drawn region fixture. Native desktop ownership, services and full visual/state behavior remain partial.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/hud-recording",
+      "area": "Overlay",
+      "scenario": "hud-recording",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / hud-recording / Dark / DE / 106×31",
+        "Overlay / hud-recording / Light / DE / 106×31",
+        "Overlay / hud-recording / Dark / EN / 106×31",
+        "Overlay / hud-recording / Light / EN / 106×31"
+      ],
+      "support": "local-preset",
+      "presetId": "hud-recording",
+      "baselinePresetId": "hud-recording",
+      "explanation": "Opens the existing local recording hud fixture. Native desktop ownership, services and full visual/state behavior remain partial.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/hud-paused",
+      "area": "Overlay",
+      "scenario": "hud-paused",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / hud-paused / Dark / DE / 106×31",
+        "Overlay / hud-paused / Light / DE / 106×31",
+        "Overlay / hud-paused / Dark / EN / 106×31",
+        "Overlay / hud-paused / Light / EN / 106×31"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "hud-recording",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/hud-warning",
+      "area": "Overlay",
+      "scenario": "hud-warning",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / hud-warning / Dark / DE / 106×31",
+        "Overlay / hud-warning / Light / DE / 106×31",
+        "Overlay / hud-warning / Dark / EN / 106×31",
+        "Overlay / hud-warning / Light / EN / 106×31"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "hud-recording",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/hud-countdown",
+      "area": "Overlay",
+      "scenario": "hud-countdown",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / hud-countdown / Dark / DE / 160×160",
+        "Overlay / hud-countdown / Light / DE / 160×160",
+        "Overlay / hud-countdown / Dark / EN / 160×160",
+        "Overlay / hud-countdown / Light / EN / 160×160"
+      ],
+      "support": "local-preset",
+      "presetId": "overlay-countdown",
+      "baselinePresetId": "hud-recording",
+      "explanation": "Opens the existing local countdown overlay. Native desktop ownership, services and full visual/state behavior remain partial.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/hud-diagnostics",
+      "area": "Overlay",
+      "scenario": "hud-diagnostics",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / hud-diagnostics / Dark / DE / 301×31",
+        "Overlay / hud-diagnostics / Light / DE / 301×31",
+        "Overlay / hud-diagnostics / Dark / EN / 301×31",
+        "Overlay / hud-diagnostics / Light / EN / 301×31"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "hud-recording",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/hud-diagnostics-technical",
+      "area": "Overlay",
+      "scenario": "hud-diagnostics-technical",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / hud-diagnostics-technical / Dark / DE / 577×31",
+        "Overlay / hud-diagnostics-technical / Light / DE / 577×31",
+        "Overlay / hud-diagnostics-technical / Dark / EN / 577×31",
+        "Overlay / hud-diagnostics-technical / Light / EN / 577×31"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "hud-recording",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/hud-controls",
+      "area": "Overlay",
+      "scenario": "hud-controls",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / hud-controls / Dark / DE / 1280×800",
+        "Overlay / hud-controls / Light / DE / 1280×800",
+        "Overlay / hud-controls / Dark / EN / 1280×800",
+        "Overlay / hud-controls / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "hud-recording",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/hud-all",
+      "area": "Overlay",
+      "scenario": "hud-all",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / hud-all / Dark / DE / 1280×800",
+        "Overlay / hud-all / Light / DE / 1280×800",
+        "Overlay / hud-all / Dark / EN / 1280×800",
+        "Overlay / hud-all / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "hud-recording",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/toast-success",
+      "area": "Overlay",
+      "scenario": "toast-success",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / toast-success / Dark / DE / 380×163",
+        "Overlay / toast-success / Light / DE / 380×163",
+        "Overlay / toast-success / Dark / EN / 380×163",
+        "Overlay / toast-success / Light / EN / 380×163"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "notifications",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/toast-caution",
+      "area": "Overlay",
+      "scenario": "toast-caution",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / toast-caution / Dark / DE / 380×134",
+        "Overlay / toast-caution / Light / DE / 380×134",
+        "Overlay / toast-caution / Dark / EN / 380×134",
+        "Overlay / toast-caution / Light / EN / 380×134"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "notifications",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/toast-error",
+      "area": "Overlay",
+      "scenario": "toast-error",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / toast-error / Dark / DE / 380×134",
+        "Overlay / toast-error / Light / DE / 380×134",
+        "Overlay / toast-error / Dark / EN / 380×134",
+        "Overlay / toast-error / Light / EN / 380×134"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "notifications",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/toast-info",
+      "area": "Overlay",
+      "scenario": "toast-info",
+      "productArea": "Desktop overlays",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / toast-info / Dark / DE / 380×110",
+        "Overlay / toast-info / Light / DE / 380×110",
+        "Overlay / toast-info / Dark / EN / 380×110",
+        "Overlay / toast-info / Light / EN / 380×110"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "notifications",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/notifications",
+      "area": "Overlay",
+      "scenario": "notifications",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 8,
+      "compositionKeys": [
+        "Overlay / notifications / Dark / DE / 1280×800",
+        "Overlay / notifications / Light / DE / 1280×800",
+        "Overlay / notifications-desktop-stack / Dark / DE / 380×347",
+        "Overlay / notifications-desktop-stack / Light / DE / 380×347",
+        "Overlay / notifications / Dark / EN / 1280×800",
+        "Overlay / notifications / Light / EN / 1280×800",
+        "Overlay / notifications-desktop-stack / Dark / EN / 380×347",
+        "Overlay / notifications-desktop-stack / Light / EN / 380×347"
+      ],
+      "support": "local-preset",
+      "presetId": "notifications",
+      "baselinePresetId": "notifications",
+      "explanation": "Opens the existing local notification fixture. Native desktop ownership, services and full visual/state behavior remain partial.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/close-guard",
+      "area": "Overlay",
+      "scenario": "close-guard",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / close-guard / Dark / DE / 1280×800",
+        "Overlay / close-guard / Light / DE / 1280×800",
+        "Overlay / close-guard / Dark / EN / 1280×800",
+        "Overlay / close-guard / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/preset-delete",
+      "area": "Overlay",
+      "scenario": "preset-delete",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / preset-delete / Dark / DE / 1280×800",
+        "Overlay / preset-delete / Light / DE / 1280×800",
+        "Overlay / preset-delete / Dark / EN / 1280×800",
+        "Overlay / preset-delete / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/preset-rename",
+      "area": "Overlay",
+      "scenario": "preset-rename",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / preset-rename / Dark / DE / 1280×800",
+        "Overlay / preset-rename / Light / DE / 1280×800",
+        "Overlay / preset-rename / Dark / EN / 1280×800",
+        "Overlay / preset-rename / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Overlay/preset-save-as",
+      "area": "Overlay",
+      "scenario": "preset-save-as",
+      "productArea": "Overlays and dialogs",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Overlay / preset-save-as / Dark / DE / 1280×800",
+        "Overlay / preset-save-as / Light / DE / 1280×800",
+        "Overlay / preset-save-as / Dark / EN / 1280×800",
+        "Overlay / preset-save-as / Light / EN / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-single-display",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-single-display",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-single-display / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-single-display / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-displays-only",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-displays-only",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-displays-only / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-displays-only / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-few-windows",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-few-windows",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-few-windows / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-few-windows / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-windows-few-windows",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-windows-few-windows",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-windows-few-windows / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-windows-few-windows / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-many-windows",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-many-windows",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-many-windows / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-many-windows / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-windows-many-windows",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-windows-many-windows",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-windows-many-windows / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-windows-many-windows / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-search-many-windows",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-search-many-windows",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-search-many-windows / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-search-many-windows / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-filters-many-windows",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-filters-many-windows",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-filters-many-windows / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-filters-many-windows / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-no-targets",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-no-targets",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-no-targets / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-no-targets / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_source-picker-windows-no-targets",
+      "area": "Record workflow",
+      "scenario": "record_source-picker-windows-no-targets",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / source-picker-windows-no-targets / Dark / Aqua / DE / 1280×800",
+        "Record workflow / source-picker-windows-no-targets / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_ready-panel-overlay-menu",
+      "area": "Record workflow",
+      "scenario": "record_ready-panel-overlay-menu",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / ready-panel-overlay-menu / Dark / Aqua / DE / 1280×800",
+        "Record workflow / ready-panel-overlay-menu / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_ready-panel-gamepad",
+      "area": "Record workflow",
+      "scenario": "record_ready-panel-gamepad",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / ready-panel-gamepad / Dark / Aqua / DE / 1280×800",
+        "Record workflow / ready-panel-gamepad / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "gamepad",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_ready-panel-gamepad-hidden",
+      "area": "Record workflow",
+      "scenario": "record_ready-panel-gamepad-hidden",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / ready-panel-gamepad-hidden / Dark / Aqua / DE / 1280×800",
+        "Record workflow / ready-panel-gamepad-hidden / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "gamepad",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_ready-panel-gamepad-menu",
+      "area": "Record workflow",
+      "scenario": "record_ready-panel-gamepad-menu",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / ready-panel-gamepad-menu / Dark / Aqua / DE / 1280×800",
+        "Record workflow / ready-panel-gamepad-menu / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "gamepad",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_ready-panel-gamepad-device-menu",
+      "area": "Record workflow",
+      "scenario": "record_ready-panel-gamepad-device-menu",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / ready-panel-gamepad-device-menu / Dark / Aqua / DE / 1280×800",
+        "Record workflow / ready-panel-gamepad-device-menu / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "gamepad",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_recording-panel-overlay-menu",
+      "area": "Record workflow",
+      "scenario": "record_recording-panel-overlay-menu",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / recording-panel-overlay-menu / Dark / Aqua / DE / 1280×800",
+        "Record workflow / recording-panel-overlay-menu / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_paused-panel-overlay-menu",
+      "area": "Record workflow",
+      "scenario": "record_paused-panel-overlay-menu",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / paused-panel-overlay-menu / Dark / Aqua / DE / 1280×800",
+        "Record workflow / paused-panel-overlay-menu / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_recording-panel-gamepad-hidden",
+      "area": "Record workflow",
+      "scenario": "record_recording-panel-gamepad-hidden",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / recording-panel-gamepad-hidden / Dark / Aqua / DE / 1280×800",
+        "Record workflow / recording-panel-gamepad-hidden / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "gamepad",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_recording-panel-gamepad-menu",
+      "area": "Record workflow",
+      "scenario": "record_recording-panel-gamepad-menu",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / recording-panel-gamepad-menu / Dark / Aqua / DE / 1280×800",
+        "Record workflow / recording-panel-gamepad-menu / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "gamepad",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_ready-countdown-menu",
+      "area": "Record workflow",
+      "scenario": "record_ready-countdown-menu",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / ready-countdown-menu / Dark / Aqua / DE / 1280×800",
+        "Record workflow / ready-countdown-menu / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_notification-hub",
+      "area": "Record workflow",
+      "scenario": "record_notification-hub",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / notification-hub / Dark / Aqua / DE / 1280×800",
+        "Record workflow / notification-hub / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "notifications",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_notification-hub-many",
+      "area": "Record workflow",
+      "scenario": "record_notification-hub-many",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / notification-hub-many / Dark / Aqua / DE / 1280×800",
+        "Record workflow / notification-hub-many / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "notifications",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record workflow/record_brand",
+      "area": "Record workflow",
+      "scenario": "record_brand",
+      "productArea": "Record workflows",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record workflow / brand / Dark / Aqua / DE / 1280×800",
+        "Record workflow / brand / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/no-source",
+      "area": "Record",
+      "scenario": "no-source",
+      "productArea": "Record",
+      "compositionCount": 6,
+      "compositionKeys": [
+        "Record / no-source / Dark / Aqua / DE / 1280×800",
+        "Record / no-source / Light / Aqua / DE / 1280×800",
+        "Record / no-source / Dark / Aqua / DE / 860×700",
+        "Record / no-source / Light / Aqua / DE / 860×700",
+        "Record / no-source / Dark / Aqua / DE / 1600×1000",
+        "Record / no-source / Light / Aqua / DE / 1600×1000"
+      ],
+      "support": "local-preset",
+      "presetId": "record-no-source",
+      "baselinePresetId": "record-ready",
+      "explanation": "The named local recording state is initialized. Native capture services and all source-specific details remain outside this simulation.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/ready",
+      "area": "Record",
+      "scenario": "ready",
+      "productArea": "Record",
+      "compositionCount": 10,
+      "compositionKeys": [
+        "Record / ready / Dark / Aqua / DE / 1280×800",
+        "Record / ready / Light / Aqua / DE / 1280×800",
+        "Record / ready / Dark / Aqua / DE / 860×700",
+        "Record / ready / Light / Aqua / DE / 860×700",
+        "Record / ready / Dark / Aqua / DE / 1600×1000",
+        "Record / ready / Light / Aqua / DE / 1600×1000",
+        "Record / ready / Dark / Sky / DE / 1280×800",
+        "Record / ready / Dark / Violet / DE / 1280×800",
+        "Record / ready / Dark / Magenta / DE / 1280×800",
+        "Record / ready / Light / Aqua / EN / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "record-ready",
+      "baselinePresetId": "record-ready",
+      "explanation": "The named local recording state is initialized. Native capture services and all source-specific details remain outside this simulation.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/countdown",
+      "area": "Record",
+      "scenario": "countdown",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / countdown / Dark / Aqua / DE / 1280×800",
+        "Record / countdown / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "record-countdown",
+      "baselinePresetId": "record-ready",
+      "explanation": "The named local recording state is initialized. Native capture services and all source-specific details remain outside this simulation.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/preparing",
+      "area": "Record",
+      "scenario": "preparing",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / preparing / Dark / Aqua / DE / 1280×800",
+        "Record / preparing / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/recording",
+      "area": "Record",
+      "scenario": "recording",
+      "productArea": "Record",
+      "compositionCount": 6,
+      "compositionKeys": [
+        "Record / recording / Dark / Aqua / DE / 1280×800",
+        "Record / recording / Light / Aqua / DE / 1280×800",
+        "Record / recording / Dark / Aqua / DE / 860×700",
+        "Record / recording / Light / Aqua / DE / 860×700",
+        "Record / recording / Dark / Aqua / DE / 1600×1000",
+        "Record / recording / Light / Aqua / DE / 1600×1000"
+      ],
+      "support": "local-preset",
+      "presetId": "record-recording",
+      "baselinePresetId": "record-ready",
+      "explanation": "The named local recording state is initialized. Native capture services and all source-specific details remain outside this simulation.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/recording-audio-degraded",
+      "area": "Record",
+      "scenario": "recording-audio-degraded",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / recording-audio-degraded / Dark / Aqua / DE / 1280×800",
+        "Record / recording-audio-degraded / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "record-audio-degraded",
+      "baselinePresetId": "record-ready",
+      "explanation": "The named local recording state is initialized. Native capture services and all source-specific details remain outside this simulation.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/paused",
+      "area": "Record",
+      "scenario": "paused",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / paused / Dark / Aqua / DE / 1280×800",
+        "Record / paused / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "record-paused",
+      "baselinePresetId": "record-ready",
+      "explanation": "The named local recording state is initialized. Native capture services and all source-specific details remain outside this simulation.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/completed",
+      "area": "Record",
+      "scenario": "completed",
+      "productArea": "Record",
+      "compositionCount": 6,
+      "compositionKeys": [
+        "Record / completed / Dark / Aqua / DE / 1280×800",
+        "Record / completed / Light / Aqua / DE / 1280×800",
+        "Record / completed / Dark / Aqua / DE / 860×700",
+        "Record / completed / Light / Aqua / DE / 860×700",
+        "Record / completed / Dark / Aqua / DE / 1600×1000",
+        "Record / completed / Light / Aqua / DE / 1600×1000"
+      ],
+      "support": "local-preset",
+      "presetId": "record-completed",
+      "baselinePresetId": "record-ready",
+      "explanation": "The named local recording state is initialized. Native capture services and all source-specific details remain outside this simulation.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/blocked",
+      "area": "Record",
+      "scenario": "blocked",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / blocked / Dark / Aqua / DE / 1280×800",
+        "Record / blocked / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "record-encoder-unavailable",
+      "baselinePresetId": "record-ready",
+      "explanation": "Maps to the existing generic encoder-failure preset. Distinct native blocking/failure causes are not modeled.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/failed",
+      "area": "Record",
+      "scenario": "failed",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / failed / Dark / Aqua / DE / 1280×800",
+        "Record / failed / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "record-encoder-unavailable",
+      "baselinePresetId": "record-ready",
+      "explanation": "Maps to the existing generic encoder-failure preset. Distinct native blocking/failure causes are not modeled.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/unavailable",
+      "area": "Record",
+      "scenario": "unavailable",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / unavailable / Dark / Aqua / DE / 1280×800",
+        "Record / unavailable / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "record-encoder-unavailable",
+      "baselinePresetId": "record-ready",
+      "explanation": "Maps to the existing generic encoder-failure preset. Distinct native blocking/failure causes are not modeled.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/output-unwritable",
+      "area": "Record",
+      "scenario": "output-unwritable",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / output-unwritable / Dark / Aqua / DE / 1280×800",
+        "Record / output-unwritable / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "record-output-unwritable",
+      "baselinePresetId": "record-ready",
+      "explanation": "The named local recording state is initialized. Native capture services and all source-specific details remain outside this simulation.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/finalizing-stopping",
+      "area": "Record",
+      "scenario": "finalizing-stopping",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / finalizing-stopping / Dark / Aqua / DE / 1280×800",
+        "Record / finalizing-stopping / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/finalizing-saving",
+      "area": "Record",
+      "scenario": "finalizing-saving",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / finalizing-saving / Dark / Aqua / DE / 1280×800",
+        "Record / finalizing-saving / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Record/armed-from-recovery",
+      "area": "Record",
+      "scenario": "armed-from-recovery",
+      "productArea": "Record",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Record / armed-from-recovery / Dark / Aqua / DE / 1280×800",
+        "Record / armed-from-recovery / Light / Aqua / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "record-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/Standard",
+      "area": "Settings",
+      "scenario": "Standard",
+      "productArea": "Settings",
+      "compositionCount": 7,
+      "compositionKeys": [
+        "Settings / Standard / Dark / DE / 1280×800",
+        "Settings / Standard / Dark / DE / 860×700",
+        "Settings / Standard / Dark / DE / 1600×1000",
+        "Settings / Standard / Light / DE / 1280×800",
+        "Settings / Standard / Light / DE / 860×700",
+        "Settings / Standard / Light / DE / 1600×1000",
+        "Settings / Standard / Light / EN / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "settings-standard",
+      "baselinePresetId": "settings-standard",
+      "explanation": "Explicitly normalizes the native capitalized label to the standard settings preset.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/Expert",
+      "area": "Settings",
+      "scenario": "Expert",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / Expert / Dark / DE / 1280×800",
+        "Settings / Expert / Light / DE / 1280×800"
+      ],
+      "support": "local-preset",
+      "presetId": "settings-expert",
+      "baselinePresetId": "settings-expert",
+      "explanation": "Explicitly normalizes the native capitalized label to the case-sensitive expert settings preset.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/Standard full page",
+      "area": "Settings",
+      "scenario": "Standard full page",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / Standard full page / Dark / DE / 1280×2063",
+        "Settings / Standard full page / Light / DE / 1280×2063"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/Expert full page",
+      "area": "Settings",
+      "scenario": "Expert full page",
+      "productArea": "Settings",
+      "compositionCount": 1,
+      "compositionKeys": [
+        "Settings / Expert full page / Dark / DE / 1280×2431"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/Legacy microphone expanded",
+      "area": "Settings",
+      "scenario": "Legacy microphone expanded",
+      "productArea": "Settings",
+      "compositionCount": 1,
+      "compositionKeys": [
+        "Settings / Legacy microphone expanded / Dark / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-collapsed",
+      "area": "Settings",
+      "scenario": "profile-audio-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-audio-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-encoding-collapsed",
+      "area": "Settings",
+      "scenario": "profile-audio-encoding-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-encoding-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-audio-encoding-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-encoding-expert-collapsed",
+      "area": "Settings",
+      "scenario": "profile-audio-encoding-expert-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-encoding-expert-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-audio-encoding-expert-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-expanded",
+      "area": "Settings",
+      "scenario": "profile-audio-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-expanded / Dark / DE / 1280×800",
+        "Settings / profile-audio-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-expert-collapsed",
+      "area": "Settings",
+      "scenario": "profile-audio-expert-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-expert-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-audio-expert-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-expert-expanded",
+      "area": "Settings",
+      "scenario": "profile-audio-expert-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-expert-expanded / Dark / DE / 1280×800",
+        "Settings / profile-audio-expert-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-expert-full-collapsed",
+      "area": "Settings",
+      "scenario": "profile-audio-expert-full-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-expert-full-collapsed / Dark / DE / 1280×1738",
+        "Settings / profile-audio-expert-full-collapsed / Light / DE / 1280×1738"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-expert-full-expanded",
+      "area": "Settings",
+      "scenario": "profile-audio-expert-full-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-expert-full-expanded / Dark / DE / 1280×1738",
+        "Settings / profile-audio-expert-full-expanded / Light / DE / 1280×1738"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-full-collapsed",
+      "area": "Settings",
+      "scenario": "profile-audio-full-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-full-collapsed / Dark / DE / 1280×1742",
+        "Settings / profile-audio-full-collapsed / Light / DE / 1280×1742"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-audio-full-expanded",
+      "area": "Settings",
+      "scenario": "profile-audio-full-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-audio-full-expanded / Dark / DE / 1280×1742",
+        "Settings / profile-audio-full-expanded / Light / DE / 1280×1742"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-format-collapsed",
+      "area": "Settings",
+      "scenario": "profile-format-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-format-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-format-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-format-expert-collapsed",
+      "area": "Settings",
+      "scenario": "profile-format-expert-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-format-expert-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-format-expert-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-microphone-collapsed",
+      "area": "Settings",
+      "scenario": "profile-microphone-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-microphone-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-microphone-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-microphone-expanded",
+      "area": "Settings",
+      "scenario": "profile-microphone-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-microphone-expanded / Dark / DE / 1280×800",
+        "Settings / profile-microphone-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-microphone-expert-collapsed",
+      "area": "Settings",
+      "scenario": "profile-microphone-expert-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-microphone-expert-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-microphone-expert-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-microphone-expert-expanded",
+      "area": "Settings",
+      "scenario": "profile-microphone-expert-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-microphone-expert-expanded / Dark / DE / 1280×800",
+        "Settings / profile-microphone-expert-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-microphone-expert-full-collapsed",
+      "area": "Settings",
+      "scenario": "profile-microphone-expert-full-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-microphone-expert-full-collapsed / Dark / DE / 1280×1855",
+        "Settings / profile-microphone-expert-full-collapsed / Light / DE / 1280×1855"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-microphone-expert-full-expanded",
+      "area": "Settings",
+      "scenario": "profile-microphone-expert-full-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-microphone-expert-full-expanded / Dark / DE / 1280×2019",
+        "Settings / profile-microphone-expert-full-expanded / Light / DE / 1280×2019"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-microphone-full-collapsed",
+      "area": "Settings",
+      "scenario": "profile-microphone-full-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-microphone-full-collapsed / Dark / DE / 1280×1859",
+        "Settings / profile-microphone-full-collapsed / Light / DE / 1280×1859"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-microphone-full-expanded",
+      "area": "Settings",
+      "scenario": "profile-microphone-full-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-microphone-full-expanded / Dark / DE / 1280×2023",
+        "Settings / profile-microphone-full-expanded / Light / DE / 1280×2023"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-output-collapsed",
+      "area": "Settings",
+      "scenario": "profile-output-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-output-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-output-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-output-expert-collapsed",
+      "area": "Settings",
+      "scenario": "profile-output-expert-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-output-expert-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-output-expert-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-preset-collapsed",
+      "area": "Settings",
+      "scenario": "profile-preset-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-preset-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-preset-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-preset-expert-collapsed",
+      "area": "Settings",
+      "scenario": "profile-preset-expert-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-preset-expert-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-preset-expert-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-preset-expert-full-collapsed",
+      "area": "Settings",
+      "scenario": "profile-preset-expert-full-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-preset-expert-full-collapsed / Dark / DE / 1280×2431",
+        "Settings / profile-preset-expert-full-collapsed / Light / DE / 1280×2431"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-preset-full-collapsed",
+      "area": "Settings",
+      "scenario": "profile-preset-full-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-preset-full-collapsed / Dark / DE / 1280×2063",
+        "Settings / profile-preset-full-collapsed / Light / DE / 1280×2063"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-quality-collapsed",
+      "area": "Settings",
+      "scenario": "profile-quality-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-quality-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-quality-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-quality-expert-collapsed",
+      "area": "Settings",
+      "scenario": "profile-quality-expert-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-quality-expert-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-quality-expert-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-webcam-collapsed",
+      "area": "Settings",
+      "scenario": "profile-webcam-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-webcam-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-webcam-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-webcam-expanded",
+      "area": "Settings",
+      "scenario": "profile-webcam-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-webcam-expanded / Dark / DE / 1280×800",
+        "Settings / profile-webcam-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-standard",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-webcam-expert-collapsed",
+      "area": "Settings",
+      "scenario": "profile-webcam-expert-collapsed",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-webcam-expert-collapsed / Dark / DE / 1280×800",
+        "Settings / profile-webcam-expert-collapsed / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Settings/profile-webcam-expert-expanded",
+      "area": "Settings",
+      "scenario": "profile-webcam-expert-expanded",
+      "productArea": "Settings",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Settings / profile-webcam-expert-expanded / Dark / DE / 1280×800",
+        "Settings / profile-webcam-expert-expanded / Light / DE / 1280×800"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "settings-expert",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/checking",
+      "area": "Setup",
+      "scenario": "checking",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / checking / Dark / EN / 480×176",
+        "Setup / checking / Dark / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/install",
+      "area": "Setup",
+      "scenario": "install",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / install / Dark / EN / 480×300",
+        "Setup / install / Dark / DE / 480×300"
+      ],
+      "support": "local-preset",
+      "presetId": "setup-ready",
+      "baselinePresetId": "setup-ready",
+      "explanation": "Maps to the existing local setup decision phase; installer work and all native decision branches are absent.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/manage",
+      "area": "Setup",
+      "scenario": "manage",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / manage / Dark / EN / 480×300",
+        "Setup / manage / Dark / DE / 480×300"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/uninstall",
+      "area": "Setup",
+      "scenario": "uninstall",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / uninstall / Dark / EN / 480×300",
+        "Setup / uninstall / Dark / DE / 480×300"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/uninstall-data",
+      "area": "Setup",
+      "scenario": "uninstall-data",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / uninstall-data / Dark / EN / 480×300",
+        "Setup / uninstall-data / Dark / DE / 480×300"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/progress",
+      "area": "Setup",
+      "scenario": "progress",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / progress / Dark / EN / 480×176",
+        "Setup / progress / Dark / DE / 480×176"
+      ],
+      "support": "local-preset",
+      "presetId": "setup-progress",
+      "baselinePresetId": "setup-ready",
+      "explanation": "Maps to the existing local setup progress phase; installer work and all native decision branches are absent.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/protected",
+      "area": "Setup",
+      "scenario": "protected",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / protected / Dark / EN / 480×176",
+        "Setup / protected / Dark / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/success",
+      "area": "Setup",
+      "scenario": "success",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / success / Dark / EN / 480×176",
+        "Setup / success / Dark / DE / 480×176"
+      ],
+      "support": "local-preset",
+      "presetId": "setup-done",
+      "baselinePresetId": "setup-ready",
+      "explanation": "Maps to the existing local setup complete phase; installer work and all native decision branches are absent.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/reboot",
+      "area": "Setup",
+      "scenario": "reboot",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / reboot / Dark / EN / 480×176",
+        "Setup / reboot / Dark / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/failure",
+      "area": "Setup",
+      "scenario": "failure",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / failure / Dark / EN / 480×176",
+        "Setup / failure / Dark / DE / 480×176"
+      ],
+      "support": "local-preset",
+      "presetId": "setup-failed",
+      "baselinePresetId": "setup-ready",
+      "explanation": "Maps to the existing local setup failed phase; installer work and all native decision branches are absent.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/failure-details",
+      "area": "Setup",
+      "scenario": "failure-details",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / failure / Dark / EN / 480×176 / Details",
+        "Setup / failure / Dark / DE / 480×176 / Details"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/removed",
+      "area": "Setup",
+      "scenario": "removed",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / removed / Dark / EN / 480×176",
+        "Setup / removed / Dark / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Setup/cancelled",
+      "area": "Setup",
+      "scenario": "cancelled",
+      "productArea": "Setup",
+      "compositionCount": 2,
+      "compositionKeys": [
+        "Setup / cancelled / Dark / EN / 480×176",
+        "Setup / cancelled / Dark / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "setup-ready",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/idle",
+      "area": "Updater",
+      "scenario": "idle",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / idle / Dark / EN / 480×176",
+        "Updater / idle / Light / EN / 480×176",
+        "Updater / idle / Dark / DE / 480×176",
+        "Updater / idle / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/checking",
+      "area": "Updater",
+      "scenario": "checking",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / checking / Dark / EN / 480×176",
+        "Updater / checking / Light / EN / 480×176",
+        "Updater / checking / Dark / DE / 480×176",
+        "Updater / checking / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/available",
+      "area": "Updater",
+      "scenario": "available",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / available / Dark / EN / 480×176",
+        "Updater / available / Light / EN / 480×176",
+        "Updater / available / Dark / DE / 480×176",
+        "Updater / available / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/ready",
+      "area": "Updater",
+      "scenario": "ready",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / ready / Dark / EN / 480×176",
+        "Updater / ready / Light / EN / 480×176",
+        "Updater / ready / Dark / DE / 480×176",
+        "Updater / ready / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/uptodate",
+      "area": "Updater",
+      "scenario": "uptodate",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / uptodate / Dark / EN / 480×176",
+        "Updater / uptodate / Light / EN / 480×176",
+        "Updater / uptodate / Dark / DE / 480×176",
+        "Updater / uptodate / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/cancelled",
+      "area": "Updater",
+      "scenario": "cancelled",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / cancelled / Dark / EN / 480×176",
+        "Updater / cancelled / Light / EN / 480×176",
+        "Updater / cancelled / Dark / DE / 480×176",
+        "Updater / cancelled / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/download",
+      "area": "Updater",
+      "scenario": "download",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / download / Dark / EN / 480×176",
+        "Updater / download / Light / EN / 480×176",
+        "Updater / download / Dark / DE / 480×176",
+        "Updater / download / Light / DE / 480×176"
+      ],
+      "support": "local-preset",
+      "presetId": "updater-progress",
+      "baselinePresetId": "updater-progress",
+      "explanation": "Maps to the existing local updater download phase; no update is downloaded or installed.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/progress",
+      "area": "Updater",
+      "scenario": "progress",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / progress / Dark / EN / 480×176",
+        "Updater / progress / Light / EN / 480×176",
+        "Updater / progress / Dark / DE / 480×176",
+        "Updater / progress / Light / DE / 480×176"
+      ],
+      "support": "local-preset",
+      "presetId": "updater-progress",
+      "baselinePresetId": "updater-progress",
+      "explanation": "Maps to the existing local updater download phase; no update is downloaded or installed.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/verifying",
+      "area": "Updater",
+      "scenario": "verifying",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / verifying / Dark / EN / 480×176",
+        "Updater / verifying / Light / EN / 480×176",
+        "Updater / verifying / Dark / DE / 480×176",
+        "Updater / verifying / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/success",
+      "area": "Updater",
+      "scenario": "success",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / success / Dark / EN / 480×176",
+        "Updater / success / Light / EN / 480×176",
+        "Updater / success / Dark / DE / 480×176",
+        "Updater / success / Light / DE / 480×176"
+      ],
+      "support": "local-preset",
+      "presetId": "updater-done",
+      "baselinePresetId": "updater-progress",
+      "explanation": "Maps to the existing local updater complete phase; no update is downloaded or installed.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/amber",
+      "area": "Updater",
+      "scenario": "amber",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / amber / Dark / EN / 480×176",
+        "Updater / amber / Light / EN / 480×176",
+        "Updater / amber / Dark / DE / 480×176",
+        "Updater / amber / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/amber-details",
+      "area": "Updater",
+      "scenario": "amber-details",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / amber / Dark / EN / 480×176 / Details",
+        "Updater / amber / Light / EN / 480×176 / Details",
+        "Updater / amber / Dark / DE / 480×176 / Details",
+        "Updater / amber / Light / DE / 480×176 / Details"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/red",
+      "area": "Updater",
+      "scenario": "red",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / red / Dark / EN / 480×176",
+        "Updater / red / Light / EN / 480×176",
+        "Updater / red / Dark / DE / 480×176",
+        "Updater / red / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-failed",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/red-details",
+      "area": "Updater",
+      "scenario": "red-details",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / red / Dark / EN / 480×176 / Details",
+        "Updater / red / Light / EN / 480×176 / Details",
+        "Updater / red / Dark / DE / 480×176 / Details",
+        "Updater / red / Light / DE / 480×176 / Details"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-failed",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/green",
+      "area": "Updater",
+      "scenario": "green",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / green / Dark / EN / 480×176",
+        "Updater / green / Light / EN / 480×176",
+        "Updater / green / Dark / DE / 480×176",
+        "Updater / green / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/reboot",
+      "area": "Updater",
+      "scenario": "reboot",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / reboot / Dark / EN / 480×176",
+        "Updater / reboot / Light / EN / 480×176",
+        "Updater / reboot / Dark / DE / 480×176",
+        "Updater / reboot / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/reinstall",
+      "area": "Updater",
+      "scenario": "reinstall",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / reinstall / Dark / EN / 480×176",
+        "Updater / reinstall / Light / EN / 480×176",
+        "Updater / reinstall / Dark / DE / 480×176",
+        "Updater / reinstall / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/long",
+      "area": "Updater",
+      "scenario": "long",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / long / Dark / EN / 480×176",
+        "Updater / long / Light / EN / 480×176",
+        "Updater / long / Dark / DE / 480×176",
+        "Updater / long / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/unknown",
+      "area": "Updater",
+      "scenario": "unknown",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / unknown / Dark / EN / 480×176",
+        "Updater / unknown / Light / EN / 480×176",
+        "Updater / unknown / Dark / DE / 480×176",
+        "Updater / unknown / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/unknown-details",
+      "area": "Updater",
+      "scenario": "unknown-details",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / unknown / Dark / EN / 480×176 / Details",
+        "Updater / unknown / Light / EN / 480×176 / Details",
+        "Updater / unknown / Dark / DE / 480×176 / Details",
+        "Updater / unknown / Light / DE / 480×176 / Details"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/repair",
+      "area": "Updater",
+      "scenario": "repair",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / repair / Dark / EN / 480×176",
+        "Updater / repair / Light / EN / 480×176",
+        "Updater / repair / Dark / DE / 480×176",
+        "Updater / repair / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-progress",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/repair-failed",
+      "area": "Updater",
+      "scenario": "repair-failed",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / repair-failed / Dark / EN / 480×176",
+        "Updater / repair-failed / Light / EN / 480×176",
+        "Updater / repair-failed / Dark / DE / 480×176",
+        "Updater / repair-failed / Light / DE / 480×176"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-failed",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "key": "Updater/repair-failed-details",
+      "area": "Updater",
+      "scenario": "repair-failed-details",
+      "productArea": "Updater",
+      "compositionCount": 4,
+      "compositionKeys": [
+        "Updater / repair-failed / Dark / EN / 480×176 / Details",
+        "Updater / repair-failed / Light / EN / 480×176 / Details",
+        "Updater / repair-failed / Dark / DE / 480×176 / Details",
+        "Updater / repair-failed / Light / DE / 480×176 / Details"
+      ],
+      "support": "reference-only",
+      "presetId": null,
+      "baselinePresetId": "updater-failed",
+      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "visualQualification": "not-qualified"
+    }
+  ]
+}

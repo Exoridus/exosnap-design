@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { Brand, Button, IconButton, Notice, Tabs } from '../components';
 import { Editable } from '../inspector/Editable';
 import { useT, useText } from '../locales';
@@ -8,6 +8,7 @@ import { Editor } from './Editor';
 import { Settings } from './Settings';
 import { About, Diagnostics, Logs } from './Auxiliary';
 import './shell.css';
+import { createRecorder, recorderReducer } from '../mocks/recorder';
 export type Surface = 'record' | 'edit' | 'settings' | 'diagnostics' | 'logs' | 'about';
 export function AppShell({
   surface: initialSurface = 'record',
@@ -24,9 +25,37 @@ export function AppShell({
   const [closed, setClosed] = useState(false);
   const [notification, setNotification] = useState(false);
   const [maximized, setMaximized] = useState(false);
+  const [recording, dispatchRecording] = useReducer(
+    recorderReducer,
+    initialSurface === 'record' ? scenario : 'ready',
+    createRecorder,
+  );
+  useEffect(() => {
+    dispatchRecording({ type: 'load', scenario: initialSurface === 'record' ? scenario : 'ready' });
+  }, [initialSurface, scenario]);
+  useEffect(() => {
+    if (recording.status !== 'recording' && recording.status !== 'countdown') return;
+    const timer = window.setInterval(
+      () => dispatchRecording({ type: 'tick', milliseconds: 250 }),
+      250,
+    );
+    return () => window.clearInterval(timer);
+  }, [recording.status]);
   useEffect(() => {
     setSurface(initialSurface);
   }, [initialSurface]);
+  useEffect(() => {
+    environment.setReference(
+      surface,
+      initialSurface === surface
+        ? scenario
+        : surface === 'edit'
+          ? 'edit-default'
+          : surface === 'about'
+            ? 'default'
+            : 'ready',
+    );
+  }, [surface, scenario, initialSurface, environment.setReference]);
   if (closed)
     return (
       <div className="window-closed">
@@ -71,12 +100,39 @@ export function AppShell({
         />
         <span className="exo-spacer" />
         <div className="app-device-status">
-          <IconButton icon="speaker" label={t('systemAudio')} size="compact" quiet selected />
-          <IconButton icon="mic" label={t('microphone')} size="compact" quiet />
-          <IconButton icon="webcam" label={t('webcam')} size="compact" quiet />
-          <span className="app-ready">
+          <IconButton
+            icon="speaker"
+            label={t('systemAudio')}
+            size="compact"
+            quiet
+            selected={recording.systemAudio}
+            onClick={() => dispatchRecording({ type: 'toggle', device: 'systemAudio' })}
+          />
+          <IconButton
+            icon="mic"
+            label={t('microphone')}
+            size="compact"
+            quiet
+            selected={recording.microphone}
+            onClick={() => dispatchRecording({ type: 'toggle', device: 'microphone' })}
+          />
+          <IconButton
+            icon="webcam"
+            label={t('webcam')}
+            size="compact"
+            quiet
+            selected={recording.webcam}
+            onClick={() => dispatchRecording({ type: 'toggle', device: 'webcam' })}
+          />
+          <span className="app-ready" data-status={recording.status}>
             <i />
-            {t('ready')}
+            {recording.status === 'recording'
+              ? t('recording')
+              : recording.status === 'paused'
+                ? t('paused')
+                : recording.status === 'failed'
+                  ? text('Fehler', 'Error')
+                  : t('ready')}
           </span>
         </div>
         <IconButton
@@ -138,6 +194,8 @@ export function AppShell({
             <Recorder
               scenario={initialSurface === surface ? scenario : 'ready'}
               onEdit={() => setSurface('edit')}
+              state={recording}
+              dispatch={dispatchRecording}
             />
           ) : surface === 'edit' ? (
             <Editor scenario={initialSurface === surface ? scenario : 'edit-default'} />
