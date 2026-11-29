@@ -1,0 +1,52 @@
+# Visual authoring and portable experiments
+
+## Integration
+
+Wrap a window or component composition with `StudioEditor` from `src/inspector/StudioEditor.tsx`. Pass its stable `storyId`, appearance globals, optional controlled `enabled` state and callbacks. The wrapper supplies a preview surface, editing toolbar, registered layer tree and property inspector. `Editable` from `src/inspector/Editable.tsx` marks semantic instances with stable IDs, readable names, QML/source paths, explicit container capability and layout metadata. Parent context establishes nesting; an explicit `parentId` can override it. IDs must not depend on sibling position.
+
+The inspector remains separate from application simulation state. Preview routes events to the native composition normally. Edit mode intercepts pointer/click events within the canvas for selection. Plain text is editable only when an instance is explicitly eligible and its child is a string or number; nested controls are never replaced by a text override. Source mapping is displayed beside the selected instance and included in CSS suggestions.
+
+The optional Storybook manager panel is registered by importing `src/addons/manager.tsx` from the manager configuration. It uses the official manager/preview channel APIs for selection, mode, undo and redo, and receives serializable metadata without DOM references. The same inspector works in the standalone studio without a manager channel.
+
+## Format v1
+
+A document has `format: "exosnap.design-experiment"`, `version: 1`, `componentVersion: "1"` and the exact native baseline `69a17774178de752f59305330ba05a3a8ec08a8a`. It contains:
+
+| Field       | Purpose                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------- |
+| `name`      | Named experiment, 1–100 characters                                                                         |
+| `storyId`   | Stable target composition; imports for another open story are rejected                                     |
+| `globals`   | Dark/light theme, aqua/sky/violet/magenta accent, German/English locale, numeric viewport width and height |
+| `overrides` | Stable instance ID → allowed style values, optional plain text and hidden state                            |
+| `tokens`    | Named `--exo-*` appearance/spacing token overrides                                                         |
+| `added`     | Added Button, Text, Card or Badge, with stable ID, parent ID and plain text                                |
+
+`ElementOverride.props` is reserved for the allowlisted primitive property vocabulary. Existing native components are not reconstructed from arbitrary imported props. Text editing and all style controls use the explicit instance contract; added component types can be swapped in the inspector.
+
+## Validation boundary
+
+JSON and shared links pass through `parseDocument` before entering history or persistence. Validation rejects unknown root or override properties, unsupported format/component versions, a different native baseline, invalid IDs, prototype-related keys, invalid scalar types, parent cycles and unsupported component names. Limits are 500,000 JSON characters, 300 overridden elements, 100 additions, 4,000 characters per text field, 200 characters per CSS value and a 240–4096 px viewport.
+
+Styles use an explicit property allowlist. URL values, JavaScript/expression syntax, CSS statements, comments, escapes, HTML delimiters and unknown token references are rejected. Positioning values do not include fixed or sticky; absolute positioning is applied only to children of metadata-declared free-layout parents. Exports are authoring suggestions, not executable scripts or native QML modifications.
+
+Token references use `var(--exo-accent)` and the declared ExoSnap token names. Data URLs and remote resources cannot be imported through style overrides. Imported text renders as text, never as HTML.
+
+## Gestures and history
+
+Selection geometry comes from the registered element's current bounding rectangle. Handles correct pointer deltas for the element's displayed scale. Dimensions snap to an 8 px grid; nearby sibling edges and centers produce alignment guides. Alt disables snapping. Resize and movement gestures are coalesced into a single undo entry. Movement adjusts layout margins; absolute coordinates are restricted to explicit free-layout containers. Arrow keys nudge by 1 px and Shift-arrow by 8 px. Escape clears selection.
+
+Dragging sibling rows in the layer tree changes CSS `order`. A flow parent is explicitly converted to a column flex layout when needed so reordering changes actual layout. Elements retain their stable identities. Added components are offered only for explicit containers; added cards can themselves contain new elements. Added components support duplicate, type swap and recursive removal. Native elements can be hidden and reset but arbitrary native compositions are not cloned.
+
+The history retains up to 100 previous document states. A new edit after undo abandons redo. Resetting a property removes its override so its source style becomes visible again. Reset layer and reset all are undoable actions.
+
+## Persistence and sharing
+
+IndexedDB via `idb-keyval` stores a debounced autosaved draft per story and up to 50 named experiments. A draft autosave is distinct from a named save. The toolbar reports that distinction and reports unavailable storage rather than pretending a save succeeded. Named experiments retain their complete document and a saved timestamp. Open and imported documents are validated again.
+
+JSON export carries all design state. CSS export includes stable selectors, QML/source references and text suggestions for a developer to apply deliberately. The browser does not write repository files.
+
+Share links carry a UTF-8 base64url document in `#design=` while preserving the current story URL. The maximum encoded payload is 16,000 characters; larger experiments must use JSON export. Shared data includes story and appearance/viewport state. Shared links are plain readable data, not encrypted storage. Receiving a shared experiment does not automatically create a named saved experiment.
+
+## Verification boundary
+
+Model tests cover validation rejection, version compatibility, source-oriented CSS output, Unicode-capable share round trips, undo branching, gesture coalescing, snapping and zoom-corrected dimensions. DOM tests exercise real preview controls, text editing with undo and added component removal/restoration. DOM tests use an inert ResizeObserver because jsdom has no layout engine; real pixel geometry, pointer capture, IndexedDB reload and manager/preview communication require browser qualification.

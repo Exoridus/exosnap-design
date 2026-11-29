@@ -1,0 +1,90 @@
+.settings-page {
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  padding: 24px 32px 36px;
+}
+.settings-content {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.settings-preset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--exo-surface);
+  border: 1px solid var(--exo-line-strong);
+  border-radius: 14px;
+  padding: 13px;
+  min-height: 64px;
+}
+.settings-preset > strong {
+  margin-right: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.settings-preset > .exo-field {
+  width: 200px;
+}
+.settings-preset > .exo-field > span:first-child {
+  display: none;
+}
+.settings-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.settings-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.settings-column > .exo-card,
+.settings-column > div > .exo-card {
+  width: 100%;
+}
+.settings-column .exo-card h3 {
+  font-size: 16px;
+}
+.settings-column .exo-setting-control > .exo-field > span:first-child:not(.exo-select-wrap) {
+  display: none;
+}
+.settings-column .exo-setting-control > .exo-switch-row > span {
+  display: none;
+}
+.settings-audio-track {
+  display: flex;
+  gap: 16px;
+  padding: 8px;
+  border-top: 1px solid var(--exo-line);
+}
+.settings-audio-track > span {
+  font-size: 12px;
+  padding-top: 5px;
+}
+.settings-audio-track > div {
+  flex: 1;
+}
+.settings-audio-track strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.settings-audio-track .exo-row {
+  margin-bottom: 8px;
+}
+@container (max-width:999px) {
+  .settings-columns {
+    grid-template-columns: 1fr;
+  }
+  .settings-preset {
+    flex-wrap: wrap;
+  }
+  .settings-preset .exo-spacer {
+    min-width: 20px;
+  }
+}

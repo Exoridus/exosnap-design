@@ -1,0 +1,1686 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
+import {
+  AudioMeter,
+  Badge,
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  Menu,
+  Notice,
+  NumberField,
+  RidgeScene,
+  Select,
+  Slider,
+  TextField,
+  Waveform,
+} from '../components';
+import { Editable } from '../inspector/Editable';
+import { useT, useText } from '../locales';
+import {
+  createEditorState,
+  editorReducer,
+  FRAME,
+  parseTimecode,
+  timecode,
+  timelineEnd,
+  timelineTimeAt,
+  type EditorClip,
+  type EditorState,
+} from '../mocks/editor';
+import './editor.css';
+
+const SOURCE = 'app/quick/ExoSnap/Quick/';
+const HEADER_WIDTH = 168;
+type Drag = {
+  id: string;
+  pointerId: number;
+  mode: 'move' | 'start' | 'end';
+  originX: number;
+  time: number;
+  start: number;
+  duration: number;
+  trackId: string;
+  group: string;
+  moved: boolean;
+};
+
+export function Editor({ scenario = 'edit-default' }: { scenario?: string }) {
+  return <EditorSession key={scenario} scenario={scenario} />;
+}
+
+function EditorSession({ scenario }: { scenario: string }) {
+  const [state, dispatch] = useReducer(editorReducer, scenario, createEditorState);
+  const text = useText();
+  const t = useT();
+  const [stageRatio, setStageRatio] = useState(0.63);
+  const [panelWidth, setPanelWidth] = useState({ left: 300, right: 300 });
+  const [pinned, setPinned] = useState({ left: false, right: false });
+  const [timelineWidth, setTimelineWidth] = useState(1260);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  const [volume, setVolume] = useState(80);
+  const [timeDraft, setTimeDraft] = useState<string | null>(null);
+  const cancelTimeDraft = useRef(false);
+  const [timingOpen, setTimingOpen] = useState(false);
+  const [mediaSearch, setMediaSearch] = useState('');
+  const [projectName, setProjectName] = useState('Ridge Run');
+  const end = timelineEnd(state.document);
+  const duration = Math.max(30, end + Math.max(2, end / 50));
+  const laneWidth = Math.max(260, timelineWidth - HEADER_WIDTH);
+  const scale = (laneWidth * state.zoom) / duration;
+  const contentWidth = HEADER_WIDTH + Math.max(laneWidth, duration * scale);
+  const selected = state.document.clips.filter((c) => state.selection.includes(c.id));
+  const selectedClip =
+    selected.find((c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'video') ||
+    selected[0];
+  const previewClip = state.document.clips.find(
+    (c) =>
+      state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'video' &&
+      !state.document.tracks.find((t) => t.id === c.trackId)?.muted &&
+      c.start <= state.playhead &&
+      c.start + c.duration > state.playhead,
+  );
+  const isMissing = Boolean(previewClip?.missing);
+  const canEdit =
+    selected.length > 0 &&
+    selected.every((c) => !state.document.tracks.find((t) => t.id === c.trackId)?.locked);
+  const canSplit =
+    canEdit &&
+    selected.some(
+      (c) => state.playhead - c.start >= FRAME && c.start + c.duration - state.playhead >= FRAME,
+    );
+  const hasMissing = state.document.clips.some((c) => c.missing);
+
+  useLayoutEffect(() => {
+    const node = timelineRef.current;
+    if (!node) return;
+    const measure = () => setTimelineWidth(node.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!state.playing) return;
+    const timer = window.setInterval(() => dispatch({ type: 'TICK', delta: 0.1 }), 100);
+    return () => window.clearInterval(timer);
+  }, [state.playing]);
+
+  useEffect(() => {
+    if (state.exportJob.status !== 'running') return;
+    const timer = window.setInterval(() => dispatch({ type: 'EXPORT_TICK', delta: 3 }), 240);
+    return () => window.clearInterval(timer);
+  }, [state.exportJob.status]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (
+        event.defaultPrevented ||
+        !rootRef.current?.contains(target) ||
+        target.closest('input,select,textarea,[contenteditable="true"],[role="dialog"]')
+      )
+        return;
+      const modifier = event.ctrlKey || event.metaKey;
+      if (modifier && event.key.toLowerCase() === 'z') {
+        event.preventDefault();
+        dispatch({ type: event.shiftKey ? 'REDO' : 'UNDO' });
+      } else if (modifier && event.key.toLowerCase() === 'y') {
+        event.preventDefault();
+        dispatch({ type: 'REDO' });
+      } else if (event.code === 'Space') {
+        if (target.closest('button') && !target.closest('.editor-clip-content')) return;
+        event.preventDefault();
+        dispatch({ type: 'PLAY' });
+      } else if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault();
+        dispatch({ type: 'DELETE' });
+      } else if (event.key.toLowerCase() === 's' && !modifier) {
+        event.preventDefault();
+        dispatch({ type: 'SPLIT' });
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        dispatch({ type: 'SEEK', time: 0 });
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        dispatch({ type: 'SEEK', time: end });
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        const delta = (event.key === 'ArrowLeft' ? -1 : 1) * (event.shiftKey ? 1 : FRAME);
+        if (event.altKey && selectedClip)
+          dispatch({ type: 'MOVE', id: selectedClip.id, start: selectedClip.start + delta });
+        else dispatch({ type: 'SEEK', time: state.playhead + delta });
+      } else if (event.key === 'Escape') {
+        setDrag(null);
+        dragRef.current = null;
+        dispatch({ type: 'CLEAR_SELECTION' });
+      } else if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        dispatch({ type: 'ZOOM', value: state.zoom * 1.25 });
+      } else if (event.key === '-') {
+        event.preventDefault();
+        dispatch({ type: 'ZOOM', value: state.zoom / 1.25 });
+      } else if (event.key === '?') setHelpOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [end, selectedClip, state.playhead, state.zoom]);
+
+  function toggleLeft(panel: EditorState['leftPanel']) {
+    dispatch({ type: 'LEFT_PANEL', panel: state.leftPanel === panel ? 'none' : panel });
+    if ((rootRef.current?.clientWidth || 1280) < 1200 && !pinned.right)
+      dispatch({ type: 'RIGHT_PANEL', panel: 'none' });
+  }
+  function toggleRight(panel: EditorState['rightPanel']) {
+    dispatch({ type: 'RIGHT_PANEL', panel: state.rightPanel === panel ? 'none' : panel });
+    if ((rootRef.current?.clientWidth || 1280) < 1200 && !pinned.left)
+      dispatch({ type: 'LEFT_PANEL', panel: 'none' });
+  }
+  function togglePin(side: 'left' | 'right') {
+    const width = rootRef.current?.clientWidth || 1264;
+    if (width < 1000 && !pinned[side]) return;
+    setPinned((previous) => {
+      const next = { ...previous, [side]: !previous[side] };
+      if (next.left && next.right && width - 80 - panelWidth.left - panelWidth.right - 16 < 480)
+        next[side === 'left' ? 'right' : 'left'] = false;
+      return next;
+    });
+  }
+  function resize(event: ReactPointerEvent, kind: 'stage' | 'left' | 'right') {
+    event.preventDefault();
+    const bounds = rootRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const originX = event.clientX,
+      initial = kind === 'stage' ? 0 : panelWidth[kind];
+    const logicalWidth = rootRef.current?.clientWidth || bounds.width;
+    const pointerScale = logicalWidth / bounds.width;
+    const onMove = (move: PointerEvent) => {
+      if (kind === 'stage')
+        setStageRatio(
+          Math.max(0.3, Math.min(0.75, (move.clientY - bounds.top) / (bounds.height - 9))),
+        );
+      else
+        setPanelWidth((previous) => ({
+          ...previous,
+          [kind]: Math.max(
+            240,
+            Math.min(
+              560,
+              logicalWidth * 0.45,
+              initial + (move.clientX - originX) * pointerScale * (kind === 'left' ? 1 : -1),
+            ),
+          ),
+        }));
+    };
+    const endResize = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', endResize);
+      window.removeEventListener('pointercancel', endResize);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', endResize);
+    window.addEventListener('pointercancel', endResize);
+  }
+  function seekFromPointer(event: ReactPointerEvent) {
+    const body = timelineRef.current;
+    if (!body) return;
+    const seek = (clientX: number) => {
+      const bounds = body.getBoundingClientRect();
+      dispatch({
+        type: 'SEEK',
+        time: timelineTimeAt(
+          clientX,
+          {
+            left: bounds.left,
+            width: bounds.width,
+            logicalWidth: body.clientWidth,
+            scrollLeft: body.scrollLeft,
+          },
+          scale,
+          HEADER_WIDTH,
+        ),
+      });
+    };
+    seek(event.clientX);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function dragStart(
+    event: ReactPointerEvent<HTMLButtonElement>,
+    clip: EditorClip,
+    mode: Drag['mode'],
+  ) {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    dispatch({ type: 'SELECT', id: clip.id, additive: event.shiftKey });
+    if (state.document.tracks.find((t) => t.id === clip.trackId)?.locked) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const next: Drag = {
+      id: clip.id,
+      pointerId: event.pointerId,
+      mode,
+      originX: event.clientX,
+      time: mode === 'end' ? clip.start + clip.duration : clip.start,
+      start: clip.start,
+      duration: clip.duration,
+      trackId: clip.trackId,
+      group: clip.linkedGroup,
+      moved: false,
+    };
+    dragRef.current = next;
+    setDrag(next);
+  }
+  function dragMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    const current = dragRef.current;
+    if (!current || event.pointerId !== current.pointerId) return;
+    let time =
+      (current.mode === 'end' ? current.start + current.duration : current.start) +
+      ((event.clientX - current.originX) / scale) *
+        ((timelineRef.current?.clientWidth || 1) /
+          (timelineRef.current?.getBoundingClientRect().width || 1));
+    if (state.snapping) {
+      const candidates = [
+        0,
+        state.playhead,
+        ...state.document.clips
+          .filter((c) => c.linkedGroup !== current.group)
+          .flatMap((c) => [c.start, c.start + c.duration]),
+      ];
+      const closest = candidates.sort((a, b) => Math.abs(a - time) - Math.abs(b - time))[0];
+      if (Math.abs(closest - time) * scale < 7) time = closest;
+    }
+    const row = document
+      .elementsFromPoint(event.clientX, event.clientY)
+      .find((el) => (el as HTMLElement).dataset.editorTrack) as HTMLElement | undefined;
+    const next = {
+      ...current,
+      time: Math.max(0, time),
+      trackId: row?.dataset.editorTrack || current.trackId,
+      moved: current.moved || Math.abs(event.clientX - current.originX) > 3,
+    };
+    dragRef.current = next;
+    setDrag(next);
+  }
+  function dragEnd(event: ReactPointerEvent<HTMLButtonElement>, cancel = false) {
+    const current = dragRef.current;
+    if (!current || event.pointerId !== current.pointerId) return;
+    if (!cancel && current.moved)
+      dispatch(
+        current.mode === 'move'
+          ? { type: 'MOVE', id: current.id, start: current.time, trackId: current.trackId }
+          : { type: 'TRIM', id: current.id, edge: current.mode, time: current.time },
+      );
+    setDrag(null);
+    dragRef.current = null;
+  }
+  function displayedClip(clip: EditorClip): EditorClip {
+    if (
+      !drag ||
+      !drag.moved ||
+      !(clip.id === drag.id || (state.linked && clip.linkedGroup === drag.group))
+    )
+      return clip;
+    const action =
+      drag.mode === 'move'
+        ? { type: 'MOVE' as const, id: drag.id, start: drag.time, trackId: drag.trackId }
+        : { type: 'TRIM' as const, id: drag.id, edge: drag.mode, time: drag.time };
+    return editorReducer(state, action).document.clips.find((c) => c.id === clip.id) || clip;
+  }
+
+  function panel(side: 'left' | 'right', title: string, icon: string, children: ReactNode) {
+    return (
+      <Editable
+        id={`editor.panel.${side}`}
+        name={title}
+        source={`${SOURCE}EditSidePanel.qml`}
+        layout="flex"
+        container
+        className={`editor-side-panel editor-side-panel-${side}`}
+        style={{ width: panelWidth[side] }}
+      >
+        <Editable
+          id={`editor.panel.${side}.header`}
+          name={`${title} header`}
+          layout="flex"
+          source={`${SOURCE}EditSidePanel.qml`}
+          className="editor-panel-header"
+        >
+          <Icon name={icon} size={16} />
+          <h2>{title}</h2>
+          <IconButton
+            icon="pin"
+            label={pinned[side] ? text('Lösen', 'Unpin') : text('Anheften', 'Pin')}
+            selected={pinned[side]}
+            onClick={() => togglePin(side)}
+            disabled={!pinned[side] && (rootRef.current?.clientWidth || 1280) < 1000}
+          />
+          <IconButton
+            icon="close"
+            label={t('close')}
+            onClick={() =>
+              dispatch(
+                side === 'left'
+                  ? { type: 'LEFT_PANEL', panel: 'none' }
+                  : { type: 'RIGHT_PANEL', panel: 'none' },
+              )
+            }
+          />
+        </Editable>
+        <div className="editor-panel-body">{children}</div>
+        <div
+          className={`editor-panel-resizer editor-panel-resizer-${side}`}
+          role="separator"
+          tabIndex={0}
+          aria-label={text('Seitenleiste skalieren', 'Resize side panel')}
+          aria-orientation="vertical"
+          aria-valuenow={panelWidth[side]}
+          aria-valuemin={240}
+          aria-valuemax={560}
+          onPointerDown={(event) => resize(event, side)}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+              event.preventDefault();
+              setPanelWidth((previous) => ({
+                ...previous,
+                [side]: Math.max(
+                  240,
+                  Math.min(
+                    560,
+                    previous[side] +
+                      (event.key === 'ArrowRight' ? 10 : -10) * (side === 'left' ? 1 : -1),
+                  ),
+                ),
+              }));
+            }
+          }}
+        />
+      </Editable>
+    );
+  }
+
+  const inspector = (
+    <Editable
+      id="editor.inspector"
+      name="Clip inspector"
+      source={`${SOURCE}EditInspector.qml`}
+      layout="flow"
+      container
+      className="editor-inspector"
+    >
+      {selectedClip ? (
+        <>
+          <h3>{selected.length > 1 ? 'Clips' : 'Clip'}</h3>
+          <p className="editor-secondary">
+            {selected.length > 1
+              ? text(`${selected.length} ausgewählte Clips`, `${selected.length} selected clips`)
+              : selectedClip.name}
+          </p>
+          {selected.length > 1 && (
+            <p className="editor-secondary">
+              {
+                selected.filter(
+                  (c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'audio',
+                ).length
+              }{' '}
+              Audio,{' '}
+              {
+                selected.filter(
+                  (c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'video',
+                ).length
+              }{' '}
+              Video
+            </p>
+          )}
+          <p className="editor-secondary">
+            {t('duration')}: {timecode(selectedClip.duration)}
+          </p>
+          {selectedClip.missing && (
+            <Notice title={text('Quelle nicht gefunden', 'Source not found')}>
+              <Button size="compact" onClick={() => dispatch({ type: 'RELINK' })}>
+                {text('Quelle neu verbinden', 'Relink source')}
+              </Button>
+            </Notice>
+          )}
+          {!canEdit && (
+            <Notice title={text('Spur gesperrt', 'Track locked')}>
+              {text(
+                'Entsperre die Spur, um den Clip zu bearbeiten.',
+                'Unlock the track to edit this clip.',
+              )}
+            </Notice>
+          )}
+          <Editable
+            id="editor.inspector.transform"
+            name="Clip transform"
+            source={`${SOURCE}EditInspector.qml`}
+            layout="grid"
+            container
+            className="editor-property-grid"
+          >
+            {state.document.tracks.find((t) => t.id === selectedClip.trackId)?.kind === 'video' &&
+              (
+                [
+                  ['x', 'Position X', -1920, 1920],
+                  ['y', 'Position Y', -1080, 1080],
+                  ['scale', text('Skalierung', 'Scale'), 1, 400],
+                  ['rotation', text('Drehung', 'Rotation'), -360, 360],
+                  ['opacity', text('Deckkraft', 'Opacity'), 0, 100],
+                ] as const
+              ).map(([field, label, min, max]) => (
+                <Editable
+                  key={field}
+                  id={`editor.inspector.${field}`}
+                  name={label}
+                  source={`${SOURCE}EditInspector.qml`}
+                  layout="flow"
+                >
+                  <NumberField
+                    label={label}
+                    value={selectedClip[field]}
+                    min={min}
+                    max={max}
+                    disabled={!canEdit}
+                    onChange={(value) =>
+                      dispatch({ type: 'CLIP_PROPERTY', id: selectedClip.id, field, value })
+                    }
+                  />
+                </Editable>
+              ))}
+          </Editable>
+          <NumberField
+            label={text('Audioverstärkung (dB)', 'Audio gain (dB)')}
+            value={
+              (
+                selected.find(
+                  (c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'audio',
+                ) || selectedClip
+              ).gain
+            }
+            min={-60}
+            max={24}
+            step={0.5}
+            disabled={!canEdit}
+            onChange={(value) =>
+              dispatch({
+                type: 'CLIP_PROPERTY',
+                id: (
+                  selected.find(
+                    (c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'audio',
+                  ) || selectedClip
+                ).id,
+                field: 'gain',
+                value,
+              })
+            }
+          />
+          <button
+            className="editor-section-toggle"
+            type="button"
+            aria-expanded={timingOpen}
+            onClick={() => setTimingOpen(!timingOpen)}
+          >
+            {text('Timing', 'Timing')}
+            <span>{timingOpen ? '−' : '+'}</span>
+          </button>
+          {timingOpen && (
+            <div className="editor-timing-fields">
+              <NumberField
+                label={text('Start (s)', 'Start (s)')}
+                value={Math.round(selectedClip.start * 1000) / 1000}
+                min={0}
+                step={FRAME}
+                disabled={!canEdit}
+                onChange={(value) => dispatch({ type: 'MOVE', id: selectedClip.id, start: value })}
+              />
+              <NumberField
+                label={text('Dauer (s)', 'Duration (s)')}
+                value={Math.round(selectedClip.duration * 1000) / 1000}
+                min={FRAME}
+                step={FRAME}
+                disabled={!canEdit}
+                onChange={(value) =>
+                  dispatch({
+                    type: 'TRIM',
+                    id: selectedClip.id,
+                    edge: 'end',
+                    time: selectedClip.start + value,
+                  })
+                }
+              />
+              <p className="editor-secondary">
+                {text('Quellbereich', 'Source range')}: {timecode(selectedClip.sourceIn)} —{' '}
+                {timecode(selectedClip.sourceIn + selectedClip.duration)}
+              </p>
+            </div>
+          )}
+          <Button size="compact" disabled={!canSplit} onClick={() => dispatch({ type: 'SPLIT' })}>
+            {text('An Abspielposition teilen', 'Split at playhead')}
+          </Button>
+        </>
+      ) : (
+        <div className="editor-panel-empty">
+          <Icon name="pointer" size={28} />
+          <h3>{text('Auswahl', 'Selection')}</h3>
+          <p>
+            {text(
+              'Wähle einen Clip in der Timeline aus, um seine Eigenschaften zu bearbeiten.',
+              'Select a clip in the timeline to edit its properties.',
+            )}
+          </p>
+        </div>
+      )}
+    </Editable>
+  );
+
+  const exportPanel = (
+    <Editable
+      id="editor.export"
+      name="Export options"
+      source={`${SOURCE}EditExportPanel.qml`}
+      layout="flex"
+      container
+      className="editor-export-options"
+    >
+      {state.exportJob.status === 'running' ? (
+        <>
+          <h3>{text('Wird exportiert…', 'Exporting…')}</h3>
+          <div className="editor-export-percentage">
+            {Math.round(state.exportJob.progress)}
+            <span>%</span>
+          </div>
+          <progress
+            aria-label={text('Exportfortschritt', 'Export progress')}
+            value={state.exportJob.progress}
+            max={100}
+          />
+          <p className="editor-secondary">
+            {state.exportOptions.filename}.{state.exportOptions.format}
+          </p>
+          <p className="editor-secondary">
+            {text('Verbleibend', 'Remaining')}: {Math.ceil((100 - state.exportJob.progress) * 0.08)}{' '}
+            s
+          </p>
+          <Button onClick={() => dispatch({ type: 'EXPORT_CANCEL' })}>{t('cancel')}</Button>
+        </>
+      ) : (
+        <>
+          {state.exportJob.status === 'complete' && (
+            <Notice tone="success" title={text('Export abgeschlossen', 'Export complete')}>
+              {state.exportOptions.filename}.{state.exportOptions.format}
+            </Notice>
+          )}
+          {state.exportJob.status === 'cancelled' && (
+            <Notice tone="neutral" title={text('Export abgebrochen', 'Export cancelled')} />
+          )}
+          <Select
+            label="Format"
+            value={state.exportOptions.format}
+            options={[
+              { value: 'mkv', label: 'Matroska (.mkv)' },
+              { value: 'mp4', label: 'MPEG-4 (.mp4)' },
+            ]}
+            onChange={(value) => dispatch({ type: 'EXPORT_OPTION', key: 'format', value })}
+          />
+          <TextField
+            label={text('Dateiname', 'File name')}
+            value={state.exportOptions.filename}
+            onChange={(value) => dispatch({ type: 'EXPORT_OPTION', key: 'filename', value })}
+          />
+          <Select
+            label={text('Bereich', 'Range')}
+            value={state.exportOptions.range}
+            options={[
+              { value: 'entire', label: text('Gesamte Timeline', 'Entire timeline') },
+              { value: 'occupied', label: text('Belegter Inhalt', 'Occupied content') },
+              { value: 'selected', label: text('Ausgewählte Clips', 'Selected clips') },
+            ]}
+            onChange={(value) => dispatch({ type: 'EXPORT_OPTION', key: 'range', value })}
+          />
+          <Select
+            label={text('Größe', 'Size')}
+            value={state.exportOptions.size}
+            options={[
+              { value: 'source', label: text('Originalgröße', 'Original size') },
+              { value: '2160', label: '3840 × 2160 (4K)' },
+              { value: '1080', label: '1920 × 1080' },
+              { value: '720', label: '1280 × 720' },
+            ]}
+            onChange={(value) => dispatch({ type: 'EXPORT_OPTION', key: 'size', value })}
+          />
+          <h3>{text('Ergebnis', 'Result')}</h3>
+          {[
+            [
+              'stereo',
+              text('Fertiger Stereo-Mix', 'Finished stereo mix'),
+              text(
+                'Aktivierte Audiospuren mit Clip- und Spureinstellungen mischen.',
+                'Mix enabled audio tracks with clip and track settings.',
+              ),
+            ],
+            [
+              'original',
+              text('Original-Streams behalten', 'Keep original streams'),
+              text(
+                'Quellspuren übernehmen, sofern der Schnitt es erlaubt.',
+                'Keep source tracks where the edit allows it.',
+              ),
+            ],
+          ].map(([value, label, hint]) => (
+            <button
+              key={value}
+              type="button"
+              className="editor-result-option"
+              aria-pressed={state.exportOptions.audio === value}
+              onClick={() => dispatch({ type: 'EXPORT_OPTION', key: 'audio', value })}
+            >
+              <strong>{label}</strong>
+              <span>{hint}</span>
+            </button>
+          ))}
+          <div className="editor-export-summary">
+            <span>{t('duration')}</span>
+            <strong>
+              {timecode(
+                state.exportOptions.range === 'selected'
+                  ? selected.reduce((max, c) => Math.max(max, c.duration), 0)
+                  : end,
+              )}
+            </strong>
+            <span>{text('Bildrate', 'Frame rate')}</span>
+            <strong>30 fps</strong>
+          </div>
+          {hasMissing && (
+            <Notice title={text('Medien fehlen', 'Media missing')}>
+              {text(
+                'Verbinde die fehlenden Quellen vor dem Export.',
+                'Relink missing sources before export.',
+              )}
+            </Notice>
+          )}
+          <Button
+            tone="primary"
+            disabled={
+              !end ||
+              hasMissing ||
+              !state.exportOptions.filename.trim() ||
+              (state.exportOptions.range === 'selected' && !selected.length)
+            }
+            onClick={() => dispatch({ type: 'EXPORT_START' })}
+          >
+            {t('export')}
+          </Button>
+        </>
+      )}
+    </Editable>
+  );
+
+  return (
+    <Editable
+      id="editor.workspace"
+      name="Editor workspace"
+      source={`${SOURCE}EditPage.qml`}
+      layout="grid"
+      container
+      className="editor-root"
+    >
+      <div
+        ref={rootRef}
+        className="editor-zones"
+        tabIndex={-1}
+        style={{
+          gridTemplateRows: `minmax(170px, ${stageRatio}fr) 9px minmax(220px, ${1 - stageRatio}fr)`,
+        }}
+      >
+        <Editable
+          id="editor.stage"
+          name="Preview stage"
+          source={`${SOURCE}EditPlayer.qml`}
+          layout="grid"
+          container
+          className="editor-stage"
+        >
+          <Editable
+            id="editor.rail.left"
+            name="Project and media rail"
+            source={`${SOURCE}EditPage.qml`}
+            layout="flex"
+            className="editor-rail editor-rail-left"
+          >
+            <IconButton
+              icon="layers"
+              label={t('project')}
+              selected={state.leftPanel === 'project'}
+              onClick={() => toggleLeft('project')}
+            />
+            <IconButton
+              icon="folder"
+              label={t('media')}
+              selected={state.leftPanel === 'media'}
+              onClick={() => toggleLeft('media')}
+            />
+          </Editable>
+          <Editable
+            id="editor.viewer"
+            name="Media viewer"
+            source={`${SOURCE}EditPlayer.qml`}
+            layout="free"
+            className="editor-viewer"
+            style={{
+              marginLeft: pinned.left && state.leftPanel !== 'none' ? panelWidth.left + 8 : 0,
+              marginRight: pinned.right && state.rightPanel !== 'none' ? panelWidth.right + 8 : 0,
+            }}
+          >
+            {end ? (
+              isMissing ? (
+                <div className="editor-viewer-empty">
+                  <Icon name="preview-broken" size={42} />
+                  <h2>{text('Medien nicht verfügbar', 'Media unavailable')}</h2>
+                  <p>{previewClip?.name}</p>
+                  <Button onClick={() => dispatch({ type: 'RELINK' })}>
+                    {text('Quelle neu verbinden', 'Relink source')}
+                  </Button>
+                </div>
+              ) : previewClip ? (
+                <div
+                  className="editor-preview-frame"
+                  style={{
+                    opacity: previewClip.opacity / 100,
+                    transform: `translate(${previewClip.x / 19.2}%,${previewClip.y / 10.8}%) scale(${previewClip.scale / 100}) rotate(${previewClip.rotation}deg)`,
+                  }}
+                >
+                  <RidgeScene time={state.playhead} />
+                </div>
+              ) : (
+                <div className="editor-no-frame" />
+              )
+            ) : (
+              <div className="editor-viewer-empty">
+                <Icon name="layers" size={36} />
+                <h2>{text('Dein nächster Schnitt beginnt hier', 'Your next edit starts here')}</h2>
+                <p>
+                  {text(
+                    'Füge eine Aufnahme zur Timeline hinzu.',
+                    'Add a recording to the timeline.',
+                  )}
+                </p>
+                <Button onClick={() => dispatch({ type: 'ADD_MEDIA' })}>
+                  {text('Beispielaufnahme hinzufügen', 'Add sample recording')}
+                </Button>
+              </div>
+            )}
+            {state.playing && (
+              <span className="editor-preview-status">
+                <i />
+                {text('Wiedergabe', 'Playing')}
+              </span>
+            )}
+          </Editable>
+          <Editable
+            id="editor.rail.right"
+            name="Inspector, mix and export rail"
+            source={`${SOURCE}EditPage.qml`}
+            layout="flex"
+            className="editor-rail editor-rail-right"
+          >
+            <IconButton
+              icon="info"
+              label={t('inspector')}
+              selected={state.rightPanel === 'details'}
+              onClick={() => toggleRight('details')}
+            />
+            <IconButton
+              icon="mixer"
+              label={text('Mischpult', 'Mix')}
+              selected={state.rightPanel === 'mix'}
+              onClick={() => toggleRight('mix')}
+            />
+            <IconButton
+              icon="send"
+              label={t('export')}
+              selected={state.rightPanel === 'export'}
+              onClick={() => toggleRight('export')}
+            />
+          </Editable>
+          {state.leftPanel !== 'none' &&
+            panel(
+              'left',
+              state.leftPanel === 'project' ? t('project') : t('media'),
+              state.leftPanel === 'project' ? 'layers' : 'folder',
+              state.leftPanel === 'project' ? (
+                <Editable
+                  id="editor.project"
+                  name="Project browser"
+                  source={`${SOURCE}EditProjectActions.qml`}
+                  layout="flex"
+                  container
+                  className="editor-project-panel"
+                >
+                  <TextField
+                    label={text('Projektname', 'Project name')}
+                    value={projectName}
+                    onChange={setProjectName}
+                  />
+                  <div className="editor-project-summary">
+                    <Badge>1920 × 1080</Badge>
+                    <Badge>30 fps</Badge>
+                    <Badge>{timecode(end)}</Badge>
+                  </div>
+                  <h3>{text('Aufnahmen', 'Recordings')}</h3>
+                  {['Ridge Run.mkv', 'Summit Loop.mkv'].map((name, index) => (
+                    <button
+                      className="editor-source-card"
+                      type="button"
+                      key={name}
+                      onClick={() => dispatch({ type: 'ADD_MEDIA', name })}
+                    >
+                      <span className="editor-source-thumbnail">
+                        <RidgeScene time={index * 40} />
+                      </span>
+                      <span>
+                        <strong>{name}</strong>
+                        <small>{text('Zur Timeline hinzufügen', 'Add to timeline')}</small>
+                      </span>
+                      <Icon name="plus" size={16} />
+                    </button>
+                  ))}
+                  <Button
+                    size="compact"
+                    onClick={() => dispatch({ type: 'TRACK_ADD', kind: 'video' })}
+                  >
+                    {text('Videospur hinzufügen', 'Add video track')}
+                  </Button>
+                  <Button
+                    size="compact"
+                    onClick={() => dispatch({ type: 'TRACK_ADD', kind: 'audio' })}
+                  >
+                    {text('Audiospur hinzufügen', 'Add audio track')}
+                  </Button>
+                </Editable>
+              ) : (
+                <Editable
+                  id="editor.media"
+                  name="Media browser"
+                  source={`${SOURCE}EditSourceBrowser.qml`}
+                  layout="flex"
+                  container
+                  className="editor-project-panel"
+                >
+                  <TextField
+                    label={text('Aufnahmen durchsuchen', 'Search recordings')}
+                    value={mediaSearch}
+                    onChange={setMediaSearch}
+                  />
+                  <h3>
+                    {text('Aufnahmen', 'Recordings')} <span className="editor-secondary">2</span>
+                  </h3>
+                  {['Ridge Run.mkv', 'Summit Loop.mkv']
+                    .filter((name) => name.toLowerCase().includes(mediaSearch.toLowerCase()))
+                    .map((name, index) => (
+                      <button
+                        className="editor-source-card"
+                        type="button"
+                        key={name}
+                        onClick={() => dispatch({ type: 'ADD_MEDIA', name })}
+                      >
+                        <span className="editor-source-thumbnail">
+                          <RidgeScene time={index * 40} />
+                        </span>
+                        <span>
+                          <strong>{name}</strong>
+                          <small>1920 × 1080 · 30 fps</small>
+                        </span>
+                        <Icon name="plus" size={16} />
+                      </button>
+                    ))}
+                </Editable>
+              ),
+            )}
+          {state.rightPanel === 'details' && panel('right', t('inspector'), 'info', inspector)}
+          {state.rightPanel === 'export' && panel('right', t('export'), 'send', exportPanel)}
+          {state.rightPanel === 'mix' &&
+            panel(
+              'right',
+              text('Mischpult', 'Mix'),
+              'mixer',
+              <Editable
+                id="editor.mix"
+                name="Audio mixer"
+                source={`${SOURCE}EditMixPanel.qml`}
+                layout="flex"
+                container
+                className="editor-mix-panel"
+              >
+                {state.document.tracks
+                  .filter((track) => track.kind === 'audio')
+                  .map((track) => (
+                    <Editable
+                      id={`editor.mix.${track.id}`}
+                      key={track.id}
+                      name={`${track.name} mixer`}
+                      source={`${SOURCE}EditMixPanel.qml`}
+                      layout="flex"
+                      className="editor-mix-channel"
+                    >
+                      <h3>{track.name}</h3>
+                      <AudioMeter
+                        value={
+                          state.playing &&
+                          !track.muted &&
+                          (!state.document.tracks.some((t) => t.solo) || track.solo)
+                            ? 42 + Math.sin(state.playhead * 7) * 21
+                            : 0
+                        }
+                        label={track.name}
+                      />
+                      <div className="editor-mix-buttons">
+                        <Button
+                          size="compact"
+                          selected={track.muted}
+                          onClick={() =>
+                            dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'muted' })
+                          }
+                        >
+                          {text('Stumm', 'Mute')}
+                        </Button>
+                        <Button
+                          size="compact"
+                          selected={track.solo}
+                          onClick={() =>
+                            dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'solo' })
+                          }
+                        >
+                          Solo
+                        </Button>
+                      </div>
+                    </Editable>
+                  ))}
+                <Slider
+                  label={text('Vorschau-Lautstärke', 'Preview volume')}
+                  value={volume}
+                  onChange={setVolume}
+                />
+              </Editable>,
+            )}
+        </Editable>
+        <div
+          className="editor-stage-resizer"
+          role="separator"
+          tabIndex={0}
+          aria-label={text('Vorschau und Timeline skalieren', 'Resize preview and timeline')}
+          aria-orientation="horizontal"
+          aria-valuenow={Math.round(stageRatio * 100)}
+          aria-valuemin={30}
+          aria-valuemax={75}
+          onPointerDown={(event) => resize(event, 'stage')}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+              event.preventDefault();
+              setStageRatio((value) =>
+                Math.max(0.3, Math.min(0.75, value + (event.key === 'ArrowDown' ? 0.025 : -0.025))),
+              );
+            }
+          }}
+        />
+        <Editable
+          id="editor.timeline"
+          name="Timeline"
+          source={`${SOURCE}EditTimeline.qml`}
+          layout="flex"
+          container
+          className="editor-timeline"
+        >
+          <Editable
+            id="editor.toolbar"
+            name="Timeline toolbar"
+            source={`${SOURCE}EditPage.qml`}
+            layout="flex"
+            container
+            className="editor-toolbar"
+          >
+            <Editable
+              id="editor.toolbar.edit"
+              name="Edit actions"
+              source={`${SOURCE}EditActionButton.qml`}
+              layout="flex"
+              className="editor-tool-group"
+            >
+              <IconButton
+                icon="undo"
+                label={`${t('undo')} (Ctrl+Z)`}
+                disabled={!state.past.length}
+                onClick={() => dispatch({ type: 'UNDO' })}
+              />
+              <IconButton
+                icon="redo"
+                label={`${t('redo')} (Ctrl+Shift+Z)`}
+                disabled={!state.future.length}
+                onClick={() => dispatch({ type: 'REDO' })}
+              />
+              <IconButton
+                icon="scissors"
+                label={`${t('split')} (S)`}
+                disabled={!canSplit}
+                onClick={() => dispatch({ type: 'SPLIT' })}
+              />
+              <IconButton
+                icon="trash"
+                label={`${t('delete')} (Delete)`}
+                disabled={!canEdit}
+                onClick={() => dispatch({ type: 'DELETE', ripple: false })}
+              />
+              <IconButton
+                icon="close-gap"
+                label={text('Mit Lückenschluss löschen', 'Ripple delete')}
+                disabled={!canEdit}
+                onClick={() => dispatch({ type: 'DELETE', ripple: true })}
+              />
+            </Editable>
+            <Editable
+              id="editor.transport"
+              name="Playback transport"
+              source={`${SOURCE}EditPage.qml`}
+              layout="flex"
+              className="editor-transport"
+            >
+              <IconButton
+                icon="jump-start"
+                label={text('Timeline-Anfang (Home)', 'Timeline start (Home)')}
+                onClick={() => dispatch({ type: 'SEEK', time: 0 })}
+              />
+              <IconButton
+                icon="step-back"
+                label={text('Vorheriges Bild (←)', 'Previous frame (←)')}
+                onClick={() => dispatch({ type: 'SEEK', time: state.playhead - FRAME })}
+              />
+              <IconButton
+                icon={state.playing ? 'pause' : 'run'}
+                label={state.playing ? t('pause') : `${t('play')} (Space)`}
+                disabled={!end}
+                onClick={() => dispatch({ type: 'PLAY' })}
+              />
+              <IconButton
+                icon="arrow-right"
+                label={text('Nächstes Bild (→)', 'Next frame (→)')}
+                onClick={() => dispatch({ type: 'SEEK', time: state.playhead + FRAME })}
+              />
+              <IconButton
+                icon="stop"
+                label={t('stop')}
+                onClick={() => dispatch({ type: 'STOP' })}
+              />
+              <IconButton
+                icon="repeat"
+                label={text('Wiederholung', 'Loop')}
+                selected={state.loop}
+                onClick={() => dispatch({ type: 'OPTION', key: 'loop', value: !state.loop })}
+              />
+              <IconButton
+                icon="play-range"
+                label={text('Von Auswahl abspielen', 'Play from selection')}
+                disabled={!selected.length}
+                onClick={() => {
+                  dispatch({ type: 'SEEK', time: Math.min(...selected.map((c) => c.start)) });
+                  if (!state.playing) dispatch({ type: 'PLAY' });
+                }}
+              />
+              <label className="editor-time-field">
+                <span className="editor-sr-only">{t('seek')}</span>
+                <input
+                  aria-label={text('Abspielposition (mm:ss.mmm)', 'Playhead (mm:ss.mmm)')}
+                  value={timeDraft ?? timecode(state.playhead)}
+                  onChange={(event) => setTimeDraft(event.target.value)}
+                  onBlur={() => {
+                    if (timeDraft !== null) {
+                      const parsed = parseTimecode(timeDraft);
+                      if (parsed !== null && !cancelTimeDraft.current)
+                        dispatch({ type: 'SEEK', time: parsed });
+                      setTimeDraft(null);
+                    }
+                    cancelTimeDraft.current = false;
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') event.currentTarget.blur();
+                    if (event.key === 'Escape') {
+                      cancelTimeDraft.current = true;
+                      setTimeDraft(null);
+                      event.currentTarget.blur();
+                    }
+                  }}
+                />
+              </label>
+            </Editable>
+            <Editable
+              id="editor.toolbar.options"
+              name="Timeline interaction options"
+              source={`${SOURCE}EditPage.qml`}
+              layout="flex"
+              className="editor-tool-group editor-options"
+            >
+              <IconButton
+                icon="magnet"
+                label={text('Einrasten', 'Snapping')}
+                selected={state.snapping}
+                onClick={() =>
+                  dispatch({ type: 'OPTION', key: 'snapping', value: !state.snapping })
+                }
+              />
+              <IconButton
+                icon="close-gap"
+                label={text('Lückenschluss', 'Ripple')}
+                selected={state.ripple}
+                onClick={() => dispatch({ type: 'OPTION', key: 'ripple', value: !state.ripple })}
+              />
+              <IconButton
+                icon="layers"
+                label={text('Verknüpfte Auswahl', 'Linked selection')}
+                selected={state.linked}
+                onClick={() => dispatch({ type: 'OPTION', key: 'linked', value: !state.linked })}
+              />
+              <IconButton
+                icon="split-track"
+                label={text('Details anzeigen', 'Show inspector')}
+                selected={state.rightPanel === 'details'}
+                onClick={() => toggleRight('details')}
+              />
+              <Menu
+                label={text('Weitere Timeline-Aktionen', 'More timeline actions')}
+                items={[
+                  {
+                    label: text('Videospur hinzufügen', 'Add video track'),
+                    icon: 'plus',
+                    onClick: () => dispatch({ type: 'TRACK_ADD', kind: 'video' }),
+                  },
+                  {
+                    label: text('Audiospur hinzufügen', 'Add audio track'),
+                    icon: 'plus',
+                    onClick: () => dispatch({ type: 'TRACK_ADD', kind: 'audio' }),
+                  },
+                  {
+                    label: text('Timeline einpassen', 'Fit timeline'),
+                    icon: 'app-window',
+                    onClick: () => dispatch({ type: 'ZOOM', value: 1 }),
+                  },
+                  {
+                    label: text('Tastenkürzel', 'Keyboard shortcuts'),
+                    icon: 'info',
+                    onClick: () => setHelpOpen(true),
+                  },
+                ]}
+              />
+              <span className="editor-volume-host">
+                <IconButton
+                  icon="speaker"
+                  label={t('volume')}
+                  selected={volumeOpen}
+                  onClick={() => setVolumeOpen(!volumeOpen)}
+                />
+                {volumeOpen && (
+                  <div className="editor-volume-popover">
+                    <Slider label={t('volume')} value={volume} onChange={setVolume} />
+                  </div>
+                )}
+              </span>
+            </Editable>
+          </Editable>
+          <Editable
+            id="editor.navigator"
+            name="Timeline navigator and zoom"
+            source={`${SOURCE}EditOverview.qml`}
+            layout="flex"
+            className="editor-navigator"
+          >
+            <span className="editor-navigator-label" />
+            <div
+              className="editor-overview"
+              role="slider"
+              tabIndex={0}
+              aria-label={text('Timeline-Übersicht', 'Timeline overview')}
+              aria-valuenow={Math.round(state.playhead * 100) / 100}
+              aria-valuemin={0}
+              aria-valuemax={end}
+              onPointerDown={(event) => {
+                const bounds = event.currentTarget.getBoundingClientRect();
+                dispatch({
+                  type: 'SEEK',
+                  time: ((event.clientX - bounds.left) / bounds.width) * duration,
+                });
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                  event.preventDefault();
+                  dispatch({
+                    type: 'SEEK',
+                    time: state.playhead + (event.key === 'ArrowRight' ? 5 : -5),
+                  });
+                }
+              }}
+            >
+              <span
+                className="editor-overview-range"
+                style={{ width: `${Math.min(100, 100 / state.zoom)}%` }}
+              />
+              {state.document.clips
+                .filter(
+                  (c) => c.trackId === state.document.tracks.find((t) => t.kind === 'video')?.id,
+                )
+                .map((clip) => (
+                  <i
+                    key={clip.id}
+                    style={{
+                      left: `${(clip.start / duration) * 100}%`,
+                      width: `${(clip.duration / duration) * 100}%`,
+                    }}
+                  />
+                ))}
+              <b style={{ left: `${(state.playhead / duration) * 100}%` }} />
+            </div>
+            <IconButton
+              icon="minus"
+              label={text('Verkleinern', 'Zoom out')}
+              onClick={() => dispatch({ type: 'ZOOM', value: state.zoom / 1.25 })}
+            />
+            <input
+              type="range"
+              className="editor-zoom-slider"
+              aria-label={text('Timeline-Zoom', 'Timeline zoom')}
+              min={0.5}
+              max={8}
+              step={0.1}
+              value={state.zoom}
+              onChange={(event) => dispatch({ type: 'ZOOM', value: Number(event.target.value) })}
+            />
+            <IconButton
+              icon="plus"
+              label={text('Vergrößern', 'Zoom in')}
+              onClick={() => dispatch({ type: 'ZOOM', value: state.zoom * 1.25 })}
+            />
+            <IconButton
+              icon="app-window"
+              label={t('fit')}
+              onClick={() => dispatch({ type: 'ZOOM', value: 1 })}
+            />
+          </Editable>
+          <div
+            ref={timelineRef}
+            className="editor-timeline-scroll"
+            tabIndex={0}
+            aria-label={text('Timeline-Spuren', 'Timeline tracks')}
+          >
+            <div
+              className="editor-timeline-content"
+              style={{
+                width: contentWidth,
+                minHeight:
+                  26 +
+                  state.document.tracks.reduce(
+                    (height, track) => height + (track.kind === 'video' ? 64 : 44),
+                    0,
+                  ) +
+                  54,
+              }}
+            >
+              <Editable
+                id="editor.ruler"
+                name="Timeline ruler"
+                source={`${SOURCE}EditTimelineRuler.qml`}
+                layout="free"
+                className="editor-ruler"
+              >
+                <div className="editor-ruler-corner" />
+                <div
+                  className="editor-ruler-times"
+                  style={{ left: HEADER_WIDTH }}
+                  role="slider"
+                  tabIndex={0}
+                  aria-label={t('seek')}
+                  aria-valuenow={Math.round(state.playhead * 1000) / 1000}
+                  aria-valuemin={0}
+                  aria-valuemax={end}
+                  onPointerDown={seekFromPointer}
+                  onPointerMove={(event) => {
+                    if (
+                      event.buttons === 1 &&
+                      event.currentTarget.hasPointerCapture(event.pointerId)
+                    )
+                      seekFromPointer(event);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                      event.preventDefault();
+                      dispatch({
+                        type: 'SEEK',
+                        time: state.playhead + (event.key === 'ArrowRight' ? FRAME : -FRAME),
+                      });
+                    }
+                  }}
+                >
+                  {Array.from(
+                    { length: Math.ceil(duration / (state.zoom > 3 ? 5 : 15)) + 1 },
+                    (_, index) => {
+                      const value = index * (state.zoom > 3 ? 5 : 15);
+                      return (
+                        <span key={value} style={{ left: value * scale }}>
+                          <i />
+                          {timecode(value).slice(0, 5)}
+                        </span>
+                      );
+                    },
+                  )}
+                </div>
+              </Editable>
+              {state.document.tracks.map((track, index) => (
+                <Editable
+                  key={track.id}
+                  id={`editor.track.${track.id}`}
+                  name={`${track.name} track`}
+                  source={`${SOURCE}EditTimeline.qml`}
+                  layout="flex"
+                  container
+                  className={`editor-track editor-track-${track.kind}`}
+                >
+                  <Editable
+                    id={`editor.track.${track.id}.header`}
+                    name={`${track.name} controls`}
+                    source={`${SOURCE}EditTimeline.qml`}
+                    layout="flex"
+                    className="editor-track-header"
+                  >
+                    <div className="editor-track-title">
+                      <button
+                        className="editor-track-grip"
+                        type="button"
+                        aria-label={text(
+                          `${track.name} nach ${index === 0 ? 'unten' : 'oben'} verschieben`,
+                          `Move ${track.name} ${index === 0 ? 'down' : 'up'}`,
+                        )}
+                        onClick={() =>
+                          dispatch({
+                            type: 'TRACK_REORDER',
+                            id: track.id,
+                            direction: index === 0 ? 1 : -1,
+                          })
+                        }
+                      >
+                        <Icon name="grip" size={12} />
+                      </button>
+                      <span>{track.name}</span>
+                      <Menu
+                        label={`${track.name} ${text('Spuraktionen', 'track actions')}`}
+                        items={[
+                          {
+                            label: text('Spur nach oben', 'Move track up'),
+                            disabled: index === 0,
+                            onClick: () =>
+                              dispatch({ type: 'TRACK_REORDER', id: track.id, direction: -1 }),
+                          },
+                          {
+                            label: text('Spur nach unten', 'Move track down'),
+                            disabled: index === state.document.tracks.length - 1,
+                            onClick: () =>
+                              dispatch({ type: 'TRACK_REORDER', id: track.id, direction: 1 }),
+                          },
+                        ]}
+                      />
+                    </div>
+                    <div className="editor-track-actions">
+                      {track.kind === 'video' ? (
+                        <IconButton
+                          icon={track.muted ? 'eye-closed' : 'eye'}
+                          label={text(`${track.name} Sichtbarkeit`, `${track.name} visibility`)}
+                          selected={!track.muted}
+                          onClick={() =>
+                            dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'muted' })
+                          }
+                        />
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            aria-label={`${track.name} ${text('stumm', 'mute')}`}
+                            aria-pressed={track.muted}
+                            onClick={() =>
+                              dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'muted' })
+                            }
+                          >
+                            M
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`${track.name} Solo`}
+                            aria-pressed={track.solo}
+                            onClick={() =>
+                              dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'solo' })
+                            }
+                          >
+                            S
+                          </button>
+                        </>
+                      )}
+                      <IconButton
+                        icon={track.locked ? 'lock' : 'unlock'}
+                        label={text(`${track.name} sperren`, `${track.name} lock`)}
+                        selected={track.locked}
+                        onClick={() =>
+                          dispatch({ type: 'TRACK_TOGGLE', id: track.id, field: 'locked' })
+                        }
+                      />
+                    </div>
+                  </Editable>
+                  <Editable
+                    id={`editor.track.${track.id}.lane`}
+                    name={`${track.name} clip lane`}
+                    source={`${SOURCE}EditTimeline.qml`}
+                    layout="free"
+                    container
+                    className="editor-track-lane"
+                    style={{ width: contentWidth - HEADER_WIDTH }}
+                  >
+                    <div
+                      className="editor-track-drop-area"
+                      data-editor-track={track.id}
+                      onPointerDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                          dispatch({ type: 'CLEAR_SELECTION' });
+                          seekFromPointer(event);
+                        }
+                      }}
+                    >
+                      {state.document.clips
+                        .filter((c) => displayedClip(c).trackId === track.id)
+                        .map((sourceClip) => {
+                          const clip = displayedClip(sourceClip);
+                          const isSelected = state.selection.includes(clip.id);
+                          return (
+                            <Editable
+                              key={clip.id}
+                              id={`editor.clip.${clip.id}`}
+                              name={clip.name}
+                              source={`${SOURCE}EditTimeline.qml`}
+                              layout="free"
+                              className={`editor-clip ${isSelected ? 'editor-clip-selected' : ''} ${clip.missing ? 'editor-clip-missing' : ''} ${track.muted ? 'editor-clip-muted' : ''}`}
+                              style={{
+                                left: clip.start * scale,
+                                width: Math.max(6, clip.duration * scale),
+                              }}
+                            >
+                              <button
+                                className="editor-clip-content"
+                                type="button"
+                                aria-label={`${clip.name}, ${track.name}, ${timecode(clip.start)} — ${timecode(clip.start + clip.duration)}`}
+                                aria-pressed={isSelected}
+                                onPointerDown={(event) => dragStart(event, sourceClip, 'move')}
+                                onPointerMove={dragMove}
+                                onPointerUp={(event) => dragEnd(event)}
+                                onPointerCancel={(event) => dragEnd(event, true)}
+                                onClick={(event) =>
+                                  dispatch({
+                                    type: 'SELECT',
+                                    id: clip.id,
+                                    additive: event.shiftKey,
+                                  })
+                                }
+                                onDoubleClick={() => {
+                                  dispatch({ type: 'SELECT', id: clip.id });
+                                  dispatch({ type: 'RIGHT_PANEL', panel: 'details' });
+                                }}
+                              >
+                                <span className="editor-clip-title">
+                                  <Icon
+                                    name={
+                                      clip.missing
+                                        ? 'warning'
+                                        : track.kind === 'video'
+                                          ? 'app-window'
+                                          : 'speaker'
+                                    }
+                                    size={13}
+                                  />
+                                  <span>{clip.name}</span>
+                                </span>
+                                {track.kind === 'video' ? (
+                                  <span className="editor-filmstrip" aria-hidden="true">
+                                    {Array.from(
+                                      {
+                                        length: Math.max(
+                                          1,
+                                          Math.min(18, Math.ceil((clip.duration * scale) / 82)),
+                                        ),
+                                      },
+                                      (_, thumb) => (
+                                        <RidgeScene key={thumb} time={clip.sourceIn + thumb * 10} />
+                                      ),
+                                    )}
+                                  </span>
+                                ) : (
+                                  <Waveform seed={clip.seed} height={20} />
+                                )}
+                              </button>
+                              <button
+                                className="editor-trim-handle editor-trim-start"
+                                type="button"
+                                aria-label={text(
+                                  `${clip.name}: Anfang trimmen`,
+                                  `Trim start of ${clip.name}`,
+                                )}
+                                onPointerDown={(event) => dragStart(event, sourceClip, 'start')}
+                                onPointerMove={dragMove}
+                                onPointerUp={(event) => dragEnd(event)}
+                                onPointerCancel={(event) => dragEnd(event, true)}
+                                onKeyDown={(event) => {
+                                  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    dispatch({
+                                      type: 'TRIM',
+                                      id: clip.id,
+                                      edge: 'start',
+                                      time:
+                                        clip.start + (event.key === 'ArrowRight' ? FRAME : -FRAME),
+                                    });
+                                  }
+                                }}
+                              />
+                              <button
+                                className="editor-trim-handle editor-trim-end"
+                                type="button"
+                                aria-label={text(
+                                  `${clip.name}: Ende trimmen`,
+                                  `Trim end of ${clip.name}`,
+                                )}
+                                onPointerDown={(event) => dragStart(event, sourceClip, 'end')}
+                                onPointerMove={dragMove}
+                                onPointerUp={(event) => dragEnd(event)}
+                                onPointerCancel={(event) => dragEnd(event, true)}
+                                onKeyDown={(event) => {
+                                  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    dispatch({
+                                      type: 'TRIM',
+                                      id: clip.id,
+                                      edge: 'end',
+                                      time:
+                                        clip.start +
+                                        clip.duration +
+                                        (event.key === 'ArrowRight' ? FRAME : -FRAME),
+                                    });
+                                  }
+                                }}
+                              />
+                            </Editable>
+                          );
+                        })}
+                    </div>
+                  </Editable>
+                </Editable>
+              ))}
+              {!end && (
+                <div className="editor-empty-timeline">
+                  <Button size="compact" onClick={() => dispatch({ type: 'ADD_MEDIA' })}>
+                    {text('Aufnahme zur Timeline hinzufügen', 'Add recording to timeline')}
+                  </Button>
+                </div>
+              )}
+              <div
+                className="editor-playhead"
+                style={{ left: HEADER_WIDTH + state.playhead * scale }}
+              >
+                <button
+                  type="button"
+                  aria-label={text('Abspielposition ziehen', 'Drag playhead')}
+                  onPointerDown={seekFromPointer}
+                  onPointerMove={(event) => {
+                    if (
+                      event.buttons === 1 &&
+                      event.currentTarget.hasPointerCapture(event.pointerId)
+                    )
+                      seekFromPointer(event);
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </Editable>
+        <Dialog
+          open={helpOpen}
+          title={text('Editor-Tastenkürzel', 'Editor keyboard shortcuts')}
+          onClose={() => setHelpOpen(false)}
+        >
+          <dl className="editor-shortcuts">
+            {[
+              ['Space', text('Wiedergabe / Pause', 'Play / pause')],
+              ['← / →', text('Ein Bild zurück / vor', 'Previous / next frame')],
+              ['Shift + ← / →', text('Eine Sekunde zurück / vor', 'Seek one second')],
+              ['Alt + ← / →', text('Clip verschieben', 'Move selected clip')],
+              ['S', text('An Abspielposition teilen', 'Split at playhead')],
+              ['Delete', text('Auswahl löschen', 'Delete selection')],
+              ['Ctrl + Z', t('undo')],
+              ['Ctrl + Shift + Z', t('redo')],
+              ['+ / −', text('Timeline-Zoom', 'Timeline zoom')],
+            ].map(([key, label]) => (
+              <div key={key}>
+                <dt>
+                  <kbd>{key}</kbd>
+                </dt>
+                <dd>{label}</dd>
+              </div>
+            ))}
+          </dl>
+        </Dialog>
+      </div>
+    </Editable>
+  );
+}

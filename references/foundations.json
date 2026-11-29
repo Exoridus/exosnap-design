@@ -1,0 +1,2712 @@
+{
+  "schemaVersion": "exosnap-design.foundation-reference.v1",
+  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "records": {
+    "brand": {
+      "schemaVersion": "exosnap.brand.v1",
+      "baselineCommit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "references": [
+        {
+          "path": "app/ui/brand/BrandMark.h",
+          "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+          "sha256": "2fec2aa39a16daff75381d8964c88882701a0ef3175a4ebc5fc7ffc1054bc3d8"
+        },
+        {
+          "path": "app/ui/brand/BrandMarkSvg.cpp",
+          "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+          "sha256": "d91a50d27809b9d7e95d4adc36c4bcd270f5cab0c052c83f36ca4880d3b96cd0",
+          "line": 125
+        },
+        {
+          "path": "app/ui/brand/ShellIconRenderer.cpp",
+          "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+          "sha256": "b17294d2ef419d8c72911c58f0ec88930544dd5425c49dd279e00fc20b728f48",
+          "line": 209
+        }
+      ],
+      "colorSubstitution": {
+        "#9BD9D2": "accent/{appearance}/{accent}/accent",
+        "#E0786C": "{appearance}/error",
+        "#E7C875": "{appearance}/warning",
+        "#8FD0AF": "{appearance}/success",
+        "#F1F1EF": "{appearance}/text"
+      },
+      "resolvedByAppearance": {
+        "dark": {
+          "#E0786C": "#E0786C",
+          "#E7C875": "#E6C57C",
+          "#8FD0AF": "#84CBA2",
+          "#F1F1EF": "#F1F1EF",
+          "#9BD9D2": {
+            "aqua": "#9BD9D2",
+            "sky": "#7FB7D9",
+            "violet": "#B6A7E6",
+            "magenta": "#E3A0CE"
+          }
+        },
+        "light": {
+          "#E0786C": "#C94631",
+          "#E7C875": "#A7761A",
+          "#8FD0AF": "#1C915B",
+          "#F1F1EF": "#171B24",
+          "#9BD9D2": {
+            "aqua": "#127C74",
+            "sky": "#18708F",
+            "violet": "#6A4FC7",
+            "magenta": "#A63C7E"
+          }
+        }
+      },
+      "outerRing": {
+        "referenceOpacity": 0.64,
+        "darkBaseOpacity": 0.64,
+        "lightBaseOpacity": 0.82,
+        "formula": "clamp(baseOpacity * opticalProfile.outer_opacity_scale, 0, 1)",
+        "scope": "Replace only opacity=\"0.64\" literal in source SVG."
+      },
+      "opticalProfiles": {
+        "Small": {
+          "devicePixelHeightMax": 20,
+          "ringStrokeScale": 1.25,
+          "outerOpacityScale": 1.3,
+          "contentScale": 1.06,
+          "outerOpacityDark": 0.832,
+          "outerOpacityLight": 1
+        },
+        "Medium": {
+          "devicePixelHeightMinExclusive": 20,
+          "devicePixelHeightMax": 48,
+          "ringStrokeScale": 1.1,
+          "outerOpacityScale": 1.12,
+          "contentScale": 1.03,
+          "outerOpacityDark": 0.7168,
+          "outerOpacityLight": 0.9184
+        },
+        "Large": {
+          "devicePixelHeightMinExclusive": 48,
+          "ringStrokeScale": 1,
+          "outerOpacityScale": 1,
+          "contentScale": 1,
+          "outerOpacityDark": 0.64,
+          "outerOpacityLight": 0.82
+        }
+      },
+      "strokeAdjustmentScope": "Only circle stroke-width attributes are multiplied; internal glyph strokes and dash patterns remain unchanged.",
+      "marginRule": {
+        "inlineContentScale": 1,
+        "standaloneContentScale": "min(0.88 * profile.contentScale, 1)"
+      },
+      "idleMark": {
+        "file": "assets/brand/marks/idle.svg",
+        "viewBox": [
+          0,
+          0,
+          32,
+          32
+        ],
+        "rings": "selected accent",
+        "center": "appearance.error, not accent",
+        "defaultUiSizePx": [
+          18,
+          18
+        ],
+        "devicePixelHeight": "round(min(width,height) * devicePixelRatio)"
+      },
+      "wordmark": {
+        "file": "assets/brand/marks/wordmark.svg",
+        "viewBox": [
+          1.09,
+          -18.118,
+          93.2,
+          23.418
+        ],
+        "aspect": 3.9798445640105906,
+        "emUnits": 26,
+        "exoFill": "appearance.text",
+        "snapFill": "selected accent",
+        "fontOrigin": "Hanken Grotesk SemiBold outlines",
+        "implicitHeight": "max(1, round(typePixelSize * 23.418 / 26))",
+        "implicitWidth": "round(implicitHeight * 93.2 / 23.418)",
+        "examples": {
+          "shellType16": {
+            "typePixelSize": 16,
+            "widthPx": 56,
+            "heightPx": 14
+          },
+          "aboutType28": {
+            "typePixelSize": 28,
+            "widthPx": 99,
+            "heightPx": 25
+          }
+        }
+      },
+      "notes": [
+        "Keep raw original SVG files unchanged; substitute palette and optical profile only in derived instances.",
+        "Color substitution follows appearance/accent for application brand; shell caller may pass the independent shell appearance."
+      ]
+    },
+    "motion": {
+      "schemaVersion": "exosnap.motion.v1",
+      "baselineCommit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "tokens": [
+        {
+          "name": "fast",
+          "sourceName": "ExoTheme.animFast",
+          "durationMs": 90,
+          "purpose": "State flips such as switch and select indicator motion",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 212,
+            "symbol": "ExoTheme.animFast"
+          }
+        },
+        {
+          "name": "medium",
+          "sourceName": "ExoTheme.animMedium",
+          "durationMs": 140,
+          "purpose": "Disclosure and group-toggle motion; source comment also mentions toast",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 213,
+            "symbol": "ExoTheme.animMedium"
+          }
+        }
+      ],
+      "patterns": [
+        {
+          "name": "Switch thumb",
+          "durationMs": 90,
+          "easing": "Easing.OutCubic",
+          "property": "x",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoSwitch.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "207ef62f915d84c62cdd7a35f4345edac5d6b4e36819c2a98a56575657800943",
+            "line": 76
+          }
+        },
+        {
+          "name": "Disclosure chevron",
+          "durationMs": 140,
+          "easing": "Easing.OutCubic",
+          "property": "rotation",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoDisclosure.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "08eaf39e8673afe7ada160ecd6bffd13827ff45b003a8e9c54131bf5177f242a",
+            "line": 79
+          }
+        },
+        {
+          "name": "Select chevron",
+          "durationMs": 90,
+          "easing": "Easing.OutCubic",
+          "property": "rotation",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoSelect.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "7c07ea4da257890ff0f6ba8eef884b5248bf896563d2633e660f6a682b543d9b",
+            "line": 122
+          }
+        },
+        {
+          "name": "Toast enter",
+          "durationMs": 160,
+          "easing": "Easing.OutCubic",
+          "parallel": [
+            {
+              "property": "opacity",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "property": "translateY",
+              "from": 8,
+              "to": 0,
+              "unit": "px"
+            }
+          ],
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/OverlayNotificationToast.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "269de01a5947b2a266c955de15b0824ea1bb67c46687eb4394f9611ab346be99",
+            "line": 281
+          }
+        },
+        {
+          "name": "Toast leave",
+          "durationMs": 120,
+          "easing": "Easing.InCubic",
+          "parallel": [
+            {
+              "property": "opacity",
+              "from": 1,
+              "to": 0
+            },
+            {
+              "property": "translateX",
+              "from": 0,
+              "to": 12,
+              "unit": "px"
+            }
+          ],
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/OverlayNotificationToast.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "269de01a5947b2a266c955de15b0824ea1bb67c46687eb4394f9611ab346be99",
+            "line": 292
+          }
+        },
+        {
+          "name": "Toast stack reflow",
+          "durationMs": 160,
+          "easing": "Easing.OutCubic",
+          "property": "y",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/OverlayNotificationToast.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "269de01a5947b2a266c955de15b0824ea1bb67c46687eb4394f9611ab346be99",
+            "line": 230
+          }
+        },
+        {
+          "name": "Toast countdown",
+          "durationMs": 100,
+          "easing": "Easing.Linear",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/OverlayNotificationToast.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "269de01a5947b2a266c955de15b0824ea1bb67c46687eb4394f9611ab346be99",
+            "line": 572
+          }
+        },
+        {
+          "name": "Progress interpolation",
+          "durationMs": 120,
+          "easing": "Easing.OutQuad",
+          "property": "width",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoProgressBar.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "7f1a586fd315e27c522ce072374ab3a78aa38f6a0ae12899fce204a2338f530f",
+            "line": 25
+          }
+        },
+        {
+          "name": "Benchmark activity pulse",
+          "durationMsPerLeg": 280,
+          "cycleMs": 560,
+          "scale": [
+            1,
+            1.8,
+            1
+          ],
+          "repeat": "Animation.Infinite",
+          "easing": "Source leaves default easing",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/RecordPage.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "3e14a890c47af7f8ef1699e82e913ea26414e26c84fed3e1b320cbd4865c6a30",
+            "line": 460
+          }
+        }
+      ],
+      "discrepancies": [
+        {
+          "id": "toast-not-medium",
+          "description": "ExoTheme.animMedium comment mentions toast, but the actual toast uses local 160ms entry/reflow, 120ms leave and 100ms countdown."
+        }
+      ],
+      "portability": "Retain Qt easing identifiers and numeric timings. Any Figma or CSS easing approximation must be labeled separately."
+    },
+    "typography": {
+      "schemaVersion": "exosnap.typography.v1",
+      "product": "ExoSnap",
+      "baselineCommit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "families": {
+        "sans": {
+          "family": "Hanken Grotesk",
+          "fallback": "Segoe UI",
+          "weights": [
+            "Regular",
+            "Medium",
+            "SemiBold",
+            "Bold"
+          ]
+        },
+        "mono": {
+          "family": "IBM Plex Mono",
+          "fallback": "Consolas",
+          "weights": [
+            "Regular",
+            "Medium"
+          ]
+        },
+        "sizesPx": {
+          "eyebrow": 10,
+          "caption": 12,
+          "secondary": 13,
+          "body": 14,
+          "sectionTitle": 16,
+          "brand": 16,
+          "pageTitle": 22,
+          "value": 22,
+          "valueLarge": 28
+        }
+      },
+      "faces": [
+        {
+          "family": "Hanken Grotesk",
+          "style": "Bold",
+          "weight": 700,
+          "file": "assets/fonts/HankenGrotesk-Bold.ttf",
+          "source": {
+            "path": "app/assets/fonts/HankenGrotesk-Bold.ttf",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "d4483ef2e26692ea2e491be712b21e0df9cd02c72aea8fa620dd167a337087e8"
+          },
+          "fontNameRecords": {
+            "1": "Hanken Grotesk",
+            "2": "Bold",
+            "4": "Hanken Grotesk Bold",
+            "6": "HankenGrotesk-Bold"
+          },
+          "metrics": {
+            "unitsPerEm": 1000,
+            "hheaAscender": 1000,
+            "hheaDescender": -303,
+            "hheaLineGap": 0,
+            "typoAscender": 1000,
+            "typoDescender": -303,
+            "typoLineGap": 0
+          },
+          "sha256": "d4483ef2e26692ea2e491be712b21e0df9cd02c72aea8fa620dd167a337087e8"
+        },
+        {
+          "family": "Hanken Grotesk",
+          "style": "Medium",
+          "weight": 500,
+          "file": "assets/fonts/HankenGrotesk-Medium.ttf",
+          "source": {
+            "path": "app/assets/fonts/HankenGrotesk-Medium.ttf",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "1b4861c0873a080a5fee9497686ece54341d55d19c469f39b624690ee93b7eab"
+          },
+          "fontNameRecords": {
+            "1": "Hanken Grotesk Medium",
+            "2": "Regular",
+            "4": "Hanken Grotesk Medium",
+            "6": "HankenGrotesk-Medium",
+            "16": "Hanken Grotesk",
+            "17": "Medium"
+          },
+          "metrics": {
+            "unitsPerEm": 1000,
+            "hheaAscender": 1000,
+            "hheaDescender": -303,
+            "hheaLineGap": 0,
+            "typoAscender": 1000,
+            "typoDescender": -303,
+            "typoLineGap": 0
+          },
+          "sha256": "1b4861c0873a080a5fee9497686ece54341d55d19c469f39b624690ee93b7eab"
+        },
+        {
+          "family": "Hanken Grotesk",
+          "style": "Regular",
+          "weight": 400,
+          "file": "assets/fonts/HankenGrotesk-Regular.ttf",
+          "source": {
+            "path": "app/assets/fonts/HankenGrotesk-Regular.ttf",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "315cda587038b4d21cb4899df306fef5c15b34b6b9470352eba9a3dfce72f380"
+          },
+          "fontNameRecords": {
+            "1": "Hanken Grotesk",
+            "2": "Regular",
+            "4": "Hanken Grotesk Regular",
+            "6": "HankenGrotesk-Regular"
+          },
+          "metrics": {
+            "unitsPerEm": 1000,
+            "hheaAscender": 1000,
+            "hheaDescender": -303,
+            "hheaLineGap": 0,
+            "typoAscender": 1000,
+            "typoDescender": -303,
+            "typoLineGap": 0
+          },
+          "sha256": "315cda587038b4d21cb4899df306fef5c15b34b6b9470352eba9a3dfce72f380"
+        },
+        {
+          "family": "Hanken Grotesk",
+          "style": "SemiBold",
+          "weight": 600,
+          "file": "assets/fonts/HankenGrotesk-SemiBold.ttf",
+          "source": {
+            "path": "app/assets/fonts/HankenGrotesk-SemiBold.ttf",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "4f70ae1dd1c951e80603732344f18507d6a6932a3df9f7f6d8a91d4495d41e17"
+          },
+          "fontNameRecords": {
+            "1": "Hanken Grotesk SemiBold",
+            "2": "Regular",
+            "4": "Hanken Grotesk SemiBold",
+            "6": "HankenGrotesk-SemiBold",
+            "16": "Hanken Grotesk",
+            "17": "SemiBold"
+          },
+          "metrics": {
+            "unitsPerEm": 1000,
+            "hheaAscender": 1000,
+            "hheaDescender": -303,
+            "hheaLineGap": 0,
+            "typoAscender": 1000,
+            "typoDescender": -303,
+            "typoLineGap": 0
+          },
+          "sha256": "4f70ae1dd1c951e80603732344f18507d6a6932a3df9f7f6d8a91d4495d41e17"
+        },
+        {
+          "family": "IBM Plex Mono",
+          "style": "Medium",
+          "weight": 500,
+          "file": "assets/fonts/IBMPlexMono-Medium.ttf",
+          "source": {
+            "path": "app/assets/fonts/IBMPlexMono-Medium.ttf",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "98fbd727aae340b236955879dabed4d991aac9e8e90b3b2a67ce4a59221cc97c"
+          },
+          "fontNameRecords": {
+            "1": "IBM Plex Mono Medm",
+            "2": "Regular",
+            "4": "IBM Plex Mono Medm",
+            "6": "IBMPlexMono-Medm",
+            "16": "IBM Plex Mono",
+            "17": "Medium"
+          },
+          "metrics": {
+            "unitsPerEm": 1000,
+            "hheaAscender": 1025,
+            "hheaDescender": -275,
+            "hheaLineGap": 0,
+            "typoAscender": 780,
+            "typoDescender": -220,
+            "typoLineGap": 300
+          },
+          "sha256": "98fbd727aae340b236955879dabed4d991aac9e8e90b3b2a67ce4a59221cc97c"
+        },
+        {
+          "family": "IBM Plex Mono",
+          "style": "Regular",
+          "weight": 400,
+          "file": "assets/fonts/IBMPlexMono-Regular.ttf",
+          "source": {
+            "path": "app/assets/fonts/IBMPlexMono-Regular.ttf",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "7c6fbddca4b700be918f5f6183d9bd4464fa427fe435f0b480d77fe2bb8c5a43"
+          },
+          "fontNameRecords": {
+            "1": "IBM Plex Mono",
+            "2": "Regular",
+            "4": "IBM Plex Mono",
+            "6": "IBMPlexMono"
+          },
+          "metrics": {
+            "unitsPerEm": 1000,
+            "hheaAscender": 1025,
+            "hheaDescender": -275,
+            "hheaLineGap": 0,
+            "typoAscender": 780,
+            "typoDescender": -220,
+            "typoLineGap": 300
+          },
+          "sha256": "7c6fbddca4b700be918f5f6183d9bd4464fa427fe435f0b480d77fe2bb8c5a43"
+        }
+      ],
+      "sizeRoles": [
+        {
+          "role": "eyebrow",
+          "value": 10,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 179,
+            "symbol": "ExoTheme.fontEyebrow"
+          }
+        },
+        {
+          "role": "caption",
+          "value": 12,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 180,
+            "symbol": "ExoTheme.fontCaption"
+          }
+        },
+        {
+          "role": "secondary",
+          "value": 13,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 181,
+            "symbol": "ExoTheme.fontSecondary"
+          }
+        },
+        {
+          "role": "body",
+          "value": 14,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 182,
+            "symbol": "ExoTheme.fontBody"
+          }
+        },
+        {
+          "role": "sectionTitle",
+          "value": 16,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 183,
+            "symbol": "ExoTheme.fontSectionTitle"
+          }
+        },
+        {
+          "role": "brand",
+          "value": 16,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 184,
+            "symbol": "ExoTheme.fontBrand"
+          }
+        },
+        {
+          "role": "pageTitle",
+          "value": 22,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 185,
+            "symbol": "ExoTheme.fontPageTitle"
+          }
+        },
+        {
+          "role": "value",
+          "value": 22,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 191,
+            "symbol": "ExoTheme.fontValue"
+          }
+        },
+        {
+          "role": "valueLarge",
+          "value": 28,
+          "unit": "px",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 192,
+            "symbol": "ExoTheme.fontValueLarge"
+          }
+        }
+      ],
+      "observedTextStyles": [
+        {
+          "name": "Page title",
+          "family": "Hanken Grotesk",
+          "sizePx": 22,
+          "weight": 600,
+          "style": "SemiBold",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/LogsPage.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "abf8c44b9db71e267a7b67a444f35d377d2dcce14b1fdf752d54e5fa35e15094",
+            "line": 111
+          }
+        },
+        {
+          "name": "Section title",
+          "family": "Hanken Grotesk",
+          "sizePx": 16,
+          "weight": 600,
+          "style": "SemiBold",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoCard.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "0ea04becffa28864b5e26a8b5082fcc0b892e6ade77180a66dc446d4665cb1ec",
+            "line": 56
+          }
+        },
+        {
+          "name": "Body",
+          "family": "Hanken Grotesk",
+          "sizePx": 14,
+          "weight": 400,
+          "style": "Regular",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoSettingRow.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "3cb68c31595a81703ecfd727d4438432802e1a05ef740125001bcbef83295c26",
+            "line": 119
+          },
+          "weightEvidence": "Qt default Font.Normal; source does not override weight."
+        },
+        {
+          "name": "Secondary",
+          "family": "Hanken Grotesk",
+          "sizePx": 13,
+          "weight": 400,
+          "style": "Regular",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoCard.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "0ea04becffa28864b5e26a8b5082fcc0b892e6ade77180a66dc446d4665cb1ec",
+            "line": 71
+          },
+          "weightEvidence": "Qt default Font.Normal; source does not override weight."
+        },
+        {
+          "name": "Caption",
+          "family": "Hanken Grotesk",
+          "sizePx": 12,
+          "weight": 400,
+          "style": "Regular",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoSettingRow.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "3cb68c31595a81703ecfd727d4438432802e1a05ef740125001bcbef83295c26",
+            "line": 173
+          },
+          "weightEvidence": "Qt default Font.Normal; source does not override weight."
+        },
+        {
+          "name": "Button neutral",
+          "family": "Hanken Grotesk",
+          "sizePx": 14,
+          "weight": 500,
+          "style": "Medium",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoButton.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "36bcc3f306f621a2fa75dbc9c1140edc0ffc8cdea1e66bc31aced78e8034fa5e",
+            "line": 123
+          },
+          "condition": "!selected && !_primary"
+        },
+        {
+          "name": "Button selected or primary",
+          "family": "Hanken Grotesk",
+          "sizePx": 14,
+          "weight": 600,
+          "style": "SemiBold",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoButton.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "36bcc3f306f621a2fa75dbc9c1140edc0ffc8cdea1e66bc31aced78e8034fa5e",
+            "line": 123
+          },
+          "condition": "selected || _primary"
+        },
+        {
+          "name": "Badge",
+          "family": "Hanken Grotesk",
+          "sizePx": 10,
+          "weight": 600,
+          "style": "SemiBold",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoBadge.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "53190c75c9a5cdf91035a3862911dc0ff5d23de8c24b731c6be1d5cb6954a36f",
+            "line": 46
+          },
+          "condition": "mono=false"
+        },
+        {
+          "name": "Badge mono",
+          "family": "IBM Plex Mono",
+          "sizePx": 10,
+          "weight": 500,
+          "style": "Medium",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoBadge.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "53190c75c9a5cdf91035a3862911dc0ff5d23de8c24b731c6be1d5cb6954a36f",
+            "line": 46
+          },
+          "condition": "mono=true",
+          "requestedQtWeight": "Font.DemiBold",
+          "resolution": "Bundled mono maximum is Medium; ExoTheme.qml documents DemiBold resolving to Medium."
+        },
+        {
+          "name": "Status eyebrow",
+          "family": "IBM Plex Mono",
+          "sizePx": 10,
+          "weight": 500,
+          "style": "Medium",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 1,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoStatusTile.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "99e869594a938a9da0a3e3e633bd3f4a756e586f1f3f2bdba29a5e32ab399e2e",
+            "line": 160
+          },
+          "case": "UPPER",
+          "requestedQtWeight": "Font.DemiBold",
+          "resolution": "Bundled mono maximum is Medium; source documents resolution."
+        },
+        {
+          "name": "Value",
+          "family": "Hanken Grotesk",
+          "sizePx": 22,
+          "weight": 600,
+          "style": "SemiBold",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoStatusTile.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "99e869594a938a9da0a3e3e633bd3f4a756e586f1f3f2bdba29a5e32ab399e2e",
+            "line": 201
+          },
+          "fit": {
+            "mode": "HorizontalFit",
+            "minimumPixelSize": 16
+          }
+        },
+        {
+          "name": "Transport clock",
+          "family": "IBM Plex Mono",
+          "sizePx": 22,
+          "weight": 500,
+          "style": "Medium",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/RecordTransportDock.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "569f62db83fc50a024fb3a524071e0b05068dba1cd1b23201b41c2e1c49c75e4",
+            "line": 244
+          },
+          "condition": "countdownActive=false",
+          "requestedQtWeight": "Font.DemiBold",
+          "features": {
+            "tnum": 1
+          }
+        },
+        {
+          "name": "Transport countdown",
+          "family": "IBM Plex Mono",
+          "sizePx": 28,
+          "weight": 500,
+          "style": "Medium",
+          "lineHeight": {
+            "mode": "AUTO",
+            "reason": "No global fixed line-height; Qt measures the bundled font."
+          },
+          "letterSpacingPx": 0,
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/RecordTransportDock.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "569f62db83fc50a024fb3a524071e0b05068dba1cd1b23201b41c2e1c49c75e4",
+            "line": 244
+          },
+          "condition": "countdownActive=true",
+          "requestedQtWeight": "Font.DemiBold",
+          "features": {
+            "tnum": 1
+          }
+        }
+      ],
+      "wordmark": {
+        "asset": "assets/brand/marks/wordmark.svg",
+        "source": {
+          "path": "app/quick/ExoSnap/Quick/ExoBrandWordmark.qml",
+          "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+          "sha256": "e8679a903c38567466e7a4505358e3a9eb006da47dfbcbe86b99615fb7d2578a",
+          "line": 21
+        },
+        "defaultTypeSizePx": 16,
+        "construction": "Original Hanken Grotesk SemiBold outlines. Preserve the SVG, including padded box; do not replace it with live text.",
+        "aboutTypeSizePx": 28
+      },
+      "fallbacks": {
+        "sans": "Segoe UI",
+        "mono": "Consolas",
+        "rule": "These are product runtime fallbacks, not substitute files in this package."
+      },
+      "unknowns": [
+        "Exact Qt text line spacing is runtime-measured. No fixed line height is asserted from font table metrics alone."
+      ],
+      "notes": [
+        "Bold is a bundled available Hanken Grotesk face; individual usage determines whether a style is Bold.",
+        "All six original TTF binaries are included; no externally downloaded replacements."
+      ]
+    },
+    "effects": {
+      "schema_version": 1,
+      "source_revision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "styles": [
+        {
+          "name": "ExoSnap/Overlay/Notification/Dark",
+          "effects": [
+            {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 0,
+                "a": 0.35
+              },
+              "offset": {
+                "x": 0,
+                "y": 8
+              },
+              "radius": 24,
+              "spread": 0,
+              "visible": true,
+              "blendMode": "NORMAL"
+            },
+            {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 0,
+                "a": 0.25
+              },
+              "offset": {
+                "x": 0,
+                "y": 1
+              },
+              "radius": 2.4,
+              "spread": 0,
+              "visible": true,
+              "blendMode": "NORMAL"
+            }
+          ],
+          "source": "app/quick/ExoSnap/Quick/OverlayNotificationToast.qml",
+          "qml": {
+            "wide": {
+              "shadowBlur": 1,
+              "blurMax": 24,
+              "verticalOffset": 8
+            },
+            "tight": {
+              "shadowBlur": 0.6,
+              "blurMax": 4,
+              "verticalOffset": 1
+            }
+          }
+        },
+        {
+          "name": "ExoSnap/Overlay/Notification/Light",
+          "effects": [
+            {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 0.0784313725490196,
+                "g": 0.10196078431372549,
+                "b": 0.14901960784313725,
+                "a": 0.14
+              },
+              "offset": {
+                "x": 0,
+                "y": 8
+              },
+              "radius": 24,
+              "spread": 0,
+              "visible": true,
+              "blendMode": "NORMAL"
+            },
+            {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 0.0784313725490196,
+                "g": 0.10196078431372549,
+                "b": 0.14901960784313725,
+                "a": 0.08
+              },
+              "offset": {
+                "x": 0,
+                "y": 1
+              },
+              "radius": 2.4,
+              "spread": 0,
+              "visible": true,
+              "blendMode": "NORMAL"
+            }
+          ],
+          "source": "app/quick/ExoSnap/Quick/OverlayNotificationToast.qml"
+        },
+        {
+          "name": "ExoSnap/Overlay/Countdown",
+          "effects": [
+            {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 0,
+                "a": 0.7019607843137254
+              },
+              "offset": {
+                "x": 0,
+                "y": 4
+              },
+              "radius": 16,
+              "spread": 0,
+              "visible": true,
+              "blendMode": "NORMAL"
+            }
+          ],
+          "source": "app/quick/ExoSnap/Quick/OverlayCountdown.qml",
+          "qml": {
+            "shadowBlur": 1,
+            "blurMax": 16,
+            "verticalOffset": 4
+          }
+        }
+      ],
+      "application": "Create local effect styles. Do not apply to render-only screenshot reference compositions: source explicitly disables shader effects for offscreen software capture.",
+      "fidelity": "Figma Gaussian radius is a documented approximation to Qt MultiEffect; it is not mathematically identical and has not been hardware-render verified."
+    },
+    "derived-controls": {
+      "schemaVersion": "exosnap.derived-controls.v1",
+      "baselineCommit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "status": "Source-formula calculation; not executed in Qt runtime.",
+      "numericCaveat": "Values below use double-precision HSV, source overflow desaturation, and rounded 8-bit RGB output. QColor uses internal channel quantization and float conversions; a channel may differ at a rounding boundary. These are documented portable approximations, not native-render measurements. Exact source formulas remain authoritative.",
+      "method": {
+        "hoverTint": "dark ? Qt.lighter(base, 1.14) : Qt.darker(base, 1.05)",
+        "pressTint": "dark ? Qt.darker(base, 1.10) : Qt.darker(base, 1.12)",
+        "accentTint": "Qt.tint(base, Qt.rgba(accent.r, accent.g, accent.b, strength))",
+        "lighterApprox": "HSV V *= factor; when V > 1, S = max(0, S-(V-1)); V = min(V,1); convert back to RGB.",
+        "darkerApprox": "HSV V /= factor; convert back to RGB.",
+        "tintApprox": "For the opaque source bases used here: RGB = base*(1-strength)+accent*strength.",
+        "references": [
+          {
+            "url": "https://doc.qt.io/qt-6/qcolor.html#lighter",
+            "claim": "Qt describes HSV conversion for lighter."
+          },
+          {
+            "url": "https://doc.qt.io/qt-6/qml-qtqml-qt.html#tint-method",
+            "claim": "Qt tint uses the tint color alpha as its strength."
+          }
+        ],
+        "source": {
+          "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+          "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+          "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+          "line": 217
+        }
+      },
+      "appearance": {
+        "dark": {
+          "hoverSurfaceRaised": "#202023",
+          "hoverSurfaceHover": "#29292E",
+          "pressSurfaceHover": "#212124",
+          "hoverError": "#FF897B",
+          "pressError": "#CC6D62"
+        },
+        "light": {
+          "hoverSurfaceRaised": "#F0F0F1",
+          "hoverSurfaceHover": "#DDDFE5",
+          "pressSurfaceHover": "#CFD1D6",
+          "hoverError": "#BF432F",
+          "pressError": "#B33F2C"
+        }
+      },
+      "accent": {
+        "dark": {
+          "aqua": {
+            "hoverAccent": "#B1F7EF",
+            "pressAccent": "#8DC5BF",
+            "dockActiveRest": "#384646",
+            "dockActiveHover": "#3E4C4D",
+            "dockActivePressed": "#384546",
+            "dockActiveUnavailable": "#252D2D",
+            "recordSplitHover": "#A7EAE3",
+            "recordSplitPressed": "#88BEB8"
+          },
+          "sky": {
+            "hoverAccent": "#91D1F7",
+            "pressAccent": "#73A6C5",
+            "dockActiveRest": "#323E48",
+            "dockActiveHover": "#38444F",
+            "dockActivePressed": "#333E48",
+            "dockActiveUnavailable": "#22282E",
+            "recordSplitHover": "#89C6EA",
+            "recordSplitPressed": "#6FA1BE"
+          },
+          "violet": {
+            "hoverAccent": "#CFC0FF",
+            "pressAccent": "#A598D1",
+            "dockActiveRest": "#3E3B4B",
+            "dockActiveHover": "#444152",
+            "dockActivePressed": "#3E3B4B",
+            "dockActiveUnavailable": "#282730",
+            "recordSplitHover": "#C5B4F8",
+            "recordSplitPressed": "#A092CA"
+          },
+          "magenta": {
+            "hoverAccent": "#FFB8E9",
+            "pressAccent": "#CE91BB",
+            "dockActiveRest": "#483946",
+            "dockActiveHover": "#4E3F4D",
+            "dockActivePressed": "#473946",
+            "dockActiveUnavailable": "#2E262D",
+            "recordSplitHover": "#F5ADDE",
+            "recordSplitPressed": "#C78CB5"
+          }
+        },
+        "light": {
+          "aqua": {
+            "hoverAccent": "#11766E",
+            "pressAccent": "#106F68",
+            "dockActiveRest": "#C9E0DF",
+            "dockActiveHover": "#B9D2D5",
+            "dockActivePressed": "#A5BBBE",
+            "dockActiveUnavailable": "#D9E6E8",
+            "recordSplitHover": "#13867D",
+            "recordSplitPressed": "#106D66"
+          },
+          "sky": {
+            "hoverAccent": "#176B88",
+            "pressAccent": "#156480",
+            "dockActiveRest": "#CADDE5",
+            "dockActiveHover": "#BACFDB",
+            "dockActivePressed": "#A6B9C4",
+            "dockActiveUnavailable": "#DAE5EB",
+            "recordSplitHover": "#1A799A",
+            "recordSplitPressed": "#15627D"
+          },
+          "violet": {
+            "hoverAccent": "#654BBE",
+            "pressAccent": "#5F47B2",
+            "dockActiveRest": "#DCD6F1",
+            "dockActiveHover": "#CCC8E7",
+            "dockActivePressed": "#B6B3CE",
+            "dockActiveUnavailable": "#E3E1F2",
+            "recordSplitHover": "#7255D7",
+            "recordSplitPressed": "#5D45AF"
+          },
+          "magenta": {
+            "hoverAccent": "#9E3978",
+            "pressAccent": "#943670",
+            "dockActiveRest": "#E9D2E1",
+            "dockActiveHover": "#D9C4D7",
+            "dockActivePressed": "#C2AFC0",
+            "dockActiveUnavailable": "#EBDFE9",
+            "recordSplitHover": "#B34188",
+            "recordSplitPressed": "#92356F"
+          }
+        }
+      },
+      "tokens": [
+        {
+          "name": "dark/hoverSurfaceRaised",
+          "value": "#202023",
+          "formula": "ExoTheme.hoverTint(surfaceRaised)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "dark/hoverSurfaceHover",
+          "value": "#29292E",
+          "formula": "ExoTheme.hoverTint(surfaceHover)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "dark/pressSurfaceHover",
+          "value": "#212124",
+          "formula": "ExoTheme.pressTint(surfaceHover)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "dark/hoverError",
+          "value": "#FF897B",
+          "formula": "ExoTheme.hoverTint(error)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "dark/pressError",
+          "value": "#CC6D62",
+          "formula": "ExoTheme.pressTint(error)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/aqua/hoverAccent",
+          "value": "#B1F7EF",
+          "formula": "ExoTheme.hoverTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/aqua/pressAccent",
+          "value": "#8DC5BF",
+          "formula": "ExoTheme.pressTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/aqua/dockActiveRest",
+          "value": "#384646",
+          "formula": "ExoTheme.accentTint(surfaceRaised, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/aqua/dockActiveHover",
+          "value": "#3E4C4D",
+          "formula": "ExoTheme.accentTint(surfaceHover, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/aqua/dockActivePressed",
+          "value": "#384546",
+          "formula": "ExoTheme.pressTint(ExoTheme.accentTint(surfaceHover, 0.22))",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/aqua/dockActiveUnavailable",
+          "value": "#252D2D",
+          "formula": "ExoTheme.accentTint(surface, 0.12)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/aqua/recordSplitHover",
+          "value": "#A7EAE3",
+          "formula": "Qt.lighter(accent, 1.08)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/aqua/recordSplitPressed",
+          "value": "#88BEB8",
+          "formula": "Qt.darker(accent, 1.14)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/sky/hoverAccent",
+          "value": "#91D1F7",
+          "formula": "ExoTheme.hoverTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/sky/pressAccent",
+          "value": "#73A6C5",
+          "formula": "ExoTheme.pressTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/sky/dockActiveRest",
+          "value": "#323E48",
+          "formula": "ExoTheme.accentTint(surfaceRaised, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/sky/dockActiveHover",
+          "value": "#38444F",
+          "formula": "ExoTheme.accentTint(surfaceHover, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/sky/dockActivePressed",
+          "value": "#333E48",
+          "formula": "ExoTheme.pressTint(ExoTheme.accentTint(surfaceHover, 0.22))",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/sky/dockActiveUnavailable",
+          "value": "#22282E",
+          "formula": "ExoTheme.accentTint(surface, 0.12)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/sky/recordSplitHover",
+          "value": "#89C6EA",
+          "formula": "Qt.lighter(accent, 1.08)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/sky/recordSplitPressed",
+          "value": "#6FA1BE",
+          "formula": "Qt.darker(accent, 1.14)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/violet/hoverAccent",
+          "value": "#CFC0FF",
+          "formula": "ExoTheme.hoverTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/violet/pressAccent",
+          "value": "#A598D1",
+          "formula": "ExoTheme.pressTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/violet/dockActiveRest",
+          "value": "#3E3B4B",
+          "formula": "ExoTheme.accentTint(surfaceRaised, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/violet/dockActiveHover",
+          "value": "#444152",
+          "formula": "ExoTheme.accentTint(surfaceHover, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/violet/dockActivePressed",
+          "value": "#3E3B4B",
+          "formula": "ExoTheme.pressTint(ExoTheme.accentTint(surfaceHover, 0.22))",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/violet/dockActiveUnavailable",
+          "value": "#282730",
+          "formula": "ExoTheme.accentTint(surface, 0.12)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/violet/recordSplitHover",
+          "value": "#C5B4F8",
+          "formula": "Qt.lighter(accent, 1.08)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/violet/recordSplitPressed",
+          "value": "#A092CA",
+          "formula": "Qt.darker(accent, 1.14)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/magenta/hoverAccent",
+          "value": "#FFB8E9",
+          "formula": "ExoTheme.hoverTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/magenta/pressAccent",
+          "value": "#CE91BB",
+          "formula": "ExoTheme.pressTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/magenta/dockActiveRest",
+          "value": "#483946",
+          "formula": "ExoTheme.accentTint(surfaceRaised, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/magenta/dockActiveHover",
+          "value": "#4E3F4D",
+          "formula": "ExoTheme.accentTint(surfaceHover, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/magenta/dockActivePressed",
+          "value": "#473946",
+          "formula": "ExoTheme.pressTint(ExoTheme.accentTint(surfaceHover, 0.22))",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/magenta/dockActiveUnavailable",
+          "value": "#2E262D",
+          "formula": "ExoTheme.accentTint(surface, 0.12)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/magenta/recordSplitHover",
+          "value": "#F5ADDE",
+          "formula": "Qt.lighter(accent, 1.08)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/dark/magenta/recordSplitPressed",
+          "value": "#C78CB5",
+          "formula": "Qt.darker(accent, 1.14)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "light/hoverSurfaceRaised",
+          "value": "#F0F0F1",
+          "formula": "ExoTheme.hoverTint(surfaceRaised)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "light/hoverSurfaceHover",
+          "value": "#DDDFE5",
+          "formula": "ExoTheme.hoverTint(surfaceHover)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "light/pressSurfaceHover",
+          "value": "#CFD1D6",
+          "formula": "ExoTheme.pressTint(surfaceHover)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "light/hoverError",
+          "value": "#BF432F",
+          "formula": "ExoTheme.hoverTint(error)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "light/pressError",
+          "value": "#B33F2C",
+          "formula": "ExoTheme.pressTint(error)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/aqua/hoverAccent",
+          "value": "#11766E",
+          "formula": "ExoTheme.hoverTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/aqua/pressAccent",
+          "value": "#106F68",
+          "formula": "ExoTheme.pressTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/aqua/dockActiveRest",
+          "value": "#C9E0DF",
+          "formula": "ExoTheme.accentTint(surfaceRaised, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/aqua/dockActiveHover",
+          "value": "#B9D2D5",
+          "formula": "ExoTheme.accentTint(surfaceHover, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/aqua/dockActivePressed",
+          "value": "#A5BBBE",
+          "formula": "ExoTheme.pressTint(ExoTheme.accentTint(surfaceHover, 0.22))",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/aqua/dockActiveUnavailable",
+          "value": "#D9E6E8",
+          "formula": "ExoTheme.accentTint(surface, 0.12)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/aqua/recordSplitHover",
+          "value": "#13867D",
+          "formula": "Qt.lighter(accent, 1.08)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/aqua/recordSplitPressed",
+          "value": "#106D66",
+          "formula": "Qt.darker(accent, 1.14)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/sky/hoverAccent",
+          "value": "#176B88",
+          "formula": "ExoTheme.hoverTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/sky/pressAccent",
+          "value": "#156480",
+          "formula": "ExoTheme.pressTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/sky/dockActiveRest",
+          "value": "#CADDE5",
+          "formula": "ExoTheme.accentTint(surfaceRaised, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/sky/dockActiveHover",
+          "value": "#BACFDB",
+          "formula": "ExoTheme.accentTint(surfaceHover, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/sky/dockActivePressed",
+          "value": "#A6B9C4",
+          "formula": "ExoTheme.pressTint(ExoTheme.accentTint(surfaceHover, 0.22))",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/sky/dockActiveUnavailable",
+          "value": "#DAE5EB",
+          "formula": "ExoTheme.accentTint(surface, 0.12)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/sky/recordSplitHover",
+          "value": "#1A799A",
+          "formula": "Qt.lighter(accent, 1.08)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/sky/recordSplitPressed",
+          "value": "#15627D",
+          "formula": "Qt.darker(accent, 1.14)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/violet/hoverAccent",
+          "value": "#654BBE",
+          "formula": "ExoTheme.hoverTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/violet/pressAccent",
+          "value": "#5F47B2",
+          "formula": "ExoTheme.pressTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/violet/dockActiveRest",
+          "value": "#DCD6F1",
+          "formula": "ExoTheme.accentTint(surfaceRaised, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/violet/dockActiveHover",
+          "value": "#CCC8E7",
+          "formula": "ExoTheme.accentTint(surfaceHover, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/violet/dockActivePressed",
+          "value": "#B6B3CE",
+          "formula": "ExoTheme.pressTint(ExoTheme.accentTint(surfaceHover, 0.22))",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/violet/dockActiveUnavailable",
+          "value": "#E3E1F2",
+          "formula": "ExoTheme.accentTint(surface, 0.12)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/violet/recordSplitHover",
+          "value": "#7255D7",
+          "formula": "Qt.lighter(accent, 1.08)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/violet/recordSplitPressed",
+          "value": "#5D45AF",
+          "formula": "Qt.darker(accent, 1.14)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/magenta/hoverAccent",
+          "value": "#9E3978",
+          "formula": "ExoTheme.hoverTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/magenta/pressAccent",
+          "value": "#943670",
+          "formula": "ExoTheme.pressTint(accent)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/magenta/dockActiveRest",
+          "value": "#E9D2E1",
+          "formula": "ExoTheme.accentTint(surfaceRaised, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/magenta/dockActiveHover",
+          "value": "#D9C4D7",
+          "formula": "ExoTheme.accentTint(surfaceHover, 0.22)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/magenta/dockActivePressed",
+          "value": "#C2AFC0",
+          "formula": "ExoTheme.pressTint(ExoTheme.accentTint(surfaceHover, 0.22))",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/magenta/dockActiveUnavailable",
+          "value": "#EBDFE9",
+          "formula": "ExoTheme.accentTint(surface, 0.12)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/magenta/recordSplitHover",
+          "value": "#B34188",
+          "formula": "Qt.lighter(accent, 1.08)",
+          "status": "portable-approximation"
+        },
+        {
+          "name": "accent/light/magenta/recordSplitPressed",
+          "value": "#92356F",
+          "formula": "Qt.darker(accent, 1.14)",
+          "status": "portable-approximation"
+        }
+      ]
+    },
+    "editor-derived": {
+      "variables": {
+        "editor/dark/aqua/clipBody": {
+          "r": 0.1731813725490196,
+          "g": 0.19768137254901963,
+          "b": 0.20503289057558508,
+          "a": 1
+        },
+        "editor/dark/aqua/clipBodyMuted": {
+          "r": 0.14149264705882353,
+          "g": 0.15374264705882354,
+          "b": 0.16330075901328273,
+          "a": 1
+        },
+        "editor/dark/aqua/clipHeader": {
+          "r": 0.2093970588235294,
+          "g": 0.24789705882352941,
+          "b": 0.2527267552182163,
+          "a": 1
+        },
+        "editor/dark/aqua/clipHeaderSelected": {
+          "r": 0.2908823529411765,
+          "g": 0.3608823529411765,
+          "b": 0.36003795066413663,
+          "a": 1
+        },
+        "editor/dark/aqua/clipHeaderHover": {
+          "r": 0.2456127450980392,
+          "g": 0.2981127450980392,
+          "b": 0.30042061986084756,
+          "a": 1
+        },
+        "editor/dark/sky/clipBody": {
+          "r": 0.1731813725490196,
+          "g": 0.18842581699346406,
+          "b": 0.20779901960784314,
+          "a": 1
+        },
+        "editor/dark/sky/clipBodyMuted": {
+          "r": 0.14149264705882353,
+          "g": 0.14911486928104575,
+          "b": 0.16468382352941177,
+          "a": 1
+        },
+        "editor/dark/sky/clipHeader": {
+          "r": 0.2093970588235294,
+          "g": 0.23335261437908497,
+          "b": 0.2570735294117647,
+          "a": 1
+        },
+        "editor/dark/sky/clipHeaderSelected": {
+          "r": 0.2908823529411765,
+          "g": 0.33443790849673205,
+          "b": 0.36794117647058827,
+          "a": 1
+        },
+        "editor/dark/sky/clipHeaderHover": {
+          "r": 0.2456127450980392,
+          "g": 0.2782794117647059,
+          "b": 0.30634803921568626,
+          "a": 1
+        },
+        "editor/dark/violet/clipBody": {
+          "r": 0.17901470588235296,
+          "g": 0.1731813725490196,
+          "b": 0.20779901960784314,
+          "a": 1
+        },
+        "editor/dark/violet/clipBodyMuted": {
+          "r": 0.1444093137254902,
+          "g": 0.14149264705882353,
+          "b": 0.16468382352941177,
+          "a": 1
+        },
+        "editor/dark/violet/clipHeader": {
+          "r": 0.2185637254901961,
+          "g": 0.2093970588235294,
+          "b": 0.2570735294117647,
+          "a": 1
+        },
+        "editor/dark/violet/clipHeaderSelected": {
+          "r": 0.30754901960784314,
+          "g": 0.2908823529411765,
+          "b": 0.36794117647058827,
+          "a": 1
+        },
+        "editor/dark/violet/clipHeaderHover": {
+          "r": 0.2581127450980392,
+          "g": 0.2456127450980392,
+          "b": 0.30634803921568626,
+          "a": 1
+        },
+        "editor/dark/magenta/clipBody": {
+          "r": 0.19768137254901963,
+          "g": 0.1731813725490196,
+          "b": 0.2001199151302312,
+          "a": 1
+        },
+        "editor/dark/magenta/clipBodyMuted": {
+          "r": 0.15374264705882354,
+          "g": 0.14149264705882353,
+          "b": 0.1608442712906058,
+          "a": 1
+        },
+        "editor/dark/magenta/clipHeader": {
+          "r": 0.24789705882352941,
+          "g": 0.2093970588235294,
+          "b": 0.24500636523266023,
+          "a": 1
+        },
+        "editor/dark/magenta/clipHeaderSelected": {
+          "r": 0.3608823529411765,
+          "g": 0.2908823529411765,
+          "b": 0.3460008779631255,
+          "a": 1
+        },
+        "editor/dark/magenta/clipHeaderHover": {
+          "r": 0.2981127450980392,
+          "g": 0.2456127450980392,
+          "b": 0.28989281533508926,
+          "a": 1
+        },
+        "editor/light/aqua/clipBody": {
+          "r": 0.8866323529411765,
+          "g": 0.9111323529411766,
+          "b": 0.9126558453570108,
+          "a": 1
+        },
+        "editor/light/aqua/clipBodyMuted": {
+          "r": 0.9374338235294117,
+          "g": 0.9496838235294117,
+          "b": 0.9524063540510543,
+          "a": 1
+        },
+        "editor/light/aqua/clipHeader": {
+          "r": 0.8285735294117648,
+          "g": 0.8670735294117649,
+          "b": 0.867226692563818,
+          "a": 1
+        },
+        "editor/light/aqua/clipHeaderSelected": {
+          "r": 0.6979411764705882,
+          "g": 0.7679411764705882,
+          "b": 0.7650110987791343,
+          "a": 1
+        },
+        "editor/light/aqua/clipHeaderHover": {
+          "r": 0.7705147058823529,
+          "g": 0.8230147058823529,
+          "b": 0.8217975397706252,
+          "a": 1
+        },
+        "editor/light/sky/clipBody": {
+          "r": 0.8866323529411765,
+          "g": 0.90475,
+          "b": 0.9145049019607844,
+          "a": 1
+        },
+        "editor/light/sky/clipBodyMuted": {
+          "r": 0.9374338235294117,
+          "g": 0.9464926470588235,
+          "b": 0.9533308823529412,
+          "a": 1
+        },
+        "editor/light/sky/clipHeader": {
+          "r": 0.8285735294117648,
+          "g": 0.8570441176470589,
+          "b": 0.8701323529411764,
+          "a": 1
+        },
+        "editor/light/sky/clipHeaderSelected": {
+          "r": 0.6979411764705882,
+          "g": 0.7497058823529411,
+          "b": 0.7702941176470589,
+          "a": 1
+        },
+        "editor/light/sky/clipHeaderHover": {
+          "r": 0.7705147058823529,
+          "g": 0.8093382352941176,
+          "b": 0.8257598039215686,
+          "a": 1
+        },
+        "editor/light/violet/clipBody": {
+          "r": 0.9174392156862745,
+          "g": 0.9102745098039217,
+          "b": 0.9454901960784314,
+          "a": 1
+        },
+        "editor/light/violet/clipBodyMuted": {
+          "r": 0.9528372549019607,
+          "g": 0.9492549019607842,
+          "b": 0.9688235294117646,
+          "a": 1
+        },
+        "editor/light/violet/clipHeader": {
+          "r": 0.8769843137254902,
+          "g": 0.8657254901960785,
+          "b": 0.9188235294117647,
+          "a": 1
+        },
+        "editor/light/violet/clipHeaderSelected": {
+          "r": 0.7859607843137254,
+          "g": 0.7654901960784314,
+          "b": 0.8588235294117648,
+          "a": 1
+        },
+        "editor/light/violet/clipHeaderHover": {
+          "r": 0.8365294117647059,
+          "g": 0.8211764705882353,
+          "b": 0.892156862745098,
+          "a": 1
+        },
+        "editor/light/magenta/clipBody": {
+          "r": 0.9274313725490196,
+          "g": 0.8964117647058825,
+          "b": 0.9190984091749907,
+          "a": 1
+        },
+        "editor/light/magenta/clipBodyMuted": {
+          "r": 0.9578333333333333,
+          "g": 0.9423235294117647,
+          "b": 0.9556276359600444,
+          "a": 1
+        },
+        "editor/light/magenta/clipHeader": {
+          "r": 0.892686274509804,
+          "g": 0.8439411764705883,
+          "b": 0.8773507214206437,
+          "a": 1
+        },
+        "editor/light/magenta/clipHeaderSelected": {
+          "r": 0.8145098039215686,
+          "g": 0.7258823529411764,
+          "b": 0.783418423973363,
+          "a": 1
+        },
+        "editor/light/magenta/clipHeaderHover": {
+          "r": 0.8579411764705882,
+          "g": 0.7914705882352941,
+          "b": 0.8356030336662966,
+          "a": 1
+        }
+      },
+      "source": "app/quick/ExoSnap/Quick/EditTimeline.qml: trackTint and clip/header colors",
+      "formula": "HSL(accent hue, min(.25,saturation), dark?min(.65,lightness):max(.35,lightness)); Qt.tint(surfaceRaised, tint@alpha)",
+      "verification": "Python HSL transcription; QColor floating-point rounding and rasterization not runtime-compared."
+    },
+    "controlRecipes": {
+      "schemaVersion": "exosnap.control-recipes.v1",
+      "baselineCommit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "units": "logical px",
+      "purpose": "Source geometry and state recipes for native editable reconstruction. Expressions use normalized local state names; source identity and exact shared definitions remain attached.",
+      "colors": "foundations/tokens.json",
+      "calculatedControlColors": "foundations/derived-controls.json",
+      "numericCaveat": "Hover/press numeric tables are portable HSV approximations; native Qt runtime evaluation was unavailable. No snapshot is claimed pixel-identical solely from this registry.",
+      "sourceHelpers": [
+        {
+          "id": "ExoTheme.hoverTint",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 217,
+            "symbol": "hoverTint"
+          },
+          "definition": "function hoverTint(base: color): color {\n        return root.dark ? Qt.lighter(base, 1.14) : Qt.darker(base, 1.05);\n    }",
+          "status": "Exact source expression; evaluate in source runtime for behavior-dependent results."
+        },
+        {
+          "id": "ExoTheme.pressTint",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 221,
+            "symbol": "pressTint"
+          },
+          "definition": "function pressTint(base: color): color {\n        return root.dark ? Qt.darker(base, 1.10) : Qt.darker(base, 1.12);\n    }",
+          "status": "Exact source expression; evaluate in source runtime for behavior-dependent results."
+        },
+        {
+          "id": "ExoTheme.accentTint",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 229,
+            "symbol": "accentTint"
+          },
+          "definition": "function accentTint(base: color, strength: real): color {\n        return Qt.tint(base, Qt.rgba(root.accent.r, root.accent.g, root.accent.b, strength));\n    }",
+          "status": "Exact source expression; evaluate in source runtime for behavior-dependent results."
+        },
+        {
+          "id": "ExoTheme.dockFill",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 261,
+            "symbol": "dockFill"
+          },
+          "definition": "function dockFill(available: bool, active: bool, hovered: bool, pressed: bool): color {\n        if (!available)\n            return active ? root.accentTint(root.surface, 0.12) : root.surface;\n        const base = hovered || pressed ? root.surfaceHover : root.surfaceRaised;\n        const rest = active ? root.accentTint(base, 0.22) : base;\n        return pressed ? root.pressTint(rest) : rest;\n    }",
+          "status": "Exact source expression; evaluate in source runtime for behavior-dependent results."
+        },
+        {
+          "id": "ExoTheme.dockBorder",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 269,
+            "symbol": "dockBorder"
+          },
+          "definition": "function dockBorder(available: bool, active: bool, hovered: bool, errorState: bool, focused: bool): color {\n        if (focused)\n            return root.text;\n        if (!available)\n            return active ? root.accent : root.line;\n        if (errorState)\n            return root.error;\n        if (active)\n            return root.accent;\n        return hovered ? root.lineStrong : root.line;\n    }",
+          "status": "Exact source expression; evaluate in source runtime for behavior-dependent results."
+        },
+        {
+          "id": "ExoTheme.dockInk",
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+            "line": 281,
+            "symbol": "dockInk"
+          },
+          "definition": "function dockInk(available: bool, active: bool, errorState: bool, hovered: bool): color {\n        if (!available)\n            return active ? root.accent : root.textDim;\n        if (errorState)\n            return root.error;\n        if (active)\n            return root.accent;\n        return hovered ? root.text : root.textSecondary;\n    }",
+          "status": "Exact source expression; evaluate in source runtime for behavior-dependent results."
+        }
+      ],
+      "dockRules": {
+        "fill": [
+          {
+            "when": "!available && active",
+            "value": "accentTint(surface,0.12)"
+          },
+          {
+            "when": "!available && !active",
+            "value": "surface"
+          },
+          {
+            "when": "available",
+            "value": "base=(hovered||pressed)?surfaceHover:surfaceRaised; rest=active?accentTint(base,.22):base; result=pressed?pressTint(rest):rest"
+          }
+        ],
+        "borderPriority": [
+          "focused -> text",
+          "!available -> active?accent:line",
+          "errorState -> error",
+          "active -> accent",
+          "hovered -> lineStrong",
+          "default -> line"
+        ],
+        "inkPriority": [
+          "!available -> active?accent:textDim",
+          "errorState -> error",
+          "active -> accent",
+          "hovered -> text",
+          "default -> textSecondary"
+        ]
+      },
+      "controls": {
+        "ExoButton": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoButton.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "36bcc3f306f621a2fa75dbc9c1140edc0ffc8cdea1e66bc31aced78e8034fa5e"
+          },
+          "geometry": {
+            "height": {
+              "compact": 30,
+              "primary": 44,
+              "neutralOrDestructive": 36,
+              "priority": "compact first, then tone primary, then normal"
+            },
+            "widthFormula": "iconOnly ? implicitHeight : max(quiet || compact ? 0 : 88, contentWidth + leftPadding + rightPadding)",
+            "horizontalPadding": {
+              "iconOnly": 0,
+              "compact": 12,
+              "normal": 16
+            },
+            "verticalPadding": 0,
+            "radiusFormula": "pill ? 999 : 8",
+            "iconOnlyGlyph": [
+              18,
+              18
+            ],
+            "leadingAndTrailingGlyph": [
+              14,
+              14
+            ],
+            "glyphLabelGap": 4,
+            "labelAlignment": "HCenter; quiet with width > implicitWidth uses Left"
+          },
+          "paint": {
+            "ink": "!enabled ? textDim : primary && enabled ? accentInk : destructive && enabled ? errorText : selected ? text : textSecondary",
+            "chromeOpacity": "enabled ? 1.0 : 0.45",
+            "labelOpacity": 1,
+            "fill": "primary && enabled ? (down ? pressTint(accent) : hovered ? hoverTint(accent) : accent) : down ? surfaceHover : hovered && enabled ? hoverTint(surfaceRaised) : surfaceRaised",
+            "borderWidth": "primary && enabled && !visualFocus ? 0 : 1",
+            "border": "visualFocus ? text : destructive && enabled ? error : selected ? accent : lineStrong",
+            "chromeVisible": "!quiet || (primary && enabled) || (destructive && enabled) || down || hovered || visualFocus || selected"
+          },
+          "typography": {
+            "family": "Hanken Grotesk",
+            "sizePx": 14,
+            "weight": "selected || (tone === primary && enabled) ? 600 : 500"
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "36bcc3f306f621a2fa75dbc9c1140edc0ffc8cdea1e66bc31aced78e8034fa5e",
+              "line": 61
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "36bcc3f306f621a2fa75dbc9c1140edc0ffc8cdea1e66bc31aced78e8034fa5e",
+              "line": 79
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "36bcc3f306f621a2fa75dbc9c1140edc0ffc8cdea1e66bc31aced78e8034fa5e",
+              "line": 153
+            }
+          ],
+          "notes": [
+            "Disabled opacity applies only to the background Rectangle, including border; never fade the label.",
+            "Destructive uses errorText for the label and error for the border, with the ordinary neutral surface fill."
+          ]
+        },
+        "ExoSwitch": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoSwitch.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "207ef62f915d84c62cdd7a35f4345edac5d6b4e36819c2a98a56575657800943"
+          },
+          "geometry": {
+            "rootHitHeight": 30,
+            "unlabelledWidth": 44,
+            "track": {
+              "width": 44,
+              "height": 24,
+              "x": 0,
+              "yAtHeight30": 3,
+              "radius": 12
+            },
+            "knob": {
+              "width": 18,
+              "height": 18,
+              "radius": 9,
+              "xOff": 3,
+              "xOn": 23,
+              "yWithinTrack": 3
+            },
+            "labelLeftPadding": 52
+          },
+          "paint": {
+            "track": "!enabled ? (checked ? textDim : surface) : checked ? (hovered ? hoverTint(accent) : accent) : (hovered ? hoverTint(surfaceHover) : surfaceHover)",
+            "borderWidth": 1,
+            "border": "visualFocus ? text : !enabled ? line : checked ? accent : lineStrong",
+            "knob": "!enabled ? (checked ? surface : textDim) : checked ? accentInk : textSecondary",
+            "label": "enabled ? text : textDim"
+          },
+          "typography": {
+            "family": "Hanken Grotesk",
+            "sizePx": 14,
+            "weight": 400
+          },
+          "motion": {
+            "property": "knob.x",
+            "durationMs": 90,
+            "easing": "Easing.OutCubic"
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoSwitch.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "207ef62f915d84c62cdd7a35f4345edac5d6b4e36819c2a98a56575657800943",
+              "line": 41
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoSwitch.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "207ef62f915d84c62cdd7a35f4345edac5d6b4e36819c2a98a56575657800943",
+              "line": 58
+            }
+          ]
+        },
+        "ExoSelect": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoSelect.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "7c07ea4da257890ff0f6ba8eef884b5248bf896563d2633e660f6a682b543d9b"
+          },
+          "geometry": {
+            "implicitWidth": 96,
+            "height": 36,
+            "radius": 8,
+            "labelLeftPadding": 12,
+            "labelRightPaddingFormula": "indicator.width + 12 + (marked ? 6 + 2*4 : 0) + (hasError ? 16 + 8 : 0)",
+            "labelRightPaddingNormal": 24,
+            "chevron": {
+              "width": 12,
+              "height": 12,
+              "x": "width-12-12",
+              "y": "(availableHeight-12)/2",
+              "rotationClosed": 0,
+              "rotationOpen": 180
+            },
+            "modifiedDot": {
+              "width": 6,
+              "height": 6,
+              "radius": 3,
+              "gapAfterValue": 4
+            },
+            "errorMark": {
+              "width": 16,
+              "height": 16,
+              "x": "indicator.x-16-8"
+            },
+            "popup": {
+              "y": "control.height",
+              "width": "min(max(control.width,360),overlayWidth-24)",
+              "margin": 12,
+              "maxHeight": 280,
+              "padding": 1,
+              "radius": 8,
+              "rowMinHeight": 36,
+              "reasonGap": 4
+            }
+          },
+          "paint": {
+            "fill": "!enabled ? surface : popupVisible || hovered ? hoverTint(surfaceRaised) : surfaceRaised",
+            "borderWidth": 1,
+            "border": "hasError ? error : visualFocus || popupVisible ? accent : line",
+            "label": "currentIndex === -1 ? textDim : enabled ? text : textSecondary",
+            "chevron": "!enabled ? textDim : popupVisible || hovered ? text : textMuted",
+            "modifiedDot": "textSecondary",
+            "errorMark": "error",
+            "popupFill": "surfaceRaised",
+            "popupBorder": "lineStrong",
+            "optionHoverFill": "surfaceHover",
+            "optionHoverOpacity": "highlighted ? 1.0 : 0.55",
+            "optionLabel": "enabled ? text : textSecondary",
+            "optionReason": "textMuted"
+          },
+          "typography": {
+            "family": "Hanken Grotesk",
+            "sizePx": 14,
+            "weight": 400,
+            "placeholderItalic": true,
+            "reasonSizePx": 12
+          },
+          "motion": {
+            "property": "chevron.rotation",
+            "durationMs": 90,
+            "easing": "Easing.OutCubic"
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoSelect.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "7c07ea4da257890ff0f6ba8eef884b5248bf896563d2633e660f6a682b543d9b",
+              "line": 53
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoSelect.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "7c07ea4da257890ff0f6ba8eef884b5248bf896563d2633e660f6a682b543d9b",
+              "line": 75
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoSelect.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "7c07ea4da257890ff0f6ba8eef884b5248bf896563d2633e660f6a682b543d9b",
+              "line": 130
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoSelect.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "7c07ea4da257890ff0f6ba8eef884b5248bf896563d2633e660f6a682b543d9b",
+              "line": 228
+            }
+          ],
+          "notes": [
+            "Error changes the border and adds an inline warning glyph; row height does not increase.",
+            "Unavailable options remain visible and can include a wrapped reason line."
+          ]
+        },
+        "ExoTextField": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoTextField.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "10a79f862c206f22c0e3de24ff0675592538cdf8a351cce84eb73b62b94c0456"
+          },
+          "geometry": {
+            "height": 36,
+            "width": "Provided by parent; no local fixed implicitWidth.",
+            "radius": 8,
+            "leftPadding": "hasLeadingGlyph ? 12+14+4 : 12",
+            "leftPaddingWithoutGlyph": 12,
+            "leftPaddingWithGlyph": 30,
+            "rightPadding": "(hasTrailingAction ? 28+8 : 12) + (hasError ? 16+4 : 0)",
+            "leadingGlyph": {
+              "width": 14,
+              "height": 14,
+              "leftMargin": 12,
+              "alignment": "vertical center"
+            },
+            "trailingAction": {
+              "width": 28,
+              "height": "control.height-8",
+              "heightAt36": 28,
+              "rightMargin": 4,
+              "glyph": [
+                14,
+                14
+              ],
+              "radius": 8
+            },
+            "errorMark": {
+              "width": 16,
+              "height": 16,
+              "rightAnchor": "trailingAction.left when present; otherwise parent.right",
+              "rightMargin": "hasTrailingAction ? 4 : 12"
+            }
+          },
+          "paint": {
+            "fill": "enabled ? surfaceRaised : surface",
+            "borderWidth": 1,
+            "border": "hasError ? error : activeFocus ? accent : line",
+            "text": "enabled ? text : textSecondary",
+            "placeholder": "textDim",
+            "selection": "accent",
+            "selectedText": "accentInk",
+            "leadingGlyph": "textMuted",
+            "trailingFill": "trailingHovered || trailingActive ? surfaceHover : transparent",
+            "trailingFocusBorderWidth": "trailingVisualFocus ? 1 : 0",
+            "trailingFocusBorder": "text",
+            "trailingGlyph": "customColor.alpha>0 ? customColor : enabled ? textSecondary : textDim"
+          },
+          "typography": {
+            "family": "Hanken Grotesk",
+            "sizePx": 14,
+            "weight": 400
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoTextField.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "10a79f862c206f22c0e3de24ff0675592538cdf8a351cce84eb73b62b94c0456",
+              "line": 57
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoTextField.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "10a79f862c206f22c0e3de24ff0675592538cdf8a351cce84eb73b62b94c0456",
+              "line": 79
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoTextField.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "10a79f862c206f22c0e3de24ff0675592538cdf8a351cce84eb73b62b94c0456",
+              "line": 109
+            }
+          ],
+          "notes": [
+            "Source defines no field hover fill change.",
+            "Field owns its draft while focused. Adopt canonical value only at creation, external change while unfocused, or after commit.",
+            "Inline error treatment preserves row geometry."
+          ]
+        },
+        "RecordSourceToggle": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/RecordSourceToggle.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "2706cd9cd48aff56311999e0bdf81ef2f9a1e0d52324ce649f39e85d2f5ce55a"
+          },
+          "geometry": {
+            "size": {
+              "regular": [
+                44,
+                44
+              ],
+              "compact": [
+                36,
+                36
+              ]
+            },
+            "radius": "height/2",
+            "glyph": [
+              18,
+              18
+            ],
+            "meter": {
+              "clipCircleRadius": "min(width,height)/2-1",
+              "clampLevel": [
+                0,
+                1
+              ],
+              "bands": [
+                {
+                  "from": 0,
+                  "to": 0.72,
+                  "color": "checkedState ? accent : textDim"
+                },
+                {
+                  "from": 0.72,
+                  "to": 0.9,
+                  "color": "warning"
+                },
+                {
+                  "from": 0.9,
+                  "to": 1,
+                  "color": "error"
+                }
+              ],
+              "alpha": 0.38,
+              "fillY": "height*(1-min(level,band.to))",
+              "fillHeight": "height*(min(level,band.to)-band.from)"
+            }
+          },
+          "paint": {
+            "fill": "dockFill(available,checkedState,hovered&&available,down)",
+            "borderWidth": 1,
+            "border": "dockBorder(available,checkedState,hovered&&available,errorState,visualFocus)",
+            "ink": "dockInk(available,checkedState,errorState,hovered)"
+          },
+          "typography": {
+            "glyphFallbackFamily": "IBM Plex Mono",
+            "glyphFallbackSizePx": 10,
+            "requestedWeight": "Font.DemiBold",
+            "resolvedBundledWeight": 500
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordSourceToggle.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "2706cd9cd48aff56311999e0bdf81ef2f9a1e0d52324ce649f39e85d2f5ce55a",
+              "line": 49
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordSourceToggle.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "2706cd9cd48aff56311999e0bdf81ef2f9a1e0d52324ce649f39e85d2f5ce55a",
+              "line": 99
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordSourceToggle.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "2706cd9cd48aff56311999e0bdf81ef2f9a1e0d52324ce649f39e85d2f5ce55a",
+              "line": 120
+            }
+          ],
+          "notes": [
+            "The FocusScope remains enabled so unavailable reasons can still appear on hover; its inner Button is actually disabled.",
+            "Meter is deliberately not gated on availability because locked recording controls still report live level."
+          ]
+        },
+        "RecordActionButton": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/RecordActionButton.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "28ad3656919fa06fd6027cf93530e162040cd570930387759249eb68e52e2998"
+          },
+          "geometry": {
+            "height": {
+              "regular": 44,
+              "compact": 36
+            },
+            "roundWidth": "height",
+            "nonRoundWidth": "max(emphasised ? (compact?112:132) : (compact?72:84), contentWidth+32)",
+            "nonRoundEmphasisedMinWidth": {
+              "regular": 132,
+              "compact": 112
+            },
+            "nonRoundNeutralMinWidth": {
+              "regular": 84,
+              "compact": 72
+            },
+            "radius": "round ? height/2 : 8",
+            "glyph": [
+              18,
+              18
+            ]
+          },
+          "paint": {
+            "fill": "!emphasised ? dockFill(available,false,hovered&&available,down) : !available ? surface : emphasisOutlined ? (down ? surfaceHover : hovered ? hoverTint(surfaceRaised) : surfaceRaised) : down ? pressTint(emphasisColor) : hovered ? hoverTint(emphasisColor) : emphasisColor",
+            "borderWidth": "visualFocus ? 2 : 1",
+            "border": "!emphasised ? dockBorder(available,false,hovered&&available,false,visualFocus) : visualFocus ? text : !available ? line : emphasisOutlined ? emphasisColor : transparent",
+            "ink": "!emphasised ? dockInk(available,false,false,hovered) : !available ? textDim : emphasisOutlined ? emphasisColor : emphasisTextColor"
+          },
+          "typography": {
+            "family": "Hanken Grotesk",
+            "sizePx": "emphasised ? 16 : 14",
+            "weight": 600
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordActionButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "28ad3656919fa06fd6027cf93530e162040cd570930387759249eb68e52e2998",
+              "line": 58
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordActionButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "28ad3656919fa06fd6027cf93530e162040cd570930387759249eb68e52e2998",
+              "line": 134
+            }
+          ],
+          "notes": [
+            "Non-round emphasized actions use radiusSm=8 in actual source, despite comments calling the control a pill.",
+            "Resume uses accent/accentInk; Stop uses error/errorInk; paused Stop is outlined."
+          ]
+        },
+        "RecordSplitButton": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/RecordSplitButton.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "c1ec6ceb4e1892cd128dd2da89d6714e7846db1851b6763e2770dea3f1c8906d"
+          },
+          "geometry": {
+            "height": {
+              "regular": 44,
+              "compact": 36
+            },
+            "minimumTotalWidth": {
+              "regular": 132,
+              "compact": 112
+            },
+            "implicitWidth": "max(minimumWidth, mainRow.implicitWidth + 32 + trailingWidth)",
+            "trailingWidth": "(divider.visible?1:0)+chevronFace.width",
+            "chevronLaneWidth": {
+              "regular": 40,
+              "compact": 34
+            },
+            "chevronGlyph": [
+              14,
+              14
+            ],
+            "radius": 8,
+            "mainFaceWidth": "max(0,width-trailingWidth)",
+            "mainLabelX": "round((width-trailingWidth-mainRow.width)/2)",
+            "mainRowGap": 8,
+            "cancelGlyph": [
+              16,
+              16
+            ],
+            "divider": {
+              "width": 1,
+              "height": "outlined?height:height-24",
+              "visible": "chevronEnabled||mainEnabled"
+            },
+            "focusRingWidth": 2
+          },
+          "paint": {
+            "fill": "mainEnabled||busy ? (outlined?surfaceRaised:accent) : surface",
+            "ink": "mainEnabled||busy ? (outlined?accent:accentInk) : textDim",
+            "frameColor": "mainEnabled||busy ? accent : line",
+            "frameWidth": "outlined?1:0",
+            "faceHover": "Qt.lighter(root.fill,1.08)",
+            "facePressed": "Qt.darker(root.fill,1.14)",
+            "divider": "outlined?frameColor:Qt.alpha(ink,0.35)",
+            "focusRing": "text"
+          },
+          "typography": {
+            "family": "Hanken Grotesk",
+            "sizePx": "compact?14:16",
+            "weight": 600
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordSplitButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "c1ec6ceb4e1892cd128dd2da89d6714e7846db1851b6763e2770dea3f1c8906d",
+              "line": 57
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordSplitButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "c1ec6ceb4e1892cd128dd2da89d6714e7846db1851b6763e2770dea3f1c8906d",
+              "line": 64
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordSplitButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "c1ec6ceb4e1892cd128dd2da89d6714e7846db1851b6763e2770dea3f1c8906d",
+              "line": 68
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordSplitButton.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "c1ec6ceb4e1892cd128dd2da89d6714e7846db1851b6763e2770dea3f1c8906d",
+              "line": 107
+            }
+          ],
+          "notes": [
+            "Preserve local hover/press factors; this component does not use the shared appearance-aware hoverTint/pressTint.",
+            "Only Cancel draws the Close glyph; Record label has no record dot.",
+            "Minimum width is applied to the total root expression as written; the chevron width is not blindly added to the minimum."
+          ]
+        },
+        "RecordTransportDock": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/RecordTransportDock.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "569f62db83fc50a024fb3a524071e0b05068dba1cd1b23201b41c2e1c49c75e4"
+          },
+          "geometry": {
+            "compactCondition": "width < 1000",
+            "height": {
+              "regular": 68,
+              "compact": 60
+            },
+            "heightFormula": "(compactControls?36:44)+2*12",
+            "contentInsetX": 16,
+            "contentInsetY": 12,
+            "peerGap": {
+              "regular": 12,
+              "compact": 8
+            },
+            "extraPrimaryGapFormula": "(compact?12:16)-clusterSpacing",
+            "extraPrimaryGapCurrentValue": 4,
+            "radius": 8,
+            "sourceClusterAnchor": "left+16; vertical center",
+            "actionClusterAnchor": "right-16; vertical center",
+            "clock": {
+              "anchor": "geometric center of dock",
+              "width": "max(implicitWidth,112)"
+            },
+            "visibleRoutedSourceCount": "width<1100?2:3"
+          },
+          "paint": {
+            "fill": "surface",
+            "borderWidth": 1,
+            "border": "line",
+            "clock": "recording?error:paused?paused:text"
+          },
+          "typography": {
+            "clockFamily": "IBM Plex Mono",
+            "clockSizePx": "countdownActive?28:22",
+            "requestedWeight": "Font.DemiBold",
+            "resolvedBundledWeight": 500,
+            "features": {
+              "tnum": 1
+            }
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordTransportDock.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "569f62db83fc50a024fb3a524071e0b05068dba1cd1b23201b41c2e1c49c75e4",
+              "line": 24
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordTransportDock.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "569f62db83fc50a024fb3a524071e0b05068dba1cd1b23201b41c2e1c49c75e4",
+              "line": 45
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/RecordTransportDock.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "569f62db83fc50a024fb3a524071e0b05068dba1cd1b23201b41c2e1c49c75e4",
+              "line": 220
+            }
+          ],
+          "responsiveRules": {
+            "frameCaptureVisible": "width>=1100 && !preparing && !finalizing && !failed",
+            "markerAndSplitVisible": "width>=1600 && (recording||paused)",
+            "pauseVisible": "width>=1100 && recording",
+            "sourceCount": "width<1100?2:3",
+            "overflow": "More menu receives secondary actions when their width thresholds are not met."
+          },
+          "notes": [
+            "All width tests use this dock width, not window width.",
+            "Clock paused color ultimately resolves to warning/caution through QuickThemeTokens, despite a stale comment mentioning accent."
+          ]
+        },
+        "ExoChevron": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoChevron.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "c582982a0071b660022c3168b8478862aae0139a5e116763a27e288b856b26d8"
+          },
+          "geometry": {
+            "implicitSize": [
+              12,
+              12
+            ],
+            "defaultStrokeWidth": 1.6,
+            "pathAt12": "M2.52 4.92 L6 7.44 L9.48 4.92",
+            "geometryFormula": "halfSpan=width*.29; top=height*.41; bottom=height*.62",
+            "directionDegrees": {
+              "down": 0,
+              "left": 90,
+              "up": 180,
+              "right": 270
+            }
+          },
+          "paint": {
+            "stroke": "tone (default textMuted)",
+            "fill": "none",
+            "cap": "round",
+            "join": "round"
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoChevron.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "c582982a0071b660022c3168b8478862aae0139a5e116763a27e288b856b26d8",
+              "line": 17
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoChevron.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "c582982a0071b660022c3168b8478862aae0139a5e116763a27e288b856b26d8",
+              "line": 39
+            }
+          ]
+        },
+        "ExoSegmentedControl": {
+          "source": {
+            "path": "app/quick/ExoSnap/Quick/ExoSegmentedControl.qml",
+            "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+            "sha256": "b424d4af15bdb93f9df6ede1c19cc682691aa0d8631f85f99d5bce3328a3feb2"
+          },
+          "geometry": {
+            "height": 36,
+            "radius": 8,
+            "inset": 3,
+            "rowGap": 0,
+            "implicitWidth": "row.implicitWidth+6",
+            "segmentMinWidth": 56,
+            "segmentWidth": "max(56,label.implicitWidth+24)",
+            "segmentRadius": 6
+          },
+          "paint": {
+            "fill": "surface",
+            "borderWidth": 1,
+            "border": "activeFocus?text:line",
+            "segmentFill": "selected?surfaceHover:hovered&&enabled?surfaceRaised:transparent",
+            "segmentBorderWidth": "selected?1:0",
+            "segmentBorder": "!enabled?line:selected&&activeFocus?text:accent",
+            "label": "!enabled?(selected?textSecondary:textDim):selected?text:textSecondary"
+          },
+          "typography": {
+            "family": "Hanken Grotesk",
+            "sizePx": 13,
+            "weight": "selected?600:500"
+          },
+          "sourceEvidence": [
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoSegmentedControl.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "b424d4af15bdb93f9df6ede1c19cc682691aa0d8631f85f99d5bce3328a3feb2",
+              "line": 51
+            },
+            {
+              "path": "app/quick/ExoSnap/Quick/ExoSegmentedControl.qml",
+              "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+              "sha256": "b424d4af15bdb93f9df6ede1c19cc682691aa0d8631f85f99d5bce3328a3feb2",
+              "line": 90
+            }
+          ]
+        }
+      },
+      "sourceDiscrepancies": [
+        "Paused implementation uses warning/caution despite accent comments.",
+        "Transport action/split comments say pill, but actual non-round radius is 8.",
+        "RecordSplitButton has local lighter/darker factors independent of appearance."
+      ]
+    }
+  },
+  "qualification": "Native source formulas retained. Browser/Qt numeric and raster equivalence is not assumed."
+}

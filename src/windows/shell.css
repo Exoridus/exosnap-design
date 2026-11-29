@@ -1,0 +1,149 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--exo-background);
+  position: relative;
+  overflow: hidden;
+}
+.app-titlebar {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--exo-surface);
+  border-bottom: 1px solid var(--exo-line);
+  min-width: 0;
+}
+.app-brand {
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+}
+.app-device-status {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.app-device-status .exo-icon-button {
+  width: 25px;
+  min-width: 25px;
+  opacity: 0.6;
+}
+.app-device-status .exo-icon-button:first-child {
+  opacity: 1;
+  color: var(--exo-success);
+}
+.app-ready {
+  font-size: 13px;
+  color: var(--exo-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 12px;
+}
+.app-ready i {
+  width: 6px;
+  height: 6px;
+  background: var(--exo-success);
+  border-radius: 50%;
+}
+.window-controls {
+  display: flex;
+  align-items: center;
+  margin-left: 14px;
+  height: 100%;
+}
+.window-controls button {
+  height: 100%;
+  width: 48px;
+  background: transparent;
+  color: var(--exo-text-secondary);
+  border: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.75;
+}
+.window-controls button:hover {
+  background: var(--exo-surface-hover);
+  opacity: 1;
+}
+.window-controls button.chrome-close:hover {
+  background: #c73542;
+  color: white;
+}
+.chrome-minimize {
+  display: block;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+}
+.chrome-maximize {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+}
+.chrome-close span {
+  font:
+    15px Arial,
+    sans-serif;
+}
+.app-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+.window-closed {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+  background: var(--exo-background);
+}
+.window-closed p {
+  color: var(--exo-text-muted);
+}
+.app-notification {
+  position: absolute;
+  right: 16px;
+  top: 50px;
+  z-index: 150;
+  max-width: 400px;
+  box-shadow: 0 12px 40px #0005;
+}
+.logs-page {
+  padding: 28px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.app-shell {
+  container-type: inline-size;
+}
+@container (max-width:1050px) {
+  .app-brand {
+    padding: 0 12px;
+  }
+  .app-device-status .exo-icon-button {
+    display: none;
+  }
+  .window-controls {
+    margin-left: 0;
+  }
+  .window-controls button {
+    width: 34px;
+  }
+  .app-titlebar .exo-tabs > button {
+    padding: 0 10px;
+  }
+}

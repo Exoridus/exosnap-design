@@ -1,0 +1,1059 @@
+{
+  "schemaVersion": "exosnap-design.source-manifest.v1",
+  "repository": "Exoridus/exosnap",
+  "repositoryUrl": "https://github.com/Exoridus/exosnap",
+  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "version": "0.11.0",
+  "nativeCaptureBuildDirty": false,
+  "nativeCaptureBinarySha256": "b008acc93803777732c9b2224ec5d410afd11e82a7acb4b651b896dd3babe16c",
+  "sourceFiles": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "e178808441a9717578e4fdb139ae954c4baddf9a688e86282479bb982e646ce2",
+      "bytes": 9824,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/AGENTS.md"
+    },
+    {
+      "path": "KNOWN_LIMITATIONS.md",
+      "sha256": "67147b6f28eaef7b937533c67767d45d0f8569ffad940c01c6fefc140c9127bd",
+      "bytes": 16178,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/KNOWN_LIMITATIONS.md"
+    },
+    {
+      "path": "app/diagnostics/DiagnosticsController.cpp",
+      "sha256": "1f780fb8b99f8b7a5edbb52cb0cc9fb4f6801ca0bf11e71275f1b86f14d2bc02",
+      "bytes": 90102,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/diagnostics/DiagnosticsController.cpp"
+    },
+    {
+      "path": "app/i18n/exosnap_de.ts",
+      "sha256": "68bf55c5ce9e0fadd7002d7dc2fbbcdb39dd1ef364f5c8614181ad2e15f79ee3",
+      "bytes": 556835,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/i18n/exosnap_de.ts"
+    },
+    {
+      "path": "app/models/ShellPresence.cpp",
+      "sha256": "2fce82d48284c119c2614479e9403b1fdf0eefc8db84ed08365a6ab654506b34",
+      "bytes": 7434,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/models/ShellPresence.cpp"
+    },
+    {
+      "path": "app/models/ShellPresence.h",
+      "sha256": "7bf05b2e3e58df43c65504814d17723df14f1e8353d89fcb8c6644961ef184b1",
+      "bytes": 7454,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/models/ShellPresence.h"
+    },
+    {
+      "path": "app/models/WebcamSettings.h",
+      "sha256": "6722ee9ca4d8b0ebfd324d97f8c266144824f8137ff9b6d601e0da2dd1164d8a",
+      "bytes": 5961,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/models/WebcamSettings.h"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/AboutMetadataRow.qml",
+      "sha256": "7ab242bc80675f394ae97f685e8064376ba01b361358288dc6db28e4710f0e26",
+      "bytes": 1637,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/AboutMetadataRow.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/AboutPage.qml",
+      "sha256": "58dd5a3158c22860cecbc148ea5a8e483f1852357fec73ecd3af018dbe14acb5",
+      "bytes": 10703,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/AboutPage.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/AppShell.qml",
+      "sha256": "3d6559af339287b88c320c33bbec2b811647c700a7089b033c33ccc9f1c8973f",
+      "bytes": 47382,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/AppShell.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/AudioRoutingPanel.qml",
+      "sha256": "d6ef3ce3e4b0a7a547fac31a7a16e9e71ff16c10d9c418e74e0965f229441e86",
+      "bytes": 20923,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/AudioRoutingPanel.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/AudioSourceDetailsPopup.qml",
+      "sha256": "148c0f72b997085c2de41cb2782b8c450ded6f3d77ecb3ec6e6b2fb9eb42d6e1",
+      "bytes": 11645,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/AudioSourceDetailsPopup.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/AudioTrackCard.qml",
+      "sha256": "fc539c4fae669c6efd96ff7cfa2bd5eda13a3c9fa9875f0307cfdd056b314558",
+      "bytes": 12594,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/AudioTrackCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/CrashReportOverlay.qml",
+      "sha256": "fa277adbabe177aee57f182816189eddde1a2a2ea89f4058e7e4faa2a3b74fbc",
+      "bytes": 7117,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/CrashReportOverlay.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DeviceAdapterCard.qml",
+      "sha256": "0d8c3187bac8f33d27eb50a14a2cbeaf3c5fe3801f98244c31b394e2f8fc4145",
+      "bytes": 4069,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DeviceAdapterCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DeviceCapabilityMatrix.qml",
+      "sha256": "b8537da5de002a1196edeb9c1b2ad73c2ca52b664ef4dac4111d7bf700658c86",
+      "bytes": 6722,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DeviceCapabilityMatrix.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DeviceCapabilityPanel.qml",
+      "sha256": "295f20557d84b9cb0ab2b1ccf8a6a88f5af5a8012f31e6541145afbf348409b9",
+      "bytes": 3380,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DeviceCapabilityPanel.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DeviceCapabilityRow.qml",
+      "sha256": "37d60b8aefbc281b90c58761c58744f7dc3149654ac53681520884e595474679",
+      "bytes": 2950,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DeviceCapabilityRow.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DeviceCodecChip.qml",
+      "sha256": "beea490fe368408ea7f6751fe84762f8f91a257b00cdbb685fe206fa90a542d8",
+      "bytes": 1582,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DeviceCodecChip.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsAdapter.cpp",
+      "sha256": "88d7dd8acc33711a3f1aa17502f74ba67dc0da7cf7343d8b87022a248cb1161c",
+      "bytes": 53014,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DiagnosticsAdapter.cpp"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsPage.qml",
+      "sha256": "0cfea65716a121a0c9e98a15e692bb6cc3f2a5971d2fb8ea6d73be9621dd48b6",
+      "bytes": 40054,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DiagnosticsPage.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsResourcesCard.qml",
+      "sha256": "3ce03094f2f83371697ae6a5c2208a7cd9aa4660b85f2f639ab18cdc3829a9f4",
+      "bytes": 6348,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DiagnosticsResourcesCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsSectionHeader.qml",
+      "sha256": "43e1651ed6634b6d96eaf429409eb82eedf6b77c5799b364470a48383be68769",
+      "bytes": 967,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DiagnosticsSectionHeader.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsSelfTestRow.qml",
+      "sha256": "3543f6a52d59175515d270519a9404edf7c9188483800e74be17ba99b9225449",
+      "bytes": 3432,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DiagnosticsSelfTestRow.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsWorkspace.qml",
+      "sha256": "b3195de735770d6d82076271f63392553451439d6983420c07813b8c10771345",
+      "bytes": 4031,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/DiagnosticsWorkspace.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditActionButton.qml",
+      "sha256": "49ac0581bb6b4df6508551b77c958c5811c969e77e50125cb8e2247998f46820",
+      "bytes": 2631,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditActionButton.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditDraftField.qml",
+      "sha256": "199791626d3ad76621eb10aacb270d38fecf3f2645b82bd1498f71b2249894be",
+      "bytes": 5159,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditDraftField.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditExportPanel.qml",
+      "sha256": "65d78cb9bf9290020eadc72e6cefd6938149b4c7e595b0913124c6bb5f0c17cb",
+      "bytes": 19467,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditExportPanel.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditGainField.qml",
+      "sha256": "0f8ef74c20e240de731be270571812e52f6c15d508323663346503e326701d1b",
+      "bytes": 493,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditGainField.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditInspector.qml",
+      "sha256": "69bdcccf15cbd3fcf9af12a00102138a331daf3560cfe99e19aa940c86d5cf62",
+      "bytes": 44356,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditInspector.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditMixPanel.qml",
+      "sha256": "897fcdc1750529fe93507e55737741e112265b3cc77b3e72d256b28b888baf8c",
+      "bytes": 7596,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditMixPanel.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditOverview.qml",
+      "sha256": "cc09d0c2f9388233e587d56db6755d434832d9e3589f017ffb5e1f2aadd26e25",
+      "bytes": 5325,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditOverview.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditPage.qml",
+      "sha256": "b7e732046bdd4287297e26d8f001259ead65ae9aea56a2aa4905a1fcc7a8f727",
+      "bytes": 58976,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditPage.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditPlayer.qml",
+      "sha256": "74394ee5f629177466b2e647e3a1ac36528b055ede7b8b274f87fa2be9c02ae5",
+      "bytes": 9819,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditPlayer.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditProjectActions.qml",
+      "sha256": "885faac63b70b63b60b31f2c590b33cb8f559245f82b2293bb31ab8a126c4c54",
+      "bytes": 9531,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditProjectActions.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditSidePanel.qml",
+      "sha256": "71500ac6a65d6a116ddc359a7573cf54d0bb12503bd8a5fdf985b2497735feee",
+      "bytes": 4135,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditSidePanel.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditSourceBrowser.qml",
+      "sha256": "a97ab503fc8bf599cd35f59bad33cdfe346e0df49b8fe5d6f5d6680328c6c405",
+      "bytes": 20636,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditSourceBrowser.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditSourceChoice.qml",
+      "sha256": "7ea77b828c58e6eaec18fb707972825c57ee14028e7c2f8f2f509c03a831af86",
+      "bytes": 5381,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditSourceChoice.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditSourceReplacement.qml",
+      "sha256": "d019d1939c7d012312a8c6a6cdc8447af9ef856118086fd8d751170f09289dc4",
+      "bytes": 9276,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditSourceReplacement.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditTimeField.qml",
+      "sha256": "6ee1a373fbc176c9f67526554460fc25647b52f9c2d37bef3268a959a43c89a8",
+      "bytes": 2696,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditTimeField.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditTimeline.qml",
+      "sha256": "eb4cd2a4026bdca0568a7a0f175bf315abd37a9b587ae4319cf683d129575643",
+      "bytes": 143183,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditTimeline.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditTimelineRuler.qml",
+      "sha256": "c902a095643693d86d418092a8b2d1e76102df7b090dbcf5ac729e338f701451",
+      "bytes": 2580,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/EditTimelineRuler.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoBadge.qml",
+      "sha256": "53190c75c9a5cdf91035a3862911dc0ff5d23de8c24b731c6be1d5cb6954a36f",
+      "bytes": 1951,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoBadge.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoBrandMark.qml",
+      "sha256": "b38539ecff7c4a5633898e5177f7937b440472b0c4cc6bf79edb71108f50cb40",
+      "bytes": 2187,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoBrandMark.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoBrandWordmark.qml",
+      "sha256": "e8679a903c38567466e7a4505358e3a9eb006da47dfbcbe86b99615fb7d2578a",
+      "bytes": 2239,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoBrandWordmark.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoButton.qml",
+      "sha256": "36bcc3f306f621a2fa75dbc9c1140edc0ffc8cdea1e66bc31aced78e8034fa5e",
+      "bytes": 9527,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoButton.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoCard.qml",
+      "sha256": "0ea04becffa28864b5e26a8b5082fcc0b892e6ade77180a66dc446d4665cb1ec",
+      "bytes": 2375,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoCheckBox.qml",
+      "sha256": "981adea41ec51e1d7130986d64c7e6c9f3f5e6a16c0c2c3a0a2c934e171e5477",
+      "bytes": 3169,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoCheckBox.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoChevron.qml",
+      "sha256": "c582982a0071b660022c3168b8478862aae0139a5e116763a27e288b856b26d8",
+      "bytes": 1587,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoChevron.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoConfirmDialog.qml",
+      "sha256": "0f160a8f9bc1e66103392eea2f0d2bed03fff0b78039d0969c097aab3ecd12f7",
+      "bytes": 4280,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoConfirmDialog.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoDisclosure.qml",
+      "sha256": "08eaf39e8673afe7ada160ecd6bffd13827ff45b003a8e9c54131bf5177f242a",
+      "bytes": 4890,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoDisclosure.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoFieldErrorMark.qml",
+      "sha256": "516b482cf9b614af894937e9606f97603531831ff86dc6b13107c9eed83d9518",
+      "bytes": 410,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoFieldErrorMark.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+      "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+      "bytes": 18387,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoGlyph.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoInfoButton.qml",
+      "sha256": "9b63e9dd6dd7e2e996ab122caf4c9a567415bcd21084a40b3a8f77078ab8bf52",
+      "bytes": 5955,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoInfoButton.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoIssueCard.qml",
+      "sha256": "234f8cec84a14c24b21ad01b3045cc8cb722c3012c8406c38dc4423e33b267fc",
+      "bytes": 8477,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoIssueCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoKeyValueTable.qml",
+      "sha256": "88bfd62cd2766099ddae885a14cdeab27e598e12a990deee2e2811886f82ffee",
+      "bytes": 3547,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoKeyValueTable.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoLastSessionCard.qml",
+      "sha256": "b7a92c7ed803c830803e8a99b75efa0714d87364b7a2cde03e5347ea355b43fc",
+      "bytes": 8982,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoLastSessionCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoLedgerCard.qml",
+      "sha256": "95a3f337a3cc8d7aa5a9025ccf576bb291a8e77f5a7a0c06c5e64b0a7779c448",
+      "bytes": 10664,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoLedgerCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoLevelMeter.qml",
+      "sha256": "d9fb283f426dec627cc624a998efee1eca35284381690a260cad3087c9e3ccac",
+      "bytes": 5215,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoLevelMeter.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoLevelMeterScale.qml",
+      "sha256": "d048d3a7161583f5297dc23efa247cc07990b600447d5cff5fb664cf86508ae4",
+      "bytes": 2750,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoLevelMeterScale.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoLinkButton.qml",
+      "sha256": "74eb22072a2013132f6b3354dd9c1e18114f25e2caec3d930880b1bd80ecc22b",
+      "bytes": 1804,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoLinkButton.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoLogView.qml",
+      "sha256": "c49d5dc5785d110bda613aa367b0af869c3c90d633f8b760486071dbde57e113",
+      "bytes": 14434,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoLogView.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoMenu.qml",
+      "sha256": "3fc77af50140b91ce4e58038864396413dc25f903e7609f5cf3807b64517ceb1",
+      "bytes": 2495,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoMenu.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoMenuItem.qml",
+      "sha256": "a7e09d30509a6a72701b6aa0307b535124b9f3a41e779eaab1325a48a51eb92b",
+      "bytes": 2328,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoMenuItem.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoNavTab.qml",
+      "sha256": "ae8f7e4dfc29561fab6e3e2d1f888b27efc9f720243927707b89db65d5006c77",
+      "bytes": 5858,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoNavTab.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoNotice.qml",
+      "sha256": "ea7bb1f79646893f52239540ab9f18bf79ef4dfe3a80addaa407ca26920b70e2",
+      "bytes": 4835,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoNotice.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoNumberField.qml",
+      "sha256": "190d210fe08af38aeb999ee2670b50fef39a5a39c9072ea1448672eaa2161bf1",
+      "bytes": 7265,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoNumberField.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoOverlayCard.qml",
+      "sha256": "0cb9c8ebda5e87d6185fa34feb032b051d5cd28ed3bdba2d03613177ee46b634",
+      "bytes": 19335,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoOverlayCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoPipelineFlow.qml",
+      "sha256": "fadf7e88b5138fdb8e6abf828e2093e690c651fdecaa3a85f51dfdb3b26f277a",
+      "bytes": 1635,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoPipelineFlow.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoPipelineStepCard.qml",
+      "sha256": "729ea66abe788cf3733ed397f38aea32f0493432377ae4ad94e489ef69c44761",
+      "bytes": 3207,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoPipelineStepCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoProgressBar.qml",
+      "sha256": "7f1a586fd315e27c522ce072374ab3a78aa38f6a0ae12899fce204a2338f530f",
+      "bytes": 952,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoProgressBar.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoReferenceRow.qml",
+      "sha256": "481e013dcdd238a4c494927211b3c7741ca3b3896513c42ca2bc06df81b077b1",
+      "bytes": 2355,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoReferenceRow.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoScrollBar.qml",
+      "sha256": "f76dae800b7167f6cb6b952816bf80e3da61c9a086a08ca2edaf0b026e9d7e12",
+      "bytes": 2750,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoScrollBar.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoScrollView.qml",
+      "sha256": "46d5c2462cdfcea5af9b97688a5a98c63a7611093267025b617450c0a1df3548",
+      "bytes": 7865,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoScrollView.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSearchField.qml",
+      "sha256": "05fdc3540b8d12a5be6e20275d07990a37640c6ed73bb6ea35c55d3b910eb9db",
+      "bytes": 3284,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSearchField.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSegmentedControl.qml",
+      "sha256": "b424d4af15bdb93f9df6ede1c19cc682691aa0d8631f85f99d5bce3328a3feb2",
+      "bytes": 4870,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSegmentedControl.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSelect.qml",
+      "sha256": "7c07ea4da257890ff0f6ba8eef884b5248bf896563d2633e660f6a682b543d9b",
+      "bytes": 10191,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSelect.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSessionTimeline.qml",
+      "sha256": "33254961ec089c22a589ba52c9f891f76adb061eadec890347007c52122dad96",
+      "bytes": 7347,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSessionTimeline.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSettingRow.qml",
+      "sha256": "3cb68c31595a81703ecfd727d4438432802e1a05ef740125001bcbef83295c26",
+      "bytes": 8392,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSettingRow.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSetupHeader.qml",
+      "sha256": "bfed6c5ad11c271aac67192fde2f38f117b9ca86fd327985c335a6ec6cab3ba3",
+      "bytes": 2371,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSetupHeader.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSetupProgress.qml",
+      "sha256": "752e7444c6e5a35857a440395a423529935b57ac234d7c0d7c58ea42e9aff8e9",
+      "bytes": 591,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSetupProgress.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSlider.qml",
+      "sha256": "1cfc8124810d3e5b58280f5d8d4e78aabe49e1176be649a3948ca1ff78bd0b36",
+      "bytes": 1326,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSlider.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSparkline.qml",
+      "sha256": "87e8f7f33c7c9da4cdc7ced667e96aa9ca361124d904d9911d63fb1c94226f05",
+      "bytes": 3081,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSparkline.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoStatusPill.qml",
+      "sha256": "474e5abe7504dd65c629b1564e85715f413e0bfa61de0c762a72cbc9d1d1528e",
+      "bytes": 4248,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoStatusPill.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoStatusTile.qml",
+      "sha256": "99e869594a938a9da0a3e3e633bd3f4a756e586f1f3f2bdba29a5e32ab399e2e",
+      "bytes": 14098,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoStatusTile.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoSwitch.qml",
+      "sha256": "207ef62f915d84c62cdd7a35f4345edac5d6b4e36819c2a98a56575657800943",
+      "bytes": 4307,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoSwitch.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoTextField.qml",
+      "sha256": "10a79f862c206f22c0e3de24ff0675592538cdf8a351cce84eb73b62b94c0456",
+      "bytes": 6690,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoTextField.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+      "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+      "bytes": 28728,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoTheme.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ExoTipChip.qml",
+      "sha256": "bb2c847e6b1a3aba990ac201f583e39136267305c2d3a10980da9eb741f83337",
+      "bytes": 4805,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoTipChip.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/GamepadOverlayControls.qml",
+      "sha256": "2c1f74286f607ffe3582931c6c600335f590b8bef1d391a8e72d09c5043cdce1",
+      "bytes": 3278,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/GamepadOverlayControls.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/HotkeyCaptureField.qml",
+      "sha256": "dda31f536eb5ad7a705d9564cd83205def6c0d6ef7f650f882f12254134b78e3",
+      "bytes": 8548,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/HotkeyCaptureField.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/LogsPage.qml",
+      "sha256": "abf8c44b9db71e267a7b67a444f35d377d2dcce14b1fdf752d54e5fa35e15094",
+      "bytes": 14391,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/LogsPage.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/Main.qml",
+      "sha256": "ae97fa7101cba628ca30622a5860ce2bbc45d27a5de6f694e74f2d997fc5adca",
+      "bytes": 26988,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/Main.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/NotificationBell.qml",
+      "sha256": "faaf5d61ff8dda41f6f09ba790dc868ec84999fb1f85f8eace8ec98b98459389",
+      "bytes": 6212,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/NotificationBell.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/NotificationHub.qml",
+      "sha256": "be076dcc8c19193935d748c127953853d2e733ebb173604f7f2d2629084fafa2",
+      "bytes": 20486,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/NotificationHub.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/OverlayCountdown.qml",
+      "sha256": "72ab696b5c4528367ac225a1e7ecfb9168f21e0cd1670689df1fcdb852a8e31d",
+      "bytes": 8127,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/OverlayCountdown.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/OverlayNotificationToast.qml",
+      "sha256": "269de01a5947b2a266c955de15b0824ea1bb67c46687eb4394f9611ab346be99",
+      "bytes": 27154,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/OverlayNotificationToast.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/OverlayQuickControlPill.qml",
+      "sha256": "e4f6fc319ce35dd33570fcf46ecef16fbf4ba24f274ab36bad389ae4997a3881",
+      "bytes": 22948,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/OverlayQuickControlPill.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/OverlayRecording.qml",
+      "sha256": "e3fc33aff139670be815bd68939621ad3857425bdec85c6c67490efbae366d7c",
+      "bytes": 23516,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/OverlayRecording.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/PreviewMetricsOverlay.qml",
+      "sha256": "5e533380c75e7dc28b543b24a7a87108c02d96b076f4aab4aa8e1542867e49b2",
+      "bytes": 3712,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/PreviewMetricsOverlay.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/PreviewTestCard.qml",
+      "sha256": "0fa3e3f182c6de3999a0cdc69d9d3a725a637ce0c216581b9f09c0a31c6fcea6",
+      "bytes": 3181,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/PreviewTestCard.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/QuickApplication.cpp",
+      "sha256": "43bcba55f79a8bf14bc943012c129ba32b6e618c8d69598420d1d6b6e954f1cf",
+      "bytes": 431509,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/QuickApplication.cpp"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/QuickThemeTokens.cpp",
+      "sha256": "f0e0b10e60f4913dbf45bec320be188907ffccdf58a23bf6218a60a90acdeec5",
+      "bytes": 17182,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/QuickThemeTokens.cpp"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/QuickThemeTokens.h",
+      "sha256": "906bf94288292a626f3c8b2c7bcfee09d78050ba24b56cfc18abb45fd3cbe977",
+      "bytes": 13762,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/QuickThemeTokens.h"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordActionButton.qml",
+      "sha256": "28ad3656919fa06fd6027cf93530e162040cd570930387759249eb68e52e2998",
+      "bytes": 8441,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordActionButton.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordPage.qml",
+      "sha256": "3e14a890c47af7f8ef1699e82e913ea26414e26c84fed3e1b320cbd4865c6a30",
+      "bytes": 30764,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordPage.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordPreviewChrome.qml",
+      "sha256": "02ccadecf7c712d361c98bd44e9019bd7493d2d943a69d3cbf3fea3a3ad4a670",
+      "bytes": 9135,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordPreviewChrome.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordSourcePicker.qml",
+      "sha256": "f5553e925a2abc1f4e91d772eb0ee441a9d88511ff748a1de505bfab010032bd",
+      "bytes": 61975,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordSourcePicker.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordSourceToggle.qml",
+      "sha256": "2706cd9cd48aff56311999e0bdf81ef2f9a1e0d52324ce649f39e85d2f5ce55a",
+      "bytes": 8573,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordSourceToggle.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordSplitButton.qml",
+      "sha256": "c1ec6ceb4e1892cd128dd2da89d6714e7846db1851b6763e2770dea3f1c8906d",
+      "bytes": 13151,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordSplitButton.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordTransportDock.qml",
+      "sha256": "569f62db83fc50a024fb3a524071e0b05068dba1cd1b23201b41c2e1c49c75e4",
+      "bytes": 25146,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordTransportDock.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordWebcamOverlay.qml",
+      "sha256": "fb3fd8ccbe1b1d80b85cf9906a5507b6d6c5954e08b86ad8d6ce27e61af2ac30",
+      "bytes": 13579,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordWebcamOverlay.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordingClipPanel.qml",
+      "sha256": "37049cf83cde1c30fd022dc22f07eb4c2598b997fe2932212dffdf64eaf8ccae",
+      "bytes": 6923,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordingClipPanel.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordingErrorOverlay.qml",
+      "sha256": "9c3f74aeb518f57fd62119f3746298b1058d0d6ad048a27a6b2a8d2b3a591f21",
+      "bytes": 2973,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordingErrorOverlay.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordingReview.qml",
+      "sha256": "13f6f9818d29851cdd0111d2dec1e47fd52aef62663ca1dfae32af8edccd0e91",
+      "bytes": 17519,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordingReview.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecordingWorkspaceSurface.qml",
+      "sha256": "16c3a0fc0e930d772980a5094ce53e09113b0bdaa858398c0c9a5a2ed3058535",
+      "bytes": 1041,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecordingWorkspaceSurface.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecoveryOverlay.qml",
+      "sha256": "d26ad8d912ad1003f684e9826bcd363a88deaba1cc2cb438c98d34bf2780ad4c",
+      "bytes": 6217,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RecoveryOverlay.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RegionSelectionOverlay.qml",
+      "sha256": "8ff2ae298cd3c016479c313b9e77bd81f5795ea266394f72600b0f715b94818a",
+      "bytes": 12933,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RegionSelectionOverlay.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RegionSelectionWindow.qml",
+      "sha256": "628ff038c5af15039c1c5341e52927fbd59565ab05ba5ff1ed60c82cc5185ea5",
+      "bytes": 3309,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/RegionSelectionWindow.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SceneItemContextMenu.qml",
+      "sha256": "a9cfb6b2471b20a9673622ba5514f1121100defff475ce695b12999a1d730e03",
+      "bytes": 3918,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SceneItemContextMenu.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsAppearanceSection.qml",
+      "sha256": "2eee5ae0ac6c44c49fe9de511dd600c7bb44cc2a1b489cbb6bc546f88af2f0fb",
+      "bytes": 5838,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsAppearanceSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsAudioEncodingSection.qml",
+      "sha256": "3fdcc74d04213db97aacae6d6a1c4ea5a92bc655dd5190aa920b59dacbfbb1f9",
+      "bytes": 7267,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsAudioEncodingSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsAudioSourceRow.qml",
+      "sha256": "3988393baeed5e953daf347d928e585d0596608eead61bf96a2abe9f92c019cd",
+      "bytes": 6645,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsAudioSourceRow.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsAudioSourcesSection.qml",
+      "sha256": "831da54827c655146a41be4597dba8b486d15b323224e1c2453417c09613cfa2",
+      "bytes": 437,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsAudioSourcesSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsAudioTrackLedger.qml",
+      "sha256": "b9650c333448897360264150b0a77ba106c6fc8040ae56358a84db37eaa9a999",
+      "bytes": 3469,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsAudioTrackLedger.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsChromaSlider.qml",
+      "sha256": "66db76ed31235b284747633090b71ead2a57de5e56c7ba9170342a07e0384b3e",
+      "bytes": 1184,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsChromaSlider.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsDeveloperSection.qml",
+      "sha256": "5ec8dfbebd2eb667f976aee1984de4754398b9d19783f2b50c1639b0966f4edc",
+      "bytes": 2451,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsDeveloperSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsFormatSection.qml",
+      "sha256": "a2e41f0076abc9f81d6e8ea6fb2d4ba397b1f75c37f3ee3784bd8c701f888518",
+      "bytes": 11061,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsFormatSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsGroupToggle.qml",
+      "sha256": "5d7be02bf8bf3bc19c87132e714f2c14dd4c66fe9ee3ff113b3bad76c7c4cee5",
+      "bytes": 2948,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsGroupToggle.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsHotkeysSection.qml",
+      "sha256": "7f0b88e3cb669990127e3c62f5388212981d0e8bed10d1599cf08fb5444b1e72",
+      "bytes": 1942,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsHotkeysSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsMicDspGroup.qml",
+      "sha256": "16ddf7fb8f3b0bd033fb0fe1850666465e9c7fa5abdf1c5ec513ef2f71710951",
+      "bytes": 4873,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsMicDspGroup.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsMicrophoneSection.qml",
+      "sha256": "3630b10ec25784f1cd81a6e1ce281b8db2f1d9bc91dba5e7c9e64f8a45bfb0a9",
+      "bytes": 5150,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsMicrophoneSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsOutputFolderDialog.qml",
+      "sha256": "4abb40e439a4c79554ff397e1e31cb7fd5f35cdd6976b71cbf74c2b77f2365c0",
+      "bytes": 233,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsOutputFolderDialog.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsOutputSection.qml",
+      "sha256": "59384f92789923272cb78b8b47bc5322d0f787a6c7d2fc457a765d0bdff7b6b7",
+      "bytes": 13582,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsOutputSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsOverlaysSection.qml",
+      "sha256": "377378e2691bbdd836825a8673d70d7acba091d8987adc1ad7d19b6da82b25fc",
+      "bytes": 7728,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsOverlaysSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsPage.qml",
+      "sha256": "6f42960833ad785024c009b80353895b96a09e5ed2e2bf66ab8520104b011dda",
+      "bytes": 15836,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsPage.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsPresenceSection.qml",
+      "sha256": "3773c601a44b3ec56f3e9bfc3ac688edbe3f4dc4d6cfaaa43cb39d99b9297933",
+      "bytes": 2461,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsPresenceSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsPresetBar.qml",
+      "sha256": "1c83659646c02b092b948659ecd9f2cb812424749d2562ec24932c0d321d8975",
+      "bytes": 7514,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsPresetBar.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsPresetFileDialog.qml",
+      "sha256": "a3f2eb06490bca592112c980f69a544c8749f57ca223119fa02ac7d6838d2048",
+      "bytes": 818,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsPresetFileDialog.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsPresetNameDialog.qml",
+      "sha256": "efdd507f04e5432a92ecebc7660fbc611662f744810b44e4e981dd7136f43ceb",
+      "bytes": 3274,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsPresetNameDialog.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsQualitySection.qml",
+      "sha256": "f56b5b69457471fa040ddfb687c40fee209f15d65c7c4ad0a2b73e48ca4bba01",
+      "bytes": 10309,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsQualitySection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsStorageSection.qml",
+      "sha256": "9c5b8f6cee163fce67b06cf8e3ef7724060e2147d60fc2f3090c889a28cfd765",
+      "bytes": 933,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsStorageSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsUpdatesSection.qml",
+      "sha256": "be962b881fac8dc80ce0a79add60656f8a300e9f28d5a2666ba8526af391739b",
+      "bytes": 2917,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsUpdatesSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsWebcamSection.qml",
+      "sha256": "3329092fe05d8418b3a5373b0acf4ad97cd107d00d220039769b475ab9780f9f",
+      "bytes": 16644,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SettingsWebcamSection.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/ShellTray.qml",
+      "sha256": "016f2d0a2affcb4f5f1d957378d44f7018fab722cb362f7d4a443414fb31a533",
+      "bytes": 4042,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ShellTray.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SourceConfidence.qml",
+      "sha256": "ba13eb6bc550918516db7f30de59ab974f511f1bf64918fcfef4d34c6edf668a",
+      "bytes": 1664,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/SourceConfidence.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/VisualSettingsForm.qml",
+      "sha256": "dc4ebfa79b7dfdca53b4622e3403f8b73efb22614faa213f546f2e44f8442a67",
+      "bytes": 2521,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/VisualSettingsForm.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/WhatsNewOverlay.qml",
+      "sha256": "8a4e5fb7fa4d38f25775c4f7bf0794a0ef57d99f9e61f0a8c4a84095084be24e",
+      "bytes": 5241,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/WhatsNewOverlay.qml"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/WindowChromeButton.qml",
+      "sha256": "a6ebf0cb6e83ae9c88db9db8e7eaa2076bd5384ee0b562f02862bbd3ca8e1d18",
+      "bytes": 3929,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/WindowChromeButton.qml"
+    },
+    {
+      "path": "app/ui/theme/ExoSnapMetrics.h",
+      "sha256": "0e6d04f2e8d0aff2b088958de3f1e6d04d1f5c5fa565a57fbb0fb72d5265dc4c",
+      "bytes": 2126,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/ui/theme/ExoSnapMetrics.h"
+    },
+    {
+      "path": "app/ui/theme/ExoSnapThemes.h",
+      "sha256": "025fe6a8ac6888dcf9f50ea14a98494b6c01aa7a8811d56510d6dc2f715f4575",
+      "bytes": 11233,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/ui/theme/ExoSnapThemes.h"
+    },
+    {
+      "path": "app/visual_tests/DiagnosticsLiveScenario.cpp",
+      "sha256": "f8366c3ffe522729ac134fd7238b54110b6f9354b38371cf36ec156375c0cf43",
+      "bytes": 15724,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/visual_tests/DiagnosticsLiveScenario.cpp"
+    },
+    {
+      "path": "app/visual_tests/EditVisualStateNames.h",
+      "sha256": "8cf9837a7fbdfd729011fc7dbc7a585d76b2cb7d68ed8f0a6d1baab2aeb91cfc",
+      "bytes": 5162,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/visual_tests/EditVisualStateNames.h"
+    },
+    {
+      "path": "app/visual_tests/RecordVisualStateNames.h",
+      "sha256": "a8067eed86e5dc44a1ce141f2660799bcf383a35956f6ae1f1e81f3a1289d7de",
+      "bytes": 2017,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/visual_tests/RecordVisualStateNames.h"
+    },
+    {
+      "path": "app/visual_tests/VisualScenario.cpp",
+      "sha256": "7fea56bed8e1d4ee149273c4737cffb5cb6de47db46facf257d33cf137678d71",
+      "bytes": 104745,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/visual_tests/VisualScenario.cpp"
+    },
+    {
+      "path": "app/visual_tests/VisualScenario.h",
+      "sha256": "3278c8a9fa988a2a1f5b6376dfeaa4a50fddc579af8e52db1aef188b7394a7da",
+      "bytes": 19993,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/visual_tests/VisualScenario.h"
+    },
+    {
+      "path": "apps/setup/SetupController.cpp",
+      "sha256": "68ce65536bd4c66f279609592874ddf67944a59d702525aad233f71fede507fe",
+      "bytes": 12119,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/setup/SetupController.cpp"
+    },
+    {
+      "path": "apps/setup/SetupMain.cpp",
+      "sha256": "fa9c336ad7049e9ea38e5e12f8c1f08ab94e4f5e4b045181fd054b8a540f3e59",
+      "bytes": 11999,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/setup/SetupMain.cpp"
+    },
+    {
+      "path": "apps/setup/quick/SetupDecision.qml",
+      "sha256": "891ff1d00d19907a7327c359ee1f8708795677e44e74f56134289211faa097f2",
+      "bytes": 7485,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/setup/quick/SetupDecision.qml"
+    },
+    {
+      "path": "apps/setup/quick/SetupMain.qml",
+      "sha256": "f2e25c321561937b52fc763fc95887d150ae908fafe9e1f0429d9cfc1936e13c",
+      "bytes": 10428,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/setup/quick/SetupMain.qml"
+    },
+    {
+      "path": "apps/setup/quick/SetupStatus.qml",
+      "sha256": "00cc0d13c50bd2b6420a58c7a53d9f733e2c38799d2b1f498809231cf2d41282",
+      "bytes": 3831,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/setup/quick/SetupStatus.qml"
+    },
+    {
+      "path": "apps/updater/UpdaterArgs.cpp",
+      "sha256": "f0af9406da3ef3472a8da10c1fbc3ec29dd50c45ed93eed419471e3bef84cb1c",
+      "bytes": 6759,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/updater/UpdaterArgs.cpp"
+    },
+    {
+      "path": "apps/updater/UpdaterController.cpp",
+      "sha256": "4c3abab109ef178c301fe5cf7df305a03fc99b010fcc741f2741daa2a89831ec",
+      "bytes": 32388,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/updater/UpdaterController.cpp"
+    },
+    {
+      "path": "apps/updater/quick/UpdaterGlyph.qml",
+      "sha256": "f3be65667b3ba46d7d7c21ca54e23626b9e7e65fab80a594ca065a633dc74b98",
+      "bytes": 3779,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/updater/quick/UpdaterGlyph.qml"
+    },
+    {
+      "path": "apps/updater/quick/UpdaterMain.qml",
+      "sha256": "41a8d4d23128a5de824e3594896bead3efb764fb8aa0c63e1af9ca5014ca4efa",
+      "bytes": 12630,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/updater/quick/UpdaterMain.qml"
+    },
+    {
+      "path": "apps/updater/quick/UpdaterRing.qml",
+      "sha256": "7a4db52f44b69bcdb4f0bdfb4d2a231be245a8ae845c956f061352602e60a95b",
+      "bytes": 3892,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/updater/quick/UpdaterRing.qml"
+    },
+    {
+      "path": "apps/updater/quick/UpdaterStepList.qml",
+      "sha256": "3927e450c60a92a91192e0d9cc222c67667b0cc5745f36d21d64e98db25a0328",
+      "bytes": 6351,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/apps/updater/quick/UpdaterStepList.qml"
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "4909de862748024429e986e369f1dfc633c30001a78a54f13908de74f1d3bbc8",
+      "bytes": 4011,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/docs/README.md"
+    },
+    {
+      "path": "docs/architecture/overview.md",
+      "sha256": "97ea89b113a1c7d2e1b5b82fe05c9831f5a991add9fdc7525b1532590c2978ab",
+      "bytes": 11721,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/docs/architecture/overview.md"
+    },
+    {
+      "path": "docs/dev/harness-and-tracing.md",
+      "sha256": "b0b59d2fa17fe45b4105f27c9ea999e82e7a166f2bd1b0bab8e2977e12341ce2",
+      "bytes": 42904,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/docs/dev/harness-and-tracing.md"
+    },
+    {
+      "path": "docs/product-spec.md",
+      "sha256": "bec51ab56ef77d9cbc8142d6babd4affe53e5f26fb3d7f8b4a62204563d849ad",
+      "bytes": 132633,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/docs/product-spec.md"
+    },
+    {
+      "path": "tools/exo-dev/src/screenshot/catalog.rs",
+      "sha256": "b444e1814b21dfff4e518c24101fd534e5ea97b317b814d7be0a3267727909f6",
+      "bytes": 20965,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/tools/exo-dev/src/screenshot/catalog.rs"
+    },
+    {
+      "path": "tools/exo-dev/src/screenshot/invocation.rs",
+      "sha256": "8c86192fa737ffeb0f6ea81550207ece7bcb062580b9a4ab5a2c4f73ab68b3df",
+      "bytes": 20759,
+      "url": "https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/tools/exo-dev/src/screenshot/invocation.rs"
+    }
+  ],
+  "verifiedFileCount": 173,
+  "snapshotRedistributed": false,
+  "authorityOrder": [
+    "pinned native QML and C++ source",
+    "matched native captures",
+    "source-backed portable definitions",
+    "original assets",
+    "supplementary historical exports"
+  ],
+  "comparisonNote": "The supplied earlier audit compared next commit 5e2ddc1dbc18a188c509e1adef222051aac07eea and recorded tooling-only changes. This site remains pinned to the baseline, not next."
+}

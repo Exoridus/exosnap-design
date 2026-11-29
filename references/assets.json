@@ -1,0 +1,1202 @@
+{
+  "schemaVersion": "exosnap-design.assets.v1",
+  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "assets": [
+    {
+      "path": "public/assets/fonts/HankenGrotesk-Bold.ttf",
+      "sha256": "d4483ef2e26692ea2e491be712b21e0df9cd02c72aea8fa620dd167a337087e8",
+      "bytes": 66508,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "OFL-1.1",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/fonts/HankenGrotesk-Bold.ttf",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "d4483ef2e26692ea2e491be712b21e0df9cd02c72aea8fa620dd167a337087e8"
+      }
+    },
+    {
+      "path": "public/assets/fonts/HankenGrotesk-Medium.ttf",
+      "sha256": "1b4861c0873a080a5fee9497686ece54341d55d19c469f39b624690ee93b7eab",
+      "bytes": 66576,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "OFL-1.1",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/fonts/HankenGrotesk-Medium.ttf",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "1b4861c0873a080a5fee9497686ece54341d55d19c469f39b624690ee93b7eab"
+      }
+    },
+    {
+      "path": "public/assets/fonts/HankenGrotesk-Regular.ttf",
+      "sha256": "315cda587038b4d21cb4899df306fef5c15b34b6b9470352eba9a3dfce72f380",
+      "bytes": 66576,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "OFL-1.1",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/fonts/HankenGrotesk-Regular.ttf",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "315cda587038b4d21cb4899df306fef5c15b34b6b9470352eba9a3dfce72f380"
+      }
+    },
+    {
+      "path": "public/assets/fonts/HankenGrotesk-SemiBold.ttf",
+      "sha256": "4f70ae1dd1c951e80603732344f18507d6a6932a3df9f7f6d8a91d4495d41e17",
+      "bytes": 66520,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "OFL-1.1",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/fonts/HankenGrotesk-SemiBold.ttf",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "4f70ae1dd1c951e80603732344f18507d6a6932a3df9f7f6d8a91d4495d41e17"
+      }
+    },
+    {
+      "path": "public/assets/fonts/IBMPlexMono-Medium.ttf",
+      "sha256": "98fbd727aae340b236955879dabed4d991aac9e8e90b3b2a67ce4a59221cc97c",
+      "bytes": 174008,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "OFL-1.1",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/fonts/IBMPlexMono-Medium.ttf",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "98fbd727aae340b236955879dabed4d991aac9e8e90b3b2a67ce4a59221cc97c"
+      }
+    },
+    {
+      "path": "public/assets/fonts/IBMPlexMono-Regular.ttf",
+      "sha256": "7c6fbddca4b700be918f5f6183d9bd4464fa427fe435f0b480d77fe2bb8c5a43",
+      "bytes": 173052,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "OFL-1.1",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/fonts/IBMPlexMono-Regular.ttf",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "7c6fbddca4b700be918f5f6183d9bd4464fa427fe435f0b480d77fe2bb8c5a43"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/app-window.svg",
+      "sha256": "12ff8688d020fc8f4e5c43836c2adb1d4c7638bd83bdd4624c58b12b48e9ad58",
+      "bytes": 299,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.AppWindow"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/arrow-right.svg",
+      "sha256": "26da524320c9fcedaf14246f7bfd6c933a648524a162e412dc04a157cd7ae8ab",
+      "bytes": 256,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.ArrowRight"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/back.svg",
+      "sha256": "4e230ebf6d7d9f9a6ddb894bf23aa172cb902dcb842d5132ab746c2e2779649b",
+      "bytes": 277,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Back"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/braces.svg",
+      "sha256": "f8bc6a5296f0f72e3eede7c6708eff23bb4aac2fc6412dd8699062035cd118a3",
+      "bytes": 456,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Braces"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/check.svg",
+      "sha256": "7bed20e6bab12fe4ed3f472259782dfa90e2a6d7f2544073d6883ef671316e13",
+      "bytes": 256,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Check"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/chip.svg",
+      "sha256": "95ecba8db9dd022dcfe52473bbb3d9c28713020959a322fec8a82f92ff9d1c81",
+      "bytes": 399,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Chip"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/clock.svg",
+      "sha256": "a6dea7cb946b5b4f700ef890cfc2b89621778e5071f3d521e65e8ea6beb560a0",
+      "bytes": 294,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Clock"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/close-gap.svg",
+      "sha256": "04d1a2e9b2bed664bffe3da78c0af78288fcfe9b0aa6eb0918d50817251bc436",
+      "bytes": 296,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.CloseGap"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/close.svg",
+      "sha256": "cce1172fd4a612b5323076d1c40058511e2c53852dbb2bcd782d076fb5471ef1",
+      "bytes": 269,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Close"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/copy.svg",
+      "sha256": "f0b327e1496294e36c3457f9388d4d80ef609f41ddf5e833b6193bcf60b9788b",
+      "bytes": 283,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Copy"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/display.svg",
+      "sha256": "98e8215c5b1fd918c1bf87de04468a971b6d845b2a5746dc2861a2a8861a7df8",
+      "bytes": 279,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Display"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/dot.svg",
+      "sha256": "cd5ed4717cb5fed005bb84af70c3fd2dee4bfd144555b0b7c6115fbaba4a949c",
+      "bytes": 279,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Dot"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/external-link.svg",
+      "sha256": "ebe5f513533c46ee2c0db12c4a9e1bf0a5a479fd25f4d372582e5cc576d2f417",
+      "bytes": 289,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.ExternalLink"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/eye-closed.svg",
+      "sha256": "eab27d68ace4d293760b45181915b8fdc70bb115228869058b0db8e54b9f2842",
+      "bytes": 332,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.EyeClosed"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/eye.svg",
+      "sha256": "36096ac178ffcceed06b7c15e7b11c641e561ee9ad10d21273c9883e5319a2c7",
+      "bytes": 329,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Eye"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/flag.svg",
+      "sha256": "d925c9569e661ad6194728d98e5263506e162be15ab445704c1b6c8cbdc98d9c",
+      "bytes": 280,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Flag"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/folder.svg",
+      "sha256": "7ebab6f7a882fd1a491bbb8f2bb07ddb01f396b37efa1c0210df406460ad64e1",
+      "bytes": 263,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Folder"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/gamepad.svg",
+      "sha256": "80173921994ecdcccb2d7f3e5e9dfcd3a37edd7ae65560e17e65e73064986a33",
+      "bytes": 392,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Gamepad"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/grip.svg",
+      "sha256": "98eebd12dabf6fd6e7f3ed9a145cbbfa0a41a102a9be3bd95e55a60f6beadd46",
+      "bytes": 293,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Grip"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/hash.svg",
+      "sha256": "3055ce220cdde27e779152446756703ee87d69783418a6d0aea7e559fe8bf93c",
+      "bytes": 286,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Hash"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/info.svg",
+      "sha256": "ecea17cda3ac7b509a62ca68dcd2b1d3e691302f6fa362de7bc55475cf175f3f",
+      "bytes": 303,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Info"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/jump-start.svg",
+      "sha256": "d06ed7d44de2443907af2c1406abf511420c3fba9517042ed62e9108173867b7",
+      "bytes": 266,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.JumpStart"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/keyframe-filled.svg",
+      "sha256": "d46f4ffd40d649e26e32c893236f753263f578ddafb6b0ab8aaa3e71e68a0671",
+      "bytes": 245,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.KeyframeFilled"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/keyframe.svg",
+      "sha256": "c37c705c165da8ceae56c6799f1c15e722b387d4b31adf968850799482b1cec2",
+      "bytes": 242,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Keyframe"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/layers.svg",
+      "sha256": "567d6be58c32fe510f204e529a6c64f3dbdff85ab0f82be149dc692bfcfd0d7b",
+      "bytes": 285,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Layers"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/lock.svg",
+      "sha256": "a076dd81d6ff70314fa2c03dccaf4fc1faba266b0a73286d57536cff6cb4ac7f",
+      "bytes": 284,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Lock"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/magnet.svg",
+      "sha256": "6f494f7589e7dc393c2f5935b7826372d9ed97eba18082132c17737acd58ab19",
+      "bytes": 309,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Magnet"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/mic.svg",
+      "sha256": "345f6edaf873305e97752c048ad9b301863f1d22a3db6cfe91204d4664bc4f4e",
+      "bytes": 315,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Mic"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/minus.svg",
+      "sha256": "1ddc562298c559287dd8c207ca68a3542a8425a9f043f5818e9bbfd827e635cb",
+      "bytes": 243,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Minus"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/mixer.svg",
+      "sha256": "90202c3d43723aca1b17176b25d36b9f73b2c583af5c43a0e24c763256ce0712",
+      "bytes": 281,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Mixer"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/overflow.svg",
+      "sha256": "560d3801bc8a4a19b65430757191466a97fdf25f9e0fa8fd1bb92d72ce1bec44",
+      "bytes": 376,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Overflow"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/pause.svg",
+      "sha256": "5b8d4761308b3a29996526c2d79bfc4f623217d4b7da4bb0912f1d92cca60558",
+      "bytes": 260,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Pause"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/pin.svg",
+      "sha256": "e87d9cbb935fc736b1217e2d3d04906f9507122f7c2a3c95048d2198e555d984",
+      "bytes": 288,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Pin"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/play-range.svg",
+      "sha256": "2a7f7618f04fb2cdef7714cc30bf4101270eb09d98aee5c60195d3e2b7857df6",
+      "bytes": 286,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.PlayRange"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/plus.svg",
+      "sha256": "fb3e360ed7fc690830d27358a2304c7b2edc9a9d3f54053a306fd124b79be1ab",
+      "bytes": 255,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Plus"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/pointer.svg",
+      "sha256": "66942de0e2bc247252d020284fb4986dc004020589f5b64dc7f6f2832f704121",
+      "bytes": 253,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Pointer"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/preview-broken.svg",
+      "sha256": "aeb9e33dfe416770f8c166ef4eb40f4c31fc1465b0d08f283ce4a97d1fae86b8",
+      "bytes": 349,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.PreviewBroken"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/range-tool.svg",
+      "sha256": "1eae49dfb9c6682df3881043dc8b484329a046e0ae12f18c41f5716b5b51a7d4",
+      "bytes": 266,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.RangeTool"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/record.svg",
+      "sha256": "f4384202dd118034970a1c62963b38783c30cd02ccc9fcd26d70388f9f698aae",
+      "bytes": 279,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Record"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/redo.svg",
+      "sha256": "46213d5d04ae79e05aa74db87bcb8ab5b9dc81f695ce1f4e03234e1c2e4faa09",
+      "bytes": 286,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Redo"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/refresh.svg",
+      "sha256": "a66d4aed5cd7eb69c283732eb343691c943a0123d12438eb897ee8924e06051c",
+      "bytes": 282,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Refresh"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/region.svg",
+      "sha256": "a615f013d4e8930a0bb098d6668a8257913d6e3866f1b17a37030f5eeb5c1e74",
+      "bytes": 307,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Region"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/repeat.svg",
+      "sha256": "e3917f89770654844f6fbeb4098773ce910231c413ae7ede38e8670b90897f34",
+      "bytes": 359,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Repeat"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/run.svg",
+      "sha256": "104f98f0407c9a33559141f08e320c94d395fa38fc60cd4ea208bbfad78e2371",
+      "bytes": 253,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Run"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/scissors.svg",
+      "sha256": "8cff0621dc1e70561f30583a4b9c6a8b4b5ee428d9bf224e425c990587a3b2f1",
+      "bytes": 352,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Scissors"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/search.svg",
+      "sha256": "da0c8ec3af6757444e84dbc4b0c96d3ce778842c2d85e1baf60c9c6692d27f95",
+      "bytes": 301,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Search"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/send.svg",
+      "sha256": "8acc2daa85eda6e6b3787b081f32453d28f0228f4ee29ea2aa5fb44c19e161e1",
+      "bytes": 290,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Send"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/shield.svg",
+      "sha256": "6f2310b1bf08faab20f05c298418376ca4c53b4bbd996e3e3b14d0e10a1f1e56",
+      "bytes": 293,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Shield"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/shutter.svg",
+      "sha256": "b0d8bfe278110e9a85589466e5929f4be1616df27127a949c87b9c806fdebd47",
+      "bytes": 316,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Shutter"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/speaker.svg",
+      "sha256": "f035d3b3bd23b5f708874eeebe7faf584cf9ab6a30b0131487fdfdbda9acde5e",
+      "bytes": 335,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Speaker"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/split-track.svg",
+      "sha256": "96e31c416e6417cc087ea0000e111cd36a2bf0463122bcbe9c2bce8063dc5c99",
+      "bytes": 286,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.SplitTrack"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/step-back.svg",
+      "sha256": "40013aeda4682cc470a62e61b5f4da2c2d480c751ec50e899d2353ebf60e1c5b",
+      "bytes": 268,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.StepBack"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/stop.svg",
+      "sha256": "e998aa46c399f96b4e6494a203969844bc0102a94c4229e7344b7033af18e969",
+      "bytes": 245,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Stop"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/swatch.svg",
+      "sha256": "6a3e95bb641b4d8e31bcd232208c094830f66705d9b000eb6d3ad484e3a4dec9",
+      "bytes": 335,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Swatch"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/trash.svg",
+      "sha256": "dd3b575741569757d1b45f51e12239ce56a8a5525f83ea2fa7012168692c0d17",
+      "bytes": 306,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Trash"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/undo.svg",
+      "sha256": "6d3c023e434bf0e6c7ee95f1bf5e9f8818a1264529148bc95e313c85434dd732",
+      "bytes": 283,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Undo"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/unlock.svg",
+      "sha256": "9b2362e93c5377740bbfe77391b34bd3c803018ea06cd21dffa03cda33e9ba52",
+      "bytes": 282,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Unlock"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/warning.svg",
+      "sha256": "c87e04eb5094fe10a87180e63d6fdb7bf19547c4463dacecaca3e8352ec531f1",
+      "bytes": 274,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Warning"
+      }
+    },
+    {
+      "path": "public/assets/icons/exoglyph/webcam.svg",
+      "sha256": "41efce47e7a410bcdfa98b462479f316312a4e973a858a5d364d2f6137e3a59f",
+      "bytes": 367,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/quick/ExoSnap/Quick/ExoGlyph.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "397f9b8d7f6e110da1e5dd7e4234b41df697782d9d0c871b7ab835940627b0cd",
+        "line": 118,
+        "symbol": "ExoGlyph.Webcam"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/brand.svg",
+      "sha256": "49a196f8f03e97b8ec9661a1c5dc41a8c53e9a3c74199c9c2cc77b1c044960a5",
+      "bytes": 318,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/brand.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "49a196f8f03e97b8ec9661a1c5dc41a8c53e9a3c74199c9c2cc77b1c044960a5"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/error.svg",
+      "sha256": "9f07a27729f7ad00c81d09989c8207bb5f1c5c3f628d03df0a7590830bae58b8",
+      "bytes": 426,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/error.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "9f07a27729f7ad00c81d09989c8207bb5f1c5c3f628d03df0a7590830bae58b8"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/idle.svg",
+      "sha256": "49a196f8f03e97b8ec9661a1c5dc41a8c53e9a3c74199c9c2cc77b1c044960a5",
+      "bytes": 318,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/idle.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "49a196f8f03e97b8ec9661a1c5dc41a8c53e9a3c74199c9c2cc77b1c044960a5"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/paused.svg",
+      "sha256": "f0bc058dec25869ab6822b59689ad9a2d0f0daff7d54cf1b3a64c1aa07e3ed37",
+      "bytes": 444,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/paused.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "f0bc058dec25869ab6822b59689ad9a2d0f0daff7d54cf1b3a64c1aa07e3ed37"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/processing-f0.svg",
+      "sha256": "1cf8cabac697abbb7085cb9a64321f3a2856a07e1745a60dcf612e24a26697c0",
+      "bytes": 641,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/processing-f0.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "1cf8cabac697abbb7085cb9a64321f3a2856a07e1745a60dcf612e24a26697c0"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/processing-f1.svg",
+      "sha256": "e620bc8a5686f6a11a65e7b222c6978702ba481119c3c2c787dede4d1a3f8393",
+      "bytes": 648,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/processing-f1.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "e620bc8a5686f6a11a65e7b222c6978702ba481119c3c2c787dede4d1a3f8393"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/processing-f2.svg",
+      "sha256": "8830fccf505ac9e7746c31de0d34c79daf017c535272638898e6a27a2c9c60dc",
+      "bytes": 648,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/processing-f2.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "8830fccf505ac9e7746c31de0d34c79daf017c535272638898e6a27a2c9c60dc"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/processing-f3.svg",
+      "sha256": "0de1a89c99b8eea547baa9af20ac0556ce0ffabcd6c8ab0cf3884b2ac9c63158",
+      "bytes": 647,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/processing-f3.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "0de1a89c99b8eea547baa9af20ac0556ce0ffabcd6c8ab0cf3884b2ac9c63158"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/recording-f0.svg",
+      "sha256": "53cbd715154623bb64e048093b898f3e4a3ef84246c2578792e698abfdac62c0",
+      "bytes": 348,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/recording-f0.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "53cbd715154623bb64e048093b898f3e4a3ef84246c2578792e698abfdac62c0"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/recording-f1.svg",
+      "sha256": "b883a25bc91078f77f80d2f17ba3fb27ebc3c445e62d7543efc95a42be12b81b",
+      "bytes": 347,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/recording-f1.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "b883a25bc91078f77f80d2f17ba3fb27ebc3c445e62d7543efc95a42be12b81b"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/recording-f2.svg",
+      "sha256": "cd1d746e9fc318b1023478886026dfa7a7e1f442d663bf5e36a489277a02d0c3",
+      "bytes": 344,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/recording-f2.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "cd1d746e9fc318b1023478886026dfa7a7e1f442d663bf5e36a489277a02d0c3"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/recording-f3.svg",
+      "sha256": "f4b0376f53724cc7ef4833abdb22f7e7a925d63aaa94ba807ade80464b43e79f",
+      "bytes": 344,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/recording-f3.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "f4b0376f53724cc7ef4833abdb22f7e7a925d63aaa94ba807ade80464b43e79f"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/recording-f4.svg",
+      "sha256": "9fd15f6b95b5f8d24dff012cadcb89fda8dc8b301810101295801f6e86a78af9",
+      "bytes": 347,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/recording-f4.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "9fd15f6b95b5f8d24dff012cadcb89fda8dc8b301810101295801f6e86a78af9"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/recording-f5.svg",
+      "sha256": "53cbd715154623bb64e048093b898f3e4a3ef84246c2578792e698abfdac62c0",
+      "bytes": 348,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/recording-f5.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "53cbd715154623bb64e048093b898f3e4a3ef84246c2578792e698abfdac62c0"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/saved.svg",
+      "sha256": "c563c9995ae8d5c5aeef901afc2ba96f4656a5833e4f5d815c8fe689877e4b45",
+      "bytes": 412,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/saved.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "c563c9995ae8d5c5aeef901afc2ba96f4656a5833e4f5d815c8fe689877e4b45"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/warning.svg",
+      "sha256": "96ee1aa24e25ba30a2304aa316a2060c1d4277a52cb9cf1c9275b026ebb87846",
+      "bytes": 556,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/warning.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "96ee1aa24e25ba30a2304aa316a2060c1d4277a52cb9cf1c9275b026ebb87846"
+      }
+    },
+    {
+      "path": "public/assets/brand/marks/wordmark.svg",
+      "sha256": "0debb682993fb01554a6e086c95d0ab47980ed004385b0585ddfa36b59f10bb7",
+      "bytes": 4616,
+      "processing": "unchanged original font or unchanged source-extracted vector",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/assets/brand/marks/wordmark.svg",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "0debb682993fb01554a6e086c95d0ab47980ed004385b0585ddfa36b59f10bb7"
+      }
+    }
+  ],
+  "fontLicenseSupplement": {
+    "url": "https://raw.githubusercontent.com/IBM/plex/master/LICENSE.txt",
+    "retrieved": "2026-11-29",
+    "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+    "reason": "The supplied TTFs embed OFL 1.1 metadata but the package omitted a separate IBM Plex license text."
+  },
+  "excludedCategories": [
+    "controller artwork with no asset-specific attribution in the package",
+    "standalone preview and waveform media",
+    "historical and Figma exports",
+    "raw capture logs"
+  ]
+}

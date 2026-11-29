@@ -1,0 +1,314 @@
+{
+  "schemaVersion": "exosnap-design.public-samples.v1",
+  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "sampleCount": 14,
+  "totalBytes": 1029569,
+  "samples": [
+    {
+      "id": "record-ready-dark-1280x800",
+      "file": "references/record-ready-dark-1280x800.png",
+      "nativeCapture": "application/record/ready_dark-aqua_1280x800.png",
+      "sha256": "420631fb7b4a8b48a07421593f4fa008d2a8ad609931b715b5a44078361a5051",
+      "bytes": 54876,
+      "width": 1280,
+      "height": 800,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Record / ready / Dark / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "record-recording-dark-1280x800",
+      "file": "references/record-recording-dark-1280x800.png",
+      "nativeCapture": "application/record/recording_dark-aqua_1280x800.png",
+      "sha256": "a2126e03745c57889411e169af251c30698179f438542f4d89a286637818f2fd",
+      "bytes": 59167,
+      "width": 1280,
+      "height": 800,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Record / recording / Dark / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "editor-default-dark-1280x800",
+      "file": "references/editor-default-dark-1280x800.png",
+      "nativeCapture": "application/edit/edit-default_dark-aqua_1280x800.png",
+      "sha256": "11197aa89866df52fe7f5129a9dd7a3aa97e6a64ba013ccc92bb76fcafb2d8f9",
+      "bytes": 101600,
+      "width": 1280,
+      "height": 800,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Editor / edit-default / Dark / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "editor-crossfade-popup-dark-1280x800",
+      "file": "references/editor-crossfade-popup-dark-1280x800.png",
+      "nativeCapture": "application/edit/edit-crossfade-popup_dark-aqua_1280x800.png",
+      "sha256": "0f3dc10343af66842c82921119666f3a06c87272662af53bb27277494e3e6b47",
+      "bytes": 85741,
+      "width": 1280,
+      "height": 800,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Editor / edit-crossfade-popup / Dark / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "editor-selected-clip-inspector-dark-1280x800",
+      "file": "references/editor-selected-clip-inspector-dark-1280x800.png",
+      "nativeCapture": "application/edit/edit-selected-clip_dark-aqua_1280x800.png",
+      "sha256": "6733e866521d583e613cb62519e4c99334abf02b830c180abcd9bf087518b4b1",
+      "bytes": 122287,
+      "width": 1280,
+      "height": 800,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Editor / edit-selected-clip / Dark / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "record-ready-light-1280x800",
+      "file": "references/record-ready-light-1280x800.png",
+      "nativeCapture": "application/record/ready_light-aqua_1280x800.png",
+      "sha256": "2904cde183e30be61a61e36704070db391ba092bb5ac11767bd47887c839e1a2",
+      "bytes": 55259,
+      "width": 1280,
+      "height": 800,
+      "appearance": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Record / ready / Light / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "record-recording-light-1280x800",
+      "file": "references/record-recording-light-1280x800.png",
+      "nativeCapture": "application/record/recording_light-aqua_1280x800.png",
+      "sha256": "4534b8e0ab4d689e15133a8ae9655e0ef5ad91a35a20d6f9d5fe6d64789f942b",
+      "bytes": 59579,
+      "width": 1280,
+      "height": 800,
+      "appearance": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Record / recording / Light / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "editor-default-light-1280x800",
+      "file": "references/editor-default-light-1280x800.png",
+      "nativeCapture": "application/edit/edit-default_light-aqua_1280x800.png",
+      "sha256": "5668321c54fa49dcd1b7cdce928d922a3dad8c7d05e303baa7498042872c5e8b",
+      "bytes": 102739,
+      "width": 1280,
+      "height": 800,
+      "appearance": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Editor / edit-default / Light / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "editor-crossfade-popup-light-1280x800",
+      "file": "references/editor-crossfade-popup-light-1280x800.png",
+      "nativeCapture": "application/edit/edit-crossfade-popup_light-aqua_1280x800.png",
+      "sha256": "3666c9edc50fc90d22b9a89a6e1ec0ed71156cf5520b4077ccdf32578996bec9",
+      "bytes": 104535,
+      "width": 1280,
+      "height": 800,
+      "appearance": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Editor / edit-crossfade-popup / Light / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "editor-selected-clip-inspector-light-1280x800",
+      "file": "references/editor-selected-clip-inspector-light-1280x800.png",
+      "nativeCapture": "application/edit/edit-selected-clip_light-aqua_1280x800.png",
+      "sha256": "f4599ff99f17520139b50179f7995a01b984d9147f8ff053b4006c8de83276fe",
+      "bytes": 122381,
+      "width": 1280,
+      "height": 800,
+      "appearance": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Editor / edit-selected-clip / Light / Aqua / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "diagnostics-live-healthy-expanded-dark-1280x800",
+      "file": "references/diagnostics-live-healthy-expanded-dark-1280x800.png",
+      "nativeCapture": "application/diagnostics/live-healthy-expanded_dark-aqua_1280x800.png",
+      "sha256": "1851db3c8267bc60f034c831814a9058b751895c5f89531cf35d267471773907",
+      "bytes": 85037,
+      "width": 1280,
+      "height": 800,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Diagnostics / live-healthy-expanded / Dark / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "about-default-dark-1280x800",
+      "file": "references/about-default-dark-1280x800.png",
+      "nativeCapture": "application/about/default_dark-aqua_1280x800.png",
+      "sha256": "4451866d961be52adafcdf9c8e9ff1a2ac0a75f65e1a25cc6aeb7dad19d7086e",
+      "bytes": 45987,
+      "width": 1280,
+      "height": 800,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "About / default / Dark / DE / 1280×800"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "setup-install-dark-de-480x300",
+      "file": "references/setup-install-dark-de-480x300.png",
+      "nativeCapture": "setup/install-dark-1x-de.png",
+      "sha256": "f25ee4b59efa3c7017fd192d2bab1f66ac8667ccb401217ff8417728833cd4b9",
+      "bytes": 18976,
+      "width": 480,
+      "height": 300,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Setup / install / Dark / DE / 480×300"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    },
+    {
+      "id": "updater-download-dark-de-480x176",
+      "file": "references/updater-download-dark-de-480x176.png",
+      "nativeCapture": "updater/download-dark-1x-de.png",
+      "sha256": "7e6ea5119773bac4deec5f3260b4f267d1e04d7320e587860667cc8b55c798f8",
+      "bytes": 11405,
+      "width": 480,
+      "height": 176,
+      "appearance": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "compositionKeys": [
+        "Updater / download / Dark / DE / 480×176"
+      ],
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "evidenceType": "original-native-application-capture",
+      "publicVisualReview": "inspected; no personal paths or personal capture content visible",
+      "pixelHandling": "unchanged; no crop, resize, recoloring, or reconstruction",
+      "webFidelity": "not-qualified"
+    }
+  ],
+  "excludedPackagedSamples": [
+    {
+      "filename": "diagnostics-reference-expanded-dark-1280x800.png",
+      "reason": "Harness machine paths appear in native fields or diagnostics rows; omitted rather than altering screenshot evidence."
+    },
+    {
+      "filename": "diagnostics-reference-expanded-light-1280x800.png",
+      "reason": "Harness machine paths appear in native fields or diagnostics rows; omitted rather than altering screenshot evidence."
+    },
+    {
+      "filename": "settings-standard-dark-1280x800.png",
+      "reason": "Harness machine paths appear in native fields or diagnostics rows; omitted rather than altering screenshot evidence."
+    },
+    {
+      "filename": "settings-standard-full-dark-1280x2063.png",
+      "reason": "Harness machine paths appear in native fields or diagnostics rows; omitted rather than altering screenshot evidence."
+    },
+    {
+      "filename": "settings-standard-full-light-1280x2063.png",
+      "reason": "Harness machine paths appear in native fields or diagnostics rows; omitted rather than altering screenshot evidence."
+    },
+    {
+      "filename": "settings-standard-light-1280x800.png",
+      "reason": "Harness machine paths appear in native fields or diagnostics rows; omitted rather than altering screenshot evidence."
+    }
+  ]
+}

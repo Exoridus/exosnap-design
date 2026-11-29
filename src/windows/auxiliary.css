@@ -1,0 +1,291 @@
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-shrink: 0;
+}
+.page-heading p {
+  margin-top: 4px;
+  color: var(--exo-text-muted);
+  font-size: 13px;
+}
+.diagnostics-page {
+  padding: 24px 32px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.diagnostics-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.diagnostics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.diagnostics-grid .exo-card {
+  padding: 14px;
+  height: 100%;
+}
+.diagnostics-grid .exo-card h3 {
+  font-size: 14px;
+}
+.diagnostics-grid .exo-sparkline {
+  width: 72px;
+}
+.diagnostics-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.diagnostics-pair > div > .exo-card {
+  height: 100%;
+}
+.logs-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  flex: 1;
+}
+.log-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.log-controls > .exo-search {
+  flex: 1;
+}
+.log-controls > .exo-field {
+  width: 150px;
+}
+.log-count {
+  font-size: 12px;
+  color: var(--exo-text-muted);
+}
+.log-table {
+  border: 1px solid var(--exo-line);
+  border-radius: 8px;
+  background: var(--exo-surface);
+  flex: 1;
+}
+.log-line {
+  display: grid;
+  grid-template-columns: 112px 74px 92px 1fr;
+  gap: 14px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--exo-line);
+  font-size: 12px;
+  align-items: center;
+}
+.log-line time {
+  font:
+    10px 'IBM Plex Mono',
+    monospace;
+  color: var(--exo-text-dim);
+}
+.log-line > span {
+  color: var(--exo-text-muted);
+}
+.log-line p {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+}
+.log-empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--exo-text-muted);
+}
+.about-page {
+  flex: 1;
+  padding: 32px max(32px, calc((100% - 780px) / 2));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.about-header {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 12px;
+}
+.about-header > .exo-brand > svg {
+  width: 44px;
+  height: 44px;
+}
+.about-header > .exo-brand > strong {
+  display: none;
+}
+.about-header h1 {
+  font-size: 28px;
+}
+.about-header p {
+  color: var(--exo-text-muted);
+}
+.installer-window {
+  width: 100%;
+  height: 100%;
+  min-width: 400px;
+  background: var(--exo-background);
+  overflow: hidden;
+  border: 1px solid var(--exo-line-strong);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.installer-window > header {
+  height: 40px;
+  flex-shrink: 0;
+  background: var(--exo-surface);
+  border-bottom: 1px solid var(--exo-line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 0 14px;
+}
+.installer-window > header > span {
+  font-size: 12px;
+  color: var(--exo-text-muted);
+}
+.installer-body {
+  padding: 18px 24px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+.installer-body h2 {
+  font-size: 18px;
+}
+.installer-body > .exo-field {
+  margin-top: 2px;
+}
+.installer-body .exo-field input {
+  height: 32px;
+}
+.installer-body p {
+  font-size: 13px;
+}
+.overlay-stage {
+  position: relative;
+  min-height: 280px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  background: var(--exo-background);
+}
+.overlay-stage > .exo-card {
+  max-width: 520px;
+}
+.recording-hud {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  background: var(--exo-surface-raised);
+  border: 1px solid var(--exo-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px #0005;
+}
+.countdown-demo > strong {
+  font:
+    100px 'IBM Plex Mono',
+    monospace;
+  color: var(--exo-accent);
+}
+.notifications-demo {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 620px;
+  margin: auto;
+}
+.gamepad-demo {
+  position: relative;
+  width: 420px;
+  height: 240px;
+  outline: 0;
+}
+.gamepad-demo > svg {
+  width: 100%;
+  height: 100%;
+}
+.pad-key {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--exo-line-strong);
+  background: var(--exo-background);
+  color: var(--exo-accent);
+  font-weight: 700;
+  font-size: 12px;
+}
+.pad-key[data-pressed='true'] {
+  background: var(--exo-accent);
+  color: var(--exo-accent-ink);
+  box-shadow: 0 0 12px var(--exo-accent);
+}
+.region-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  background: var(--exo-surface);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.region-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--exo-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--exo-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.region-box {
+  position: relative;
+  max-width: 90%;
+  max-height: 80%;
+  border: 2px solid var(--exo-accent);
+  outline: 9999px solid #0007;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--exo-accent);
+  background: color-mix(in srgb, var(--exo-accent) 3%, transparent);
+  transition:
+    width 140ms,
+    height 140ms;
+}
+.region-box > span {
+  font:
+    14px 'IBM Plex Mono',
+    monospace;
+}
+.region-actions {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .diagnostics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

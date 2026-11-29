@@ -1,0 +1,10 @@
+node_modules/
+storybook-static/
+dist/
+test-results/
+playwright-report/
+.cache/
+.worktrees/
+*.log
+.env*
+!.env.example

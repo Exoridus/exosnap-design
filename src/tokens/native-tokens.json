@@ -1,0 +1,284 @@
+{
+  "product": "ExoSnap",
+  "default": {
+    "appearance": "dark",
+    "accent": "aqua"
+  },
+  "appearance": {
+    "dark": {
+      "background": "#0E0E10",
+      "surface": "#151517",
+      "surfaceRaised": "#1C1C1F",
+      "surfaceHover": "#242428",
+      "line": "rgba(255, 255, 255, 0.07)",
+      "lineStrong": "rgba(255, 255, 255, 0.12)",
+      "text": "#F1F1EF",
+      "textSecondary": "#C5C5C3",
+      "textMuted": "#9C9C9A",
+      "textDim": "#67676C",
+      "success": "#84CBA2",
+      "warning": "#E6C57C",
+      "error": "#E0786C",
+      "errorInk": "#1A0D0B",
+      "successText": "#84CBA2",
+      "warningText": "#E6C57C",
+      "errorText": "#E0786C"
+    },
+    "light": {
+      "background": "#DCE0E7",
+      "surface": "#F4F5F8",
+      "surfaceRaised": "#FCFCFD",
+      "surfaceHover": "#E8EAF0",
+      "line": "rgba(20, 26, 38, 0.12)",
+      "lineStrong": "rgba(20, 26, 38, 0.22)",
+      "text": "#171B24",
+      "textSecondary": "#3D4351",
+      "textMuted": "#545A68",
+      "textDim": "#6F7787",
+      "success": "#1C915B",
+      "warning": "#A7761A",
+      "error": "#C94631",
+      "errorInk": "#FFFFFF",
+      "successText": "#146842",
+      "warningText": "#795513",
+      "errorText": "#A13827"
+    }
+  },
+  "accents": {
+    "aqua": {
+      "dark": "#9BD9D2",
+      "darkInk": "#08130F",
+      "light": "#127C74",
+      "lightInk": "#FFFFFF"
+    },
+    "sky": {
+      "dark": "#7FB7D9",
+      "darkInk": "#06131C",
+      "light": "#18708F",
+      "lightInk": "#FFFFFF"
+    },
+    "violet": {
+      "dark": "#B6A7E6",
+      "darkInk": "#0E0A1E",
+      "light": "#6A4FC7",
+      "lightInk": "#FFFFFF"
+    },
+    "magenta": {
+      "dark": "#E3A0CE",
+      "darkInk": "#1C0A16",
+      "light": "#A63C7E",
+      "lightInk": "#FFFFFF"
+    }
+  },
+  "typography": {
+    "sans": {
+      "family": "Hanken Grotesk",
+      "fallback": "Segoe UI",
+      "weights": [
+        "Regular",
+        "Medium",
+        "SemiBold",
+        "Bold"
+      ]
+    },
+    "mono": {
+      "family": "IBM Plex Mono",
+      "fallback": "Consolas",
+      "weights": [
+        "Regular",
+        "Medium"
+      ]
+    },
+    "sizesPx": {
+      "eyebrow": 10,
+      "caption": 12,
+      "secondary": 13,
+      "body": 14,
+      "sectionTitle": 16,
+      "brand": 16,
+      "pageTitle": 22,
+      "value": 22,
+      "valueLarge": 28
+    }
+  },
+  "layoutPx": {
+    "quickUi": {
+      "spacingXs": 4,
+      "spacingSm": 8,
+      "spacingMd": 12,
+      "spacingLg": 16,
+      "spacingXl": 24,
+      "spacing2Xl": 32,
+      "rowSpacing": 12,
+      "sectionGap": 18,
+      "cardPadding": 18,
+      "cardPaddingCompact": 14,
+      "pagePadding": 24,
+      "contentMaxWidth": 1160
+    },
+    "sharedMetrics": {
+      "spaceXs": 4,
+      "spaceSm": 8,
+      "spaceMd": 14,
+      "spaceLg": 16,
+      "spaceXl": 24,
+      "space2xl": 32,
+      "radiusSm": 8,
+      "radiusMd": 10,
+      "radiusLg": 14
+    },
+    "quickUiRadii": {
+      "xs": 6,
+      "sm": 8,
+      "md": 10,
+      "lg": 14,
+      "pill": 999
+    },
+    "controls": {
+      "heightCompact": 30,
+      "height": 36,
+      "heightLarge": 44,
+      "titlebarHeight": 40,
+      "minWindow": [
+        860,
+        700
+      ],
+      "preferredWindow": [
+        1280,
+        720
+      ]
+    }
+  },
+  "motionMs": {
+    "fast": 90,
+    "medium": 140
+  },
+  "derivedAppearance": {
+    "dark": {
+      "successInk": "#151A18",
+      "warningInk": "#1D1A15",
+      "warningSurface": "#302C24",
+      "errorSurface": "#2F2222",
+      "overlayScrim": "rgba(14, 14, 16, 0.78)",
+      "paused": "#E6C57C"
+    },
+    "light": {
+      "successInk": "#0C1612",
+      "warningInk": "#17140D",
+      "warningSurface": "#E5DCCC",
+      "errorSurface": "#EBD2D0",
+      "overlayScrim": "rgba(15, 15, 17, 0.38)",
+      "paused": "#A7761A"
+    }
+  },
+  "fixedDark": {
+    "overlayInk": "#F1F1EF",
+    "overlayInkSecondary": "#C5C5C3",
+    "overlayInkMuted": "#9C9C9A",
+    "overlaySurface": "#151517",
+    "overlaySurfaceRaised": "#1C1C1F",
+    "overlayLine": "rgba(255, 255, 255, 0.07)",
+    "overlayLineStrong": "rgba(255, 255, 255, 0.12)",
+    "overlayInkDim": "#67676C",
+    "overlaySuccess": "#84CBA2",
+    "overlayWarning": "#E6C57C",
+    "overlayPaused": "#E6C57C",
+    "overlayError": "#E0786C",
+    "overlayAccent": {
+      "aqua": "#9BD9D2",
+      "sky": "#7FB7D9",
+      "violet": "#B6A7E6",
+      "magenta": "#E3A0CE"
+    }
+  },
+  "shellAppearance": {
+    "dark": {
+      "shellSurfaceRaised": "#1C1C1F",
+      "shellSurfaceHover": "#242428",
+      "shellLine": "rgba(255, 255, 255, 0.07)",
+      "shellInk": "#F1F1EF",
+      "shellInkSecondary": "#C5C5C3",
+      "shellInkDim": "#67676C",
+      "shellSuccess": "#84CBA2",
+      "shellWarning": "#E6C57C",
+      "shellError": "#E0786C",
+      "shellDark": true,
+      "shellAccent": {
+        "aqua": "#9BD9D2",
+        "sky": "#7FB7D9",
+        "violet": "#B6A7E6",
+        "magenta": "#E3A0CE"
+      },
+      "shellAccentInk": {
+        "aqua": "#08130F",
+        "sky": "#06131C",
+        "violet": "#0E0A1E",
+        "magenta": "#1C0A16"
+      }
+    },
+    "light": {
+      "shellSurfaceRaised": "#FCFCFD",
+      "shellSurfaceHover": "#E8EAF0",
+      "shellLine": "rgba(20, 26, 38, 0.12)",
+      "shellInk": "#171B24",
+      "shellInkSecondary": "#3D4351",
+      "shellInkDim": "#6F7787",
+      "shellSuccess": "#1C915B",
+      "shellWarning": "#A7761A",
+      "shellError": "#C94631",
+      "shellDark": false,
+      "shellAccent": {
+        "aqua": "#127C74",
+        "sky": "#18708F",
+        "violet": "#6A4FC7",
+        "magenta": "#A63C7E"
+      },
+      "shellAccentInk": {
+        "aqua": "#FFFFFF",
+        "sky": "#FFFFFF",
+        "violet": "#FFFFFF",
+        "magenta": "#FFFFFF"
+      }
+    }
+  },
+  "quickUiAdditional": {
+    "controlSlot": 220,
+    "controlSlotWide": 320,
+    "controlSlotSwitch": 60,
+    "disabledOpacity": 0.45,
+    "focusRingWidth": 1,
+    "widthRegular": 1000,
+    "widthWide": 1360,
+    "rowStackWidth": 460
+  },
+  "schemaVersion": "exosnap-design.native-tokens.v1",
+  "baselineVersion": "0.11.0",
+  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "provenance": {
+    "packageMember": "exosnap-design/foundations/tokens.json",
+    "packageMemberSha256": "fe1f3c7d8f4f1a26b553c5e625e071b29e21aeba0d49a1c2128f275a1d9b6bac",
+    "sourceFiles": [
+      {
+        "path": "app/quick/ExoSnap/Quick/ExoTheme.qml",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "02f8a65dcbbd3fc5410699b65cf267633499f20aa67d40948df0948b74b6e850",
+        "identicalAtNext": true
+      },
+      {
+        "path": "app/ui/theme/ExoSnapThemes.h",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "025fe6a8ac6888dcf9f50ea14a98494b6c01aa7a8811d56510d6dc2f715f4575",
+        "identicalAtNext": true
+      },
+      {
+        "path": "app/ui/theme/ExoSnapMetrics.h",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "0e6d04f2e8d0aff2b088958de3f1e6d04d1f5c5fa565a57fbb0fb72d5265dc4c",
+        "identicalAtNext": true
+      }
+    ],
+    "authority": "Pinned native QML and C++ source; values are not inferred from screenshots."
+  },
+  "metricDistinction": "Quick UI medium spacing is 12 px; shared C++ medium spacing is 14 px.",
+  "captureViewportDistinction": "Preferred native window is 1280×720; regular reference captures are 1280×800."
+}
