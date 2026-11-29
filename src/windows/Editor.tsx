@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type Dispatch,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
@@ -28,14 +29,19 @@ import { Editable } from '../inspector/Editable';
 import { useT, useText } from '../locales';
 import {
   createEditorState,
+  canCreateCrossfade,
   editorReducer,
   FRAME,
   parseTimecode,
   timecode,
   timelineEnd,
   timelineTimeAt,
+  junctionGains,
   type EditorClip,
+  type EditorAction,
   type EditorState,
+  type EditorJunction,
+  type JunctionCurve,
 } from '../mocks/editor';
 import './editor.css';
 
@@ -53,12 +59,252 @@ type Drag = {
   moved: boolean;
 };
 
-export function Editor({ scenario = 'edit-default' }: { scenario?: string }) {
-  return <EditorSession key={scenario} scenario={scenario} />;
+function EditorDraftInput({
+  label,
+  value,
+  onCommit,
+  disabled,
+}: {
+  label: string;
+  value: string;
+  onCommit: (value: string) => boolean;
+  disabled?: boolean;
+}) {
+  const text = useText();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const cancelled = useRef(false);
+  return (
+    <div
+      className="editor-junction-draft"
+      onBlur={() => {
+        if (draft !== null && !cancelled.current && !onCommit(draft)) {
+          setError(text('Gib einen gültigen Wert ein.', 'Enter a valid value.'));
+          return;
+        }
+        cancelled.current = false;
+        setDraft(null);
+        setError('');
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          (event.target as HTMLInputElement).blur();
+        }
+        if (event.key === 'Escape' && draft !== null) {
+          event.preventDefault();
+          event.stopPropagation();
+          cancelled.current = true;
+          setDraft(null);
+          setError('');
+          (event.target as HTMLInputElement).blur();
+        }
+      }}
+    >
+      <TextField
+        label={label}
+        value={draft ?? value}
+        onChange={setDraft}
+        disabled={disabled}
+        error={error}
+      />
+    </div>
+  );
 }
 
-function EditorSession({ scenario }: { scenario: string }) {
+function JunctionCurvePreview({
+  junction,
+  audio = false,
+}: {
+  junction: EditorJunction;
+  audio?: boolean;
+}) {
+  const text = useText();
+  const samples = Array.from({ length: 41 }, (_, i) =>
+    junctionGains(junction, junction.start + ((junction.end - junction.start) * i) / 40, audio),
+  );
+  const path = (channel: 'incoming' | 'outgoing') =>
+    samples
+      .map((sample, i) => `${i ? 'L' : 'M'}${i * 2.5},${100 - sample[channel] * 100}`)
+      .join(' ');
+  return (
+    <svg
+      className="editor-junction-curve"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={text('Vorschau der Überblendkurven', 'Crossfade curve preview')}
+      data-curve={junction.curve}
+    >
+      <path className="editor-curve-outgoing" d={path('outgoing')} />
+      <path className="editor-curve-incoming" d={path('incoming')} />
+    </svg>
+  );
+}
+
+function JunctionFields({
+  junction,
+  audio,
+  locked,
+  dispatch,
+  placement,
+}: {
+  junction: EditorJunction;
+  audio: boolean;
+  locked: boolean;
+  dispatch: Dispatch<EditorAction>;
+  placement: 'popup' | 'inspector';
+}) {
+  const text = useText();
+  const crossfade = junction.kind === 'crossfade';
+  const fields: Array<'duration' | 'start' | 'end' | 'cut'> = crossfade
+    ? placement === 'popup'
+      ? ['duration', 'start', 'end']
+      : ['start', 'end', 'duration']
+    : ['cut'];
+  const labels = {
+    duration: text('Dauer', 'Duration'),
+    start: text('Beginn', 'Start'),
+    end: text('Ende', 'End'),
+    cut: text('Schnittposition', 'Cut position'),
+  };
+  return (
+    <Editable
+      id={`editor.junction.${junction.id}.${placement}`}
+      name="Junction properties"
+      source={`${SOURCE}EditTimeline.qml`}
+      layout="flow"
+      container
+      className="editor-junction-fields"
+    >
+      {fields.map((field) => (
+        <Editable
+          key={field}
+          id={`editor.junction.${junction.id}.${placement}.${field}`}
+          name={labels[field]}
+          source={`${SOURCE}EditTimeField.qml`}
+          layout="flow"
+        >
+          <EditorDraftInput
+            label={labels[field]}
+            disabled={locked}
+            value={timecode(field === 'duration' ? junction.end - junction.start : junction[field])}
+            onCommit={(value) => {
+              const parsed = parseTimecode(value);
+              if (parsed === null) return false;
+              dispatch({ type: 'JUNCTION_TIME', id: junction.id, field, value: parsed });
+              return true;
+            }}
+          />
+        </Editable>
+      ))}
+      {crossfade && (
+        <>
+          <Select
+            label={text('Kurve', 'Curve')}
+            value={junction.curve}
+            disabled={locked}
+            options={[
+              { value: 'linear', label: text('Linear', 'Linear') },
+              { value: 'smooth', label: text('Sanft', 'Smooth') },
+              { value: 'bias', label: text('Gewichtung', 'Bias') },
+            ]}
+            onChange={(curve) =>
+              dispatch({ type: 'JUNCTION_CURVE', id: junction.id, curve: curve as JunctionCurve })
+            }
+          />
+          {(placement === 'popup' || junction.curve === 'bias') && (
+            <EditorDraftInput
+              label={text('Kurvengewichtung', 'Curve bias')}
+              disabled={locked}
+              value={String(Math.round(junction.bias * 10000) / 100)}
+              onCommit={(value) => {
+                if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)\s*%?$/.test(value.trim())) return false;
+                dispatch({
+                  type: 'JUNCTION_CURVE',
+                  id: junction.id,
+                  curve: junction.curve,
+                  bias: Number(value.replace('%', '').replace(',', '.').trim()) / 100,
+                });
+                return true;
+              }}
+            />
+          )}
+          {audio && (
+            <Select
+              label={text('Audioverstärkung', 'Audio gain law')}
+              value={junction.audioLaw}
+              disabled={locked}
+              options={[
+                { value: 'equal-gain', label: text('Gleiche Verstärkung', 'Equal Gain') },
+                { value: 'equal-power', label: text('Gleiche Leistung', 'Equal Power') },
+              ]}
+              onChange={(value) =>
+                dispatch({
+                  type: 'JUNCTION_AUDIO_LAW',
+                  id: junction.id,
+                  value: value as EditorJunction['audioLaw'],
+                })
+              }
+            />
+          )}
+        </>
+      )}
+      {placement === 'inspector' && <JunctionCurvePreview junction={junction} audio={audio} />}
+      {crossfade && (
+        <Button
+          size="compact"
+          disabled={locked}
+          onClick={() => dispatch({ type: 'JUNCTION_CONVERT', id: junction.id })}
+        >
+          {text('In harten Schnitt umwandeln', 'Convert to hard cut')}
+        </Button>
+      )}
+      <Button
+        size="compact"
+        disabled={locked}
+        onClick={() => dispatch({ type: 'JUNCTION_REMOVE_OVERLAP', id: junction.id })}
+      >
+        {text('Überlappung entfernen', 'Remove overlap')}
+      </Button>
+    </Editable>
+  );
+}
+
+export interface EditorProps {
+  scenario?: string;
+  state?: EditorState;
+  dispatch?: Dispatch<EditorAction>;
+  manageClock?: boolean;
+}
+
+export function Editor({
+  scenario = 'edit-default',
+  state,
+  dispatch,
+  manageClock = true,
+}: EditorProps) {
+  return state && dispatch ? (
+    <EditorSession key={scenario} state={state} dispatch={dispatch} manageClock={manageClock} />
+  ) : (
+    <UncontrolledEditor key={scenario} scenario={scenario} manageClock={manageClock} />
+  );
+}
+
+function UncontrolledEditor({ scenario, manageClock }: { scenario: string; manageClock: boolean }) {
   const [state, dispatch] = useReducer(editorReducer, scenario, createEditorState);
+  return <EditorSession state={state} dispatch={dispatch} manageClock={manageClock} />;
+}
+
+function EditorSession({
+  state,
+  dispatch,
+  manageClock,
+}: {
+  state: EditorState;
+  dispatch: Dispatch<EditorAction>;
+  manageClock: boolean;
+}) {
   const text = useText();
   const t = useT();
   const [stageRatio, setStageRatio] = useState(0.63);
@@ -90,6 +336,14 @@ function EditorSession({ scenario }: { scenario: string }) {
   const selectedClip =
     selected.find((c) => state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'video') ||
     selected[0];
+  const selectedJunction = state.document.junctions.find((j) => j.id === state.selectedJunction);
+  const popupJunction = state.document.junctions.find((j) => j.id === state.junctionPopup);
+  const junctionLocked = (junction: EditorJunction) =>
+    state.document.junctions
+      .filter(
+        (j) => j.id === junction.id || (state.linked && j.linkedGroup === junction.linkedGroup),
+      )
+      .some((j) => state.document.tracks.find((t) => t.id === j.trackId)?.locked);
   const previewClip = state.document.clips.find(
     (c) =>
       state.document.tracks.find((t) => t.id === c.trackId)?.kind === 'video' &&
@@ -98,15 +352,28 @@ function EditorSession({ scenario }: { scenario: string }) {
       c.start + c.duration > state.playhead,
   );
   const isMissing = Boolean(previewClip?.missing);
-  const canEdit =
-    selected.length > 0 &&
-    selected.every((c) => !state.document.tracks.find((t) => t.id === c.trackId)?.locked);
+  const previewJunction = state.document.junctions.find(
+    (j) =>
+      j.trackId === previewClip?.trackId && state.playhead >= j.start && state.playhead < j.end,
+  );
+  const previewIncoming = previewJunction
+    ? state.document.clips.find((c) => c.id === previewJunction.incoming)
+    : undefined;
+  const canEdit = selectedJunction
+    ? selectedJunction.kind === 'crossfade' && !junctionLocked(selectedJunction)
+    : selected.length > 0 &&
+      selected.every((c) => !state.document.tracks.find((t) => t.id === c.trackId)?.locked);
   const canSplit =
     canEdit &&
     selected.some(
       (c) => state.playhead - c.start >= FRAME && c.start + c.duration - state.playhead >= FRAME,
     );
   const hasMissing = state.document.clips.some((c) => c.missing);
+
+  useEffect(() => {
+    if (state.junctionPopup)
+      rootRef.current?.querySelector<HTMLInputElement>('.editor-junction-dialog input')?.focus();
+  }, [state.junctionPopup]);
 
   useLayoutEffect(() => {
     const node = timelineRef.current;
@@ -119,16 +386,16 @@ function EditorSession({ scenario }: { scenario: string }) {
   }, []);
 
   useEffect(() => {
-    if (!state.playing) return;
+    if (!manageClock || !state.playing) return;
     const timer = window.setInterval(() => dispatch({ type: 'TICK', delta: 0.1 }), 100);
     return () => window.clearInterval(timer);
-  }, [state.playing]);
+  }, [state.playing, manageClock, dispatch]);
 
   useEffect(() => {
-    if (state.exportJob.status !== 'running') return;
+    if (!manageClock || state.exportJob.status !== 'running') return;
     const timer = window.setInterval(() => dispatch({ type: 'EXPORT_TICK', delta: 3 }), 240);
     return () => window.clearInterval(timer);
-  }, [state.exportJob.status]);
+  }, [state.exportJob.status, manageClock, dispatch]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -424,7 +691,33 @@ function EditorSession({ scenario }: { scenario: string }) {
       container
       className="editor-inspector"
     >
-      {selectedClip ? (
+      {selectedJunction ? (
+        <>
+          <h3>{text('Übergang', 'Junction')}</h3>
+          <p className="editor-secondary">
+            {selectedJunction.kind === 'crossfade'
+              ? text('Überblendung', 'Crossfade')
+              : text('Harter Schnitt', 'Hard cut')}
+          </p>
+          <JunctionFields
+            junction={selectedJunction}
+            audio={
+              state.document.tracks.find((t) => t.id === selectedJunction.trackId)?.kind === 'audio'
+            }
+            locked={junctionLocked(selectedJunction)}
+            dispatch={dispatch}
+            placement="inspector"
+          />
+          <Button
+            size="compact"
+            onClick={() =>
+              dispatch({ type: 'JUNCTION_SELECT', id: selectedJunction.id, open: true })
+            }
+          >
+            {text('Übergang bearbeiten', 'Adjust junction')}
+          </Button>
+        </>
+      ) : selectedClip ? (
         <>
           <h3>{selected.length > 1 ? 'Clips' : 'Clip'}</h3>
           <p className="editor-secondary">
@@ -609,6 +902,13 @@ function EditorSession({ scenario }: { scenario: string }) {
                 onClick={() => dispatch({ type: 'SPLIT' })}
               >
                 {text('An Abspielposition teilen', 'Split at playhead')}
+              </Button>
+              <Button
+                size="compact"
+                disabled={!canCreateCrossfade(state, selectedClip.id)}
+                onClick={() => dispatch({ type: 'JUNCTION_CREATE', outgoing: selectedClip.id })}
+              >
+                {text('Zum nächsten Clip überblenden', 'Crossfade to next clip')}
               </Button>
             </>
           )}
@@ -838,15 +1138,33 @@ function EditorSession({ scenario }: { scenario: string }) {
                   </Button>
                 </div>
               ) : previewClip ? (
-                <div
-                  className="editor-preview-frame"
-                  style={{
-                    opacity: previewClip.opacity / 100,
-                    transform: `translate(${previewClip.x / 19.2}%,${previewClip.y / 10.8}%) scale(${previewClip.scale / 100}) rotate(${previewClip.rotation}deg)`,
-                  }}
-                >
-                  <RidgeScene time={state.playhead} />
-                </div>
+                <>
+                  <div
+                    className="editor-preview-frame"
+                    style={{
+                      opacity: previewClip.opacity / 100,
+                      transform: `translate(${previewClip.x / 19.2}%,${previewClip.y / 10.8}%) scale(${previewClip.scale / 100}) rotate(${previewClip.rotation}deg)`,
+                    }}
+                  >
+                    <RidgeScene time={previewClip.sourceIn + state.playhead - previewClip.start} />
+                  </div>
+                  {previewIncoming && previewJunction && (
+                    <div
+                      className="editor-preview-frame editor-preview-transition"
+                      style={{
+                        opacity:
+                          (junctionGains(previewJunction, state.playhead).incoming *
+                            previewIncoming.opacity) /
+                          100,
+                        transform: `translate(${previewIncoming.x / 19.2}%,${previewIncoming.y / 10.8}%) scale(${previewIncoming.scale / 100}) rotate(${previewIncoming.rotation}deg)`,
+                      }}
+                    >
+                      <RidgeScene
+                        time={previewIncoming.sourceIn + state.playhead - previewIncoming.start}
+                      />
+                    </div>
+                  )}
+                </>
               ) : (
                 <div className="editor-no-frame" />
               )
@@ -931,7 +1249,7 @@ function EditorSession({ scenario }: { scenario: string }) {
                       onClick={() => dispatch({ type: 'ADD_MEDIA', name })}
                     >
                       <span className="editor-source-thumbnail">
-                        <RidgeScene time={index * 40} />
+                        <RidgeScene thumbnail time={index * 40} />
                       </span>
                       <span>
                         <strong>{name}</strong>
@@ -980,7 +1298,7 @@ function EditorSession({ scenario }: { scenario: string }) {
                         onClick={() => dispatch({ type: 'ADD_MEDIA', name })}
                       >
                         <span className="editor-source-thumbnail">
-                          <RidgeScene time={index * 40} />
+                          <RidgeScene thumbnail time={index * 40} />
                         </span>
                         <span>
                           <strong>{name}</strong>
@@ -1243,6 +1561,20 @@ function EditorSession({ scenario }: { scenario: string }) {
                 label={text('Weitere Timeline-Aktionen', 'More timeline actions')}
                 items={[
                   {
+                    label: text('Zum nächsten Clip überblenden', 'Crossfade to next clip'),
+                    disabled: !canCreateCrossfade(state, selectedClip?.id),
+                    onClick: () =>
+                      selectedClip &&
+                      dispatch({ type: 'JUNCTION_CREATE', outgoing: selectedClip.id }),
+                  },
+                  {
+                    label: text('Übergang bearbeiten', 'Adjust junction'),
+                    disabled: !selectedJunction,
+                    onClick: () =>
+                      selectedJunction &&
+                      dispatch({ type: 'JUNCTION_SELECT', id: selectedJunction.id, open: true }),
+                  },
+                  {
                     label: text('Videospur hinzufügen', 'Add video track'),
                     icon: 'plus',
                     onClick: () => dispatch({ type: 'TRACK_ADD', kind: 'video' }),
@@ -1360,6 +1692,7 @@ function EditorSession({ scenario }: { scenario: string }) {
           <div
             ref={timelineRef}
             className="editor-timeline-scroll"
+            role="region"
             tabIndex={0}
             aria-label={text('Timeline-Spuren', 'Timeline tracks')}
           >
@@ -1637,7 +1970,11 @@ function EditorSession({ scenario }: { scenario: string }) {
                                         ),
                                       },
                                       (_, thumb) => (
-                                        <RidgeScene key={thumb} time={clip.sourceIn + thumb * 10} />
+                                        <RidgeScene
+                                          thumbnail
+                                          key={thumb}
+                                          time={clip.sourceIn + thumb * 10}
+                                        />
                                       ),
                                     )}
                                   </span>
@@ -1700,6 +2037,83 @@ function EditorSession({ scenario }: { scenario: string }) {
                             </Editable>
                           );
                         })}
+                      {state.document.junctions
+                        .filter((j) => j.trackId === track.id)
+                        .map((junction) => (
+                          <Editable
+                            key={junction.id}
+                            id={`editor.junction.${junction.id}`}
+                            name={junction.kind === 'crossfade' ? 'Crossfade' : 'Hard cut'}
+                            source={`${SOURCE}EditTimeline.qml`}
+                            layout="free"
+                            className={`editor-junction${state.selectedJunction === junction.id ? ' is-selected' : ''}`}
+                            style={{
+                              left: junction.start * scale,
+                              width: Math.max(8, (junction.end - junction.start) * scale),
+                            }}
+                          >
+                            <button
+                              type="button"
+                              className="editor-junction-button"
+                              aria-label={
+                                junction.kind === 'crossfade'
+                                  ? text(
+                                      `Überblendung, ${Math.round((junction.end - junction.start) * 1000)} ms. Eingabetaste zum Bearbeiten.`,
+                                      `Crossfade, ${Math.round((junction.end - junction.start) * 1000)} ms. Enter to adjust duration.`,
+                                    )
+                                  : text(
+                                      'Harter Schnitt. Eingabetaste zum Bearbeiten.',
+                                      'Hard cut. Enter to adjust.',
+                                    )
+                              }
+                              onPointerDown={(event) => event.stopPropagation()}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                dispatch({ type: 'JUNCTION_SELECT', id: junction.id });
+                              }}
+                              onDoubleClick={() =>
+                                dispatch({ type: 'JUNCTION_SELECT', id: junction.id, open: true })
+                              }
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter') {
+                                  event.preventDefault();
+                                  event.stopPropagation();
+                                  dispatch({
+                                    type: 'JUNCTION_SELECT',
+                                    id: junction.id,
+                                    open: true,
+                                  });
+                                }
+                                if (event.key === 'Delete') {
+                                  event.preventDefault();
+                                  event.stopPropagation();
+                                  dispatch({ type: 'JUNCTION_CONVERT', id: junction.id });
+                                }
+                              }}
+                            >
+                              {junction.kind === 'crossfade' ? (
+                                <JunctionCurvePreview
+                                  junction={junction}
+                                  audio={track.kind === 'audio'}
+                                />
+                              ) : (
+                                <span
+                                  className="editor-junction-cut"
+                                  style={{
+                                    left: `${((junction.cut - junction.start) / (junction.end - junction.start)) * 100}%`,
+                                  }}
+                                />
+                              )}
+                              {state.selectedJunction === junction.id && (
+                                <span className="editor-junction-label">
+                                  {junction.kind === 'crossfade'
+                                    ? `${Math.round((junction.end - junction.start) * 1000)} ms`
+                                    : text('Schnitt', 'Cut')}
+                                </span>
+                              )}
+                            </button>
+                          </Editable>
+                        ))}
                     </div>
                   </Editable>
                 </Editable>
@@ -1731,6 +2145,30 @@ function EditorSession({ scenario }: { scenario: string }) {
             </div>
           </div>
         </Editable>
+        <div className="editor-junction-dialog">
+          <Dialog
+            open={Boolean(popupJunction)}
+            title={
+              popupJunction?.kind === 'hard-cut'
+                ? text('Harter Schnitt', 'Hard cut')
+                : text('Überblendung', 'Crossfade')
+            }
+            onClose={() => dispatch({ type: 'JUNCTION_CLOSE' })}
+          >
+            {popupJunction && (
+              <JunctionFields
+                junction={popupJunction}
+                audio={
+                  state.document.tracks.find((t) => t.id === popupJunction.trackId)?.kind ===
+                  'audio'
+                }
+                locked={junctionLocked(popupJunction)}
+                dispatch={dispatch}
+                placement="popup"
+              />
+            )}
+          </Dialog>
+        </div>
         <Dialog
           open={helpOpen}
           title={text('Editor-Tastenkürzel', 'Editor keyboard shortcuts')}

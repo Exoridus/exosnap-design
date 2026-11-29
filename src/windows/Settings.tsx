@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import {
   Badge,
   Button,
@@ -16,6 +16,7 @@ import {
 } from '../components';
 import { Editable } from '../inspector/Editable';
 import { useT, useText } from '../locales';
+import { createSettingsState, type SettingsState } from '../mocks/settings';
 import {
   useTheme,
   type Accent,
@@ -28,59 +29,55 @@ import './settings.css';
 export function Settings({
   scenario = 'settings-standard',
   onGlobalsChange,
+  state: controlledState,
+  onStateChange,
 }: {
   scenario?: string;
   onGlobalsChange?: (value: Partial<DesignGlobals>) => void;
+  state?: SettingsState;
+  onStateChange?: Dispatch<SetStateAction<SettingsState>>;
 }) {
   const t = useT(),
     text = useText(),
     globals = useTheme();
-  const [values, setValues] = useState<Record<string, string | number | boolean>>({
-    preset: 'Default',
-    container: 'MKV',
-    videoCodec: 'AV1',
-    audioCodec: 'Opus',
-    quality: 'High',
-    framerate: '60 fps',
-    timing: 'Constant',
-    gpu: 'GPU 0 · Hardware',
-    cursor: true,
-    bitrate: 160,
-    channels: 'Stereo',
-    limiter: true,
-    output: 'C:\\Videos\\ExoSnap',
-    pattern: '{datetime}_{app}_{title}',
-    webcam: false,
-    webcamDevice: 'Integrated Camera',
-    gamepad: false,
-    keys: false,
-    presence: true,
-    tray: true,
-    updates: true,
-    prerelease: false,
-    expert: scenario.includes('expert'),
-    cq: 28,
-    startup: false,
-    pause: 'F8',
-    start: 'F9',
-    stop: 'F10',
-    updateChannel: 'Stable',
-  });
-  const [tracks, setTracks] = useState(['Audio 1']);
-  const [trackSources, setTrackSources] = useState<Record<string, string>>({ 'Audio 1': 'System' });
+  const [internalState, setInternalState] = useState(() => createSettingsState(scenario));
+  const controlled = controlledState !== undefined && onStateChange !== undefined;
+  const { values, tracks, trackSources } = controlled ? controlledState : internalState;
+  const update = controlled ? onStateChange : setInternalState;
+  const setTracks = (change: (tracks: string[]) => string[]) =>
+    update((old) => ({ ...old, tracks: change(old.tracks) }));
+  const setTrackSources = (change: (sources: Record<string, string>) => Record<string, string>) =>
+    update((old) => ({ ...old, trackSources: change(old.trackSources) }));
   const [notice, setNotice] = useState('');
   const set = (key: string, value: string | number | boolean) =>
-    setValues((v) => ({ ...v, [key]: value }));
+    update((old) => ({ ...old, values: { ...old.values, [key]: value } }));
   const select = (key: string, label: string, options: string[]) => (
-    <Select
-      label={label}
-      value={String(values[key])}
-      options={options}
-      onChange={(v) => set(key, v)}
-    />
+    <Editable
+      id={`settings.field.${key}`}
+      name={`${label}Select`}
+      component="Select"
+      source="app/quick/ExoSnap/Quick/ExoSelect.qml"
+      className="settings-editable-control"
+    >
+      <Select
+        label={label}
+        value={String(values[key])}
+        options={options}
+        onChange={(v) => set(key, v)}
+      />
+    </Editable>
   );
   const toggle = (key: string, label: string) => (
-    <Switch label={label} checked={Boolean(values[key])} onChange={(v) => set(key, v)} />
+    <Editable
+      id={`settings.switch.${key}`}
+      name={`${label}Switch`}
+      component="Switch"
+      source="app/quick/ExoSnap/Quick/ExoSwitch.qml"
+      as="span"
+      className="settings-editable-control"
+    >
+      <Switch label={label} checked={Boolean(values[key])} onChange={(v) => set(key, v)} />
+    </Editable>
   );
   return (
     <Editable
@@ -91,6 +88,7 @@ export function Settings({
       container
       className="settings-page exo-scroll"
     >
+      <h2 className="settings-heading">{t('settings')}</h2>
       <div className="settings-content">
         <Editable
           id="settings.preset"
@@ -163,6 +161,7 @@ export function Settings({
             <Editable
               id="settings.format"
               name="RecordingFormatCard"
+              component="Card"
               source="app/quick/ExoSnap/Quick/SettingsFormatSection.qml"
               layout="flow"
               container
@@ -191,6 +190,7 @@ export function Settings({
             <Editable
               id="settings.audio"
               name="AudioRoutingCard"
+              component="Card"
               source="app/quick/ExoSnap/Quick/SettingsAudioSourcesSection.qml"
               container
             >
@@ -200,7 +200,13 @@ export function Settings({
                   <Button
                     size="compact"
                     icon="plus"
-                    onClick={() => setTracks((v) => [...v, `Audio ${v.length + 1}`])}
+                    onClick={() =>
+                      setTracks((v) => {
+                        let index = 1;
+                        while (v.includes(`Audio ${index}`)) index++;
+                        return [...v, `Audio ${index}`];
+                      })
+                    }
                   >
                     {text('Spur', 'Track')}
                   </Button>

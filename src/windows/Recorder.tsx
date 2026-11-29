@@ -258,7 +258,7 @@ export function Recorder({
           )}
         </Editable>
         <Editable id="recorder.timer" name="RecordingTime" editableText className="record-timer">
-          <span className="exo-mono" aria-label={t('duration')}>
+          <span className="exo-mono" role="timer" aria-label={t('duration')}>
             {formatDuration(state.elapsed)}
           </span>
           {locked && <small>{status}</small>}
@@ -301,14 +301,24 @@ export function Recorder({
             </>
           ) : (
             <div className="record-start-split">
-              <Button
-                tone="primary"
-                size="large"
-                disabled={state.status !== 'ready'}
-                onClick={() => dispatch({ type: 'start' })}
+              <Editable
+                id="recorder.record-button"
+                name="RecordButton"
+                component="Button"
+                source="app/quick/ExoSnap/Quick/ExoButton.qml"
+                editableText
+                as="span"
+                style={{ display: 'inline-flex' }}
               >
-                {t('start')}
-              </Button>
+                <Button
+                  tone="primary"
+                  size="large"
+                  disabled={state.status !== 'ready'}
+                  onClick={() => dispatch({ type: 'start' })}
+                >
+                  {t('start')}
+                </Button>
+              </Editable>
               <Menu
                 label={text('Aufnahmeoptionen', 'Recording options')}
                 items={[

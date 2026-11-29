@@ -1,7 +1,23 @@
-import { createElement, useContext, useEffect, useRef } from 'react';
-import { Badge, Button } from '../components';
+import {
+  cloneElement,
+  createElement,
+  isValidElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react';
+import { Badge, Button, Card } from '../components';
 import { ParentContext, useDesign } from './context';
-import type { AddedElement, EditableProps } from './types';
+import {
+  appliedComponentProps,
+  baselineComponentProps,
+  componentDescriptors,
+  isEditableComponent,
+  validateComponentProps,
+} from './componentProps';
+import type { AddedElement, ComponentProps, EditableProps } from './types';
 
 function Added({ item }: { item: AddedElement }) {
   const design = useDesign();
@@ -21,6 +37,8 @@ function Added({ item }: { item: AddedElement }) {
         <Button tone="primary">{text}</Button>
       ) : item.component === 'Badge' ? (
         <Badge>{text}</Badge>
+      ) : item.component === 'Card' ? (
+        <Card>{text}</Card>
       ) : (
         text
       )}
@@ -46,8 +64,19 @@ export function Editable({
   const inheritedParent = useContext(ParentContext);
   const parentId = explicitParent ?? inheritedParent;
   const element = useRef<HTMLElement | null>(null);
+  const child =
+    isEditableComponent(component) && isValidElement<Record<string, unknown>>(children)
+      ? children
+      : undefined;
   const simpleText = typeof children === 'string' || typeof children === 'number';
-  const canEditText = editableText ?? simpleText;
+  const childText = child?.props.children;
+  const simpleChildText = typeof childText === 'string' || typeof childText === 'number';
+  const canEditText =
+    (editableText ?? (simpleText || simpleChildText)) && (simpleText || simpleChildText);
+  const textContent = canEditText ? String(simpleText ? children : childText) : undefined;
+  const descriptors = child ? componentDescriptors(component) : undefined;
+  const baseJSON = JSON.stringify(child ? baselineComponentProps(component, child.props) : {});
+  const baseProps = useMemo(() => JSON.parse(baseJSON) as ComponentProps, [baseJSON]);
   const register = design?.register;
   useEffect(() => {
     if (!element.current || !register) return;
@@ -60,11 +89,27 @@ export function Editable({
         layout,
         container,
         component,
-        editableText: canEditText && simpleText,
+        editableText: canEditText,
+        textContent,
+        propDescriptors: descriptors,
+        componentProps: baseProps,
       },
       element.current,
     );
-  }, [id, name, source, parentId, layout, container, component, canEditText, simpleText, register]);
+  }, [
+    id,
+    name,
+    source,
+    parentId,
+    layout,
+    container,
+    component,
+    canEditText,
+    textContent,
+    descriptors,
+    baseProps,
+    register,
+  ]);
   const override = design?.document.overrides[id];
   const applied = { ...style, ...override?.style };
   const parent = parentId ? design?.registry.get(parentId) : undefined;
@@ -77,8 +122,37 @@ export function Editable({
   const added = container
     ? (design?.document.added.filter((item) => item.parentId === id) ?? [])
     : [];
-  const content =
+  const addedContent = added.map((item) => <Added item={item} key={item.id} />);
+  let content: ReactNode =
     canEditText && simpleText && override?.text !== undefined ? override.text : children;
+  if (child) {
+    let props =
+      !override?.component || override.component === component
+        ? appliedComponentProps(component, override?.props)
+        : {};
+    try {
+      validateComponentProps(component, { ...baseProps, ...props });
+    } catch {
+      props = {};
+    }
+    const text =
+      canEditText && simpleChildText && override?.text !== undefined
+        ? override.text
+        : (childText as ReactNode);
+    // Keep the original element, controlled values, refs and application event handlers.
+    content = cloneElement(
+      child,
+      props,
+      container && component === 'Card' ? (
+        <>
+          {text}
+          {addedContent}
+        </>
+      ) : (
+        text
+      ),
+    );
+  }
   return createElement(
     as,
     {
@@ -92,9 +166,7 @@ export function Editable({
     },
     <ParentContext.Provider value={id}>
       {content}
-      {added.map((item) => (
-        <Added item={item} key={item.id} />
-      ))}
+      {!(child && component === 'Card') && addedContent}
     </ParentContext.Provider>,
   );
 }

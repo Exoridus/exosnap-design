@@ -50,12 +50,33 @@ describe('truthful native-scenario routing', () => {
     expect(state.failure).toBe('audio');
   });
 
-  it('does not claim the native crossfade popup just because the editor has a crossfade toggle', () => {
-    const item = { area: 'Editor', scenario: 'edit-crossfade-popup' };
+  it('does not infer unsupported editor families from available editing features', () => {
+    const item = { area: 'Editor', scenario: 'edit-audio-envelope' };
     expect(getScenarioSupport(item).support).toBe('reference-only');
     const target = getScenarioTarget(item)!;
     expect(target.scenario).toBe('edit-default');
     expect(createEditorState(target.scenario).crossfade).toBe(false);
+  });
+
+  it('routes the two explicit junction presets to their distinct initialized states', () => {
+    for (const scenario of ['edit-crossfade-popup', 'edit-transition-selected']) {
+      const item = { area: 'Editor', scenario };
+      expect(getScenarioSupport(item).support).toBe('local-preset');
+      const target = getScenarioTarget(item)!;
+      expect(target.scenario).toBe(scenario);
+      expect(argsFor(item).get('path')).toBe(
+        scenario === 'edit-crossfade-popup'
+          ? '/story/windows-editor--crossfade-popup'
+          : '/story/windows-editor--transition-selected',
+      );
+      const state = createEditorState(target.scenario);
+      expect(state.document.junctions).toHaveLength(2);
+      expect(state.selectedJunction).not.toBeNull();
+      expect(state.junctionPopup).toBe(
+        scenario === 'edit-crossfade-popup' ? state.selectedJunction : null,
+      );
+      expect(state.rightPanel).toBe(scenario === 'edit-transition-selected' ? 'details' : 'none');
+    }
   });
 
   it('normalizes capitalized Expert and routes Logs and auxiliary windows to their actual stories', () => {

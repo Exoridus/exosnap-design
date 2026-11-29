@@ -12,6 +12,10 @@ Versioned JSON is the portable authoring format. IndexedDB stores named experime
 
 ## Boundaries
 
+The application shell owns Recorder and Editor reducers and the Settings session snapshot. Surface navigation unmounts inactive view components without discarding their application state, undo history or progress timers. Selecting a different Story/preset explicitly initializes a new simulation. Design drafts are independent; reloading restores visual overrides, not an in-progress recording or media project.
+
+`Editable.component` opts a single shared React child into an allowlisted property contract. The inspector clones that existing child with validated presentation props, retaining its controlled value/checked state, event handlers and ref. Stable instance IDs and source metadata travel with exported changes. Original component defaults remain in the source implementation.
+
 - `src/tokens`, `src/foundations`, `src/locales`: shared appearance and language.
 - `src/components`: semantic primitives and component stories.
 - `src/mocks`: deterministic application state and operations.

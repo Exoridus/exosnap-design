@@ -20,5 +20,5 @@ addons.setConfig({
     fontBase: '"Hanken Grotesk", system-ui, sans-serif',
   }),
   sidebar: { showRoots: true },
-  panelPosition: 'bottom',
+  layout: { panelPosition: 'bottom', showPanel: false, navSize: 260, initialActive: 'canvas' },
 });

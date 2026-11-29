@@ -105,10 +105,10 @@
   background: var(--exo-accent);
   color: var(--exo-accent-ink);
 }
-.record-start-split > .exo-button {
+.record-start-split > [data-editable-id] > .exo-button {
   border-radius: 8px 0 0 8px;
 }
-.record-start-split .exo-menu summary {
+.record-start-split .exo-menu-trigger {
   border-left: 1px solid color-mix(in srgb, var(--exo-accent-ink) 30%, transparent);
   border-radius: 0 8px 8px 0;
   width: 40px;

@@ -29,6 +29,8 @@ const meta = {
         'edit-export',
         'edit-export-running',
         'edit-export-complete',
+        'edit-crossfade-popup',
+        'edit-transition-selected',
       ],
     },
   },
@@ -47,3 +49,5 @@ export const Mix: Story = { args: { scenario: 'edit-mix' } };
 export const ExportOptions: Story = { args: { scenario: 'edit-export' } };
 export const ExportRunning: Story = { args: { scenario: 'edit-export-running' } };
 export const ExportComplete: Story = { args: { scenario: 'edit-export-complete' } };
+export const CrossfadePopup: Story = { args: { scenario: 'edit-crossfade-popup' } };
+export const TransitionSelected: Story = { args: { scenario: 'edit-transition-selected' } };

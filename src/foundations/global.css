@@ -700,8 +700,11 @@ code {
 .exo-menu {
   position: relative;
 }
-.exo-menu summary {
-  list-style: none;
+.exo-menu-trigger {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -709,7 +712,7 @@ code {
   height: 30px;
   border-radius: 6px;
 }
-.exo-menu summary:hover {
+.exo-menu-trigger:hover {
   background: var(--exo-surface-hover);
 }
 .exo-menu-items {
@@ -723,6 +726,18 @@ code {
   z-index: 60;
   padding: 5px;
   min-width: 190px;
+}
+.exo-menu-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: transparent;
+}
+.exo-menu-portal .exo-menu-items {
+  width: max-content;
+  overflow-y: auto;
+  pointer-events: auto;
 }
 .exo-menu-items > button {
   display: flex;
@@ -1154,7 +1169,7 @@ code {
   height: 100%;
   max-width: 100%;
   overflow: hidden;
-  background: #151518;
+  background: #16161a;
   color: #fff;
   container-type: inline-size;
 }
@@ -1174,8 +1189,9 @@ code {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(#fff2 1px, transparent 1px), linear-gradient(90deg, #fff2 1px, transparent 1px);
-  background-size: 6.25% 11.11%;
+    linear-gradient(rgb(255 255 255 / 18%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 18%) 1px, transparent 1px);
+  background-size: 6.25% calc(100% / 9);
 }
 .exo-test-circle {
   position: absolute;
@@ -1200,20 +1216,26 @@ code {
   left: 50%;
   top: 50%;
   width: 2px;
-  height: 7cqw;
+  height: 7.2cqw;
   background: white;
   transform: translate(-50%, -50%);
 }
 .exo-test-card > b {
+  --test-label-height: max(28px, 5.0625cqw);
   position: absolute;
-  top: 61.5%;
-  left: 32.2%;
-  width: 35.6%;
+  top: 61.2%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(60%, calc(var(--test-label-height) * 7));
+  height: var(--test-label-height);
+  display: grid;
+  place-items: center;
   text-align: center;
-  background: #0e0e10;
-  padding: 0.6cqw;
-  font-family: Arial, sans-serif;
-  font-size: 2.4cqw;
+  background: #101014;
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--test-label-height) * 0.5);
+  line-height: 1;
   white-space: nowrap;
 }
 .exo-ridge-scene {

@@ -4,7 +4,7 @@
 
 Wrap a window or component composition with `StudioEditor` from `src/inspector/StudioEditor.tsx`. Pass its stable `storyId`, appearance globals, optional controlled `enabled` state and callbacks. The wrapper supplies a preview surface, editing toolbar, registered layer tree and property inspector. `Editable` from `src/inspector/Editable.tsx` marks semantic instances with stable IDs, readable names, QML/source paths, explicit container capability and layout metadata. Parent context establishes nesting; an explicit `parentId` can override it. IDs must not depend on sibling position.
 
-The inspector remains separate from application simulation state. Preview routes events to the native composition normally. Edit mode intercepts pointer/click events within the canvas for selection. Plain text is editable only when an instance is explicitly eligible and its child is a string or number; nested controls are never replaced by a text override. Source mapping is displayed beside the selected instance and included in CSS suggestions.
+The inspector remains separate from application simulation state. Preview routes events to the native composition normally. Edit mode intercepts pointer/click events within the canvas for selection. Plain text is editable only for an eligible string/number child or a registered component with a simple text label. Editing a Button label preserves its control, icon and event handlers; arbitrary nested content is not replaced. Source mapping is displayed beside the selected instance and included in CSS suggestions.
 
 The optional Storybook manager panel is registered by importing `src/addons/manager.tsx` from the manager configuration. It uses the official manager/preview channel APIs for selection, mode, undo and redo, and receives serializable metadata without DOM references. The same inspector works in the standalone studio without a manager channel.
 
@@ -17,11 +17,29 @@ A document has `format: "exosnap.design-experiment"`, `version: 1`, `componentVe
 | `name`      | Named experiment, 1–100 characters                                                                         |
 | `storyId`   | Stable target composition; imports for another open story are rejected                                     |
 | `globals`   | Dark/light theme, aqua/sky/violet/magenta accent, German/English locale, numeric viewport width and height |
-| `overrides` | Stable instance ID → allowed style values, optional plain text and hidden state                            |
+| `overrides` | Stable instance ID → allowed styles, plain text, hidden state and typed component data props               |
 | `tokens`    | Named `--exo-*` appearance/spacing token overrides                                                         |
 | `added`     | Added Button, Text, Card or Badge, with stable ID, parent ID and plain text                                |
 
-`ElementOverride.props` is reserved for the allowlisted primitive property vocabulary. Existing native components are not reconstructed from arbitrary imported props. Text editing and all style controls use the explicit instance contract; added component types can be swapped in the inspector.
+`ElementOverride.props` contains allowlisted data properties. Newly authored prop overrides include an optional `component` descriptor, for example `{ "component": "Button", "props": { "tone": "destructive", "size": "compact", "disabled": true } }`. The descriptor is checked against the registered instance on import. An `Editable` with `component="Button"` and a single React Button child applies those properties to that existing child while preserving its original handlers and other props. This same contract works for added components.
+
+| Component       | Editable data properties                                                    |
+| --------------- | --------------------------------------------------------------------------- |
+| Button          | Tone, size, disabled, quiet, pill, visual state                             |
+| IconButton      | Button properties plus accessible label                                     |
+| Badge           | Status tone and dot                                                         |
+| Card            | Title and subtitle                                                          |
+| TextField       | Label, placeholder, disabled, text/search/email/url/tel/password input type |
+| NumberField     | Label, suffix, disabled, minimum, maximum, positive step                    |
+| Select / Switch | Label and disabled                                                          |
+| Slider          | Label, disabled, minimum, maximum, positive step                            |
+| Text            | Plain text and the shared typography/style controls                         |
+
+The property panel shows source defaults and supports an individual reset or resetting all component properties. Changes participate in undo/redo, draft saving, named experiments and JSON/share round trips. Type swaps retain only properties supported by the new component. Added Cards are real Card components and hold their added descendants inside the card.
+
+Live input `value`, `checked`, selection and application callbacks are not design props. They remain owned by the simulated application. Event handlers, arbitrary HTML attributes, class names, HTML insertion, URL-bearing properties, style objects and nested objects cannot cross the component-prop boundary. String properties are plain text with a 200-character limit; required IconButton and Slider labels cannot be blank or whitespace. Numeric values must be finite and bounded, steps positive, and minimum no greater than maximum.
+
+The original version-1 format permitted five untyped primitive keys (`variant`, `size`, `disabled`, `label`, `checked`). Those legacy JSON records remain readable and round-trip unchanged. Runtime application still accepts only valid values for the actual component: supported Button `variant` values map to `tone`, unsupported legacy values are inert, and legacy `checked` does not replace application state. Typed records receive strict component-specific enum/type validation; an incompatible descriptor is rejected. The optional descriptor preserves version-1 documents without changing the version number.
 
 ## Validation boundary
 
@@ -43,17 +61,17 @@ The history retains up to 100 previous document states. A new edit after undo ab
 
 IndexedDB via `idb-keyval` stores a debounced autosaved draft per story and up to 50 named experiments. A draft autosave is distinct from a named save. The toolbar reports that distinction and reports unavailable storage rather than pretending a save succeeded. Named experiments retain their complete document and a saved timestamp. Open and imported documents are validated again.
 
-JSON export carries all design state. CSS export includes stable selectors, QML/source references and text suggestions for a developer to apply deliberately. The browser does not write repository files.
+JSON export carries all design state. CSS export includes stable selectors, QML/source references, text suggestions and comments listing component-prop changes for a developer to apply deliberately. The browser does not write repository files.
 
 Share links carry a UTF-8 base64url document in `#design=` while preserving the current story URL. The maximum encoded payload is 16,000 characters; larger experiments must use JSON export. Shared data includes story and appearance/viewport state. Shared links are plain readable data, not encrypted storage. Receiving a shared experiment does not automatically create a named saved experiment.
 
 ## Verification boundary
 
-Model tests cover validation rejection, version compatibility, source-oriented CSS output, Unicode-capable share round trips, undo branching, gesture coalescing, snapping and zoom-corrected dimensions. DOM tests exercise real preview controls, text editing with undo and added component removal/restoration. DOM tests use an inert ResizeObserver because jsdom has no layout engine; real pixel geometry, pointer capture, IndexedDB reload and manager/preview communication require browser qualification.
+Model tests cover validation rejection, version compatibility, source-oriented CSS output, Unicode-capable share round trips, undo branching, gesture coalescing, snapping and zoom-corrected dimensions. DOM tests exercise real preview controls, text editing with undo, added component removal/restoration, actual typed child props, preserved event handlers and input state, property resets, incompatible import rejection, component swaps and nested Card additions. DOM tests use an inert ResizeObserver because jsdom has no layout engine; real pixel geometry, pointer capture, IndexedDB reload and manager/preview communication require browser qualification.
 
 ### Browser result, 2026-11-29
 
-`tests/inspector.spec.ts` contains a complete 15-step authoring workflow and a separate Storybook manager-channel test. Both passed against the production build in a real Firefox browser. The workflow exercised native preview events, orthogonal appearance settings, selection geometry at 50% scale, sizing/spacing, pointer resize, single-gesture undo/redo, keyboard nudge, sibling reorder, added component lifecycle, named IndexedDB save/reload, JSON and source-CSS exports, reset/import equivalence, unsafe-import rejection, share-link reload and restored preview interaction.
+`tests/inspector.spec.ts` contains a complete 15-step authoring workflow, a Storybook manager-channel test and a typed-component-property round trip. All three passed against the integrated production build in a real Firefox browser (45.2 seconds total). The workflow exercised native preview events, orthogonal appearance settings, selection geometry at 50% scale, sizing/spacing, pointer resize, single-gesture undo/redo, keyboard nudge, sibling reorder, added component lifecycle, named IndexedDB save/reload, JSON and source-CSS exports, reset/import equivalence, unsafe-import rejection, share-link reload and restored preview interaction. The typed-property test verified actual native and added Button tone/size/disabled values, named save and draft reload, exact export/import equality, invalid-enum rejection, component reset, the original Record handler, and Settings label/disabled edits while preserving its live selection and navigation state. The manager test opened the initially hidden addon panel before exercising the live channel.
 
 Local verification used cached Firefox revision 1543 with its matching existing Playwright 1.63 runtime. The repository remains pinned to Playwright 1.65.1. Its configured Chromium launch could not run locally because the installed launcher lacked its browser binary; attempting the newer runner against the cached Firefox correctly failed protocol negotiation. The successful compatibility run used a temporary copy of the canonical spec with only the test-runner import redirected. No browser binaries or repository dependencies were replaced. Chromium-specific acceptance is not claimed by that local result.
 

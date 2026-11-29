@@ -31,6 +31,11 @@ import {
 import type { AddedElement, DesignDocument, EditableMetadata, ElementOverride } from './types';
 import './inspector.css';
 import { PropertyInput } from './PropertyInput';
+import {
+  appliedComponentProps,
+  isEditableComponent,
+  validateComponentProps,
+} from './componentProps';
 import type { InspectorAction } from '../addons/events';
 export { useDesign } from './context';
 export interface StudioEditorProps {
@@ -322,6 +327,35 @@ export function StudioEditor({
       return;
     }
     patch(selected, { style: { [key]: next } });
+  };
+  const resetComponentProperty = (key?: string) => {
+    if (!node) return;
+    change((doc) => {
+      const props = { ...doc.overrides[node.id]?.props };
+      const item: ElementOverride = { ...doc.overrides[node.id], props };
+      if (key) {
+        delete props[key];
+        if (key === 'tone') delete props.variant;
+      }
+      if (!key || Object.keys(props).length === 0) {
+        delete item.props;
+        delete item.component;
+      }
+      return { ...doc, overrides: { ...doc.overrides, [node.id]: item } };
+    });
+  };
+  const setComponentProperty = (key: string, value: string | number | boolean) => {
+    if (!node || !isEditableComponent(node.component)) return;
+    try {
+      const props = {
+        ...appliedComponentProps(node.component, current.current.overrides[node.id]?.props),
+        [key]: value,
+      };
+      validateComponentProps(node.component, { ...node.componentProps, ...props });
+      patch(node.id, { component: node.component, props });
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Invalid component property.');
+    }
   };
   const undo = () => {
     const next = history.current.undo();
@@ -618,6 +652,13 @@ export function StudioEditor({
       const next = parseDocument(text);
       if (next.storyId !== storyId)
         throw new Error(`This experiment belongs to “${next.storyId}”. Open that story first.`);
+      for (const [id, item] of Object.entries(next.overrides)) {
+        const instance = registry.get(id);
+        if (!instance || !item.component) continue;
+        if (item.component !== instance.component)
+          throw new Error(`Component descriptor does not match layer “${id}”.`);
+        validateComponentProps(item.component, { ...instance.componentProps, ...item.props });
+      }
       apply(next);
       setMessage('Experiment imported.');
       setShowImport(false);
@@ -640,7 +681,7 @@ export function StudioEditor({
         tabIndex={-1}
         data-testid="studio-editor"
       >
-        <div className="studio-editor-toolbar" aria-label="Authoring toolbar">
+        <div className="studio-editor-toolbar" role="group" aria-label="Authoring toolbar">
           <div className="studio-mode">
             <button type="button" aria-pressed={!enabled} onClick={() => setEnabled(false)}>
               Preview
@@ -952,7 +993,13 @@ export function StudioEditor({
                       Text
                       <textarea
                         aria-label="Layer text"
-                        value={override?.text ?? added?.text ?? node.element.textContent ?? ''}
+                        value={
+                          override?.text ??
+                          added?.text ??
+                          node.textContent ??
+                          node.element.textContent ??
+                          ''
+                        }
                         onFocus={() => history.current.begin()}
                         onBlur={() => history.current.commit()}
                         onChange={(e) => patch(node.id, { text: e.target.value })}
@@ -965,19 +1012,31 @@ export function StudioEditor({
                       <select
                         aria-label="Component type"
                         value={added.component}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const component = e.target.value as AddedElement['component'];
                           change((doc) => ({
                             ...doc,
+                            overrides: {
+                              ...doc.overrides,
+                              [added.id]: {
+                                ...doc.overrides[added.id],
+                                component,
+                                props: appliedComponentProps(
+                                  component,
+                                  doc.overrides[added.id]?.props,
+                                ),
+                              },
+                            },
                             added: doc.added.map((item) =>
                               item.id === added.id
                                 ? {
                                     ...item,
-                                    component: e.target.value as AddedElement['component'],
+                                    component,
                                   }
                                 : item,
                             ),
-                          }))
-                        }
+                          }));
+                        }}
                       >
                         {['Button', 'Text', 'Card', 'Badge'].map((value) => (
                           <option key={value}>{value}</option>
@@ -1033,6 +1092,100 @@ export function StudioEditor({
                         </button>
                       ))}
                     </div>
+                  )}
+                  {!!node.propDescriptors?.length && (
+                    <details className="studio-property-group" open>
+                      <summary>Component properties</summary>
+                      <p className="studio-panel-hint">
+                        {node.component} · Original values remain available through Reset.
+                      </p>
+                      <div className="studio-fields">
+                        {node.propDescriptors.map((descriptor) => {
+                          const values = appliedComponentProps(node.component, override?.props);
+                          const value = values[descriptor.name];
+                          const baseline =
+                            node.componentProps?.[descriptor.name] ?? descriptor.defaultValue;
+                          const inputLabel = `Component ${descriptor.label}`;
+                          return (
+                            <label
+                              className="studio-property"
+                              key={`${node.id}:prop:${descriptor.name}`}
+                            >
+                              <span>{descriptor.label}</span>
+                              <div>
+                                {descriptor.kind === 'boolean' ? (
+                                  <input
+                                    type="checkbox"
+                                    aria-label={inputLabel}
+                                    checked={Boolean(value ?? baseline)}
+                                    onChange={(event) =>
+                                      setComponentProperty(descriptor.name, event.target.checked)
+                                    }
+                                  />
+                                ) : descriptor.kind === 'enum' ? (
+                                  <select
+                                    aria-label={inputLabel}
+                                    value={String(value ?? '')}
+                                    onChange={(event) =>
+                                      event.target.value
+                                        ? setComponentProperty(descriptor.name, event.target.value)
+                                        : resetComponentProperty(descriptor.name)
+                                    }
+                                  >
+                                    <option value="">Default ({String(baseline ?? 'none')})</option>
+                                    {descriptor.options?.map((option) => (
+                                      <option key={option}>{option}</option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <PropertyInput
+                                    aria-label={inputLabel}
+                                    type={descriptor.kind === 'number' ? 'number' : 'text'}
+                                    min={descriptor.min}
+                                    max={descriptor.max}
+                                    maxLength={200}
+                                    value={String(value ?? '')}
+                                    placeholder={String(baseline ?? 'Default')}
+                                    onFocus={() => history.current.begin()}
+                                    onBlur={() => {
+                                      history.current.commit();
+                                      setDocument({ ...current.current });
+                                    }}
+                                    onChange={(event) => {
+                                      const next = event.target.value;
+                                      if (descriptor.kind === 'number' && next === '')
+                                        resetComponentProperty(descriptor.name);
+                                      else
+                                        setComponentProperty(
+                                          descriptor.name,
+                                          descriptor.kind === 'number' ? Number(next) : next,
+                                        );
+                                    }}
+                                  />
+                                )}
+                                <button
+                                  type="button"
+                                  className="studio-reset-property"
+                                  aria-label={`Reset component ${descriptor.label}`}
+                                  disabled={value === undefined}
+                                  onClick={() => resetComponentProperty(descriptor.name)}
+                                >
+                                  ↺
+                                </button>
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <button
+                        type="button"
+                        className="studio-component-reset"
+                        disabled={!override?.props}
+                        onClick={() => resetComponentProperty()}
+                      >
+                        Reset component properties
+                      </button>
+                    </details>
                   )}
                   {Object.entries(groups).map(([title, fields]) => (
                     <details

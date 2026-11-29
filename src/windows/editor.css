@@ -70,6 +70,116 @@
   display: block;
   object-fit: contain;
 }
+.editor-preview-transition {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.editor-junction-dialog {
+  display: contents;
+}
+.editor-junction-dialog .exo-dialog-backdrop {
+  inset: -40px 0 0;
+}
+.editor-junction-dialog .exo-dialog {
+  width: 300px;
+  border-radius: 16px;
+}
+.editor-junction-dialog .exo-dialog > header {
+  padding: 16px 16px 8px;
+}
+.editor-junction-dialog .exo-dialog > header h2 {
+  font-size: 16px;
+  line-height: 20px;
+}
+.editor-junction-dialog .exo-dialog > header .exo-icon-button {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+}
+.editor-junction-dialog .exo-dialog-body {
+  padding: 0 28px 16px 16px;
+}
+.editor-junction-dialog .exo-field > span:first-child {
+  line-height: 16px;
+}
+.editor-junction-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.editor-junction-fields > .exo-button {
+  width: 100%;
+  min-height: 36px;
+}
+.editor-junction-dialog .exo-field input,
+.editor-junction-dialog .exo-field select {
+  height: 36px;
+  min-height: 36px;
+}
+.editor-junction-draft input {
+  font-family: 'IBM Plex Mono', monospace;
+}
+.editor-junction-curve {
+  display: block;
+  width: 100%;
+  height: 72px;
+  overflow: hidden;
+}
+.editor-junction-curve path {
+  fill: none;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.editor-curve-outgoing {
+  stroke: var(--exo-text-secondary);
+}
+.editor-curve-incoming {
+  stroke: var(--exo-accent);
+}
+.editor-junction {
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  z-index: 5;
+}
+.editor-junction-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--exo-line-strong);
+  cursor: pointer;
+}
+.editor-junction.is-selected .editor-junction-button,
+.editor-junction-button:focus-visible {
+  border-color: var(--exo-accent);
+  outline: 1px solid var(--exo-accent);
+}
+.editor-junction-button .editor-junction-curve {
+  height: 100%;
+}
+.editor-junction-cut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--exo-accent);
+}
+.editor-junction-label {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  padding: 2px 4px;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--exo-text);
+  background: var(--exo-surface-raised);
+  border-radius: 3px;
+  pointer-events: none;
+}
 .editor-no-frame {
   width: 100%;
   height: 100%;
@@ -665,7 +775,7 @@
   color: var(--exo-accent);
   font-size: 10px;
 }
-.editor-track-title .exo-menu summary {
+.editor-track-title .exo-menu-trigger {
   display: flex;
   align-items: center;
   justify-content: center;

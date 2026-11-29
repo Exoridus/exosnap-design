@@ -515,27 +515,24 @@
   min-height: 20px;
 }
 .studio-added-card {
+  min-width: 120px;
+}
+.studio-added-card > .exo-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
-  border: 1px solid var(--exo-line, #39414c);
-  background: var(--exo-surface-raised, #252b34);
-  border-radius: 8px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
 }
-.studio-added-button > .exo-button {
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: 10px 16px;
-  background: var(--exo-accent, #67d7dc);
-  color: var(--exo-accent-ink, #10252b);
+.studio-editor .studio-property input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--studio-accent);
+  margin: 4px auto 4px 0;
 }
-.studio-added-badge > .exo-badge {
-  display: inline-flex;
-  border-radius: 4px;
-  padding: 3px 8px;
-  background: var(--exo-surface-hover, #303944);
-  color: var(--exo-text, #e4eaf2);
+.studio-component-reset {
+  margin-top: 10px;
 }
 @media (max-width: 1100px) {
   .studio-editor.is-editing .studio-editor-body {
@@ -547,10 +544,6 @@
   }
   .studio-draft-status {
     margin-left: auto;
-  }
-  .studio-toolbar-actions {
-    width: 100%;
-    margin-left: 0;
   }
   .studio-property-panel,
   .studio-layer-panel {
@@ -574,6 +567,8 @@
     max-height: 600px;
   }
   .studio-toolbar-actions {
+    width: 100%;
+    margin-left: 0;
     overflow: auto;
   }
   .studio-toolbar-actions button {

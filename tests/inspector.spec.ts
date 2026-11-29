@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import type { DesignDocument } from '../src/inspector/types';
 
-const route = '/iframe.html?id=windows-application--live&viewMode=story';
+const route = 'iframe.html?id=windows-application--live&viewMode=story';
 const layer = (page: Page, name: string) => page.getByRole('treeitem', { name: new RegExp(name) });
 async function edit(page: Page, active = true) {
   await page
@@ -21,6 +21,27 @@ async function exportJSON(page: Page) {
   const path = await (await next).path();
   if (!path) throw new Error('Export download was not available.');
   return JSON.parse(await readFile(path, 'utf8')) as DesignDocument;
+}
+async function draftJSON(page: Page) {
+  return page.evaluate(
+    async () =>
+      new Promise<DesignDocument | undefined>((resolve, reject) => {
+        const request = indexedDB.open('keyval-store');
+        request.onerror = reject;
+        request.onsuccess = () => {
+          const db = request.result;
+          const get = db
+            .transaction('keyval')
+            .objectStore('keyval')
+            .get('exosnap-design:v1:draft:windows-application--live');
+          get.onsuccess = () => {
+            resolve(get.result ? JSON.parse(get.result) : undefined);
+            db.close();
+          };
+          get.onerror = reject;
+        };
+      }),
+  );
 }
 
 test('15-step authoring workflow: native preview, scaled editing, history, persistence and portable handoff', async ({
@@ -236,8 +257,16 @@ test('official manager addon selects a live layer and toggles editing through th
   test.setTimeout(60_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?path=/story/windows-application--live');
-  await page.getByRole('tab', { name: 'ExoSnap Inspector', exact: true }).click();
+  await page.goto('?path=/story/windows-application--live');
+  const showPanel = page.getByRole('button', { name: 'Show addon panel', exact: true });
+  const inspectorTab = page.getByRole('tab', { name: 'ExoSnap Inspector', exact: true });
+  await expect
+    .poll(async () => (await showPanel.isVisible()) || (await inspectorTab.isVisible()), {
+      timeout: 30_000,
+    })
+    .toBe(true);
+  if (await showPanel.isVisible()) await showPanel.click();
+  await inspectorTab.click();
   await page.getByRole('button', { name: 'Edit this design', exact: true }).click();
   const preview = page.frameLocator('#storybook-preview-iframe');
   await expect(preview.getByRole('complementary', { name: 'Design inspector' })).toBeVisible();
@@ -252,4 +281,104 @@ test('official manager addon selects a live layer and toggles editing through th
   await page.getByRole('button', { name: 'Return to preview', exact: true }).click();
   await expect(preview.getByRole('complementary', { name: 'Design inspector' })).toHaveCount(0);
   expect(errors.filter((message) => /React is not defined|inspector/i.test(message))).toEqual([]);
+});
+
+test('typed native and added component props survive save, reload and import, then reset to working application controls', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto(route);
+  await page.getByLabel('Studio locale').selectOption('en');
+  const native = page.locator('[data-editable-id="recorder.record-button"] button');
+  await expect(native).toBeEnabled();
+  await edit(page);
+  await native.click();
+  await page.getByLabel('Component Tone', { exact: true }).selectOption('destructive');
+  await page.getByLabel('Component Size', { exact: true }).selectOption('compact');
+  await page.getByLabel('Component Disabled', { exact: true }).check();
+  await page.getByLabel('Layer text', { exact: true }).fill('Capture proof');
+  await page.getByLabel('Layer text', { exact: true }).press('Tab');
+  await expect(native).toHaveAttribute('data-tone', 'destructive');
+  await expect(native).toHaveAttribute('data-size', 'compact');
+  await expect(native).toBeDisabled();
+  await expect(native).toHaveText('Capture proof');
+
+  await layer(page, 'RecordActions').click();
+  await page.getByRole('button', { name: '+ Button', exact: true }).click();
+  await page.getByLabel('Component Tone', { exact: true }).selectOption('neutral');
+  await page.getByLabel('Component Disabled', { exact: true }).check();
+  const addition = page.locator('.studio-added-button button');
+  await expect(addition).toBeDisabled();
+  await expect(addition).toHaveAttribute('data-tone', 'neutral');
+  await field(page, 'Experiment name', 'Typed props browser proof');
+  await page.getByRole('button', { name: 'Save experiment', exact: true }).click();
+  await expect(page.locator('.studio-draft-status')).toHaveText('Named experiment saved');
+  const exported = await exportJSON(page);
+  expect(exported.overrides['recorder.record-button']).toMatchObject({
+    component: 'Button',
+    text: 'Capture proof',
+    props: { tone: 'destructive', size: 'compact', disabled: true },
+  });
+  expect(exported.added).toHaveLength(1);
+  expect(exported.overrides[exported.added[0].id].props).toEqual({
+    tone: 'neutral',
+    disabled: true,
+  });
+  await expect.poll(() => draftJSON(page)).toEqual(exported);
+  await page.reload();
+  await expect(native).toBeDisabled();
+  await expect(native).toHaveText('Capture proof');
+  await edit(page);
+  await page
+    .getByLabel('Open saved experiment')
+    .selectOption({ label: 'Typed props browser proof' });
+  expect(await exportJSON(page)).toEqual(exported);
+  await page.getByRole('button', { name: 'Reset all design changes', exact: true }).click();
+  await expect(native).toBeEnabled();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.getByLabel('Experiment JSON').fill(JSON.stringify(exported));
+  await page.getByRole('button', { name: 'Apply import', exact: true }).click();
+  await expect(native).toBeDisabled();
+  expect(await exportJSON(page)).toEqual(exported);
+  const bad = structuredClone(exported);
+  bad.overrides['recorder.record-button'].props = { tone: 'unsupported-tone' };
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.getByLabel('Experiment JSON').fill(JSON.stringify(bad));
+  await page.getByRole('button', { name: 'Apply import', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText(
+    'Unsupported or invalid Button property: tone',
+  );
+  expect(await exportJSON(page)).toEqual(exported);
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await layer(page, 'RecordButton').click();
+  await page.getByRole('button', { name: 'Reset component properties', exact: true }).click();
+  await expect(native).toBeEnabled();
+  await expect(native).toHaveAttribute('data-tone', 'primary');
+  await expect(native).toHaveAttribute('data-size', 'large');
+  await expect(native).toHaveText('Capture proof');
+  await page.getByRole('button', { name: 'Reset layer', exact: true }).click();
+  await edit(page, false);
+  await native.click();
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const containerField = page.locator('[data-editable-id="settings.field.container"]');
+  const containerSelect = containerField.getByRole('combobox');
+  await containerSelect.selectOption('MP4');
+  await edit(page);
+  await containerField.click();
+  await page.getByLabel('Component Label', { exact: true }).fill('Export container');
+  await page.getByLabel('Component Label', { exact: true }).press('Tab');
+  await page.getByLabel('Component Disabled', { exact: true }).check();
+  await expect(containerSelect).toHaveAccessibleName('Export container');
+  await expect(containerSelect).toHaveValue('MP4');
+  await expect(containerSelect).toBeDisabled();
+  await page.getByRole('button', { name: 'Reset component properties', exact: true }).click();
+  await expect(containerSelect).toBeEnabled();
+  await expect(containerSelect).toHaveAccessibleName('Container');
+  await edit(page, false);
+  await containerSelect.selectOption('MOV');
+  await page.getByRole('button', { name: 'Record', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(containerSelect).toHaveValue('MOV');
 });

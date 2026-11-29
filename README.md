@@ -21,7 +21,7 @@ Storybook globals and the studio toolbar independently configure **theme, accent
 
 1. Open a window or Design Lab story and choose **Edit design**.
 2. Select a named layer on the canvas or layer tree. Inspect its source path, parent and measured dimensions.
-3. Change spacing, sizing, flex/grid layout, alignment, colors, typography, visibility or editable text. Token references are supported.
+3. Change spacing, sizing, flex/grid layout, alignment, colors, typography, visibility or editable text. Token references are supported. Opted-in components also expose real typed props, such as Button tone/size/disabled, Select labels and Card titles; changing them preserves existing application handlers and controlled values.
 4. Resize with handles; use grid/edge/center guides, keyboard nudging and layer reordering. Add, duplicate, swap or remove supported experiment components in compatible containers.
 5. Undo/redo, then save a named experiment. IndexedDB autosaves a separate draft for each story.
 6. Export versioned JSON and a human-readable/CSS handoff, or copy a reproducible design link. Reset and reimport to reproduce the design.
@@ -70,6 +70,6 @@ Side-by-side, opacity overlay and browser blend-mode difference views compare th
 
 ## Publication and licensing
 
-`.github/workflows/pages.yml` runs install, formatting, lint, type checks, unit tests, reference verification, production build and Chromium workflows before official GitHub Pages deployment. No database, permanent backend, paid service or Figma access is required.
+`.github/workflows/pages.yml` runs install, formatting, lint, type checks, unit tests, reference verification, production build and Chromium workflows before official GitHub Pages deployment. A separate post-deployment job verifies `build-info.json` matches the release commit and repeats the browser workflows against the real public URL, including storage/export/import. No database, permanent backend, paid service or Figma access is required.
 
 Code and source-derived assets use **GPL-3.0-only**. Font licenses and notices are preserved in `LICENSES/`, `public/assets/licenses/` and [source notices](docs/source-notices.md). Preview imagery is synthetic. Original archives, private logs, caches and duplicate Figma documents are not published.

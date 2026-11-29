@@ -26,13 +26,30 @@ export interface EditorClip {
   y: number;
   seed: number;
 }
+export type JunctionCurve = 'linear' | 'smooth' | 'bias';
+export interface EditorJunction {
+  id: string;
+  outgoing: string;
+  incoming: string;
+  trackId: string;
+  linkedGroup: string;
+  kind: 'crossfade' | 'hard-cut';
+  start: number;
+  end: number;
+  cut: number;
+  curve: JunctionCurve;
+  bias: number;
+  audioLaw: 'equal-gain' | 'equal-power';
+}
 export interface EditorDocument {
   tracks: EditorTrack[];
   clips: EditorClip[];
+  junctions: EditorJunction[];
 }
 interface HistoryEntry {
   document: EditorDocument;
   selection: string[];
+  selectedJunction: string | null;
 }
 export interface ExportOptions {
   format: string;
@@ -44,6 +61,8 @@ export interface ExportOptions {
 export interface EditorState {
   document: EditorDocument;
   selection: string[];
+  selectedJunction: string | null;
+  junctionPopup: string | null;
   past: HistoryEntry[];
   future: HistoryEntry[];
   playhead: number;
@@ -61,6 +80,7 @@ export interface EditorState {
   exportJob: { status: 'idle' | 'running' | 'complete' | 'cancelled'; progress: number };
 }
 export type EditorAction =
+  | { type: 'LOAD'; scenario: string }
   | { type: 'SELECT'; id: string; additive?: boolean }
   | { type: 'CLEAR_SELECTION' }
   | { type: 'PLAY' }
@@ -74,6 +94,19 @@ export type EditorAction =
   | { type: 'DELETE'; ripple?: boolean }
   | { type: 'UNDO' }
   | { type: 'REDO' }
+  | { type: 'JUNCTION_CREATE'; outgoing: string; duration?: number }
+  | { type: 'JUNCTION_SELECT'; id: string; open?: boolean }
+  | { type: 'JUNCTION_CLOSE' }
+  | {
+      type: 'JUNCTION_TIME';
+      id: string;
+      field: 'start' | 'end' | 'duration' | 'cut';
+      value: number;
+    }
+  | { type: 'JUNCTION_CURVE'; id: string; curve: JunctionCurve; bias?: number }
+  | { type: 'JUNCTION_AUDIO_LAW'; id: string; value: EditorJunction['audioLaw'] }
+  | { type: 'JUNCTION_CONVERT'; id: string }
+  | { type: 'JUNCTION_REMOVE_OVERLAP'; id: string }
   | {
       type: 'CLIP_PROPERTY';
       id: string;
@@ -152,8 +185,10 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
       });
   }
   const state: EditorState = {
-    document: { tracks, clips },
+    document: { tracks, clips, junctions: [] },
     selection: [],
+    selectedJunction: null,
+    junctionPopup: null,
     past: [],
     future: [],
     playhead: 42.5,
@@ -240,6 +275,21 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
     case 'edit-playing':
       state.playing = true;
       break;
+    case 'edit-crossfade-popup':
+    case 'edit-transition-selected': {
+      const seeded = editorReducer(state, {
+        type: 'JUNCTION_CREATE',
+        outgoing: 'video-2',
+        duration: 0.8,
+      });
+      return {
+        ...seeded,
+        past: [],
+        future: [],
+        rightPanel: scenario === 'edit-transition-selected' ? 'details' : 'none',
+        junctionPopup: scenario === 'edit-crossfade-popup' ? seeded.selectedJunction : null,
+      };
+    }
   }
   return state;
 }
@@ -257,34 +307,152 @@ function unlocked(state: EditorState, clips: EditorClip[]): boolean {
     clips.every((c) => !state.document.tracks.find((t) => t.id === c.trackId)?.locked)
   );
 }
+function junctionPairs(state: EditorState, outgoingId: string) {
+  const outgoing = affected(state, outgoingId);
+  const pairs: { outgoing: EditorClip; incoming: EditorClip; maximumEnd: number }[] = [];
+  for (const clip of outgoing) {
+    const incoming = state.document.clips
+      .filter((c) => c.trackId === clip.trackId && c.start > clip.start)
+      .sort((a, b) => a.start - b.start)[0];
+    if (
+      !incoming ||
+      clip.missing ||
+      incoming.missing ||
+      !unlocked(state, [clip, incoming]) ||
+      incoming.start > clip.start + clip.duration + 1e-8 ||
+      state.document.junctions.some((j) => j.outgoing === clip.id)
+    )
+      return [];
+    const maximumEnd = Math.min(
+      clip.start + clip.sourceDuration - clip.sourceIn,
+      incoming.start + incoming.duration - FRAME,
+    );
+    if (maximumEnd - incoming.start < FRAME - 1e-8) return [];
+    pairs.push({ outgoing: clip, incoming, maximumEnd });
+  }
+  return pairs;
+}
+export function canCreateCrossfade(state: EditorState, outgoingId?: string): boolean {
+  return Boolean(outgoingId && junctionPairs(state, outgoingId).length);
+}
+export function junctionGains(junction: EditorJunction, time: number, audio = false) {
+  const phase = clamp(
+    (time - junction.start) / Math.max(FRAME, junction.end - junction.start),
+    0,
+    1,
+  );
+  const progress =
+    junction.kind === 'hard-cut'
+      ? Number(time >= junction.cut)
+      : junction.curve === 'smooth'
+        ? phase * phase * (3 - 2 * phase)
+        : junction.curve === 'bias'
+          ? phase ** (2 ** (-junction.bias * 3))
+          : phase;
+  if (audio && junction.audioLaw === 'equal-power') {
+    if (progress === 0) return { incoming: 0, outgoing: 1 };
+    if (progress === 1) return { incoming: 1, outgoing: 0 };
+    return {
+      incoming: Math.sin((progress * Math.PI) / 2),
+      outgoing: Math.cos((progress * Math.PI) / 2),
+    };
+  }
+  return { incoming: progress, outgoing: 1 - progress };
+}
+function normalizeJunctions(document: EditorDocument): EditorDocument {
+  return {
+    ...document,
+    junctions: document.junctions.flatMap((junction) => {
+      const outgoing = document.clips.find((c) => c.id === junction.outgoing);
+      const incoming = document.clips.find((c) => c.id === junction.incoming);
+      if (
+        !outgoing ||
+        !incoming ||
+        outgoing.trackId !== incoming.trackId ||
+        outgoing.start >= incoming.start ||
+        document.clips.some(
+          (c) =>
+            c.trackId === outgoing.trackId && c.start > outgoing.start && c.start < incoming.start,
+        )
+      )
+        return [];
+      const start = incoming.start;
+      const end = outgoing.start + outgoing.duration;
+      if (end - start < FRAME - 1e-8 || end > incoming.start + incoming.duration + 1e-8) return [];
+      return [
+        {
+          ...junction,
+          trackId: outgoing.trackId,
+          start,
+          end,
+          cut: clamp(junction.cut + (start - junction.start), start, end),
+        },
+      ];
+    }),
+  };
+}
+function linkedJunctions(state: EditorState, id: string) {
+  const junction = state.document.junctions.find((j) => j.id === id);
+  return junction
+    ? state.document.junctions.filter(
+        (j) => j.id === id || (state.linked && j.linkedGroup === junction.linkedGroup),
+      )
+    : [];
+}
+function junctionsUnlocked(state: EditorState, junctions: EditorJunction[]) {
+  return (
+    junctions.length > 0 &&
+    junctions.every((j) => !state.document.tracks.find((t) => t.id === j.trackId)?.locked)
+  );
+}
 function commit(
   state: EditorState,
   document: EditorDocument,
   selection = state.selection,
+  selectedJunction = state.selectedJunction,
 ): EditorState {
+  document = normalizeJunctions(document);
   if (JSON.stringify(document) === JSON.stringify(state.document)) return state;
   return {
     ...state,
     document,
     selection,
+    selectedJunction: document.junctions.some((j) => j.id === selectedJunction)
+      ? selectedJunction
+      : null,
+    junctionPopup: document.junctions.some((j) => j.id === state.junctionPopup)
+      ? state.junctionPopup
+      : null,
+    crossfade: document.junctions.some((j) => j.kind === 'crossfade'),
     playhead: Math.min(state.playhead, timelineEnd(document)),
     playing: state.playing && timelineEnd(document) > 0,
-    past: [...state.past, { document: state.document, selection: state.selection }].slice(-100),
+    past: [
+      ...state.past,
+      {
+        document: state.document,
+        selection: state.selection,
+        selectedJunction: state.selectedJunction,
+      },
+    ].slice(-100),
     future: [],
   };
 }
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
   const end = timelineEnd(state.document);
   switch (action.type) {
+    case 'LOAD':
+      return createEditorState(action.scenario);
     case 'SELECT': {
       const ids = affected(state, action.id).map((c) => c.id);
       return {
         ...state,
         selection: action.additive ? [...new Set([...state.selection, ...ids])] : ids,
+        selectedJunction: null,
+        junctionPopup: null,
       };
     }
     case 'CLEAR_SELECTION':
-      return { ...state, selection: [] };
+      return { ...state, selection: [], selectedJunction: null, junctionPopup: null };
     case 'SEEK':
       return { ...state, playhead: clamp(action.time, 0, end) };
     case 'PLAY':
@@ -320,14 +488,193 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const source = backwards ? state.past : state.future;
       const entry = source.at(-1);
       if (!entry) return state;
-      const current = { document: state.document, selection: state.selection };
+      const current = {
+        document: state.document,
+        selection: state.selection,
+        selectedJunction: state.selectedJunction,
+      };
       return {
         ...state,
         ...entry,
         past: backwards ? state.past.slice(0, -1) : [...state.past, current],
         future: backwards ? [...state.future, current] : state.future.slice(0, -1),
         playhead: Math.min(state.playhead, timelineEnd(entry.document)),
+        crossfade: entry.document.junctions.some((j) => j.kind === 'crossfade'),
+        junctionPopup: entry.document.junctions.some((j) => j.id === state.junctionPopup)
+          ? state.junctionPopup
+          : null,
       };
+    }
+    case 'JUNCTION_CREATE': {
+      const pairs = junctionPairs(state, action.outgoing);
+      const requested = action.duration ?? 0.8;
+      if (!pairs.length || !Number.isFinite(requested) || requested <= 0) return state;
+      const duration = Math.max(
+        FRAME,
+        Math.min(frame(requested), ...pairs.map((p) => p.maximumEnd - p.incoming.start)),
+      );
+      const linkedGroup = `junction-${state.nextId}`;
+      const additions: EditorJunction[] = pairs.map((pair) => ({
+        id: `${linkedGroup}-${pair.outgoing.id}`,
+        outgoing: pair.outgoing.id,
+        incoming: pair.incoming.id,
+        trackId: pair.outgoing.trackId,
+        linkedGroup,
+        kind: 'crossfade',
+        start: pair.incoming.start,
+        end: pair.incoming.start + duration,
+        cut: frame(pair.incoming.start + duration / 2),
+        curve: 'linear',
+        bias: 0,
+        audioLaw: 'equal-gain',
+      }));
+      const document: EditorDocument = {
+        ...state.document,
+        clips: state.document.clips.map((clip) => {
+          const junction = additions.find((j) => j.outgoing === clip.id);
+          return junction ? { ...clip, duration: junction.end - clip.start } : clip;
+        }),
+        junctions: [...state.document.junctions, ...additions],
+      };
+      return {
+        ...commit(state, document, [], additions.find((j) => j.outgoing === action.outgoing)!.id),
+        nextId: state.nextId + 1,
+      };
+    }
+    case 'JUNCTION_SELECT':
+      return state.document.junctions.some((j) => j.id === action.id)
+        ? {
+            ...state,
+            selectedJunction: action.id,
+            selection: [],
+            junctionPopup: action.open ? action.id : null,
+          }
+        : state;
+    case 'JUNCTION_CLOSE':
+      return { ...state, junctionPopup: null };
+    case 'JUNCTION_TIME': {
+      if (!Number.isFinite(action.value)) return state;
+      const junctions = linkedJunctions(state, action.id);
+      const selected = junctions.find((j) => j.id === action.id);
+      if (!selected || !junctionsUnlocked(state, junctions)) return state;
+      if (action.field === 'cut') {
+        const delta = clamp(
+          frame(action.value) - selected.cut,
+          Math.max(...junctions.map((j) => j.start - j.cut)),
+          Math.min(...junctions.map((j) => j.end - j.cut)),
+        );
+        return commit(state, {
+          ...state.document,
+          junctions: state.document.junctions.map((j) =>
+            junctions.includes(j) ? { ...j, cut: j.cut + delta } : j,
+          ),
+        });
+      }
+      const start = action.field === 'start';
+      const value = action.field === 'duration' ? selected.start + action.value : action.value;
+      const bounds = junctions.map((j) => {
+        const outgoing = state.document.clips.find((c) => c.id === j.outgoing)!;
+        const incoming = state.document.clips.find((c) => c.id === j.incoming)!;
+        return start
+          ? {
+              minimum: Math.max(-incoming.sourceIn, outgoing.start + FRAME - j.start),
+              maximum: j.end - j.start - FRAME,
+            }
+          : {
+              minimum: j.start + FRAME - j.end,
+              maximum: Math.min(
+                outgoing.sourceDuration - outgoing.sourceIn - outgoing.duration,
+                incoming.start + incoming.duration - FRAME - j.end,
+              ),
+            };
+      });
+      const delta = clamp(
+        frame(value) - (start ? selected.start : selected.end),
+        Math.max(...bounds.map((b) => b.minimum)),
+        Math.min(...bounds.map((b) => b.maximum)),
+      );
+      return commit(state, {
+        ...state.document,
+        clips: state.document.clips.map((clip) => {
+          const junction = junctions.find((j) => (start ? j.incoming : j.outgoing) === clip.id);
+          return !junction
+            ? clip
+            : start
+              ? {
+                  ...clip,
+                  start: clip.start + delta,
+                  sourceIn: clip.sourceIn + delta,
+                  duration: clip.duration - delta,
+                }
+              : { ...clip, duration: clip.duration + delta };
+        }),
+      });
+    }
+    case 'JUNCTION_CURVE': {
+      const junction = state.document.junctions.find((j) => j.id === action.id);
+      if (
+        !junction ||
+        !junctionsUnlocked(state, [junction]) ||
+        !['linear', 'smooth', 'bias'].includes(action.curve) ||
+        (action.bias !== undefined && !Number.isFinite(action.bias))
+      )
+        return state;
+      return commit(state, {
+        ...state.document,
+        junctions: state.document.junctions.map((j) =>
+          j.id === action.id
+            ? { ...j, curve: action.curve, bias: clamp(action.bias ?? j.bias, -1, 1) }
+            : j,
+        ),
+      });
+    }
+    case 'JUNCTION_AUDIO_LAW': {
+      const junction = state.document.junctions.find((j) => j.id === action.id);
+      if (
+        !junction ||
+        !junctionsUnlocked(state, [junction]) ||
+        state.document.tracks.find((t) => t.id === junction.trackId)?.kind !== 'audio'
+      )
+        return state;
+      return commit(state, {
+        ...state.document,
+        junctions: state.document.junctions.map((j) =>
+          j.id === action.id ? { ...j, audioLaw: action.value } : j,
+        ),
+      });
+    }
+    case 'JUNCTION_CONVERT': {
+      const junctions = linkedJunctions(state, action.id);
+      if (!junctionsUnlocked(state, junctions)) return state;
+      const next = commit(state, {
+        ...state.document,
+        junctions: state.document.junctions.map((j) =>
+          junctions.includes(j) ? { ...j, kind: 'hard-cut' } : j,
+        ),
+      });
+      return { ...next, junctionPopup: null };
+    }
+    case 'JUNCTION_REMOVE_OVERLAP': {
+      const junctions = linkedJunctions(state, action.id);
+      if (!junctionsUnlocked(state, junctions)) return state;
+      return commit(state, {
+        ...state.document,
+        clips: state.document.clips.map((clip) => {
+          const outgoing = junctions.find((j) => j.outgoing === clip.id);
+          const incoming = junctions.find((j) => j.incoming === clip.id);
+          return outgoing
+            ? { ...clip, duration: outgoing.cut - clip.start }
+            : incoming
+              ? {
+                  ...clip,
+                  start: incoming.cut,
+                  sourceIn: clip.sourceIn + incoming.cut - clip.start,
+                  duration: clip.start + clip.duration - incoming.cut,
+                }
+              : clip;
+        }),
+        junctions: state.document.junctions.filter((j) => !junctions.includes(j)),
+      });
     }
     case 'MOVE': {
       if (!Number.isFinite(action.start)) return state;
@@ -422,6 +769,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       };
     }
     case 'DELETE': {
+      if (state.selectedJunction)
+        return editorReducer(state, { type: 'JUNCTION_CONVERT', id: state.selectedJunction });
       const clips = state.document.clips.filter((c) => state.selection.includes(c.id));
       if (!unlocked(state, clips)) return state;
       const first = Math.min(...clips.map((c) => c.start)),

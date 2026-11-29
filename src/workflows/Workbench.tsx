@@ -155,7 +155,8 @@ export function Workbench({
           setReference,
         }}
       >
-        <div className="workbench">
+        <main className="workbench">
+          <h1 className="workbench-title">ExoSnap Design Studio</h1>
           <header className="workbench-toolbar">
             <div className="workbench-brand">
               <Brand />
@@ -330,7 +331,32 @@ export function Workbench({
                         className="viewport-resize"
                         type="button"
                         aria-label="Resize application window"
+                        title="Drag to resize, or use arrow keys. Shift changes ten pixels."
                         onPointerDown={onResize}
+                        onKeyDown={(event) => {
+                          if (
+                            !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)
+                          )
+                            return;
+                          event.preventDefault();
+                          const step = event.shiftKey ? 10 : 1;
+                          set({
+                            width:
+                              local.width +
+                              (event.key === 'ArrowLeft'
+                                ? -step
+                                : event.key === 'ArrowRight'
+                                  ? step
+                                  : 0),
+                            height:
+                              local.height +
+                              (event.key === 'ArrowUp'
+                                ? -step
+                                : event.key === 'ArrowDown'
+                                  ? step
+                                  : 0),
+                          });
+                        }}
                       >
                         <Icon name="grip" size={14} />
                       </button>
@@ -360,7 +386,7 @@ export function Workbench({
               </div>
             </div>
           </StudioEditor>
-        </div>
+        </main>
       </EnvironmentContext.Provider>
     </ThemeProvider>
   );

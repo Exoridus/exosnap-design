@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 async function openEditor(page: import('@playwright/test').Page, story = 'workspace') {
-  await page.goto(`/iframe.html?id=windows-editor--${story}&globals=locale:en;theme:dark`);
+  await page.goto(`iframe.html?id=windows-editor--${story}&globals=locale:en;theme:dark`);
   await expect(page.locator('.editor-root')).toBeVisible();
   const preview = page
     .getByTestId('studio-editor')
@@ -91,7 +91,7 @@ test('editor narrow timeline keeps compact labels and full track controls', asyn
     .poll(async () => (await page.locator('.editor-track-header').first().boundingBox())!.width)
     .toBe(96);
   await expect(page.getByRole('button', { name: 'A1 Game mute', exact: true })).toHaveCount(0);
-  await page.locator('summary[aria-label="A1 Game track actions"]').click();
+  await page.getByRole('button', { name: 'A1 Game track actions', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Toggle mute', exact: true }).click();
   await expect(
     page.locator('.editor-track-header').nth(1).locator('.editor-track-state'),
@@ -107,4 +107,79 @@ test('editor narrow timeline keeps compact labels and full track controls', asyn
     .poll(async () => (await page.locator('.editor-track-header').first().boundingBox())!.width)
     .toBe(168);
   await expect.poll(async () => (await contentHeight()) - (await viewportHeight())).toBe(0);
+});
+
+test('editor crossfade popup edits real junctions and converts an overlap with undo', async ({
+  page,
+}) => {
+  await openEditor(page, 'crossfade-popup');
+  const dialog = page.getByRole('dialog', { name: 'Crossfade', exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS('width', '300px');
+  await expect
+    .poll(async () => {
+      const popup = (await dialog.boundingBox())!;
+      const window = (await page.getByTestId('desktop-viewport').boundingBox())!;
+      return Math.abs(popup.y + popup.height / 2 - (window.y + window.height / 2));
+    })
+    .toBeLessThan(1);
+  await expect(page.locator('.editor-junction')).toHaveCount(2);
+  await dialog.getByRole('textbox', { name: 'Duration', exact: true }).fill('00:01.600');
+  await dialog.getByRole('textbox', { name: 'Duration', exact: true }).press('Enter');
+  await expect(dialog.getByRole('textbox', { name: 'End', exact: true })).toHaveValue('01:36.800');
+  await dialog.getByRole('combobox', { name: 'Curve', exact: true }).selectOption('bias');
+  await dialog.getByRole('textbox', { name: 'Curve bias', exact: true }).fill('50');
+  await dialog.getByRole('textbox', { name: 'Curve bias', exact: true }).press('Enter');
+  await expect(page.locator('.editor-junction-curve[data-curve="bias"]')).toHaveCount(1);
+  await dialog.getByRole('button', { name: 'Convert to hard cut', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page
+    .getByRole('button', { name: 'Hard cut. Enter to adjust.', exact: true })
+    .first()
+    .press('Enter');
+  const cutDialog = page.getByRole('dialog', { name: 'Hard cut', exact: true });
+  await expect(cutDialog.getByRole('textbox', { name: 'Cut position', exact: true })).toBeVisible();
+  await cutDialog.getByRole('button', { name: 'Remove overlap', exact: true }).click();
+  await expect(page.locator('.editor-junction')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo (Ctrl+Z)', exact: true }).click();
+  await expect(page.locator('.editor-junction')).toHaveCount(2);
+});
+
+test('editor session and undo history survive application navigation', async ({ page }) => {
+  await page.clock.install();
+  await openEditor(page);
+  await page.locator('[data-editable-id="editor.clip.video-1"] .editor-clip-content').click();
+  await page.getByRole('textbox', { name: 'Playhead (mm:ss.mmm)' }).fill('00:15.000');
+  await page.getByRole('textbox', { name: 'Playhead (mm:ss.mmm)' }).press('Enter');
+  await page.getByRole('button', { name: 'Split (S)', exact: true }).click();
+  await page
+    .locator('.app-titlebar')
+    .getByRole('button', { name: 'Settings', exact: true })
+    .click();
+  await expect(page.locator('.editor-root')).toHaveCount(0);
+  await page.locator('.app-titlebar').getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.locator('.editor-clip')).toHaveCount(8);
+  await expect(page.getByRole('textbox', { name: 'Playhead (mm:ss.mmm)' })).toHaveValue(
+    '00:15.000',
+  );
+  await page.getByRole('button', { name: 'Undo (Ctrl+Z)', exact: true }).click();
+  await expect(page.locator('.editor-clip')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page
+    .locator('.editor-export-options')
+    .getByRole('button', { name: 'Export', exact: true })
+    .click();
+  const progressBefore = Number(
+    await page.getByRole('progressbar', { name: 'Export progress' }).getAttribute('value'),
+  );
+  await page
+    .locator('.app-titlebar')
+    .getByRole('button', { name: 'Settings', exact: true })
+    .click();
+  await page.clock.fastForward(1000);
+  await page.locator('.app-titlebar').getByRole('button', { name: 'Edit', exact: true }).click();
+  const progressAfter = Number(
+    await page.getByRole('progressbar', { name: 'Export progress' }).getAttribute('value'),
+  );
+  expect(progressAfter).toBeGreaterThan(progressBefore);
 });

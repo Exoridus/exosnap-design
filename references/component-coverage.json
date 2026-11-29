@@ -633,9 +633,9 @@
       "reactExport": "ConfirmDialog",
       "implementationFile": "src/components/index.tsx",
       "qualification": "not-qualified",
-      "scope": "Confirmation, focus trap, Escape and focus restoration exist; native default-cancel focus, 420 px width contract and exact footer geometry differ.",
+      "scope": "Confirmation starts on Cancel, traps focus across enabled buttons, links, inputs and textareas, handles Escape and restores the invoker. Native 420 px width and footer geometry differ; the browser composition remains 520 px.",
       "fidelityNotes": [
-        "Confirmation, focus trap, Escape and focus restoration exist; native default-cancel focus, 420 px width contract and exact footer geometry differ."
+        "Confirmation starts on Cancel, traps focus across enabled buttons, links, inputs and textareas, handles Escape and restores the invoker. Native 420 px width and footer geometry differ; the browser composition remains 520 px."
       ],
       "storyId": "components-controls--overlays"
     },
@@ -827,9 +827,9 @@
       "reactExport": "Menu",
       "implementationFile": "src/components/index.tsx",
       "qualification": "not-qualified",
-      "scope": "Interactive menu with focusable item actions and dismissal. It does not port every Qt placement, submenu or type-ahead rule.",
+      "scope": "A themed portal escapes clipping, follows transformed trigger geometry and clamps within the desktop viewport. Arrow/Home/End navigation, Escape, Tab dismissal, focus return and disabled-action guards are tested. Full Qt placement, submenu, type-ahead and assistive-technology parity remain unqualified.",
       "fidelityNotes": [
-        "Interactive menu with focusable item actions and dismissal. It does not port every Qt placement, submenu or type-ahead rule."
+        "A themed portal escapes clipping, follows transformed trigger geometry and clamps within the desktop viewport. Arrow/Home/End navigation, Escape, Tab dismissal, focus return and disabled-action guards are tested. Full Qt placement, submenu, type-ahead and assistive-technology parity remain unqualified."
       ],
       "storyId": "components-controls--overlays"
     },
@@ -1394,9 +1394,9 @@
       "reactExport": "TestCard",
       "implementationFile": "src/components/index.tsx",
       "qualification": "not-qualified",
-      "scope": "Code-drawn test-card fixture provides a visual placeholder. It is not the native preview generator or a pixel-qualified test image.",
+      "scope": "CSS fixture uses source-backed seven 0xC0 bars, eight gray steps, 16 by 9 grid at 18 percent alpha and the native label text. It exposes a localized image description. Canvas rounding, arbitrary-aspect geometry and pixel equivalence remain unqualified.",
       "fidelityNotes": [
-        "Code-drawn test-card fixture provides a visual placeholder. It is not the native preview generator or a pixel-qualified test image."
+        "CSS fixture uses source-backed seven 0xC0 bars, eight gray steps, 16 by 9 grid at 18 percent alpha and the native label text. It exposes a localized image description. Canvas rounding, arbitrary-aspect geometry and pixel equivalence remain unqualified."
       ],
       "storyId": "components-controls--media"
     },

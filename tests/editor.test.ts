@@ -8,6 +8,7 @@ import {
   editorReducer,
   timelineEnd,
   timelineTimeAt,
+  junctionGains,
   type EditorState,
 } from '../src/mocks/editor';
 
@@ -168,6 +169,151 @@ describe('editor timeline transactions', () => {
   });
 });
 
+describe('editor junction transactions', () => {
+  function crossfade() {
+    return editorReducer(editorReducer(createEditorState(), { type: 'SELECT', id: 'video-2' }), {
+      type: 'JUNCTION_CREATE',
+      outgoing: 'video-2',
+      duration: 0.8,
+    });
+  }
+
+  it('creates linked overlap windows in one transaction and restores the original cut on undo', () => {
+    const original = createEditorState();
+    const state = crossfade();
+    expect(state.document.junctions).toHaveLength(2);
+    for (const junction of state.document.junctions) {
+      expect(junction.start).toBeCloseTo(95.2);
+      expect(junction.end).toBeCloseTo(96);
+      const outgoing = state.document.clips.find((c) => c.id === junction.outgoing)!;
+      const incoming = state.document.clips.find((c) => c.id === junction.incoming)!;
+      expect(outgoing.start + outgoing.duration).toBeCloseTo(junction.end);
+      expect(incoming.start).toBeCloseTo(junction.start);
+    }
+    expect(state.past).toHaveLength(1);
+    const undone = editorReducer(state, { type: 'UNDO' });
+    expect(undone.document).toEqual(original.document);
+    expect(editorReducer(undone, { type: 'REDO' }).document).toEqual(state.document);
+  });
+
+  it('edits linked timing with source bounds and a minimum frame overlap', () => {
+    let state = crossfade();
+    const id = state.document.junctions[0].id;
+    state = editorReducer(state, { type: 'JUNCTION_TIME', id, field: 'start', value: 95.4 });
+    expect(state.document.clips.find((c) => c.id === 'video-3')?.sourceIn).toBeCloseTo(0.2);
+    expect(state.document.clips.find((c) => c.id === 'audio-3')?.sourceIn).toBeCloseTo(0.2);
+    state = editorReducer(state, { type: 'JUNCTION_TIME', id, field: 'duration', value: -20 });
+    expect(state.document.junctions[0].end - state.document.junctions[0].start).toBeCloseTo(1 / 30);
+    state = editorReducer(state, { type: 'JUNCTION_TIME', id, field: 'duration', value: 1000 });
+    for (const clip of state.document.clips) {
+      expect(clip.sourceIn).toBeGreaterThanOrEqual(0);
+      expect(clip.sourceIn + clip.duration).toBeLessThanOrEqual(clip.sourceDuration + 1e-8);
+    }
+    expect(state.document.junctions[0].end).toBeLessThan(159.2);
+  });
+
+  it('does not add an undo step when a junction field is committed without a change', () => {
+    const state = crossfade();
+    expect(
+      editorReducer(state, {
+        type: 'JUNCTION_TIME',
+        id: state.document.junctions[0].id,
+        field: 'duration',
+        value: 0.8,
+      }),
+    ).toBe(state);
+  });
+
+  it('preserves the overlap when converting to a hard cut, then removes it without a gap', () => {
+    let state = crossfade();
+    const junction = state.document.junctions[0];
+    const clips = state.document.clips;
+    state = editorReducer(state, { type: 'JUNCTION_CONVERT', id: junction.id });
+    expect(state.document.junctions.every((j) => j.kind === 'hard-cut')).toBe(true);
+    expect(state.document.clips).toEqual(clips);
+    state = editorReducer(state, { type: 'JUNCTION_REMOVE_OVERLAP', id: junction.id });
+    expect(state.document.junctions).toHaveLength(0);
+    const outgoing = state.document.clips.find((c) => c.id === 'video-2')!;
+    const incoming = state.document.clips.find((c) => c.id === 'video-3')!;
+    expect(outgoing.start + outgoing.duration).toBeCloseTo(incoming.start);
+    expect(incoming.sourceIn).toBeCloseTo(incoming.start - 95.2);
+    expect(timelineEnd(state.document)).toBeCloseTo(159.2);
+    expect(editorReducer(state, { type: 'UNDO' }).document.junctions).toHaveLength(2);
+  });
+
+  it('does not create transitions without an adjacent clip or available source handles', () => {
+    const original = createEditorState();
+    expect(editorReducer(original, { type: 'JUNCTION_CREATE', outgoing: 'video-3' })).toBe(
+      original,
+    );
+    const exhausted = {
+      ...original,
+      document: {
+        ...original.document,
+        clips: original.document.clips.map((c) =>
+          c.id === 'video-2' ? { ...c, sourceDuration: c.sourceIn + c.duration } : c,
+        ),
+      },
+    };
+    expect(editorReducer(exhausted, { type: 'JUNCTION_CREATE', outgoing: 'video-2' })).toBe(
+      exhausted,
+    );
+  });
+
+  it('protects linked transition edits on locked tracks and ignores nonfinite edits', () => {
+    const initial = crossfade();
+    const id = initial.document.junctions[0].id;
+    expect(editorReducer(initial, { type: 'JUNCTION_TIME', id, field: 'end', value: NaN })).toBe(
+      initial,
+    );
+    const locked = editorReducer(initial, {
+      type: 'TRACK_TOGGLE',
+      id: 'track-audio',
+      field: 'locked',
+    });
+    expect(editorReducer(locked, { type: 'JUNCTION_TIME', id, field: 'duration', value: 2 })).toBe(
+      locked,
+    );
+  });
+
+  it('drops orphaned junctions when a participating clip is deleted and restores them on undo', () => {
+    let state = crossfade();
+    state = editorReducer(state, { type: 'SELECT', id: 'video-2' });
+    state = editorReducer(state, { type: 'DELETE' });
+    expect(state.document.junctions).toHaveLength(0);
+    expect(editorReducer(state, { type: 'UNDO' }).document.junctions).toHaveLength(2);
+  });
+
+  it('draws bounded curve envelopes and applies equal-power audio weights', () => {
+    let state = crossfade();
+    const audio = state.document.junctions.find((j) => j.trackId === 'track-audio')!;
+    state = editorReducer(state, { type: 'JUNCTION_CURVE', id: audio.id, curve: 'bias', bias: 4 });
+    state = editorReducer(state, {
+      type: 'JUNCTION_AUDIO_LAW',
+      id: audio.id,
+      value: 'equal-power',
+    });
+    const updated = state.document.junctions.find((j) => j.id === audio.id)!;
+    expect(updated.bias).toBe(1);
+    const gains = junctionGains(updated, (updated.start + updated.end) / 2, true);
+    expect(gains.incoming).toBeGreaterThan(gains.outgoing);
+    expect(gains.incoming ** 2 + gains.outgoing ** 2).toBeCloseTo(1);
+    expect(junctionGains(updated, updated.start, true)).toEqual({ incoming: 0, outgoing: 1 });
+    expect(junctionGains(updated, updated.end, true).incoming).toBe(1);
+  });
+
+  it('seeds only the two explicit native transition presets and keeps their initial history empty', () => {
+    const popup = createEditorState('edit-crossfade-popup');
+    expect(popup.document.junctions).toHaveLength(2);
+    expect(popup.junctionPopup).toBe(popup.selectedJunction);
+    expect(popup.past).toHaveLength(0);
+    const inspector = createEditorState('edit-transition-selected');
+    expect(inspector.rightPanel).toBe('details');
+    expect(inspector.selectedJunction).toBeTruthy();
+    expect(inspector.junctionPopup).toBeNull();
+  });
+});
+
 describe('editor controls', () => {
   beforeAll(() =>
     vi.stubGlobal(
@@ -186,12 +332,56 @@ describe('editor controls', () => {
     );
   }
 
+  it('uses supplied editor state and dispatch without replacing the host session', () => {
+    const state = { ...createEditorState(), playhead: 12 };
+    const dispatch = vi.fn();
+    render(
+      createElement(ThemeProvider, {
+        locale: 'en',
+        children: createElement(Editor, { state, dispatch, manageClock: false }),
+      }),
+    );
+    expect(screen.getByRole('textbox', { name: 'Playhead (mm:ss.mmm)' })).toHaveValue('00:12.000');
+    fireEvent.click(screen.getByRole('button', { name: 'Play (Space)' }));
+    expect(dispatch).toHaveBeenCalledWith({ type: 'PLAY' });
+    expect(screen.getByRole('textbox', { name: 'Playhead (mm:ss.mmm)' })).toHaveValue('00:12.000');
+  });
+
   it('shows only compatible multi-selection controls and restores transforms for one video clip', () => {
     mount('edit-selected-clip');
     expect(screen.queryByRole('spinbutton', { name: 'Scale' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Linked selection' }));
     fireEvent.click(screen.getByRole('button', { name: /Summit Loop.mkv, V1/ }));
     expect(screen.getByRole('spinbutton', { name: 'Scale' })).toHaveValue(100);
+  });
+
+  it('commits a crossfade duration draft once and restores it with undo', () => {
+    mount('edit-crossfade-popup');
+    const duration = screen.getByRole('textbox', { name: 'Duration' });
+    expect(duration).toHaveValue('00:00.800');
+    fireEvent.change(duration, { target: { value: '00:01.600' } });
+    fireEvent.blur(duration);
+    expect(duration).toHaveValue('00:01.600');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
+    fireEvent.keyDown(screen.getAllByRole('button', { name: /Crossfade, 800 ms/ })[0], {
+      key: 'Enter',
+    });
+    expect(screen.getByRole('textbox', { name: 'Duration' })).toHaveValue('00:00.800');
+  });
+
+  it('converts a selected transition, removes its overlap, and restores it through undo', () => {
+    const { container } = mount('edit-crossfade-popup');
+    fireEvent.click(screen.getByRole('button', { name: 'Convert to hard cut' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getAllByRole('button', { name: /Hard cut\. Enter/ })[0], {
+      key: 'Enter',
+    });
+    expect(screen.getByRole('textbox', { name: 'Cut position' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove overlap' }));
+    expect(container.querySelectorAll('.editor-junction')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
+    expect(container.querySelectorAll('.editor-junction')).toHaveLength(2);
   });
 
   it('connects time entry, linked split and undo to the timeline', () => {

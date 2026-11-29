@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+const baseURL = `${(process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:6007').replace(/\/$/, '')}/`;
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
@@ -7,7 +8,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:6007',
+    baseURL,
     viewport: { width: 1600, height: 1100 },
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }

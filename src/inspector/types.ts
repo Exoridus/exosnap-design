@@ -3,6 +3,28 @@ import type { CSSProperties, ReactNode } from 'react';
 export const DESIGN_FORMAT = 'exosnap.design-experiment' as const;
 export const DESIGN_VERSION = 1 as const;
 export type LayoutKind = 'flex' | 'grid' | 'flow' | 'free';
+export type EditableComponent =
+  | 'Button'
+  | 'IconButton'
+  | 'Badge'
+  | 'Card'
+  | 'Text'
+  | 'TextField'
+  | 'NumberField'
+  | 'Select'
+  | 'Switch'
+  | 'Slider';
+export type ComponentProps = Record<string, string | number | boolean>;
+export interface ComponentPropDescriptor {
+  name: string;
+  label: string;
+  kind: 'boolean' | 'string' | 'number' | 'enum';
+  options?: readonly string[];
+  min?: number;
+  max?: number;
+  nonEmpty?: boolean;
+  defaultValue?: string | number | boolean;
+}
 export interface EditableMetadata {
   id: string;
   name: string;
@@ -10,14 +32,18 @@ export interface EditableMetadata {
   parentId?: string;
   layout?: LayoutKind;
   editableText?: boolean;
+  textContent?: string;
   container?: boolean;
   component?: string;
+  propDescriptors?: readonly ComponentPropDescriptor[];
+  componentProps?: ComponentProps;
 }
 export interface ElementOverride {
   style?: CSSProperties;
   text?: string;
   hidden?: boolean;
-  props?: Record<string, string | number | boolean>;
+  props?: ComponentProps;
+  component?: EditableComponent;
 }
 export interface AddedElement {
   id: string;

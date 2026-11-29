@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -8,7 +9,9 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useText } from '../locales';
+import { ThemeProvider, useTheme } from '../tokens/theme';
 
 export function assetUrl(path: string) {
   return new URL(`./${path.replace(/^\//, '')}`, window.location.href.split('?')[0]).href;
@@ -281,6 +284,7 @@ export function Switch({
   onChange: (v: boolean) => void;
   disabled?: boolean;
 }) {
+  const text = useText();
   return (
     <label className="exo-switch-row">
       {label && <span>{label}</span>}
@@ -288,7 +292,7 @@ export function Switch({
         className="exo-switch"
         type="button"
         role="switch"
-        aria-label={label || 'Toggle'}
+        aria-label={label || text('Umschalten', 'Toggle')}
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
@@ -345,6 +349,10 @@ export function SegmentedControl({
   options: { value: string; label: string; icon?: string }[];
   onChange: (v: string) => void;
 }) {
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
   return (
     <div className="exo-segmented" role="radiogroup" aria-label={label}>
       {options.map((o, i) => (
@@ -353,17 +361,23 @@ export function SegmentedControl({
           role="radio"
           key={o.value}
           aria-checked={value === o.value}
-          tabIndex={value === o.value ? 0 : -1}
+          tabIndex={selectedIndex === i ? 0 : -1}
           onClick={() => onChange(o.value)}
           onKeyDown={(e) => {
-            if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
+            if (
+              ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)
+            ) {
               e.preventDefault();
+              e.stopPropagation();
               const next =
                 e.key === 'Home'
                   ? 0
                   : e.key === 'End'
                     ? options.length - 1
-                    : (i + (e.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length;
+                    : (i +
+                        (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) +
+                        options.length) %
+                      options.length;
               onChange(options[next].value);
               (e.currentTarget.parentElement?.children[next] as HTMLButtonElement)?.focus();
             }
@@ -583,53 +597,261 @@ export function Menu({
     destructive?: boolean;
   }[];
 }) {
-  const ref = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<CSSProperties>();
+  const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const entry = useRef<'first' | 'last'>('first');
+  const id = useId();
+  const theme = useTheme();
+  const closeMenu = (restoreFocus = true) => {
+    setOpen(false);
+    if (restoreFocus) trigger.current?.focus();
+  };
+  const openMenu = (edge: 'first' | 'last' = 'first') => {
+    entry.current = edge;
+    setOpen(true);
+    if (open) {
+      const items = menu.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+      (edge === 'first' ? items?.[0] : items?.[items.length - 1])?.focus();
+    }
+  };
+  useLayoutEffect(() => {
+    if (!open || !trigger.current || !menu.current) return;
+    const place = () => {
+      if (!trigger.current || !menu.current) return;
+      const anchor = trigger.current.getBoundingClientRect();
+      const scale =
+        trigger.current.offsetWidth > 0 && anchor.width > 0
+          ? Math.max(0.1, Math.min(4, anchor.width / trigger.current.offsetWidth))
+          : 1;
+      const desktop = trigger.current
+        .closest('[data-testid="desktop-viewport"]')
+        ?.getBoundingClientRect();
+      const bounds = {
+        left: Math.max(8, desktop && desktop.width > 0 ? desktop.left + 4 * scale : 8),
+        right: Math.min(
+          window.innerWidth - 8,
+          desktop && desktop.width > 0 ? desktop.right - 4 * scale : window.innerWidth - 8,
+        ),
+        top: Math.max(8, desktop && desktop.height > 0 ? desktop.top + 4 * scale : 8),
+        bottom: Math.min(
+          window.innerHeight - 8,
+          desktop && desktop.height > 0 ? desktop.bottom - 4 * scale : window.innerHeight - 8,
+        ),
+      };
+      const availableWidth = Math.max(1, bounds.right - bounds.left);
+      const availableHeight = Math.max(1, bounds.bottom - bounds.top);
+      const width = Math.min((menu.current.offsetWidth || 190) * scale, availableWidth);
+      const height = Math.min((menu.current.offsetHeight || 160) * scale, availableHeight);
+      const below = bounds.bottom - anchor.bottom;
+      const above = anchor.top - bounds.top;
+      const preferredTop =
+        below < height + 4 * scale && above > below
+          ? anchor.top - height - 4 * scale
+          : anchor.bottom + 4 * scale;
+      const next: CSSProperties = {
+        position: 'fixed',
+        left: Math.max(bounds.left, Math.min(anchor.right - width, bounds.right - width)),
+        top: Math.max(bounds.top, Math.min(preferredTop, bounds.bottom - height)),
+        right: 'auto',
+        bottom: 'auto',
+        minWidth: Math.min(190, availableWidth / scale),
+        maxWidth: availableWidth / scale,
+        maxHeight: availableHeight / scale,
+        transform: `scale(${scale})`,
+        transformOrigin: 'top left',
+      };
+      setPosition((previous) =>
+        JSON.stringify(previous) === JSON.stringify(next) ? previous : next,
+      );
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    observer?.observe(trigger.current);
+    observer?.observe(menu.current);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+      observer?.disconnect();
+    };
+  }, [open, items, theme.theme, theme.accent, theme.locale]);
+  useEffect(() => {
+    if (!open) return;
+    const items = menu.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+    const first = entry.current === 'last' ? items?.[items.length - 1] : items?.[0];
+    (first ?? menu.current)?.focus();
+    // Keep a portaled menu in its invoking modal's accessibility ownership.
+    const owner = trigger.current?.closest('[role="dialog"][aria-modal="true"]');
+    const menuId = `${id}-menu`;
+    if (owner)
+      owner.setAttribute(
+        'aria-owns',
+        [
+          ...new Set([
+            ...(owner.getAttribute('aria-owns')?.split(' ').filter(Boolean) ?? []),
+            menuId,
+          ]),
+        ].join(' '),
+      );
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && !ref.current?.contains(target) && !menu.current?.contains(target))
+        setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      if (owner) {
+        const remaining = (owner.getAttribute('aria-owns')?.split(' ') ?? []).filter(
+          (value) => value !== menuId,
+        );
+        if (remaining.length) owner.setAttribute('aria-owns', remaining.join(' '));
+        else owner.removeAttribute('aria-owns');
+      }
+    };
+  }, [open, id]);
   return (
-    <details className="exo-menu" ref={ref}>
-      <summary aria-label={label} title={label}>
-        <Icon name="overflow" />
-      </summary>
-      <div
-        className="exo-menu-items"
-        role="menu"
+    <div
+      className="exo-menu"
+      ref={ref}
+      onBlur={(event) => {
+        const next = event.relatedTarget as Node | null;
+        if (!next || (!ref.current?.contains(next) && !menu.current?.contains(next)))
+          setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className="exo-menu-trigger"
+        ref={trigger}
+        id={`${id}-trigger`}
         aria-label={label}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            ref.current?.removeAttribute('open');
-            ref.current?.querySelector('summary')?.focus();
-          }
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            const buttons = Array.from(
-              e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
-            );
-            const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-            buttons[
-              (i + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length
-            ]?.focus();
+        title={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? `${id}-menu` : undefined}
+        onClick={() => (open ? closeMenu() : openMenu())}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            event.stopPropagation();
+            openMenu(event.key === 'ArrowUp' ? 'last' : 'first');
           }
         }}
       >
-        {items.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            role="menuitem"
-            disabled={item.disabled}
-            data-tone={item.destructive ? 'error' : undefined}
-            onClick={() => {
-              item.onClick();
-              ref.current?.removeAttribute('open');
-            }}
-          >
-            {item.icon && <Icon name={item.icon} size={15} />}
-            {item.label}
-          </button>
-        ))}
-      </div>
-    </details>
+        <Icon name="overflow" />
+      </button>
+      {open &&
+        createPortal(
+          <ThemeProvider {...theme} className="exo-menu-portal">
+            <div
+              ref={menu}
+              id={`${id}-menu`}
+              tabIndex={-1}
+              className="exo-menu-items"
+              style={{ ...position, visibility: position ? 'visible' : 'hidden' }}
+              role="menu"
+              aria-labelledby={`${id}-trigger`}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  closeMenu();
+                }
+                if (e.key === 'Tab') {
+                  // Start the browser's normal Tab movement at the visible invoker.
+                  closeMenu();
+                }
+                if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const buttons = Array.from(
+                    e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+                  );
+                  if (!buttons.length) return;
+                  const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+                  const next =
+                    e.key === 'Home'
+                      ? 0
+                      : e.key === 'End'
+                        ? buttons.length - 1
+                        : (i + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+                  buttons[next]?.focus();
+                }
+                if (e.key === ' ' || e.key === 'Enter') {
+                  // Native button activation still runs, without triggering editor shortcuts.
+                  e.stopPropagation();
+                }
+              }}
+            >
+              {items.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  tabIndex={-1}
+                  disabled={item.disabled}
+                  data-tone={item.destructive ? 'error' : undefined}
+                  onClick={() => {
+                    closeMenu();
+                    item.onClick();
+                  }}
+                >
+                  {item.icon && <Icon name={item.icon} size={15} />}
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </ThemeProvider>,
+          document.body,
+        )}
+    </div>
   );
 }
+function dialogTabStops(root: HTMLElement | null): HTMLElement[] {
+  if (!root) return [];
+  return Array.from(
+    root.querySelectorAll<HTMLElement>(
+      'a[href],button,input,select,textarea,summary,[tabindex],[contenteditable="true"]',
+    ),
+  )
+    .filter((element) => {
+      if (element.matches(':disabled,input[type="hidden"]') || element.closest('[hidden],[inert]'))
+        return false;
+      if (
+        element.tabIndex < 0 &&
+        !(element.matches('[contenteditable="true"]') && !element.hasAttribute('tabindex'))
+      )
+        return false;
+      for (
+        let ancestor: HTMLElement | null = element;
+        ancestor;
+        ancestor = ancestor.parentElement
+      ) {
+        const style = window.getComputedStyle(ancestor);
+        if (
+          style.display === 'none' ||
+          style.visibility === 'hidden' ||
+          style.visibility === 'collapse'
+        )
+          return false;
+        if (
+          ancestor instanceof HTMLDetailsElement &&
+          !ancestor.open &&
+          !ancestor.querySelector('summary')?.contains(element)
+        )
+          return false;
+        if (ancestor === root) break;
+      }
+      return true;
+    })
+    .sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
+}
+
 export function Dialog({
   open,
   title,
@@ -649,9 +871,12 @@ export function Dialog({
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    const first = ref.current?.querySelector<HTMLElement>('button,input,select,[tabindex="0"]');
-    first?.focus();
-    return () => previous?.focus();
+    const stops = dialogTabStops(ref.current);
+    const preferred = stops.find((element) => element.dataset.dialogInitialFocus === 'true');
+    (preferred ?? stops[0] ?? ref.current)?.focus();
+    return () => {
+      if (previous?.isConnected) previous.focus();
+    };
   }, [open]);
   if (!open) return null;
   return (
@@ -664,23 +889,34 @@ export function Dialog({
       <div
         ref={ref}
         className="exo-dialog"
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose();
+          if (e.defaultPrevented) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            onClose();
+          }
           if (e.key === 'Tab') {
-            const items = Array.from(
-              ref.current?.querySelectorAll<HTMLElement>(
-                'button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]',
-              ) || [],
-            );
+            const items = dialogTabStops(ref.current);
             const first = items[0],
               last = items[items.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
+            if (!items.length) {
+              e.preventDefault();
+              ref.current?.focus();
+            } else if (
+              e.shiftKey &&
+              (document.activeElement === first || document.activeElement === ref.current)
+            ) {
               e.preventDefault();
               last?.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
+            } else if (
+              !e.shiftKey &&
+              (document.activeElement === last || document.activeElement === ref.current)
+            ) {
               e.preventDefault();
               first?.focus();
             }
@@ -776,15 +1012,26 @@ export function Sparkline({
   );
 }
 export function TestCard() {
+  const text = useText();
   return (
-    <div className="exo-test-card" aria-label="Synthetic 1920 by 1080 color test card">
+    <div
+      className="exo-test-card"
+      role="img"
+      aria-label={text(
+        'Synthetische Farbtestkarte 1920 mal 1080',
+        'Synthetic 1920 by 1080 color test card',
+      )}
+    >
       <div className="exo-color-bars">
-        {['#bfbfbf', '#bfbf00', '#00bfbf', '#00bf00', '#bf00bf', '#bf0000', '#0000bf'].map((c) => (
+        {['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'].map((c) => (
           <i key={c} style={{ background: c }} />
         ))}
       </div>
       <div className="exo-gray-bars">
-        {['#000', '#252525', '#484848', '#737373', '#aaa', '#d8d8d8', '#fff'].map((c) => (
+        {Array.from({ length: 8 }, (_, index) => {
+          const level = Math.round((255 * index) / 7);
+          return `rgb(${level}, ${level}, ${level})`;
+        }).map((c) => (
           <i key={c} style={{ background: c }} />
         ))}
       </div>
@@ -792,11 +1039,17 @@ export function TestCard() {
       <div className="exo-test-circle">
         <span />
       </div>
-      <b>TEST CARD 1920×1080</b>
+      <b>TEST CARD 1920x1080</b>
     </div>
   );
 }
-export function RidgeScene({ time = 42.5 }: { time?: number }) {
+export function RidgeScene({
+  time = 42.5,
+  thumbnail = false,
+}: {
+  time?: number;
+  thumbnail?: boolean;
+}) {
   return (
     <svg
       viewBox="0 0 822 462"
@@ -838,9 +1091,11 @@ export function RidgeScene({ time = 42.5 }: { time?: number }) {
       </g>
       <rect x="12" y="12" width="196" height="18" rx="4" fill="#102f27" />
       <rect x="15" y="15" width="145" height="12" rx="3" fill="#52d18e" />
-      <text x="12" y="54" fill="#dde8e0" fontSize="14" fontFamily="monospace">
-        SCORE 2777
-      </text>
+      {!thumbnail && (
+        <text x="12" y="54" fill="#dde8e0" fontSize="14" fontFamily="monospace">
+          SCORE 2777
+        </text>
+      )}
       <rect x="718" y="12" width="92" height="92" rx="6" fill="#091b15" opacity=".7" />
       <circle cx="738" cy="50" r="4" fill="#ddd" />
     </svg>
@@ -905,8 +1160,9 @@ export function Tabs({
   options: { value: string; label: string }[];
   onChange: (v: string) => void;
 }) {
+  const text = useText();
   return (
-    <nav className="exo-tabs" aria-label="Tabs">
+    <nav className="exo-tabs" aria-label={text('Seitennavigation', 'Page navigation')}>
       {options.map((o) => (
         <NavTab key={o.value} selected={value === o.value} onClick={() => onChange(o.value)}>
           {o.label}
@@ -959,7 +1215,9 @@ export function ConfirmDialog({
       onClose={onClose}
       footer={
         <>
-          <Button onClick={onClose}>{text('Abbrechen', 'Cancel')}</Button>
+          <Button data-dialog-initial-focus="true" onClick={onClose}>
+            {text('Abbrechen', 'Cancel')}
+          </Button>
           <Button tone={destructive ? 'destructive' : 'primary'} onClick={onConfirm}>
             {destructive ? text('Löschen', 'Delete') : text('Bestätigen', 'Confirm')}
           </Button>

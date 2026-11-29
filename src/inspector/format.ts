@@ -1,4 +1,5 @@
 import { DESIGN_FORMAT, DESIGN_VERSION, type DesignDocument, type EditableMetadata } from './types';
+import { isEditableComponent, validateComponentProps } from './componentProps';
 export const BASELINE = '69a17774178de752f59305330ba05a3a8ec08a8a';
 export const STYLE_KEYS = [
   'width',
@@ -231,7 +232,9 @@ export function parseDocument(json: string): DesignDocument {
   for (const [id, override] of Object.entries(d.overrides)) {
     identifier(id);
     assert(safeObject(override), 'Invalid element override.');
-    keys(override, ['style', 'text', 'hidden', 'props']);
+    keys(override, ['style', 'text', 'hidden', 'props', 'component']);
+    if (override.component !== undefined)
+      assert(isEditableComponent(override.component), 'Unsupported component descriptor.');
     if (override.text !== undefined)
       assert(
         typeof override.text === 'string' && override.text.length <= 4000,
@@ -246,12 +249,7 @@ export function parseDocument(json: string): DesignDocument {
     }
     if (override.props !== undefined) {
       assert(safeObject(override.props), 'Invalid component properties.');
-      keys(override.props, ['variant', 'size', 'disabled', 'label', 'checked']);
-      for (const value of Object.values(override.props))
-        assert(
-          ['string', 'number', 'boolean'].includes(typeof value) && String(value).length <= 200,
-          'Invalid component property.',
-        );
+      validateComponentProps(override.component as string | undefined, override.props);
     }
   }
   assert(safeObject(d.tokens) && Object.keys(d.tokens).length <= 60, 'Invalid token overrides.');
@@ -281,6 +279,14 @@ export function parseDocument(json: string): DesignDocument {
       'Unsupported component type.',
     );
     assert(typeof item.text === 'string' && item.text.length <= 4000, 'Invalid component text.');
+    const override = d.overrides[String(item.id)] as Record<string, unknown> | undefined;
+    if (override?.component !== undefined)
+      assert(
+        override.component === item.component,
+        'Added element component descriptor does not match its type.',
+      );
+    if (override?.props && override.component !== undefined)
+      validateComponentProps(String(item.component), override.props as Record<string, unknown>);
     added.set(String(item.id), String(item.parentId));
   }
   for (const [id, parent] of added) {
@@ -351,7 +357,11 @@ export function cssSuggestions(document: DesignDocument, metadata: EditableMetad
           `  ${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${value}${typeof value === 'number' && !unitless.has(key) ? 'px' : ''};`,
       );
       if (override.hidden) declarations.push('  display: none;');
-      return `/* ${clean(node?.name || id)} · QML: ${clean(node?.source || 'unmapped')} ${override.text !== undefined ? `· text: ${clean(override.text)}` : ''} */\n[data-editable-id="${id}"] {\n${declarations.join('\n')}\n}`;
+      const component = override.component ?? node?.component;
+      const props = override.props
+        ? ` · ${component ?? 'component'} props: ${clean(JSON.stringify(override.props))}`
+        : '';
+      return `/* ${clean(node?.name || id)} · QML: ${clean(node?.source || 'unmapped')} ${override.text !== undefined ? `· text: ${clean(override.text)}` : ''}${props} */\n[data-editable-id="${id}"] {\n${declarations.join('\n')}\n}`;
     }),
   ].join('\n\n');
 }

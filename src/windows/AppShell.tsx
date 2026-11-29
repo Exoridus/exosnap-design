@@ -9,6 +9,8 @@ import { Settings } from './Settings';
 import { About, Diagnostics, Logs } from './Auxiliary';
 import './shell.css';
 import { createRecorder, recorderReducer } from '../mocks/recorder';
+import { createEditorState, editorReducer } from '../mocks/editor';
+import { createSettingsState } from '../mocks/settings';
 export type Surface = 'record' | 'edit' | 'settings' | 'diagnostics' | 'logs' | 'about';
 export function AppShell({
   surface: initialSurface = 'record',
@@ -25,11 +27,36 @@ export function AppShell({
   const [closed, setClosed] = useState(false);
   const [notification, setNotification] = useState(false);
   const [maximized, setMaximized] = useState(false);
+  const [settings, setSettings] = useState(() => createSettingsState(scenario));
+  useEffect(() => {
+    setSettings(createSettingsState(scenario));
+  }, [initialSurface, scenario]);
   const [recording, dispatchRecording] = useReducer(
     recorderReducer,
     initialSurface === 'record' ? scenario : 'ready',
     createRecorder,
   );
+  const [editorState, dispatchEditor] = useReducer(
+    editorReducer,
+    initialSurface === 'edit' ? scenario : 'edit-default',
+    createEditorState,
+  );
+  useEffect(() => {
+    dispatchEditor({
+      type: 'LOAD',
+      scenario: initialSurface === 'edit' ? scenario : 'edit-default',
+    });
+  }, [initialSurface, scenario]);
+  useEffect(() => {
+    if (!editorState.playing) return;
+    const timer = window.setInterval(() => dispatchEditor({ type: 'TICK', delta: 0.1 }), 100);
+    return () => window.clearInterval(timer);
+  }, [editorState.playing]);
+  useEffect(() => {
+    if (editorState.exportJob.status !== 'running') return;
+    const timer = window.setInterval(() => dispatchEditor({ type: 'EXPORT_TICK', delta: 3 }), 240);
+    return () => window.clearInterval(timer);
+  }, [editorState.exportJob.status]);
   useEffect(() => {
     dispatchRecording({ type: 'load', scenario: initialSurface === 'record' ? scenario : 'ready' });
   }, [initialSurface, scenario]);
@@ -198,9 +225,19 @@ export function AppShell({
               dispatch={dispatchRecording}
             />
           ) : surface === 'edit' ? (
-            <Editor scenario={initialSurface === surface ? scenario : 'edit-default'} />
+            <Editor
+              scenario={initialSurface === surface ? scenario : 'edit-default'}
+              state={editorState}
+              dispatch={dispatchEditor}
+              manageClock={false}
+            />
           ) : surface === 'settings' ? (
-            <Settings scenario={scenario} onGlobalsChange={environment.setGlobals} />
+            <Settings
+              scenario={scenario}
+              onGlobalsChange={environment.setGlobals}
+              state={settings}
+              onStateChange={setSettings}
+            />
           ) : surface === 'diagnostics' ? (
             <Diagnostics scenario={scenario} />
           ) : surface === 'logs' ? (

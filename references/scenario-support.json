@@ -6,10 +6,10 @@
   "counts": {
     "families": 219,
     "compositions": 614,
-    "localPresets": 44,
-    "familiesWithLocalPreset": 47,
-    "referenceOnlyFamilies": 172,
-    "presetsLinkedByFamilies": 38
+    "localPresets": 46,
+    "familiesWithLocalPreset": 49,
+    "referenceOnlyFamilies": 170,
+    "presetsLinkedByFamilies": 40
   },
   "statusDefinitions": {
     "local-preset": "An explicit supported local preset is available. Its route uses a known canonical initialization case and remains a partial prototype.",
@@ -466,6 +466,26 @@
       "storyId": "windows-auxiliary--recovery",
       "implementationFile": "src/windows/Auxiliary.tsx",
       "behavior": "One interrupted-recording fixture offers local recovery actions.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-crossfade-popup",
+      "label": "Crossfade editor",
+      "surface": "edit",
+      "scenario": "edit-crossfade-popup",
+      "storyId": "windows-editor--crossfade-popup",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "Linked 0.8-second junction fixture with a modal for bounded timing, curve and audio-law edits; undo/redo and hard-cut/overlap removal are local simulations.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-transition-selected",
+      "label": "Selected transition inspector",
+      "surface": "edit",
+      "scenario": "edit-transition-selected",
+      "storyId": "windows-editor--transition-selected",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "Linked 0.8-second junction selected in Details without a modal. Timing and curve edits are local simulations; Details remains full stage height instead of the native compact selected-junction height.",
       "visualQualification": "not-qualified"
     }
   ],
@@ -980,10 +1000,10 @@
         "Editor / edit-transition-selected / Dark / Aqua / DE / 1280×800",
         "Editor / edit-transition-selected / Light / Aqua / DE / 1280×800"
       ],
-      "support": "reference-only",
-      "presetId": null,
+      "support": "local-preset",
+      "presetId": "editor-transition-selected",
       "baselinePresetId": "editor-default",
-      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "explanation": "Linked 0.8-second junction selected in Details without a modal. Timing and curve edits are local simulations; Details remains full stage height instead of the native compact selected-junction height. Browser workflow verified; no pixel equivalence is claimed.",
       "visualQualification": "not-qualified"
     },
     {
@@ -1100,10 +1120,10 @@
         "Editor / edit-crossfade-popup / Dark / Aqua / DE / 1280×800",
         "Editor / edit-crossfade-popup / Light / Aqua / DE / 1280×800"
       ],
-      "support": "reference-only",
-      "presetId": null,
+      "support": "local-preset",
+      "presetId": "editor-crossfade-popup",
       "baselinePresetId": "editor-default",
-      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "explanation": "Linked 0.8-second junction fixture with a modal for bounded timing, curve and audio-law edits; undo/redo and hard-cut/overlap removal are local simulations. Browser workflow verified; no pixel equivalence is claimed.",
       "visualQualification": "not-qualified"
     },
     {

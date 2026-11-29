@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 test('recorder source, pause, resume, review and application navigation', async ({ page }) => {
-  await page.goto('/iframe.html?id=windows-application--live&viewMode=story');
+  await page.goto('iframe.html?id=windows-application--live&viewMode=story');
   await page.getByRole('button', { name: 'Aufnehmen', exact: true }).last().click();
   await page.getByRole('button', { name: 'Pausieren', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Fortsetzen', exact: true })).toBeVisible();
@@ -13,7 +13,7 @@ test('recorder source, pause, resume, review and application navigation', async 
   await expect(page.locator('.settings-columns')).toBeVisible();
 });
 test('theme, accent, locale and native minimum dimensions are orthogonal', async ({ page }) => {
-  await page.goto('/iframe.html?id=windows-application--live&viewMode=story');
+  await page.goto('iframe.html?id=windows-application--live&viewMode=story');
   await page.getByLabel('Studio theme').selectOption('light');
   await page.getByLabel('Studio accent').selectOption('violet');
   await page.getByLabel('Studio locale').selectOption('en');
@@ -27,7 +27,7 @@ test('theme, accent, locale and native minimum dimensions are orthogonal', async
   await expect(page.locator('.settings-columns')).toHaveCSS('grid-template-columns', /\d/);
 });
 test('logs filter real fixture entries and recoverable diagnostics clear', async ({ page }) => {
-  await page.goto('/iframe.html?id=windows-settings-and-diagnostics--degraded&viewMode=story');
+  await page.goto('iframe.html?id=windows-settings-and-diagnostics--degraded&viewMode=story');
   await page.getByRole('button', { name: 'Standardgerät verwenden' }).click();
   await expect(
     page.locator('.exo-notice').getByText('Audiogerät nicht verfügbar', { exact: true }),
@@ -52,7 +52,7 @@ test('project base path loads original fonts and icons', async ({ page }) => {
 for (const theme of ['dark', 'light'])
   test(`visual recorder and editor ${theme}`, async ({ page }, info) => {
     await page.goto(
-      `/iframe.html?id=windows-application--live&viewMode=story&globals=theme:${theme};locale:de`,
+      `iframe.html?id=windows-application--live&viewMode=story&globals=theme:${theme};locale:de`,
     );
     await expect(page.locator('.record-preview')).toBeVisible();
     await page.getByLabel('Preview scale').selectOption('100');
@@ -69,7 +69,7 @@ for (const theme of ['dark', 'light'])
 
 test('serialized edit:false keeps the application in interactive Preview', async ({ page }) => {
   await page.goto(
-    '/iframe.html?id=windows-application--live&viewMode=story&globals=edit:false;locale:en',
+    'iframe.html?id=windows-application--live&viewMode=story&globals=edit:false;locale:en',
   );
   await expect(
     page.locator('.studio-mode').getByRole('button', { name: 'Preview', exact: true }),
@@ -86,7 +86,7 @@ test('serialized edit:false keeps the application in interactive Preview', async
 test('compact updater uses its 480 by 176 native size and saves a valid share document', async ({
   page,
 }) => {
-  await page.goto('/iframe.html?id=windows-auxiliary--updater&viewMode=story');
+  await page.goto('iframe.html?id=windows-auxiliary--updater&viewMode=story');
   await expect(page.getByTestId('desktop-viewport')).toHaveCSS('width', '480px');
   await expect(page.getByTestId('desktop-viewport')).toHaveCSS('height', '176px');
   await expect(page.getByLabel('Window width')).toHaveValue('480');
@@ -102,7 +102,7 @@ test('compact updater uses its 480 by 176 native size and saves a valid share do
 test('reference comparison preserves paused recorder state and normal navigation', async ({
   page,
 }) => {
-  await page.goto('/iframe.html?id=windows-application--live&viewMode=story');
+  await page.goto('iframe.html?id=windows-application--live&viewMode=story');
   await page.getByRole('button', { name: 'Aufnehmen', exact: true }).last().click();
   await page.getByRole('button', { name: 'Pausieren', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Fortsetzen', exact: true })).toBeVisible();
@@ -121,4 +121,37 @@ test('reference comparison preserves paused recorder state and normal navigation
   await page.getByRole('button', { name: 'Fortsetzen', exact: true }).click();
   await page.getByRole('button', { name: 'Beenden', exact: true }).click();
   await expect(page.getByText('Aufnahme abgeschlossen', { exact: true })).toBeVisible();
+});
+
+test('standalone studio loads project assets and retains settings across navigation', async ({
+  page,
+}) => {
+  const failures: string[] = [];
+  page.on('pageerror', (error) => failures.push(error.message));
+  page.on('response', (response) => {
+    if (response.status() >= 400 && /assets|\.js|\.css|\.ttf/.test(response.url()))
+      failures.push(response.url());
+  });
+  await page.goto('studio/');
+  await page.getByLabel('Studio locale').selectOption('en');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'ExoSnap Design Studio' }),
+  ).toBeAttached();
+  await page
+    .locator('.app-titlebar')
+    .getByRole('button', { name: 'Settings', exact: true })
+    .click();
+  await page.getByRole('combobox', { name: 'Container', exact: true }).selectOption('MP4');
+  await page.locator('.app-titlebar').getByRole('button', { name: 'Record', exact: true }).click();
+  await page
+    .locator('.app-titlebar')
+    .getByRole('button', { name: 'Settings', exact: true })
+    .click();
+  await expect(page.getByRole('combobox', { name: 'Container', exact: true })).toHaveValue('MP4');
+  await page.getByRole('button', { name: 'Resize application window' }).focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(page.getByLabel('Window width')).toHaveValue('1290');
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.fonts.check('14px "Hanken Grotesk"'))).toBe(true);
+  expect(failures).toEqual([]);
 });
