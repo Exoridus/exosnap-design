@@ -39,6 +39,31 @@ export interface EditorTrack {
   muted: boolean;
   solo: boolean;
   locked: boolean;
+  gain?: number;
+  collapsed?: boolean;
+}
+export type VideoProperty = 'opacity' | 'scale' | 'rotation' | 'x' | 'y';
+export interface EditorKeyframe {
+  /** Seconds in source media, preserved through clip movement and trimming. */
+  time: number;
+  value: number;
+  interpolation: 'linear' | 'smooth' | 'hold';
+}
+export interface EditorSourceChoice {
+  sourceId: string;
+  selectedStreams: string[];
+  overlapConfirmed: boolean;
+}
+export type EditorProjectAction = 'new' | 'open' | 'recover';
+export interface EditorProject {
+  name: string;
+  savedDocument: string;
+  dialog: 'none' | 'menu' | 'open' | 'save' | 'discard' | 'recovery' | 'error';
+  pendingAction: EditorProjectAction | null;
+  pendingProjectId: string | null;
+  savedProjects: { id: string; name: string; document: EditorDocument }[];
+  recovery: EditorDocument | null;
+  message: string;
 }
 export interface EditorClip {
   id: string;
@@ -58,6 +83,12 @@ export interface EditorClip {
   x: number;
   y: number;
   seed: number;
+  keyframes?: Partial<Record<VideoProperty, EditorKeyframe[]>>;
+  gainPoints?: EditorKeyframe[];
+  gainRanges?: { start: number; end: number; ramp: number; value: number }[];
+  fadeIn?: number;
+  fadeOut?: number;
+  fadeCurve?: 'linear' | 'smooth';
 }
 export type JunctionCurve = 'linear' | 'smooth' | 'bias';
 export interface EditorJunction {
@@ -98,6 +129,20 @@ export interface EditorState {
   selectedJunction: string | null;
   junctionPopup: string | null;
   sourceReplacement: EditorSourceReplacement | null;
+  sourceChoice: EditorSourceChoice | null;
+  project: EditorProject;
+  mediaTab: 'project' | 'folders' | 'recordings';
+  folderAdded: boolean;
+  folderExpanded: boolean;
+  pendingImports: string[];
+  autoKey: boolean;
+  animationExpanded: boolean;
+  timeRange: { start: number; end: number } | null;
+  rangeTracks: string[];
+  selectedGap: { start: number; end: number; trackId: string } | null;
+  previewStatus: 'ready' | 'opening' | 'buffering' | 'degraded' | 'failed';
+  panelsPinned: boolean;
+  volumePopup: boolean;
   past: HistoryEntry[];
   future: HistoryEntry[];
   playhead: number;
@@ -112,7 +157,12 @@ export interface EditorState {
   leftPanel: 'none' | 'project' | 'media';
   rightPanel: 'none' | 'details' | 'mix' | 'export';
   exportOptions: ExportOptions;
-  exportJob: { status: 'idle' | 'running' | 'complete' | 'cancelled'; progress: number };
+  exportJob: {
+    status: 'idle' | 'review' | 'running' | 'complete' | 'cancelled' | 'failed';
+    progress: number;
+    document?: EditorDocument;
+    error?: string;
+  };
 }
 export type EditorAction =
   | { type: 'LOAD'; scenario: string }
@@ -151,6 +201,52 @@ export type EditorAction =
   | { type: 'TRACK_ADD'; kind: TrackKind }
   | { type: 'TRACK_TOGGLE'; id: string; field: 'muted' | 'solo' | 'locked' }
   | { type: 'TRACK_REORDER'; id: string; direction: -1 | 1 }
+  | { type: 'TRACK_GAIN'; id: string; value: number }
+  | { type: 'TRACK_COLLAPSE'; id: string }
+  | { type: 'AUTO_KEY'; value: boolean }
+  | { type: 'ANIMATION_EXPANDED'; value: boolean }
+  | { type: 'KEYFRAME_TOGGLE'; id: string; field: VideoProperty }
+  | { type: 'KEYFRAME_SET'; id: string; field: VideoProperty; time: number; value: number }
+  | {
+      type: 'KEYFRAME_INTERPOLATION';
+      id: string;
+      field: VideoProperty;
+      value: EditorKeyframe['interpolation'];
+    }
+  | { type: 'GAIN_POINT_SET'; id: string; time: number; value: number; previousTime?: number }
+  | { type: 'GAIN_POINT_REMOVE'; id: string; time: number }
+  | { type: 'CLIP_FADE'; id: string; field: 'fadeIn' | 'fadeOut'; value: number }
+  | { type: 'CLIP_FADE_CURVE'; id: string; value: 'linear' | 'smooth' }
+  | { type: 'TIME_RANGE'; edge: 'start' | 'end'; value: number }
+  | { type: 'TIME_RANGE_CLEAR' }
+  | { type: 'RANGE_TRACK'; id: string; included: boolean }
+  | { type: 'RANGE_GAIN'; value: number }
+  | { type: 'RANGE_REMOVE' }
+  | { type: 'GAP_SELECT'; start: number; end: number; trackId: string }
+  | { type: 'GAP_CLOSE' }
+  | { type: 'PREVIEW_RETRY' }
+  | { type: 'VOLUME_POPUP'; open: boolean }
+  | { type: 'MEDIA_TAB'; tab: EditorState['mediaTab'] }
+  | { type: 'FOLDER_ADD' }
+  | { type: 'FOLDER_REMOVE' }
+  | { type: 'FOLDER_EXPAND' }
+  | { type: 'IMPORT_FIXTURE'; fixture: 'intro' | 'commentary' }
+  | { type: 'IMPORT_CANCEL' }
+  | { type: 'PLACE_IMPORTED' }
+  | { type: 'SOURCE_CHOICE_OPEN'; sourceId: string }
+  | { type: 'SOURCE_CHOICE_STREAM'; id: string; selected: boolean }
+  | { type: 'SOURCE_CHOICE_OVERLAP'; value: boolean }
+  | { type: 'SOURCE_CHOICE_APPLY' }
+  | { type: 'SOURCE_CHOICE_CANCEL' }
+  | { type: 'PROJECT_DIALOG'; dialog: EditorProject['dialog'] }
+  | { type: 'PROJECT_REQUEST'; action: EditorProjectAction }
+  | { type: 'PROJECT_SAVE'; name: string }
+  | { type: 'PROJECT_DISCARD' }
+  | { type: 'PROJECT_CANCEL' }
+  | { type: 'PROJECT_OPEN_SAVED'; id: string }
+  | { type: 'EXPORT_REVIEW' }
+  | { type: 'EXPORT_RESET' }
+  | { type: 'EXPORT_FAIL'; message: string }
   | { type: 'OPTION'; key: 'snapping' | 'ripple' | 'linked' | 'loop' | 'crossfade'; value: boolean }
   | { type: 'LEFT_PANEL'; panel: EditorState['leftPanel'] }
   | { type: 'RIGHT_PANEL'; panel: EditorState['rightPanel'] }
@@ -158,7 +254,7 @@ export type EditorAction =
   | { type: 'EXPORT_START' }
   | { type: 'EXPORT_CANCEL' }
   | { type: 'EXPORT_TICK'; delta: number }
-  | { type: 'ADD_MEDIA'; name?: string; sourceId?: string }
+  | { type: 'ADD_MEDIA'; name?: string; sourceId?: string; at?: number }
   | { type: 'RELINK'; sourceId?: string }
   | { type: 'REPLACEMENT_CHOOSE'; candidate: ReplacementCandidate }
   | { type: 'REPLACEMENT_ADOPT'; value: boolean }
@@ -304,14 +400,135 @@ export function parseTimecode(value: string): number | null {
     Number(match[1] || 0) * 60 + Number(match[2]) + Number((match[3] || '0').padEnd(3, '0')) / 1000
   );
 }
+
+/** Document identity excludes monitoring-only solo, just like the native export. */
+export function editorDocumentIdentity(document: EditorDocument): string {
+  return JSON.stringify({
+    ...document,
+    tracks: document.tracks.map((track) => ({ ...track, solo: false, collapsed: false })),
+  });
+}
+export function editorProjectDirty(state: EditorState): boolean {
+  return editorDocumentIdentity(state.document) !== state.project.savedDocument;
+}
+export function sourceChoiceReview(state: EditorState) {
+  const choice = state.sourceChoice;
+  const source = state.document.sources.find((item) => item.id === choice?.sourceId);
+  if (!choice || !source) return null;
+  const selected = choice.selectedStreams.filter((id) =>
+    source.audioStreams.some((stream) => stream.id === id),
+  );
+  const overlapRequired = source.audioStreams.some(
+    (stream) =>
+      selected.includes(stream.id) && stream.overlapsWith.some((id) => selected.includes(id)),
+  );
+  return {
+    source,
+    selected,
+    overlapRequired,
+    canApply:
+      source.available && selected.length > 0 && (!overlapRequired || choice.overlapConfirmed),
+  };
+}
+export function evaluateEditorKeys(
+  keys: EditorKeyframe[] | undefined,
+  time: number,
+  fallback: number,
+): number {
+  if (!keys?.length) return fallback;
+  const sorted = [...keys].sort((a, b) => a.time - b.time);
+  const right = sorted.find((key) => key.time >= time);
+  if (!right) return sorted[sorted.length - 1].value;
+  const left = sorted[sorted.indexOf(right) - 1];
+  if (!left || left.time === right.time || right.time === time) return right.value;
+  const phase = clamp((time - left.time) / (right.time - left.time), 0, 1);
+  const progress =
+    left.interpolation === 'hold'
+      ? 0
+      : left.interpolation === 'smooth'
+        ? phase * phase * (3 - 2 * phase)
+        : phase;
+  return left.value + (right.value - left.value) * progress;
+}
+export function editorClipValue(clip: EditorClip, field: VideoProperty, playhead: number): number {
+  return evaluateEditorKeys(
+    clip.keyframes?.[field],
+    clip.sourceIn + playhead - clip.start,
+    clip[field],
+  );
+}
+export function editorGainAt(clip: EditorClip, playhead: number): number {
+  const time = clip.sourceIn + playhead - clip.start;
+  const adjustment = (clip.gainRanges || []).reduce((gain, range) => {
+    if (time <= range.start || time >= range.end) return gain;
+    const weight = Math.min(1, (time - range.start) / range.ramp, (range.end - time) / range.ramp);
+    return gain + range.value * weight;
+  }, 0);
+  return clip.gain + evaluateEditorKeys(clip.gainPoints, time, 0) + adjustment;
+}
+export function editorExportRange(state: EditorState): { start: number; end: number } | null {
+  const clips =
+    state.exportOptions.range === 'selected'
+      ? state.document.clips.filter((clip) => state.selection.includes(clip.id))
+      : state.document.clips;
+  if (state.exportOptions.range === 'time' || state.exportOptions.range === 'result')
+    return state.timeRange && state.timeRange.end > state.timeRange.start ? state.timeRange : null;
+  if (!clips.length) return null;
+  return {
+    start:
+      state.exportOptions.range === 'entire' ? 0 : Math.min(...clips.map((clip) => clip.start)),
+    end: Math.max(...clips.map((clip) => clip.start + clip.duration)),
+  };
+}
+export function editorOriginalStreamsReason(state: EditorState): string | null {
+  if (
+    state.document.sources.filter((source) =>
+      state.document.clips.some((clip) => clip.sourceId === source.id),
+    ).length !== 1
+  )
+    return 'Original streams require clips from a single source.';
+  if (
+    state.document.tracks.some(
+      (track) => track.kind === 'audio' && (track.muted || (track.gain ?? 0) !== 0),
+    ) ||
+    state.document.clips.some(
+      (clip) =>
+        clip.gain !== 0 ||
+        clip.gainPoints?.length ||
+        clip.gainRanges?.length ||
+        clip.fadeIn ||
+        clip.fadeOut,
+    ) ||
+    state.document.junctions.length
+  )
+    return 'This edit changes audio. Use the finished stereo mix to retain those changes.';
+  return null;
+}
+
 export function createEditorState(scenario = 'edit-default'): EditorState {
   const sources = [
     fixtureSource('ridge', 'Ridge Run.mkv', 'video', 180),
     fixtureSource('summit', 'Summit Loop.mkv', 'video', 180),
   ];
   const tracks: EditorTrack[] = [
-    { id: 'track-video', name: 'V1', kind: 'video', muted: false, solo: false, locked: false },
-    { id: 'track-audio', name: 'A1 Game', kind: 'audio', muted: false, solo: false, locked: false },
+    {
+      id: 'track-video',
+      name: 'V1',
+      kind: 'video',
+      muted: false,
+      solo: false,
+      locked: false,
+      gain: 0,
+    },
+    {
+      id: 'track-audio',
+      name: 'A1 Game',
+      kind: 'audio',
+      muted: false,
+      solo: false,
+      locked: false,
+      gain: 0,
+    },
   ];
   const clips: EditorClip[] = [];
   for (const [index, start, duration] of [
@@ -346,6 +563,29 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
     selectedJunction: null,
     junctionPopup: null,
     sourceReplacement: null,
+    sourceChoice: null,
+    project: {
+      name: 'Ridge Run.exoproj',
+      savedDocument: '',
+      dialog: 'none',
+      pendingAction: null,
+      pendingProjectId: null,
+      savedProjects: [],
+      recovery: null,
+      message: '',
+    },
+    mediaTab: 'project',
+    folderAdded: false,
+    folderExpanded: false,
+    pendingImports: [],
+    autoKey: false,
+    animationExpanded: false,
+    timeRange: null,
+    rangeTracks: tracks.map((track) => track.id),
+    selectedGap: null,
+    previewStatus: 'ready',
+    panelsPinned: false,
+    volumePopup: false,
     past: [],
     future: [],
     playhead: 42.5,
@@ -438,22 +678,39 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
       state.leftPanel = 'project';
       break;
     case 'edit-media':
+    case 'edit-media-panel':
       state.leftPanel = 'media';
       break;
     case 'edit-mix':
       state.rightPanel = 'mix';
       break;
     case 'edit-export':
-    case 'edit-export-review':
       state.rightPanel = 'export';
       break;
+    case 'edit-export-review':
+    case 'source-supported-open-export-review':
+      state.rightPanel = 'export';
+      state.exportJob = { status: 'review', progress: 0, document: state.document };
+      break;
     case 'edit-export-running':
+    case 'source-supported-open-export-running':
       state.rightPanel = 'export';
       state.exportJob = { status: 'running', progress: 38 };
       break;
     case 'edit-export-complete':
+    case 'edit-export-done':
+    case 'source-supported-open-export-done':
       state.rightPanel = 'export';
       state.exportJob = { status: 'complete', progress: 100 };
+      break;
+    case 'edit-export-failed':
+    case 'source-supported-open-export-failed':
+      state.rightPanel = 'export';
+      state.exportJob = {
+        status: 'failed',
+        progress: 38,
+        error: 'The destination folder is not writable. Choose another folder or try again.',
+      };
       break;
     case 'edit-playing':
       state.playing = true;
@@ -488,21 +745,211 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
       break;
     }
     case 'edit-crossfade-popup':
-    case 'edit-transition-selected': {
+    case 'edit-transition-selected':
+    case 'edit-hard-cut-selected': {
       const seeded = editorReducer(state, {
         type: 'JUNCTION_CREATE',
         outgoing: 'video-2',
         duration: 0.8,
       });
+      const transitioned =
+        scenario === 'edit-hard-cut-selected'
+          ? editorReducer(seeded, { type: 'JUNCTION_CONVERT', id: seeded.selectedJunction! })
+          : seeded;
       return {
-        ...seeded,
+        ...transitioned,
+        project: { ...state.project, savedDocument: editorDocumentIdentity(transitioned.document) },
         past: [],
         future: [],
-        rightPanel: scenario === 'edit-transition-selected' ? 'details' : 'none',
+        rightPanel: scenario !== 'edit-crossfade-popup' ? 'details' : 'none',
         junctionPopup: scenario === 'edit-crossfade-popup' ? seeded.selectedJunction : null,
       };
     }
+    case 'edit-project-menu':
+      state.project.dialog = 'menu';
+      break;
+    case 'edit-project-discard':
+      state.project.dialog = 'discard';
+      state.project.pendingAction = 'new';
+      break;
+    case 'edit-project-recovery':
+      state.project.dialog = 'recovery';
+      state.project.recovery = structuredClone(state.document);
+      break;
+    case 'edit-project-error':
+      state.project.dialog = 'error';
+      state.project.message = 'This fixture represents a project that could not be opened.';
+      break;
+    case 'edit-folders-empty':
+    case 'edit-folders-expanded':
+      state.leftPanel = 'media';
+      state.mediaTab = 'folders';
+      state.folderAdded = scenario === 'edit-folders-expanded';
+      state.folderExpanded = state.folderAdded;
+      break;
+    case 'edit-recordings':
+      state.leftPanel = 'media';
+      state.mediaTab = 'recordings';
+      break;
+    case 'edit-media-empty':
+      state.leftPanel = 'media';
+      state.document.sources = [];
+      state.document.clips = [];
+      state.playhead = 0;
+      break;
+    case 'edit-long-filename':
+      state.leftPanel = 'media';
+      state.document.sources[0].name =
+        'Ridge Run — final practice session with commentary and multiple audio streams.mkv';
+      state.document.clips
+        .filter((clip) => clip.sourceId === 'source-ridge')
+        .forEach((clip) => {
+          clip.name = state.document.sources[0].name;
+        });
+      break;
+    case 'edit-panels-pinned':
+      state.leftPanel = 'media';
+      state.rightPanel = 'details';
+      state.selection = ['video-2'];
+      state.panelsPinned = true;
+      break;
+    case 'edit-volume-popup':
+      state.volumePopup = true;
+      break;
+    case 'source-supported-mix-default':
+    case 'source-supported-mix-monitoring':
+      state.rightPanel = 'mix';
+      state.document.tracks[1].gain = -6;
+      state.document.tracks[1].solo = scenario === 'source-supported-mix-monitoring';
+      break;
+    case 'edit-source-audio-choice':
+    case 'edit-monitoring': {
+      const source = fixtureSource('commentary', 'Commentary.mkv', 'audio', 2);
+      source.selectedStreams =
+        scenario === 'edit-source-audio-choice' ? [] : ['game', 'microphone'];
+      source.audioStreams = source.audioStreams.map((stream) => ({
+        ...stream,
+        overlapsWith: source.audioStreams
+          .filter((other) => other.id !== stream.id)
+          .map((other) => other.id),
+      }));
+      state.document.sources = [source];
+      state.document.tracks.push({
+        id: 'track-mic',
+        name: 'A2 Microphone',
+        kind: 'audio',
+        muted: false,
+        solo: false,
+        locked: false,
+        gain: 0,
+      });
+      state.document.clips = ['track-audio', 'track-mic'].map((trackId, index) => ({
+        ...clips[1],
+        id: `audio-commentary-${index}`,
+        sourceId: source.id,
+        trackId,
+        name: source.name,
+        start: 0,
+        duration: 2,
+        sourceIn: 0,
+        sourceDuration: 2,
+        linkedGroup: 'commentary',
+        seed: 17 + index,
+      }));
+      state.playhead = 0.5;
+      state.leftPanel = 'media';
+      if (scenario === 'edit-source-audio-choice')
+        state.sourceChoice = { sourceId: source.id, selectedStreams: [], overlapConfirmed: false };
+      break;
+    }
+    case 'edit-video-automation': {
+      state.linked = false;
+      state.selection = ['video-2'];
+      state.rightPanel = 'details';
+      state.autoKey = true;
+      state.animationExpanded = true;
+      const clip = state.document.clips.find((item) => item.id === 'video-2')!;
+      clip.keyframes = {
+        x: [
+          { time: 38, value: 0, interpolation: 'smooth' },
+          { time: 60, value: 192, interpolation: 'smooth' },
+        ],
+        scale: [
+          { time: 38, value: 100, interpolation: 'smooth' },
+          { time: 60, value: 65, interpolation: 'smooth' },
+        ],
+        rotation: [
+          { time: 38, value: 0, interpolation: 'linear' },
+          { time: 60, value: 15, interpolation: 'linear' },
+        ],
+      };
+      break;
+    }
+    case 'edit-audio-selected':
+    case 'edit-audio-envelope':
+      state.linked = false;
+      state.selection = ['audio-2'];
+      state.rightPanel = 'details';
+      if (scenario === 'edit-audio-envelope')
+        state.document.clips.find((clip) => clip.id === 'audio-2')!.gainPoints = [
+          { time: 38, value: 0, interpolation: 'linear' },
+          { time: 50, value: -12, interpolation: 'linear' },
+          { time: 72, value: 0, interpolation: 'linear' },
+        ];
+      break;
+    case 'edit-multiselection':
+      state.selection = ['video-1', 'audio-1', 'video-2', 'audio-2'];
+      state.rightPanel = 'details';
+      break;
+    case 'edit-range':
+    case 'edit-loop':
+      state.timeRange = { start: 38, end: 60 };
+      state.rightPanel = scenario === 'edit-range' ? 'details' : 'none';
+      state.loop = scenario === 'edit-loop';
+      break;
+    case 'edit-clip-fades':
+      state.linked = false;
+      state.selection = ['audio-2'];
+      state.rightPanel = 'details';
+      state.document.clips.find((clip) => clip.id === 'audio-2')!.fadeIn = 4;
+      state.document.clips.find((clip) => clip.id === 'audio-2')!.fadeOut = 6;
+      break;
+    case 'edit-gap':
+    case 'edit-gap-selected':
+      state.document.clips
+        .filter((clip) => clip.start >= 38)
+        .forEach((clip) => {
+          clip.start += 8;
+        });
+      state.playhead = 42.5;
+      if (scenario === 'edit-gap-selected') {
+        state.selectedGap = { start: 38, end: 46, trackId: 'track-video' };
+        state.rightPanel = 'details';
+      }
+      break;
+    case 'edit-tracks-collapsed':
+      state.document.tracks.forEach((track) => {
+        track.collapsed = true;
+      });
+      break;
+    case 'edit-track-locked':
+      state.document.tracks[0].locked = true;
+      state.selection = ['video-2'];
+      state.rightPanel = 'details';
+      break;
+    case 'edit-track-solo':
+      state.document.tracks[1].solo = true;
+      state.rightPanel = 'mix';
+      break;
+    case 'edit-preview-opening':
+    case 'edit-preview-buffering':
+    case 'edit-preview-degraded':
+    case 'edit-preview-failed':
+      state.previewStatus = scenario.slice('edit-preview-'.length) as EditorState['previewStatus'];
+      break;
   }
+  state.project.savedDocument =
+    scenario === 'edit-project-discard' ? '' : editorDocumentIdentity(state.document);
   return state;
 }
 function affected(state: EditorState, id: string): EditorClip[] {
@@ -649,6 +1096,64 @@ function commit(
     future: [],
   };
 }
+function finishProjectAction(state: EditorState, action: EditorProjectAction): EditorState {
+  if (action === 'open' && !state.project.pendingProjectId)
+    return { ...state, project: { ...state.project, dialog: 'open', pendingAction: null } };
+  const saved = state.project.savedProjects.find(
+    (project) => project.id === state.project.pendingProjectId,
+  );
+  const document =
+    action === 'new'
+      ? { ...state.document, clips: [], junctions: [], sources: [] }
+      : action === 'recover'
+        ? state.project.recovery
+        : saved?.document;
+  if (!document)
+    return {
+      ...state,
+      project: {
+        ...state.project,
+        dialog: 'error',
+        message: 'The selected fixture project is unavailable.',
+        pendingAction: null,
+      },
+    };
+  return {
+    ...state,
+    document: structuredClone(document),
+    selection: [],
+    selectedJunction: null,
+    junctionPopup: null,
+    sourceChoice: null,
+    sourceReplacement: null,
+    past: [],
+    future: [],
+    playing: false,
+    playhead: 0,
+    timeRange: null,
+    selectedGap: null,
+    pendingImports: [],
+    project: {
+      ...state.project,
+      name:
+        action === 'new'
+          ? 'Untitled project.exoproj'
+          : action === 'recover'
+            ? 'Recovered project.exoproj'
+            : saved!.name,
+      savedDocument: action === 'recover' ? '' : editorDocumentIdentity(document),
+      dialog: 'none',
+      pendingAction: null,
+      pendingProjectId: null,
+      recovery: action === 'recover' ? null : state.project.recovery,
+      message:
+        action === 'recover'
+          ? 'Recovery fixture opened. Save to keep this version in the session.'
+          : '',
+    },
+  };
+}
+
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
   const end = timelineEnd(state.document);
   switch (action.type) {
@@ -661,10 +1166,17 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         selection: action.additive ? [...new Set([...state.selection, ...ids])] : ids,
         selectedJunction: null,
         junctionPopup: null,
+        selectedGap: null,
       };
     }
     case 'CLEAR_SELECTION':
-      return { ...state, selection: [], selectedJunction: null, junctionPopup: null };
+      return {
+        ...state,
+        selection: [],
+        selectedJunction: null,
+        junctionPopup: null,
+        selectedGap: null,
+      };
     case 'SEEK':
       return { ...state, playhead: clamp(action.time, 0, end) };
     case 'PLAY':
@@ -680,10 +1192,16 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'TICK': {
       if (!state.playing || !end) return state;
       const next = state.playhead + clamp(action.delta, 0, 5);
+      const loopStart = state.loop && state.timeRange ? state.timeRange.start : 0;
+      const loopEnd = state.loop && state.timeRange ? Math.min(end, state.timeRange.end) : end;
+      const loopDuration = loopEnd - loopStart;
       return {
         ...state,
-        playhead: next >= end && state.loop ? next % end : Math.min(next, end),
-        playing: next < end || state.loop,
+        playhead:
+          next >= loopEnd && state.loop && loopDuration > 0
+            ? loopStart + ((next - loopStart) % loopDuration)
+            : Math.min(next, end),
+        playing: next < end || (state.loop && loopDuration > 0),
       };
     }
     case 'ZOOM':
@@ -708,6 +1226,17 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return {
         ...state,
         ...entry,
+        document: {
+          ...entry.document,
+          tracks: entry.document.tracks.map((track) => {
+            const current = state.document.tracks.find((item) => item.id === track.id);
+            return {
+              ...track,
+              solo: current?.solo ?? false,
+              ...(current?.collapsed === undefined ? {} : { collapsed: current.collapsed }),
+            };
+          }),
+        },
         past: backwards ? state.past.slice(0, -1) : [...state.past, current],
         future: backwards ? [...state.future, current] : state.future.slice(0, -1),
         playhead: Math.min(state.playhead, timelineEnd(entry.document)),
@@ -994,6 +1523,18 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return commit(state, { ...state.document, clips: remaining }, []);
     }
     case 'CLIP_PROPERTY': {
+      if (action.field !== 'gain' && state.autoKey) {
+        const clip = state.document.clips.find((item) => item.id === action.id);
+        return clip
+          ? editorReducer(state, {
+              type: 'KEYFRAME_SET',
+              id: action.id,
+              field: action.field,
+              time: clip.sourceIn + state.playhead - clip.start,
+              value: action.value,
+            })
+          : state;
+      }
       const clips =
         action.field === 'gain' && state.selection.includes(action.id)
           ? state.document.clips.filter(
@@ -1033,19 +1574,281 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
               muted: false,
               solo: false,
               locked: false,
+              gain: 0,
             },
           ],
         }),
         nextId: state.nextId + 1,
       };
     }
-    case 'TRACK_TOGGLE':
-      return commit(state, {
+    case 'TRACK_TOGGLE': {
+      const track = state.document.tracks.find((item) => item.id === action.id);
+      if (!track || (track.locked && action.field === 'muted')) return state;
+      const document = {
         ...state.document,
         tracks: state.document.tracks.map((t) =>
           t.id === action.id ? { ...t, [action.field]: !t[action.field] } : t,
         ),
+      };
+      return action.field === 'solo' ? { ...state, document } : commit(state, document);
+    }
+    case 'TRACK_GAIN': {
+      const track = state.document.tracks.find((item) => item.id === action.id);
+      if (!track || track.kind !== 'audio' || track.locked || !Number.isFinite(action.value))
+        return state;
+      return commit(state, {
+        ...state.document,
+        tracks: state.document.tracks.map((item) =>
+          item.id === action.id
+            ? { ...item, gain: Math.round(clamp(action.value, -60, 12) * 10) / 10 }
+            : item,
+        ),
       });
+    }
+    case 'TRACK_COLLAPSE':
+      return {
+        ...state,
+        document: {
+          ...state.document,
+          tracks: state.document.tracks.map((track) =>
+            track.id === action.id ? { ...track, collapsed: !track.collapsed } : track,
+          ),
+        },
+      };
+    case 'AUTO_KEY':
+      return { ...state, autoKey: action.value };
+    case 'ANIMATION_EXPANDED':
+      return { ...state, animationExpanded: action.value };
+    case 'KEYFRAME_TOGGLE':
+    case 'KEYFRAME_SET':
+    case 'KEYFRAME_INTERPOLATION': {
+      const clip = state.document.clips.find((item) => item.id === action.id);
+      if (
+        !clip ||
+        !unlocked(state, [clip]) ||
+        state.document.tracks.find((track) => track.id === clip.trackId)?.kind !== 'video'
+      )
+        return state;
+      const time = frame(
+        action.type === 'KEYFRAME_SET' ? action.time : clip.sourceIn + state.playhead - clip.start,
+      );
+      if (!Number.isFinite(time) || time < clip.sourceIn || time >= clip.sourceIn + clip.duration)
+        return state;
+      const keys = clip.keyframes?.[action.field] || [];
+      const existing = keys.find((key) => Math.abs(key.time - time) < FRAME / 2);
+      let next: EditorKeyframe[];
+      if (action.type === 'KEYFRAME_INTERPOLATION') {
+        if (!existing || !['linear', 'smooth', 'hold'].includes(action.value)) return state;
+        next = keys.map((key) =>
+          key === existing ? { ...key, interpolation: action.value } : key,
+        );
+      } else if (action.type === 'KEYFRAME_TOGGLE' && existing)
+        next = keys.filter((key) => key !== existing);
+      else {
+        const limits = {
+          opacity: [0, 100],
+          scale: [1, 400],
+          rotation: [-360, 360],
+          x: [-1920, 1920],
+          y: [-1080, 1080],
+        };
+        const raw =
+          action.type === 'KEYFRAME_SET'
+            ? action.value
+            : editorClipValue(clip, action.field, state.playhead);
+        if (!Number.isFinite(raw)) return state;
+        next = [
+          ...keys.filter((key) => key !== existing),
+          {
+            time,
+            value: clamp(raw, limits[action.field][0], limits[action.field][1]),
+            interpolation: existing?.interpolation ?? 'linear',
+          },
+        ].sort((a, b) => a.time - b.time);
+      }
+      return commit(state, {
+        ...state.document,
+        clips: state.document.clips.map((item) =>
+          item.id === clip.id
+            ? { ...item, keyframes: { ...item.keyframes, [action.field]: next } }
+            : item,
+        ),
+      });
+    }
+    case 'GAIN_POINT_SET':
+    case 'GAIN_POINT_REMOVE': {
+      const clip = state.document.clips.find((item) => item.id === action.id);
+      if (
+        !clip ||
+        !unlocked(state, [clip]) ||
+        state.document.tracks.find((track) => track.id === clip.trackId)?.kind !== 'audio' ||
+        !Number.isFinite(action.time) ||
+        action.time < clip.sourceIn ||
+        action.time >= clip.sourceIn + clip.duration
+      )
+        return state;
+      if (action.type === 'GAIN_POINT_SET' && !Number.isFinite(action.value)) return state;
+      const time = Math.round(action.time * 48000) / 48000;
+      const keys = (clip.gainPoints || []).filter(
+        (key) =>
+          key.time !== time &&
+          (action.type !== 'GAIN_POINT_SET' || key.time !== action.previousTime),
+      );
+      if (action.type === 'GAIN_POINT_SET') {
+        const timelineTime = clip.start + time - clip.sourceIn;
+        const rangeGain = editorGainAt({ ...clip, gainPoints: [] }, timelineTime);
+        keys.push({
+          time,
+          value: clamp(action.value, -60, 24) - rangeGain,
+          interpolation: 'linear',
+        });
+      }
+      return commit(state, {
+        ...state.document,
+        clips: state.document.clips.map((item) =>
+          item.id === clip.id
+            ? { ...item, gainPoints: keys.sort((a, b) => a.time - b.time) }
+            : item,
+        ),
+      });
+    }
+    case 'CLIP_FADE':
+    case 'CLIP_FADE_CURVE': {
+      const clip = state.document.clips.find((item) => item.id === action.id);
+      if (!clip || !unlocked(state, [clip])) return state;
+      if (action.type === 'CLIP_FADE' && !Number.isFinite(action.value)) return state;
+      return commit(state, {
+        ...state.document,
+        clips: state.document.clips.map((item) =>
+          item.id !== clip.id
+            ? item
+            : action.type === 'CLIP_FADE_CURVE'
+              ? { ...item, fadeCurve: action.value }
+              : {
+                  ...item,
+                  [action.field]: clamp(
+                    action.value,
+                    0,
+                    clip.duration - (clip[action.field === 'fadeIn' ? 'fadeOut' : 'fadeIn'] ?? 0),
+                  ),
+                },
+        ),
+      });
+    }
+    case 'TIME_RANGE': {
+      if (!Number.isFinite(action.value) || !end) return state;
+      const current = state.timeRange || { start: 0, end };
+      const value = frame(clamp(action.value, 0, end));
+      const range =
+        action.edge === 'start'
+          ? { start: Math.min(value, current.end - FRAME), end: current.end }
+          : { start: current.start, end: Math.max(current.start + FRAME, value) };
+      return { ...state, timeRange: range };
+    }
+    case 'TIME_RANGE_CLEAR':
+      return { ...state, timeRange: null };
+    case 'RANGE_TRACK':
+      return state.document.tracks.some((track) => track.id === action.id)
+        ? {
+            ...state,
+            rangeTracks: action.included
+              ? [...new Set([...state.rangeTracks, action.id])]
+              : state.rangeTracks.filter((id) => id !== action.id),
+          }
+        : state;
+    case 'RANGE_GAIN': {
+      if (!state.timeRange || !Number.isFinite(action.value) || action.value === 0) return state;
+      const range = state.timeRange;
+      const clips = state.document.clips.filter(
+        (clip) =>
+          state.rangeTracks.includes(clip.trackId) &&
+          state.document.tracks.find((track) => track.id === clip.trackId)?.kind === 'audio' &&
+          clip.start < range.end &&
+          clip.start + clip.duration > range.start,
+      );
+      if (!unlocked(state, clips)) return state;
+      const ramp = Math.min(0.08, (range.end - range.start) / 4);
+      const next = state.document.clips.map((clip) =>
+        clips.includes(clip)
+          ? {
+              ...clip,
+              gainRanges: [
+                ...(clip.gainRanges || []),
+                {
+                  start: range.start + clip.sourceIn - clip.start,
+                  end: range.end + clip.sourceIn - clip.start,
+                  ramp,
+                  value: Math.round(action.value * 10) / 10,
+                },
+              ],
+            }
+          : clip,
+      );
+      if (
+        next.some((clip) =>
+          [range.start + ramp, (range.start + range.end) / 2, range.end - ramp].some(
+            (time) => editorGainAt(clip, time) < -60 || editorGainAt(clip, time) > 24,
+          ),
+        )
+      )
+        return state;
+      return commit(state, { ...state.document, clips: next });
+    }
+    case 'RANGE_REMOVE': {
+      const range = state.timeRange;
+      if (!range || state.document.tracks.some((track) => track.locked)) return state;
+      const width = range.end - range.start;
+      const clips = state.document.clips.flatMap((clip) => {
+        const finish = clip.start + clip.duration;
+        if (finish <= range.start) return [clip];
+        if (clip.start >= range.end) return [{ ...clip, start: clip.start - width }];
+        const before =
+          clip.start < range.start ? [{ ...clip, duration: range.start - clip.start }] : [];
+        const after =
+          finish > range.end
+            ? [
+                {
+                  ...clip,
+                  id: before.length ? `${clip.id}-range-${state.nextId}` : clip.id,
+                  start: range.start,
+                  sourceIn: clip.sourceIn + range.end - clip.start,
+                  duration: finish - range.end,
+                },
+              ]
+            : [];
+        return [...before, ...after];
+      });
+      return {
+        ...commit(state, { ...state.document, clips }, []),
+        timeRange: null,
+        nextId: state.nextId + 1,
+      };
+    }
+    case 'GAP_SELECT':
+      return {
+        ...state,
+        selectedGap: { start: action.start, end: action.end, trackId: action.trackId },
+        selection: [],
+        selectedJunction: null,
+        rightPanel: 'details',
+      };
+    case 'GAP_CLOSE': {
+      const gap = state.selectedGap;
+      if (!gap || state.document.tracks.some((track) => track.locked)) return state;
+      return {
+        ...commit(state, {
+          ...state.document,
+          clips: state.document.clips.map((clip) =>
+            clip.start >= gap.end ? { ...clip, start: clip.start - (gap.end - gap.start) } : clip,
+          ),
+        }),
+        selectedGap: null,
+      };
+    }
+    case 'PREVIEW_RETRY':
+      return { ...state, previewStatus: 'ready' };
+    case 'VOLUME_POPUP':
+      return { ...state, volumePopup: action.open };
     case 'TRACK_REORDER': {
       const tracks = [...state.document.tracks],
         index = tracks.findIndex((t) => t.id === action.id),
@@ -1054,23 +1857,193 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       [tracks[index], tracks[next]] = [tracks[next], tracks[index]];
       return commit(state, { ...state.document, tracks });
     }
+    case 'MEDIA_TAB':
+      return { ...state, mediaTab: action.tab };
+    case 'FOLDER_ADD':
+      return { ...state, mediaTab: 'folders', folderAdded: true, folderExpanded: true };
+    case 'FOLDER_REMOVE':
+      return { ...state, folderAdded: false, folderExpanded: false };
+    case 'FOLDER_EXPAND':
+      return { ...state, folderExpanded: !state.folderExpanded };
+    case 'IMPORT_FIXTURE': {
+      const source =
+        action.fixture === 'intro'
+          ? { ...fixtureSource('practice', 'Intro card.mp4', 'video', 8), id: 'source-intro' }
+          : fixtureSource('commentary', 'Commentary.wav', 'audio', 60);
+      if (state.document.sources.some((item) => item.id === source.id))
+        return { ...state, pendingImports: [...new Set([...state.pendingImports, source.id])] };
+      return {
+        ...commit(state, { ...state.document, sources: [...state.document.sources, source] }),
+        pendingImports: [...state.pendingImports, source.id],
+        mediaTab: 'project',
+      };
+    }
+    case 'IMPORT_CANCEL':
+      return { ...state, pendingImports: [] };
+    case 'PLACE_IMPORTED': {
+      if (!state.pendingImports.length) return state;
+      let next = state;
+      for (const sourceId of state.pendingImports)
+        next = editorReducer(next, { type: 'ADD_MEDIA', sourceId });
+      return {
+        ...commit(state, next.document, next.selection),
+        pendingImports: [],
+        nextId: next.nextId,
+      };
+    }
+    case 'SOURCE_CHOICE_OPEN': {
+      const source = state.document.sources.find((item) => item.id === action.sourceId);
+      return source?.available && source.audioStreams.length
+        ? {
+            ...state,
+            playing: false,
+            sourceChoice: {
+              sourceId: source.id,
+              selectedStreams: [...source.selectedStreams],
+              overlapConfirmed: source.overlapConfirmed,
+            },
+          }
+        : state;
+    }
+    case 'SOURCE_CHOICE_STREAM': {
+      const choice = state.sourceChoice;
+      const review = sourceChoiceReview(state);
+      if (!choice || !review?.source.audioStreams.some((stream) => stream.id === action.id))
+        return state;
+      return {
+        ...state,
+        sourceChoice: {
+          ...choice,
+          selectedStreams: action.selected
+            ? [...new Set([...choice.selectedStreams, action.id])]
+            : choice.selectedStreams.filter((id) => id !== action.id),
+          overlapConfirmed: false,
+        },
+      };
+    }
+    case 'SOURCE_CHOICE_OVERLAP':
+      return state.sourceChoice
+        ? { ...state, sourceChoice: { ...state.sourceChoice, overlapConfirmed: action.value } }
+        : state;
+    case 'SOURCE_CHOICE_CANCEL':
+      return { ...state, sourceChoice: null };
+    case 'SOURCE_CHOICE_APPLY': {
+      const review = sourceChoiceReview(state);
+      if (!review?.canApply || !state.sourceChoice) return state;
+      return {
+        ...commit(state, {
+          ...state.document,
+          sources: state.document.sources.map((source) =>
+            source.id === review.source.id
+              ? {
+                  ...source,
+                  selectedStreams: review.selected,
+                  overlapConfirmed: review.overlapRequired && state.sourceChoice!.overlapConfirmed,
+                }
+              : source,
+          ),
+        }),
+        sourceChoice: null,
+      };
+    }
+    case 'PROJECT_DIALOG':
+      return { ...state, project: { ...state.project, dialog: action.dialog, message: '' } };
+    case 'PROJECT_REQUEST':
+      return editorProjectDirty(state)
+        ? {
+            ...state,
+            playing: false,
+            project: { ...state.project, dialog: 'discard', pendingAction: action.action },
+          }
+        : finishProjectAction(state, action.action);
+    case 'PROJECT_CANCEL':
+      return {
+        ...state,
+        project: { ...state.project, dialog: 'none', pendingAction: null, pendingProjectId: null },
+      };
+    case 'PROJECT_DISCARD':
+      return state.project.pendingAction
+        ? finishProjectAction(state, state.project.pendingAction)
+        : state;
+    case 'PROJECT_SAVE': {
+      const name = action.name.trim();
+      if (!name) return state;
+      const normalized = name.endsWith('.exoproj') ? name : `${name}.exoproj`;
+      const saved = { id: normalized, name: normalized, document: structuredClone(state.document) };
+      const next = {
+        ...state,
+        project: {
+          ...state.project,
+          name: normalized,
+          savedDocument: editorDocumentIdentity(state.document),
+          dialog: 'none' as const,
+          message: 'Project saved in this simulated session.',
+          savedProjects: [
+            ...state.project.savedProjects.filter((project) => project.id !== normalized),
+            saved,
+          ],
+        },
+      };
+      return state.project.pendingAction
+        ? finishProjectAction(next, state.project.pendingAction)
+        : next;
+    }
+    case 'PROJECT_OPEN_SAVED': {
+      if (!state.project.savedProjects.some((project) => project.id === action.id)) return state;
+      return editorReducer(
+        { ...state, project: { ...state.project, pendingProjectId: action.id } },
+        { type: 'PROJECT_REQUEST', action: 'open' },
+      );
+    }
     case 'EXPORT_OPTION':
       return state.exportJob.status === 'running'
         ? state
-        : { ...state, exportOptions: { ...state.exportOptions, [action.key]: action.value } };
+        : {
+            ...state,
+            exportJob: { status: 'idle', progress: 0 },
+            exportOptions: { ...state.exportOptions, [action.key]: action.value },
+          };
+    case 'EXPORT_REVIEW':
+      return !editorExportRange(state) ||
+        state.document.clips.some((clip) => clip.missing) ||
+        !state.exportOptions.filename.trim()
+        ? state
+        : {
+            ...state,
+            exportJob: { status: 'review', progress: 0, document: structuredClone(state.document) },
+          };
+    case 'EXPORT_RESET':
+      return { ...state, exportJob: { status: 'idle', progress: 0 } };
+    case 'EXPORT_FAIL':
+      return state.exportJob.status === 'running'
+        ? { ...state, exportJob: { ...state.exportJob, status: 'failed', error: action.message } }
+        : state;
     case 'EXPORT_START':
       return !end ||
         state.document.clips.some((c) => c.missing) ||
         !state.exportOptions.filename.trim() ||
-        (state.exportOptions.range === 'selected' && !state.selection.length)
+        !editorExportRange(state) ||
+        (state.exportOptions.audio === 'original' && Boolean(editorOriginalStreamsReason(state)))
         ? state
-        : { ...state, exportJob: { status: 'running', progress: 0 }, playing: false };
+        : {
+            ...state,
+            exportJob: {
+              status: 'running',
+              progress: 0,
+              document: structuredClone(state.document),
+            },
+            playing: false,
+          };
     case 'EXPORT_TICK': {
       if (state.exportJob.status !== 'running') return state;
       const progress = clamp(state.exportJob.progress + action.delta, 0, 100);
       return {
         ...state,
-        exportJob: { progress, status: progress === 100 ? 'complete' : 'running' },
+        exportJob: {
+          ...state.exportJob,
+          progress,
+          status: progress === 100 ? 'complete' : 'running',
+        },
       };
     }
     case 'EXPORT_CANCEL':
@@ -1173,10 +2146,28 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         : state.document.sources.find((item) => item.name === action.name) ||
           state.document.sources[0];
       if (!source?.available) return state;
+      if (action.at !== undefined && !Number.isFinite(action.at)) return state;
+      if (source.audioStreams.length && !source.selectedStreams.length)
+        return editorReducer(state, { type: 'SOURCE_CHOICE_OPEN', sourceId: source.id });
+      const tracks = [...state.document.tracks];
       const video = state.document.tracks.find((t) => t.kind === 'video' && !t.locked);
-      const audio = state.document.tracks
+      const audio = tracks
         .filter((t) => t.kind === 'audio' && !t.locked)
         .slice(0, source.selectedStreams.length);
+      while (audio.length < source.selectedStreams.length) {
+        const index = tracks.filter((track) => track.kind === 'audio').length + 1;
+        const track: EditorTrack = {
+          id: `track-media-${state.nextId}-${index}`,
+          kind: 'audio',
+          name: `A${index} ${source.audioStreams.find((stream) => stream.id === source.selectedStreams[audio.length])?.name ?? ''}`.trim(),
+          muted: false,
+          solo: false,
+          locked: false,
+          gain: 0,
+        };
+        tracks.push(track);
+        audio.push(track);
+      }
       if ((source.kind === 'video' && !video) || (source.kind === 'audio' && !audio.length))
         return state;
       const group = `media-${state.nextId}`;
@@ -1186,7 +2177,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
           sourceId: source.id,
           trackId: t.id,
           name: source.name,
-          start: end,
+          start: frame(Math.max(0, action.at ?? end)),
           duration: Math.min(38, source.duration),
           sourceIn: 0,
           sourceDuration: source.duration,
@@ -1204,7 +2195,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return {
         ...commit(
           state,
-          { ...state.document, clips: [...state.document.clips, ...additions] },
+          { ...state.document, tracks, clips: [...state.document.clips, ...additions] },
           additions.map((c) => c.id),
         ),
         nextId: state.nextId + 1,
