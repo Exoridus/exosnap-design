@@ -17,6 +17,27 @@ function actions(onClick = () => {}) {
 }
 
 describe('shared menu keyboard and overflow behavior', () => {
+  it('waits for the popup to be visible before moving focus into it', async () => {
+    const nativeFocus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (
+      this: HTMLElement,
+      options?: FocusOptions,
+    ) {
+      // Browsers reject focus on visibility:hidden descendants; JSDOM does not.
+      if (this.closest<HTMLElement>('.exo-menu-items')?.style.visibility === 'hidden') return;
+      nativeFocus.call(this, options);
+    });
+    const user = userEvent.setup();
+    render(<Menu label="Track actions" items={actions()} />);
+    screen.getByRole('button', { name: 'Track actions' }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Mute track' })).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(screen.getByRole('menuitem', { name: 'Lock track' })).toHaveFocus();
+    fireEvent.resize(window);
+    expect(screen.getByRole('menuitem', { name: 'Lock track' })).toHaveFocus();
+  });
+
   it('escapes a clipping ancestor while retaining current appearance and accent', async () => {
     const user = userEvent.setup();
     const { rerender } = render(

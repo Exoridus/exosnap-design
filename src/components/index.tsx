@@ -599,6 +599,7 @@ export function Menu({
 }) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<CSSProperties>();
+  const positioned = position !== undefined;
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -679,11 +680,16 @@ export function Menu({
       observer?.disconnect();
     };
   }, [open, items, theme.theme, theme.accent, theme.locale]);
-  useEffect(() => {
-    if (!open) return;
+  useLayoutEffect(() => {
+    // Browsers cannot focus the hidden measuring frame. Enter only after the
+    // visible position is committed, without stealing focus on later moves.
+    if (!open || !positioned) return;
     const items = menu.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
     const first = entry.current === 'last' ? items?.[items.length - 1] : items?.[0];
     (first ?? menu.current)?.focus();
+  }, [open, positioned]);
+  useEffect(() => {
+    if (!open) return;
     // Keep a portaled menu in its invoking modal's accessibility ownership.
     const owner = trigger.current?.closest('[role="dialog"][aria-modal="true"]');
     const menuId = `${id}-menu`;

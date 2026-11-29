@@ -95,7 +95,7 @@ Native visual acceptance still needs a matching source scenario, appearance, acc
 
 ## Bounded accessibility and preview checkpoint
 
-The shared-control behavior suite covers 13 focused cases; the integrated Firefox Editor workflow also exercised the narrow 860 px track menu with real pointer input. This improves the browser interaction contract without claiming the full Qt accessibility or rendering contract. See [accessibility-audit.md](accessibility-audit.md) for the measured six-case axe scan and outstanding manual review.
+The shared-control behavior suite covers 14 focused cases; the integrated Firefox Editor workflow also exercised the narrow 860 px track menu with real pointer input. This improves the browser interaction contract without claiming the full Qt accessibility or rendering contract. See [accessibility-audit.md](accessibility-audit.md) for the measured six-case axe scan and outstanding manual review.
 
 `PreviewTestCard` follows [PreviewTestCard.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/PreviewTestCard.qml): seven 0xC0 bars, eight gray steps, a 16 × 9 grid at 18% alpha and the literal `TEST CARD 1920x1080` label. CSS proportional geometry targets the Recorder's 16:9 frame; arbitrary-aspect layouts and Canvas pixel rounding are not qualified. Synthetic Editor thumbnails omit the incidental SCORE annotation while the full preview retains it, so decorative text does not conflict with clip action names.
 

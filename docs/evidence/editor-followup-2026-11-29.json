@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "title": "Editor local follow-up candidate, 2026-11-29",
+  "nativeBaseline": {
+    "version": "ExoSnap 0.11.0",
+    "revision": "69a17774178de752f59305330ba05a3a8ec08a8a"
+  },
+  "status": "Local candidate after first release; not an exact published-revision acceptance claim.",
+  "runtime": {
+    "engine": "Firefox",
+    "playwrightBrowserBuild": 1543,
+    "verificationRunnerVersion": "1.63.0",
+    "canonicalProjectRunnerVersion": "1.65.1",
+    "runnerSubstitution": "Temporary canonical-spec copy changed only the Playwright import; assertions unchanged."
+  },
+  "snapshots": {
+    "2a68b9b6ee1bfad2eac93981b4bc38596d5a679c57ea1ae22da474624576eb96": {
+      "baseRevision": "f94632c1275e6cc16cdc9ab40e9e7c299a2aa48b",
+      "identityNote": "Local candidate identified by source and built-asset hashes; baseRevision alone does not identify uncommitted candidate changes. Qualitative native geometry review of deterministic React simulation. Synthetic media; no pixel-equivalence or human-acceptance claim.",
+      "sourceHashes": {
+        "src/windows/Editor.tsx": "4493eb73a52d7484f0e725368291c4f85c70b3fdfaa104c3e033960eca4acf13",
+        "src/windows/editor.css": "3832901952113e1502d0899fa6c5769797cb5ca12080d43e8ae3cd6dd1a1478c",
+        "src/mocks/editor.ts": "306862354e01b23b30417ba69d174d8b4cb0dee902c55e2862f901006f56d8ab",
+        "src/windows/Editor.stories.tsx": "ce36644fd88504a0ca601314cfbb6f183494455f16cd8f6e2899d5faebd65878",
+        "tests/editor.test.ts": "13263b4527affa05c5290c3820c00e0d577b3f4eca365fbb40929bdbf811a07e",
+        "tests/editor.spec.ts": "1f1c98a4089f89e21162618c6f9268d5ca829cc5180b58ca14586cb8b027e3d2",
+        "src/windows/AppShell.tsx": "cc859313018f2378b842056d250fbf848954f977cf33bd1a2e7cdcbaf50b90f4",
+        "src/components/index.tsx": "0c8698a62261a8e653bc2206c71e7b3b316230ee3394e55a1d58df7c4885f987",
+        "src/foundations/global.css": "cb3fa35068e23f39a913f8641e31c5748e6ee9593d82ae7b6f5266748f1ef271",
+        "src/workflows/Workbench.tsx": "bbd7ca65a388bcaca5e126c8701e3d5ff92a8f04ef45372a7e3fb5876b17c870",
+        "src/workflows/workbench.css": "5df2004afaf8857800de83a79b460dbfd48c88848eee9ed462bc08a7f2d23bd4",
+        "storybook-static/index.html": "81dcd21acac65b61217c4beb3e206d21fcb41054bdb4b6a0a54d578dcc4950dd"
+      },
+      "builtAssetHashes": {
+        "storybook-static/assets/AppShell-DTLhyHgc.css": "b401f9724b57375b82e97ba20aca84eb7a57418e2c5d185896d85a755725e73f",
+        "storybook-static/assets/AppShell-p8OIyy90.js": "6c028d9ee5c279efd998984851d3fc555ba2a21bceff1f659bef323add0ec34a",
+        "storybook-static/assets/Application.stories-D5w9biXr.js": "9355bf6ab628d0da7ac05169a806724c1a3affad8f7e685ef21da6bccdac7601",
+        "storybook-static/assets/Auxiliary-CVD7ZJCm.js": "6bc6d4d9113d62f0af62730592b79f3602c17b0398a8da6cf70304510602bcc6",
+        "storybook-static/assets/Auxiliary-DyfXgh0F.css": "aebdcff030f11a3a84290e2f97fb0326162935672300530493bda5ad08fb5274",
+        "storybook-static/assets/Auxiliary.stories-BvkzHotO.js": "939db83d4db0d2c35e9326256ef08552efea0c495488941f8a5f3f112e5cb12e",
+        "storybook-static/assets/Catalogs-CUBlgkXA.js": "b4b63c8e866edfcf152d3a5d1b43a607c49cf99370b026b48cdfb7ebaea59ee1",
+        "storybook-static/assets/Catalogs.stories-BU83uw0J.js": "7d99c6d59eb03d846031bfb3fa1f4d07f821734e0d97a98a4d93e783df854d39",
+        "storybook-static/assets/Color-6AOWCN3U-DgkW-f0p.js": "51db1ed9f38fbec0f5e7c8fd79da77abc3b803634b82a2088828932728d04725",
+        "storybook-static/assets/Components.stories-QsjOPL5Q.js": "d29b9bd25fcef6b27ccbbb6e203bbdfde7c4af411845470f72e6b5d1c3c7d5f8",
+        "storybook-static/assets/DesignLab.stories-B-MwR6z5.js": "fc35c36686b20513d57ffc1241ef3c0aae8cad9097e28e53aae70babe23111c6",
+        "storybook-static/assets/DocsRenderer-JROSPFPF-JEccY4mO.js": "211846b6a2720a44a81c32f1a4870d58f9154a5f4e3dab145b721430f0977c85",
+        "storybook-static/assets/Editor.stories-D5PXagxX.js": "03e9469bca637ff2003971e28c879b641867e25751fa83e12e514d89c523a2b7",
+        "storybook-static/assets/Patterns.stories-CDnze-yW.js": "b31dfdf116331c6a0501a7b3ee1832cfd30cf7b90d796bc632c6c6ab057afa49",
+        "storybook-static/assets/Recorder.stories-BwN4a-pU.js": "d881f27d9e7c4da2078856d44e28a11530f84978361c55ce220bddf53a9b12ce",
+        "storybook-static/assets/Reference.stories-BPSN2bkB.js": "419e69556fc604d7a91e60ec43ad69a4e5b54e0eb273cfc2b27f44b5d43aa0a6",
+        "storybook-static/assets/Secondary.stories-Bc4n9GCI.js": "10ae3dbcbdbd25e910ae1ed5c7c5c2788922bf20df231c876b0c5c8aa5bf1ec1",
+        "storybook-static/assets/WithTooltip-CDUNV5IS-CtkGRP9S.js": "34299f20e1a61e1ae873991cdd8c164fdfdfe77cc3a67ab2693fb36ab256a771",
+        "storybook-static/assets/Workflows.stories-TPHsuOnN.js": "20b0e13025e7bd009de7f42eff6d083ce587461e5e2b1545e4f8c97b9dd489df",
+        "storybook-static/assets/axe-BycJgQNn.js": "b45b0d8410454ee80024c37a3c180d76bc3f94c17a401d6510adcbe0d0d1bf9b",
+        "storybook-static/assets/catalogs-CTRug4iu.css": "a790b7063ba86063263d59aa1ee29f0bf33b7e9335d4b342ea78059feb94183b",
+        "storybook-static/assets/catalogs-CUffKyhP.js": "91cbbf1fd630903f7ea0529e079af2f162e3bf808a1b82e98899866d50e3c5ed",
+        "storybook-static/assets/components-DAc6d34w.js": "4c729dc11461486296f156150a1e5b6d063dbf00951bb8551eeba92bcde25863",
+        "storybook-static/assets/formatter-L2YTDE3Q-Dtk8FV_C.js": "0583ca3d1688fa7d8172adac55d8f4218197ef4e9187e259cb1f65416c11b4b8",
+        "storybook-static/assets/iframe-C-pg9dkQ.js": "c965ed34893deea4d45d76d3bcb1199e2854ef2d2842372e1d9dcb1a4ed4d0d3",
+        "storybook-static/assets/iframe-CLGEY4T4.css": "40865e7efe733eca40ed69e53479d9da05ecf3023d8c057e233b74176ef839e6",
+        "storybook-static/assets/iframe-DxkX7sTs.js": "166c2d4109305be3049751f17fbfa81b8d18742df690f861a86645a032f757e4",
+        "storybook-static/assets/matchers-JIUQ3HVY-DgCpSOpV.js": "7e2797d9d1ba7ac473e5c13cc39eb199fa06ac684197678dab06796ef7219792",
+        "storybook-static/assets/preload-helper-DT1md7C8.js": "b4252d49db03afd0bbbc56d48cca67e59255f990696933e65878ddc52e6f090a",
+        "storybook-static/assets/preview-Rile4tub.js": "c92b85383f3acd132117992af3bdcc7337d6437ba25eeba950de357029361609",
+        "storybook-static/assets/react-18-Pcp4wd43.js": "68baa57f5307195fb85ba2dad8e86df65f8cd9921f908df366a001d33cbd2e29",
+        "storybook-static/assets/react-CcjGXhPm.js": "7921f4043a92beb9c37536978f0c37763dfb255e586a2ad46d0a2b0f891f5e2f",
+        "storybook-static/assets/rolldown-runtime-Dxh6kD9_.js": "d3c1fb8cf6237814d01c3494e22e5a3b2f177c0e565e4b6999649fd16a613368",
+        "storybook-static/assets/syntaxhighlighter-4REYKNEV-Bc-Z7ihI.js": "2e41e3676b63b0e54b5ed33304e9b2e0ec9ce1dadfd46f312c0b40c6904f36cf",
+        "storybook-static/assets/theming-BmwM4J_G.js": "046324ade67b5d1a4f135ca3abeb703261854f20eefd9bd0e22fc417f4f90483"
+      }
+    }
+  },
+  "captures": [
+    {
+      "file": "docs/evidence/editor-crossfade-popup-dark-1280x800-candidate.png",
+      "sha256": "170c6a5d62bde0aa047c747ca03d528a72b859620a17c4b01b20eda2d68e8a8d",
+      "capturedAt": "2026-11-29T05:51:59.135Z",
+      "snapshot": "2a68b9b6ee1bfad2eac93981b4bc38596d5a679c57ea1ae22da474624576eb96",
+      "story": "windows-editor--crossfade-popup",
+      "viewport": [1280, 800],
+      "theme": "dark",
+      "locale": "de",
+      "pageErrors": [],
+      "geometry": {
+        ".editor-stage": {
+          "x": 8,
+          "y": 48,
+          "width": 1264,
+          "height": 463.04998779296875,
+          "clientHeight": 463,
+          "scrollHeight": 463
+        },
+        ".editor-rail": {
+          "x": 8,
+          "y": 48,
+          "width": 40,
+          "height": 463.04998779296875,
+          "clientHeight": 463,
+          "scrollHeight": 463
+        },
+        ".editor-toolbar": {
+          "x": 9,
+          "y": 521.0499877929688,
+          "width": 1262,
+          "height": 47,
+          "clientHeight": 47,
+          "scrollHeight": 47
+        },
+        ".editor-navigator": {
+          "x": 9,
+          "y": 568.0499877929688,
+          "width": 1262,
+          "height": 32,
+          "clientHeight": 32,
+          "scrollHeight": 32
+        },
+        ".editor-ruler": {
+          "x": 10,
+          "y": 601.0499877929688,
+          "width": 1260,
+          "height": 26,
+          "clientHeight": 26,
+          "scrollHeight": 26
+        },
+        ".editor-track-header": {
+          "x": 10,
+          "y": 627.0499877929688,
+          "width": 168,
+          "height": 64,
+          "clientHeight": 64,
+          "scrollHeight": 64
+        },
+        ".editor-playhead": {
+          "x": 463.79998779296875,
+          "y": 602.0499877929688,
+          "width": 1,
+          "height": 187.9499969482422,
+          "clientHeight": 188,
+          "scrollHeight": 188
+        },
+        ".editor-timeline-scroll": {
+          "x": 10,
+          "y": 600.0499877929688,
+          "width": 1260,
+          "height": 189.9499969482422,
+          "clientHeight": 189,
+          "scrollHeight": 189
+        },
+        ".editor-timeline-content": {
+          "x": 10,
+          "y": 601.0499877929688,
+          "width": 1260,
+          "height": 188.9499969482422,
+          "clientHeight": 189,
+          "scrollHeight": 189
+        },
+        ".editor-junction-dialog .exo-dialog": {
+          "x": 490,
+          "y": 164,
+          "width": 300,
+          "height": 472,
+          "clientHeight": 470,
+          "scrollHeight": 470
+        },
+        ".editor-junction-fields": {
+          "x": 507,
+          "y": 209,
+          "width": 254,
+          "height": 410,
+          "clientHeight": 410,
+          "scrollHeight": 410
+        },
+        ".editor-junction-fields .exo-field input": {
+          "x": 507,
+          "y": 231,
+          "width": 254,
+          "height": 36,
+          "clientHeight": 34,
+          "scrollHeight": 34
+        },
+        ".editor-junction": {
+          "x": 818.2000122070312,
+          "y": 645.0499877929688,
+          "width": 8,
+          "height": 45,
+          "clientHeight": 45,
+          "scrollHeight": 45
+        }
+      }
+    },
+    {
+      "file": "docs/evidence/editor-transition-selected-light-1280x800-candidate.png",
+      "sha256": "9a6fe621ae4e277214f87b185b7d36738282eea363683d2166a254f5ce096a4f",
+      "capturedAt": "2026-11-29T05:52:06.602Z",
+      "snapshot": "2a68b9b6ee1bfad2eac93981b4bc38596d5a679c57ea1ae22da474624576eb96",
+      "story": "windows-editor--transition-selected",
+      "viewport": [1280, 800],
+      "theme": "light",
+      "locale": "de",
+      "pageErrors": [],
+      "geometry": {
+        ".editor-stage": {
+          "x": 8,
+          "y": 48,
+          "width": 1264,
+          "height": 463.04998779296875,
+          "clientHeight": 463,
+          "scrollHeight": 463
+        },
+        ".editor-rail": {
+          "x": 8,
+          "y": 48,
+          "width": 40,
+          "height": 463.04998779296875,
+          "clientHeight": 463,
+          "scrollHeight": 463
+        },
+        ".editor-toolbar": {
+          "x": 9,
+          "y": 521.0499877929688,
+          "width": 1262,
+          "height": 47,
+          "clientHeight": 47,
+          "scrollHeight": 47
+        },
+        ".editor-navigator": {
+          "x": 9,
+          "y": 568.0499877929688,
+          "width": 1262,
+          "height": 32,
+          "clientHeight": 32,
+          "scrollHeight": 32
+        },
+        ".editor-ruler": {
+          "x": 10,
+          "y": 601.0499877929688,
+          "width": 1260,
+          "height": 26,
+          "clientHeight": 26,
+          "scrollHeight": 26
+        },
+        ".editor-track-header": {
+          "x": 10,
+          "y": 627.0499877929688,
+          "width": 168,
+          "height": 64,
+          "clientHeight": 64,
+          "scrollHeight": 64
+        },
+        ".editor-side-panel-right": {
+          "x": 932,
+          "y": 48,
+          "width": 300,
+          "height": 463.04998779296875,
+          "clientHeight": 461,
+          "scrollHeight": 461
+        },
+        ".editor-playhead": {
+          "x": 463.79998779296875,
+          "y": 602.0499877929688,
+          "width": 1,
+          "height": 187.9499969482422,
+          "clientHeight": 188,
+          "scrollHeight": 188
+        },
+        ".editor-timeline-scroll": {
+          "x": 10,
+          "y": 600.0499877929688,
+          "width": 1260,
+          "height": 189.9499969482422,
+          "clientHeight": 189,
+          "scrollHeight": 189
+        },
+        ".editor-timeline-content": {
+          "x": 10,
+          "y": 601.0499877929688,
+          "width": 1260,
+          "height": 188.9499969482422,
+          "clientHeight": 189,
+          "scrollHeight": 189
+        },
+        ".editor-junction-fields": {
+          "x": 945,
+          "y": 163.39999389648438,
+          "width": 270,
+          "height": 428,
+          "clientHeight": 428,
+          "scrollHeight": 428
+        },
+        ".editor-junction-fields .exo-field input": {
+          "x": 945,
+          "y": 186.39999389648438,
+          "width": 270,
+          "height": 36,
+          "clientHeight": 34,
+          "scrollHeight": 34
+        },
+        ".editor-junction": {
+          "x": 818.2000122070312,
+          "y": 645.0499877929688,
+          "width": 8,
+          "height": 45,
+          "clientHeight": 45,
+          "scrollHeight": 45
+        }
+      }
+    }
+  ],
+  "verification": {
+    "editorUnitAndUI": {
+      "spec": "tests/editor.test.ts",
+      "passed": 30,
+      "failed": 0
+    },
+    "editorBrowserWorkflows": {
+      "spec": "tests/editor.spec.ts",
+      "passed": 7,
+      "failed": 0,
+      "durationSeconds": 45.8,
+      "scope": "Complete suite before the final dialog-centering CSS correction."
+    },
+    "finalCrossfadeWorkflow": {
+      "spec": "tests/editor.spec.ts",
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 10.5,
+      "scope": "Affected crossfade workflow rerun after final centering correction; asserts300px width and whole-window center, edits duration/curve/bias, converts to hard cut, removes overlap and undoes."
+    },
+    "staticChecks": "TypeScript, scoped ESLint and whitespace checks passed."
+  },
+  "limitations": [
+    "Original synthetic media and deterministic local simulation; no recording, source decoding, audio output or encoding is performed.",
+    "Timing uses the existing30fps simulation and mm:ss.mmm fields rather than the native capture’s60fps SMPTE display.",
+    "Curve envelopes are deterministic simulation formulas and are not a validation of native media-engine output.",
+    "Selected-junction Details retains full stage height with scrollable controls; the native recipe contracts this panel to its compact junction content.",
+    "The shared modal supplies an explicit Close button absent from the native popup capture.",
+    "Visual comparison is qualitative. No pixel-equivalence, human acceptance or WebGPU visual-parity claim is made."
+  ]
+}
