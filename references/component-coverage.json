@@ -11,8 +11,8 @@
   },
   "counts": {
     "composed": 12,
-    "partial": 91,
-    "notimplemented": 29,
+    "partial": 92,
+    "notimplemented": 28,
     "implemented": 13
   },
   "components": [
@@ -857,9 +857,9 @@
       "reactExport": "NavTab",
       "implementationFile": "src/components/index.tsx",
       "qualification": "not-qualified",
-      "scope": "Selected navigation action and aria-current are reusable. Native glyph slots, exact underline, spacing and overflow behavior remain partial.",
+      "scope": "Reusable 40 px navigation with measured Medium/DemiBold label widths, compact padding, inset selection underline, focus-only arrow movement and activation. The shell compacts its wordmark before scrolling; overflow reveals the focused or selected destination. Qt/browser rounding, native edge fades and wheel routing remain unqualified.",
       "fidelityNotes": [
-        "Selected navigation action and aria-current are reusable. Native glyph slots, exact underline, spacing and overflow behavior remain partial."
+        "Reusable 40 px navigation with measured Medium/DemiBold label widths, compact padding, inset selection underline, focus-only arrow movement and activation. The shell compacts its wordmark before scrolling; overflow reveals the focused or selected destination. Qt/browser rounding, native edge fades and wheel routing remain unqualified."
       ],
       "storyId": "patterns-native-compositions--navigation"
     },
@@ -1288,13 +1288,15 @@
       "sourcePath": "app/quick/ExoSnap/Quick/NotificationBell.qml",
       "sourceSha256": "faaf5d61ff8dda41f6f09ba790dc868ec84999fb1f85f8eace8ec98b98459389",
       "status": "partial",
-      "reactExport": "IconButton",
-      "implementationFile": "src/components/index.tsx",
+      "reactExport": "NotificationBell",
+      "implementationFile": "src/components/Notifications.tsx",
       "qualification": "not-qualified",
-      "scope": "Shell exposes a generic notification action; native unread-count and notification-service semantics are absent.",
+      "scope": "Source-backed 40 × 40 bell with the original four paths, worst-unread urgency dot, accessible count, Space activation and synchronized open state. No visible count badge.",
       "fidelityNotes": [
-        "Shell exposes a generic notification action; native unread-count and notification-service semantics are absent."
-      ]
+        "Real browser checks cover native cell geometry, accessible count, error-dot priority, Space/Escape focus and scaled anchoring.",
+        "Tooltip timing, Qt focus/SVG rasterization and native notification-service binding remain outside the browser port; no native pixel equivalence is claimed."
+      ],
+      "storyId": "components-notifications--bell"
     },
     {
       "id": "notificationhub",
@@ -1302,14 +1304,15 @@
       "sourcePath": "app/quick/ExoSnap/Quick/NotificationHub.qml",
       "sourceSha256": "be076dcc8c19193935d748c127953853d2e733ebb173604f7f2d2629084fafa2",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "NotificationHub / NotificationCenter",
+      "implementationFile": "src/components/Notifications.tsx",
       "qualification": "not-qualified",
-      "scope": "A small dismissible notification fixture exists. Native queue/history, seen state and service-driven lifetime are incomplete.",
+      "scope": "Source-backed 380 px retained history with 190/460 px empty/list states, seven stable replacement keys, explicit read/dismiss/clear and validated retained actions. Completed simulated recordings add Saved entries with a working Editor route.",
       "fidelityNotes": [
-        "A small dismissible notification fixture exists. Native queue/history, seen state and service-driven lifetime are incomplete."
+        "Three browser workflows passed across an initial run and one focused retry, covering themes, scaling, focus, recording actions and 120-entry scrolling/retention. The retry corrected a single-wheel test assumption; runtime and timeouts were unchanged.",
+        "Fixed UTC fixture timestamps, nonmodal DOM focus/windowing and local action adapters differ from native Qt/service behavior. File, recovery and system-notification actions are explicit simulations; native visual equivalence remains unqualified."
       ],
-      "storyId": "windows-auxiliary--notifications"
+      "storyId": "windows-notifications--many"
     },
     {
       "id": "overlaycountdown",
@@ -2007,14 +2010,17 @@
       "nativeName": "SourceConfidence",
       "sourcePath": "app/quick/ExoSnap/Quick/SourceConfidence.qml",
       "sourceSha256": "ba13eb6bc550918516db7f30de59ab974f511f1bf64918fcfef4d34c6edf668a",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "SourceConfidence",
+      "implementationFile": "src/components/SourceConfidence.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "A controlled noninteractive readout implements native 20 by 24 pixel cells, original 18 pixel glyphs, 8 pixel spacing, semantic text-tone precedence and an independent 20 by 1 pixel exclusion slash at -45 degrees. The Recorder adapter follows existing inclusion state and explicitly leaves the affected input unspecified for its global mock audio failure. Browser title tooltips replace Qt ToolTip; native engine confidence telemetry and visual equivalence are not qualified.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Readout cells expose descriptive text without source-toggle actions or extra tab stops; actual source changes remain in the Recorder transport.",
+        "Native SVG/device-pixel-ratio rasterization and Qt tooltip appearance/timing remain unqualified.",
+        "The existing mock exposes one global audio-failure flag, not per-device health; included audio receives a qualified warning and no device is declared unavailable."
+      ],
+      "storyId": "components-source-confidence--indicators"
     },
     {
       "id": "visualsettingsform",
@@ -2053,9 +2059,9 @@
       "reactExport": "AppShell chrome action",
       "implementationFile": "src/windows/AppShell.tsx",
       "qualification": "not-qualified",
-      "scope": "Window actions affect the local design surface where implemented; no operating-system window control is claimed.",
+      "scope": "Local shell controls retain native 46 by 40 geometry, secondary text glyphs and semantic Close hover colors; compact branding protects their visibility. Operating-system hit tests, Snap Layouts, restore-glyph drawing and native window ownership are not implemented.",
       "fidelityNotes": [
-        "Window actions affect the local design surface where implemented; no operating-system window control is claimed."
+        "Local shell controls retain native 46 by 40 geometry, secondary text glyphs and semantic Close hover colors; compact branding protects their visibility. Operating-system hit tests, Snap Layouts, restore-glyph drawing and native window ownership are not implemented."
       ],
       "storyId": "windows-application--live"
     },
@@ -2174,8 +2180,8 @@
     },
     "surface-component": {
       "composed": 2,
-      "notimplemented": 28,
-      "partial": 57
+      "notimplemented": 27,
+      "partial": 58
     }
   },
   "visualQualification": {

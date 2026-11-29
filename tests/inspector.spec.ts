@@ -399,9 +399,13 @@ test('visual styles and resizing affect the actual native Button and round-trip 
   const background = page.getByRole('combobox', { name: 'Background Color', exact: true });
   await background.fill('#123456');
   await background.press('Tab');
+  const foreground = page.getByRole('combobox', { name: 'Color', exact: true });
+  await foreground.fill('#ffffff');
+  await foreground.press('Tab');
   await field(page, 'Width', '260px');
   await expect(button).toHaveCSS('padding', '18px');
   await expect(button).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+  await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(button).toHaveCSS('width', '260px');
   expect(await frame.evaluate((element) => (element as HTMLElement).style.padding)).toBe('');
   const handle = await page.getByRole('button', { name: 'Resize e', exact: true }).boundingBox();
@@ -423,6 +427,11 @@ test('visual styles and resizing affect the actual native Button and round-trip 
   expect(exported.overrides['recorder.record-button']).toMatchObject({
     component: 'Button',
     styleTarget: 'component',
+  });
+  await page.getByLabel('Preview scale').selectOption('75');
+  await expect(page.locator('.studio-draft-status')).toHaveText('Draft autosaved');
+  await page.getByRole('complementary', { name: 'Design inspector' }).evaluate((panel) => {
+    panel.scrollTop = 0;
   });
   await page.screenshot({ path: info.outputPath('inspector-component-surface.png') });
   await page.getByRole('button', { name: 'Reset all design changes', exact: true }).click();

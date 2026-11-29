@@ -264,3 +264,117 @@ test('editor source replacement reviews identity, duration and audio before appl
   await page.getByRole('button', { name: 'Redo (Ctrl+Shift+Z)', exact: true }).click();
   await expect(page.locator('.editor-clip-missing')).toHaveCount(0);
 });
+
+test('editor clip colors follow native theme, accent and design-token changes', async ({
+  page,
+}, info) => {
+  await openEditor(page);
+  await page.getByRole('combobox', { name: 'Preview scale', exact: true }).selectOption('100');
+  expect(
+    await page.evaluate(() =>
+      CSS.supports('color', 'hsl(from #9bd9d2 max(0, h) min(s, 25) clamp(0, l, 65) / 1)'),
+    ),
+  ).toBe(true);
+  const clip = page.locator('[data-editable-id="editor.clip.audio-1"]');
+  const readColors = () =>
+    clip.evaluate((element) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext('2d')!;
+      const rgb = (color: string) => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+      };
+      const style = getComputedStyle(element);
+      const title = getComputedStyle(element.querySelector('.editor-clip-title')!);
+      return {
+        body: rgb(style.backgroundColor),
+        header: rgb(title.backgroundColor),
+        label: rgb(title.color),
+        icon: rgb(getComputedStyle(element.querySelector('.editor-clip-title > .exo-icon')!).color),
+        waveform: rgb(getComputedStyle(element.querySelector('.exo-waveform')!).color),
+      };
+    });
+  // Values independently calculated from the pinned QML tint/composite formula.
+  const check = async (expected: Partial<Awaited<ReturnType<typeof readColors>>>) => {
+    await expect
+      .poll(async () => {
+        const actual = await readColors();
+        return Math.max(
+          ...Object.entries(expected).flatMap(([key, channels]) =>
+            channels!.map((channel, index) =>
+              Math.abs(actual[key as keyof typeof actual][index] - channel),
+            ),
+          ),
+        );
+      })
+      .toBeLessThanOrEqual(1);
+  };
+  await check({
+    body: [44, 50, 52],
+    header: [53, 63, 64],
+    label: [241, 241, 239],
+    icon: [156, 156, 154],
+    waveform: [156, 156, 154],
+  });
+  await expect(clip).toHaveCSS('border-top-width', '1px');
+  await expect(clip).toHaveCSS('border-radius', '4px');
+  await clip.locator('.editor-clip-content').click();
+  await check({ body: [44, 50, 52], header: [74, 92, 92] });
+  await expect(clip).toHaveCSS('border-top-width', '1px');
+  await page
+    .getByTestId('desktop-viewport')
+    .screenshot({ path: info.outputPath('editor-palette-dark-candidate.png') });
+
+  await page.getByRole('combobox', { name: 'Studio theme', exact: true }).selectOption('light');
+  await check({
+    body: [226, 232, 233],
+    header: [178, 196, 195],
+    label: [23, 27, 36],
+    icon: [84, 90, 104],
+    waveform: [84, 90, 104],
+  });
+  await page.getByTestId('desktop-viewport').screenshot({
+    path: info.outputPath('editor-palette-light-candidate.png'),
+  });
+  await page.getByRole('combobox', { name: 'Studio accent', exact: true }).selectOption('magenta');
+  await check({ body: [236, 229, 234], header: [208, 185, 200] });
+
+  await page
+    .locator('.studio-mode')
+    .getByRole('button', { name: 'Edit design', exact: true })
+    .click();
+  await page.locator('.studio-property-group').getByText('Theme tokens', { exact: true }).click();
+  const accent = page.getByRole('textbox', {
+    name: 'Token accent',
+    exact: true,
+  });
+  await accent.fill('#336699');
+  await accent.press('Tab');
+  await page.locator('.studio-mode').getByRole('button', { name: 'Preview', exact: true }).click();
+  await check({ body: [227, 231, 235], header: [182, 192, 203] });
+
+  await page
+    .locator('.studio-mode')
+    .getByRole('button', { name: 'Edit design', exact: true })
+    .click();
+  await clip.locator('.editor-clip-title').click();
+  await page.locator('.studio-property-group').getByText('Appearance', { exact: true }).click();
+  const background = page.getByRole('combobox', {
+    name: 'Background Color',
+    exact: true,
+  });
+  await background.fill('#fef0de');
+  await background.press('Tab');
+  const foreground = page.getByRole('combobox', { name: 'Color', exact: true });
+  await foreground.fill('#334455');
+  await foreground.press('Tab');
+  await page.locator('.studio-mode').getByRole('button', { name: 'Preview', exact: true }).click();
+  await check({
+    body: [254, 240, 222],
+    label: [51, 68, 85],
+    waveform: [84, 90, 104],
+  });
+});

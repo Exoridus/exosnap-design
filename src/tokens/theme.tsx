@@ -15,7 +15,7 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 export function themeProperties(theme: Theme, accent: Accent): CSSProperties {
-  const palette = tokens.appearance[theme];
+  const palette = { ...tokens.appearance[theme], ...tokens.derivedAppearance[theme] };
   const colors: Record<string, string> = {};
   for (const [name, value] of Object.entries(palette))
     colors[`--exo-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`] = value as string;

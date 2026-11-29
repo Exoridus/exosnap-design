@@ -25,6 +25,7 @@ import {
   SetupProgress,
   Slider,
   Switch,
+  Tabs,
   TextField,
 } from '../components';
 import { CatalogPage, SourceNote } from '../foundations/Catalogs';
@@ -399,6 +400,25 @@ function NavigationAndOverflow() {
         <LinkButton icon="external-link" onClick={() => setTab('About')}>
           Show About fixture
         </LinkButton>
+      </Card>
+      <Card title="Constrained navigation">
+        <p className="catalog-prose">
+          A deliberately constrained 180 px navigation strip exercises focus reveal independently of
+          the shell's compact brand. Arrow keys move focus; Space or Enter opens the destination.
+        </p>
+        <div
+          data-testid="constrained-navigation"
+          style={{ display: 'flex', width: 180, maxWidth: '100%' }}
+        >
+          <Tabs
+            value={tab}
+            onChange={setTab}
+            options={['Record', 'Edit', 'Settings', 'Diagnostics', 'About'].map((label) => ({
+              value: label,
+              label,
+            }))}
+          />
+        </div>
       </Card>
       <div className="catalog-two-columns">
         <Card title="Field feedback">

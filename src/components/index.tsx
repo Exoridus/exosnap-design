@@ -1156,6 +1156,14 @@ export function Notification({
     </Notice>
   );
 }
+function revealNavItem(nav: HTMLElement, item: HTMLElement) {
+  const left = item.offsetLeft;
+  const wanted =
+    left - 12 < nav.scrollLeft
+      ? left - 12
+      : Math.max(nav.scrollLeft, left + item.offsetWidth + 12 - nav.clientWidth);
+  nav.scrollLeft = Math.max(0, Math.min(nav.scrollWidth - nav.clientWidth, wanted));
+}
 export function Tabs({
   value,
   options,
@@ -1166,8 +1174,51 @@ export function Tabs({
   onChange: (v: string) => void;
 }) {
   const text = useText();
+  const strip = useRef<HTMLElement>(null);
+  const optionKey = options.map((option) => `${option.value}:${option.label}`).join('|');
+  useLayoutEffect(() => {
+    const nav = strip.current;
+    if (!nav) return;
+    const reveal = () => {
+      const focused =
+        document.activeElement instanceof HTMLButtonElement && nav.contains(document.activeElement)
+          ? document.activeElement
+          : undefined;
+      const selected = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (focused || selected) revealNavItem(nav, (focused || selected)!);
+    };
+    reveal();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(nav);
+    nav.querySelectorAll('button').forEach((button) => observer.observe(button));
+    return () => observer.disconnect();
+  }, [value, optionKey]);
   return (
-    <nav className="exo-tabs" aria-label={text('Seitennavigation', 'Page navigation')}>
+    <nav
+      ref={strip}
+      className="exo-tabs"
+      aria-label={text('Seitennavigation', 'Page navigation')}
+      onFocusCapture={(event) => {
+        if (event.target instanceof HTMLButtonElement)
+          revealNavItem(event.currentTarget, event.target);
+      }}
+      onKeyDown={(event) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        const buttons = Array.from(
+          event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+        );
+        const index = buttons.indexOf(event.target as HTMLButtonElement);
+        if (index < 0 || !buttons.length) return;
+        event.preventDefault();
+        const next =
+          buttons[
+            (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length
+          ];
+        next.focus();
+        revealNavItem(event.currentTarget, next);
+      }}
+    >
       {options.map((o) => (
         <NavTab key={o.value} selected={value === o.value} onClick={() => onChange(o.value)}>
           {o.label}
@@ -1285,7 +1336,13 @@ export function NavTab({
       className={`exo-nav-tab ${className}`}
       aria-current={selected ? 'page' : undefined}
     >
-      {children}
+      <span className="exo-nav-label">{children}</span>
+      <span className="exo-nav-measure" data-weight="500" aria-hidden="true" inert>
+        {children}
+      </span>
+      <span className="exo-nav-measure" data-weight="600" aria-hidden="true" inert>
+        {children}
+      </span>
     </button>
   );
 }

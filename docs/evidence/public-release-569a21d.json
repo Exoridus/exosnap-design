@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "569a21dd546915e3c457485a2317cf87c387452c",
+  "sourceTree": "a315b818881a388f9405d1dc48c4f585a269f9b7",
+  "sourceDirty": false,
+  "publicUrl": "https://exoridus.github.io/exosnap-design/",
+  "workflowRun": "https://github.com/Exoridus/exosnap-design/actions/runs/46234051041",
+  "jobs": {
+    "qualify": 141255998732,
+    "deploy": 141256493881,
+    "verifyPublic": 141256556087
+  },
+  "results": {
+    "unitTests": 118,
+    "unitFiles": 14,
+    "referenceChecks": 5831,
+    "hostedChromiumTests": 34,
+    "hostedSeconds": 58.9,
+    "publicChromiumTests": 34,
+    "publicSeconds": 49.5,
+    "publicRevisionVerified": true,
+    "typecheck": "passed",
+    "eslint": "passed",
+    "prettier": "passed",
+    "storybookBuild": "passed",
+    "standaloneBuild": "passed",
+    "deployment": "success"
+  },
+  "artifact": {
+    "id": 15298904490,
+    "name": "production-browser-evidence",
+    "sha256": "f9ea7e64017241905f773ec33f1785b58c233723207afb4f037a8bdb3d107790",
+    "integrity": "Downloaded archive digest matched GitHub; ZIP integrity check passed.",
+    "scope": "These images were captured by the independent post-deployment test job against the real public Pages origin."
+  },
+  "captures": [
+    {
+      "file": "docs/evidence/public-recorder-dark-569a21d.png",
+      "archiveEntry": "test-results/application-visual-recorder-and-editor-dark-chromium/recorder-dark.png",
+      "sha256": "ed2f7bb02d9266ddd0cb5e454946849bbd32a0f66b6c284e6f88df3a50a3c049"
+    },
+    {
+      "file": "docs/evidence/public-region-light-569a21d.png",
+      "archiveEntry": "test-results/region-region-native-prese-782f5-es-only-an-unlocked-overlay-chromium/region-drawn-light.png",
+      "sha256": "1538cb75bebe458a4ce723e58604709fb64c5801ca0e1fa02fee97e1e24d8416"
+    }
+  ],
+  "limitations": [
+    "No claim of pixel-perfect native equivalence.",
+    "Screenshots document this exact release; subsequent source changes have separate qualification.",
+    "Region desktop is a labelled synthetic fixture."
+  ]
+}

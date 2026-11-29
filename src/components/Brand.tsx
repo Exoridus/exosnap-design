@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type Ref } from 'react';
 import { useTheme } from '../tokens/theme';
 import specification from '../tokens/brand.json';
 
@@ -61,6 +61,7 @@ export function Brand({
   size = 18,
   typeSize = 16,
   devicePixelRatio,
+  spanRef,
 }: {
   wordmark?: boolean;
   active?: boolean;
@@ -70,6 +71,7 @@ export function Brand({
   size?: number;
   typeSize?: number;
   devicePixelRatio?: number;
+  spanRef?: Ref<HTMLSpanElement>;
 }) {
   const { theme } = useTheme();
   const kind = state ?? (active ? 'recording' : 'idle');
@@ -111,6 +113,7 @@ export function Brand({
   const width = Math.round(height * specification.wordmark.aspect);
   return (
     <span
+      ref={spanRef}
       className="exo-brand"
       role="img"
       aria-label="ExoSnap"

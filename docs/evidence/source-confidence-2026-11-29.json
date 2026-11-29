@@ -1,0 +1,326 @@
+{
+  "schemaVersion": "exosnap-design.source-confidence-evidence.v1",
+  "capturedAt": "2026-11-29T07:00:50.449050+00:00",
+  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "nativeSource": {
+    "path": "app/quick/ExoSnap/Quick/SourceConfidence.qml",
+    "sha256": "ba13eb6bc550918516db7f30de59ab974f511f1bf64918fcfef4d34c6edf668a"
+  },
+  "baseCommit": "569a21dd546915e3c457485a2317cf87c387452c",
+  "sourceDirty": true,
+  "componentSources": [
+    {
+      "path": "src/components/SourceConfidence.tsx",
+      "sha256": "d61656768ee467dac91cc9743a6cd440fa50a5207d78eedbf906f343dd9dd7b2"
+    },
+    {
+      "path": "src/components/source-confidence.css",
+      "sha256": "0d521c86379799ffa9041bd46e2452d510a2af938854cac1b46bdf9785102a47"
+    },
+    {
+      "path": "src/components/SourceConfidence.stories.tsx",
+      "sha256": "9a3ee67716092ebd7bcbfed04cecc470308988a39a86880ff902d8c1c6c7df74"
+    },
+    {
+      "path": "tests/source-confidence.test.tsx",
+      "sha256": "3420641c36dc1d4dcbb1eb71fba74ef5c25bc8c63c1846f6511aaeb9bcee2b9b"
+    },
+    {
+      "path": "tests/source-confidence.spec.ts",
+      "sha256": "75ccf81c198757a8d9c8cb16600fe52066981b6bcc762d0660aab302da78c703"
+    }
+  ],
+  "builtAssetManifestSha256": "bed31c64845f48608421074494a3a6869e67a3a6a7809003a41741c548bdecef",
+  "builtAssets": [
+    {
+      "path": "assets/AppShell-1LofgLMq.js",
+      "sha256": "8e3031c92cbef161dbae326d3889fb52d3331ed32a8116d2b3a0e052faadd1c2"
+    },
+    {
+      "path": "assets/AppShell-C_ph2sFM.css",
+      "sha256": "a8ea02880d9cd869ade434810f01f1e979933f6ef28a5f109307744d75580b91"
+    },
+    {
+      "path": "assets/Application.stories-BTo0UBaf.js",
+      "sha256": "8800d7ebebac26eb89a1a15d3cc0df54c8bbc958ef9df111e1ff81fffd10796e"
+    },
+    {
+      "path": "assets/Auxiliary-Co9FQC45.js",
+      "sha256": "c9d729f4f9d866ad7500c12876cb6fc7d694872066d3e8fc056df82f3c8fca58"
+    },
+    {
+      "path": "assets/Auxiliary-DvbwLiAV.css",
+      "sha256": "27307cae029c5b39fb9840260448cf91493ea355710c2272cc44d978d5c195bb"
+    },
+    {
+      "path": "assets/Auxiliary.stories-BHj8B3CT.js",
+      "sha256": "e9229f63eada61a26689a0f4c80686f9115635d169c9210f209b322c7c7dac26"
+    },
+    {
+      "path": "assets/Catalogs-B7IbBLw5.js",
+      "sha256": "b911c50c9af5374f15b0ae4763fa69fa547b90dbecaeab1a8c75cd623cb943f0"
+    },
+    {
+      "path": "assets/Catalogs.stories-eTC7YQuU.js",
+      "sha256": "3fd52423fc478c567b3b42446428544ee21b24c006e49e4a81a0a8da8217309e"
+    },
+    {
+      "path": "assets/Color-6AOWCN3U-D0CS0p-b.js",
+      "sha256": "085d795ca03b3283f8879afe5fe1fd0f17c56e4c2fb1a665f9085bb9534a35bb"
+    },
+    {
+      "path": "assets/Components.stories-C0H8Zx0q.js",
+      "sha256": "6bea536aadbf2daa7e909888ebf223d25e6fe7d0ae5c902b9c9ae24db324d5e8"
+    },
+    {
+      "path": "assets/Compositions.stories-Cod12VGy.js",
+      "sha256": "5d5c1450f06cc9fb397c02e4be724c4a05011742002e35307f1b58f39c9518d3"
+    },
+    {
+      "path": "assets/DesignLab.stories-C3YQ_Rzq.js",
+      "sha256": "292ba4656577462dca6e36d69b7a909f1e4df932050daf3f96439138c2017f0f"
+    },
+    {
+      "path": "assets/DocsRenderer-JROSPFPF-2QH-kRjW.js",
+      "sha256": "6ed4707ed18cdde5454761bb88825efd433885ab0ed9d7bc81311722590d83d6"
+    },
+    {
+      "path": "assets/Editable-BKzUjgFf.js",
+      "sha256": "e6deba0eca02f07eb3e9fa98b3b4f095016a742d881ead6aab7ceff38211f560"
+    },
+    {
+      "path": "assets/Editor.stories-Ds_V1wNH.js",
+      "sha256": "eed08f90f11b6141fdd4a11636cb4a47e5e2d300375c8f767fb8a32fb2380dc1"
+    },
+    {
+      "path": "assets/Feedback.stories-BFEu3Byy.js",
+      "sha256": "08b3627da280d406ea6e5cee1dc78dfe2d1b85109fd2b684aa7f0d7e3b71b903"
+    },
+    {
+      "path": "assets/Fields.stories-B4Byj5GP.js",
+      "sha256": "a988fa86bc14dd07b21c0676c7c618db523cae42a0530264212e36ba1df6872a"
+    },
+    {
+      "path": "assets/Media.stories-CZ2j-l4v.js",
+      "sha256": "a8fa6d9ff22c46357c843e6635d6d92cac819cb267b313dd7640da3cd9aa5d44"
+    },
+    {
+      "path": "assets/NotificationWorkflows.stories-CCLEfPIw.js",
+      "sha256": "5d99a1db72e0a5f532eb62e2805ecb157b5e72681e634a32fd3f5ca2acc6f1d8"
+    },
+    {
+      "path": "assets/Notifications-BKb_Jt_u.js",
+      "sha256": "1bad88bb1d41db746caaa2adb64ddc32d125efe524a71c0f0a0787c491541a40"
+    },
+    {
+      "path": "assets/Notifications-kvu1MLsU.css",
+      "sha256": "78778e5c0b8d66722ecad3fd82ed1f5a5a3feed899db4dbe85a96601fab7e938"
+    },
+    {
+      "path": "assets/Notifications.stories-CraOFfUS.js",
+      "sha256": "6b60e6721fe1a4bf8c30242828788cb3bc8d9fb36622b97ab4296d3f10d67c0d"
+    },
+    {
+      "path": "assets/Patterns.stories-Ca5BHHG6.js",
+      "sha256": "3528eff091757c63892433909b1d1e35bacb055da2aa435bca1fa612bce50998"
+    },
+    {
+      "path": "assets/Recorder.stories-B6y-jSER.js",
+      "sha256": "f77969be653444a6c3e2e184643597838db201f81838da657b3dff0ee68435ee"
+    },
+    {
+      "path": "assets/Reference.stories-DYVryYoF.js",
+      "sha256": "dc22c728f492918a7b89d3d739507f3f6cf7fc0f77a2c6387f9203d95ded418c"
+    },
+    {
+      "path": "assets/Secondary.stories-WM3sMSqe.js",
+      "sha256": "0beebc7a35a43bfff95997bfdc83c70178c8c7ce596f1ad33a029564d488dc9e"
+    },
+    {
+      "path": "assets/Selection.stories-DiOhuCjd.js",
+      "sha256": "5d363b4226db805d8aa54a36e50703944e20d54d7a19602a3b3fc6b768b6979e"
+    },
+    {
+      "path": "assets/SourceConfidence-BtQK0w0L.js",
+      "sha256": "b41bde8060b771e406b545b0cecfbf0261bbcd579a87dfc3f98ed0c08fab500b"
+    },
+    {
+      "path": "assets/SourceConfidence-Da9kFkPQ.css",
+      "sha256": "cc01de4f712bbc0ffd8766e74ebe4dfe6d446f0e2d052da2500744096b7ff155"
+    },
+    {
+      "path": "assets/SourceConfidence.stories-BPPz058C.js",
+      "sha256": "f27c2677e758747d18e62f41ba00595d3f9f5f6dacdbd80946864072451594f7"
+    },
+    {
+      "path": "assets/WithTooltip-CDUNV5IS-CCFaLREa.js",
+      "sha256": "8597aa53232b52c833a4cba0279a7d35ada029d44d5b5a55d7ad8b464bf7c8d0"
+    },
+    {
+      "path": "assets/Workflows.stories-TKYLi5HF.js",
+      "sha256": "3a57f36771925a89aa54edebe62e57e770fa21b691e07404e7c9ebffd398989c"
+    },
+    {
+      "path": "assets/axe-BycJgQNn.js",
+      "sha256": "b45b0d8410454ee80024c37a3c180d76bc3f94c17a401d6510adcbe0d0d1bf9b"
+    },
+    {
+      "path": "assets/catalogs-BIYH_y3w.js",
+      "sha256": "91cbbf1fd630903f7ea0529e079af2f162e3bf808a1b82e98899866d50e3c5ed"
+    },
+    {
+      "path": "assets/catalogs-Dq-wHIwE.css",
+      "sha256": "b2dd1ea6a5637a88f54f0b8d5ea430c7af0a4aa3d70e8fb266376f70dd121529"
+    },
+    {
+      "path": "assets/components-CApBgQ1B.js",
+      "sha256": "fe894be338c6ee07249c8a2a4672223ffb283bfe9f78b2c3a1a74be6ec59762c"
+    },
+    {
+      "path": "assets/formatter-L2YTDE3Q-DG_qQbR5.js",
+      "sha256": "d958fdb3e1ec8b806af881d211de72b3c26c089d10317e87784b85a1307bad1c"
+    },
+    {
+      "path": "assets/iframe-Boavda2w.js",
+      "sha256": "bba59d693637039fb3cf56b918c133ee7914d721c2a5b1fe5be1a981e51f7c75"
+    },
+    {
+      "path": "assets/iframe-CGkx5cwS.css",
+      "sha256": "c083461a1ef810c756865e1b5c38dbd4242bd4f7f5890d1df0c0145dc69139cc"
+    },
+    {
+      "path": "assets/iframe-CyxCse7_.js",
+      "sha256": "adb9845a44f2f8f9f2d2d5192da69f3fb48e751b7eecb3733088b6d0bb4ee6e0"
+    },
+    {
+      "path": "assets/matchers-JIUQ3HVY-DgCpSOpV.js",
+      "sha256": "7e2797d9d1ba7ac473e5c13cc39eb199fa06ac684197678dab06796ef7219792"
+    },
+    {
+      "path": "assets/playgroundShared-Dhspfjr2.js",
+      "sha256": "172ffd6449539abc0bb90dc70579d10a591719d0c4449ec9c739e91197796586"
+    },
+    {
+      "path": "assets/preload-helper-DT1md7C8.js",
+      "sha256": "b4252d49db03afd0bbbc56d48cca67e59255f990696933e65878ddc52e6f090a"
+    },
+    {
+      "path": "assets/preview-Rile4tub.js",
+      "sha256": "c92b85383f3acd132117992af3bdcc7337d6437ba25eeba950de357029361609"
+    },
+    {
+      "path": "assets/react-18-Bhn9cWdI.js",
+      "sha256": "66cbf136b74a4a2bf98241635ee0b230578eb3b52c04d3bc45e0e2649c268995"
+    },
+    {
+      "path": "assets/react-_n13VsS3.js",
+      "sha256": "7bed2baff14fb195f1cbe981cc857a72e41273c73fa56941b9fee566318c1b3d"
+    },
+    {
+      "path": "assets/rolldown-runtime-Dxh6kD9_.js",
+      "sha256": "d3c1fb8cf6237814d01c3494e22e5a3b2f177c0e565e4b6999649fd16a613368"
+    },
+    {
+      "path": "assets/syntaxhighlighter-4REYKNEV-BZMqCkav.js",
+      "sha256": "6c51d6a66a198c2dc07402b3ed56ff29405503fad368d15261d754d6fa035527"
+    },
+    {
+      "path": "assets/theming-vya4mgvq.js",
+      "sha256": "bc96ec30f3469555082b5bdffb41414e0446242b33bcc6c91875dda2db44fc12"
+    },
+    {
+      "path": "sb-addons/a11y-2/manager-bundle.js",
+      "sha256": "0b31cc8c3357a732f29ff238b3fe878aadcccb7a459689c524bb6b0c31245952"
+    },
+    {
+      "path": "sb-addons/docs-1/manager-bundle.js",
+      "sha256": "cdd49b29591b046cbb9a9c75f036a8898d616dec9513c120f496916519b97484"
+    },
+    {
+      "path": "sb-addons/storybook-3/manager-bundle.js",
+      "sha256": "90b39fd9093b47720191c7dce7746f079d61c523efaea6bccf2e9487050a70bb"
+    },
+    {
+      "path": "sb-addons/storybook-core-server-presets-0/common-manager-bundle.js",
+      "sha256": "6d0ca5a86fc7c9f28b2ac80373cf582bd78dc50d0eb7072a5501a61d19e69d43"
+    },
+    {
+      "path": "sb-manager/globals-runtime.js",
+      "sha256": "44e79755f5d1d56da415ffc8445052d1f6f0b04f9d58ded449b3bf9ad9930641"
+    },
+    {
+      "path": "sb-manager/globals.js",
+      "sha256": "1db2f93c2487a0fe36b08c00b42fceb62378211016751d61eccbd19ead014d8c"
+    },
+    {
+      "path": "sb-manager/manager-stores.js",
+      "sha256": "7c1a133375036edc00df3e4e825659443a6de7af38ceebf5a38a5cc5ffdaa0f4"
+    },
+    {
+      "path": "sb-manager/runtime.js",
+      "sha256": "be3274fd51c27ec03af78237e31637c118ef79e6d533bb87047c4042b4356714"
+    },
+    {
+      "path": "studio/assets/index-B2Gol3gj.js",
+      "sha256": "348e088bb56a2694e1f003a26cfb1bae568649c7c22366513cae969fe71f7093"
+    },
+    {
+      "path": "studio/assets/index-Bf7Fj847.css",
+      "sha256": "d24775081e9174f8e415f333be087d307b036b7e905b44162dc19582296d7cce"
+    },
+    {
+      "path": "studio/assets/preview-DfoEpihG.js",
+      "sha256": "d1eaa0abc84ece8af1696beecabb3fa9af68c927071ee382e20a94240eed8036"
+    },
+    {
+      "path": "vite-inject-mocker-entry.js",
+      "sha256": "8327c2f8a0b7fc62a893f3bef1ade3757e933d0482e5e5cefa6a44fcc84cc4ad"
+    }
+  ],
+  "checks": {
+    "driver": "Playwright 1.63.0",
+    "browser": "Firefox",
+    "unitCasesPassed": 7,
+    "browserCasesPassed": 2,
+    "browserDurationSeconds": 10.7,
+    "nativeCellSize": [20, 24],
+    "glyphSize": [18, 18],
+    "gap": 8,
+    "slashSize": [20, 1],
+    "slashRotationDegrees": -45,
+    "themes": ["dark", "light"],
+    "localeIntegration": ["en", "de"],
+    "includedSourceStateFollowsRecorderTransport": true,
+    "readoutPointerActionChangesState": false,
+    "mockAudioFailureAffectedInput": "unspecified"
+  },
+  "scope": "Focused component behavior and rendered CSS geometry/colors on the built browser candidate. No native engine telemetry, Qt tooltip parity or native pixel-equivalence acceptance.",
+  "captures": [
+    {
+      "path": "docs/evidence/source-confidence-indicator-light-candidate.png",
+      "sha256": "9bc1d2d60641a50a08d8ee67f9de228a1f316b3976c6a6d7150b7ea3d0ffbc44",
+      "sizeBytes": 72165,
+      "width": 1600,
+      "height": 1100,
+      "storyId": "components-source-confidence--indicators",
+      "theme": "light",
+      "locale": "en",
+      "args": "key:webcam;included:false;tone:error",
+      "type": "browser-candidate",
+      "nativeVisualQualification": "not-qualified"
+    },
+    {
+      "path": "docs/evidence/source-confidence-recorder-light-de-candidate.png",
+      "sha256": "8e742b0e96d44c06e3910e6aba22f6b56902907a393a4c1ddad5229ffb5b0704",
+      "sizeBytes": 128334,
+      "width": 1600,
+      "height": 1100,
+      "storyId": "windows-recorder--audio-degraded",
+      "theme": "light",
+      "locale": "de",
+      "args": "",
+      "type": "browser-candidate",
+      "nativeVisualQualification": "not-qualified"
+    }
+  ]
+}

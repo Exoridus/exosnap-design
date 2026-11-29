@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "title": "Native titlebar navigation and measured compact-brand candidate, 2026-11-29",
+  "nativeBaseline": {
+    "version": "ExoSnap 0.11.0",
+    "revision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+    "sourceHashes": {
+      "app/quick/ExoSnap/Quick/AppShell.qml": "3d6559af339287b88c320c33bbec2b811647c700a7089b033c33ccc9f1c8973f",
+      "app/quick/ExoSnap/Quick/ExoNavTab.qml": "ae8f7e4dfc29561fab6e3e2d1f888b27efc9f720243927707b89db65d5006c77",
+      "app/quick/ExoSnap/Quick/WindowChromeButton.qml": "a6ebf0cb6e83ae9c88db9db8e7eaa2076bd5384ee0b562f02862bbd3ca8e1d18",
+      "app/quick/ExoSnap/Quick/ExoStatusPill.qml": "474e5abe7504dd65c629b1564e85715f413e0bfa61de0c762a72cbc9d1d1528e",
+      "app/quick/ExoSnap/Quick/ExoBrandWordmark.qml": "e8679a903c38567466e7a4505358e3a9eb006da47dfbcbe86b99615fb7d2578a"
+    }
+  },
+  "status": "Working-tree follow-up after the source-relink checkpoint. The base revision alone does not identify this candidate; source and production-bundle hashes below pin the tested snapshot.",
+  "baseRevision": "569a21dd546915e3c457485a2317cf87c387452c",
+  "recordedAt": "2026-11-29T07:14:26.329070+00:00",
+  "snapshotRecordedAt": "2026-11-29T07:11:56.028000+00:00",
+  "sourceHashes": {
+    "src/windows/useCompactBrand.ts": "797fdd415ca59eca7a2879c24aeec742dfd0bbfbbbb70abafa95748c7f53fb9c",
+    "src/windows/AppShell.tsx": "5bb1fb11d4edfd8ff320564c503cc16e9a6ae4f7ee516b525737eaffec8000f7",
+    "src/windows/shell.css": "1d5b8533badb9f0986a762be474fa0bd06352e9ead8b0cb23bf49dfe4e72c144",
+    "src/components/Brand.tsx": "cf91ba51c4fa5d8507f2bfc5ff8924cc530201dca2150a22835b2417e4c4b78d",
+    "src/components/index.tsx": "83cbd6c4e36f258562f7adfb987e85db81c92a6b955eb1dd8ee87085b342c75b",
+    "src/foundations/global.css": "53b6f8858f283ecf670ea0d984614b5c0dc84479a5f1c237efb08cd7d7489051",
+    "src/tokens/theme.tsx": "41598210049631dfb4b004cdaf49143f6f1df5d9b98407eee8d461e1b7c7c79f",
+    "src/tokens/native-tokens.json": "f0639b79c40df5ddb5340cc80d89a6844ad847e8f5e09189272c47e2ca69a01b",
+    "src/tokens/brand.json": "40dd4aa3ded6748ad1d63db07feeb7c7893bfc6477bc6c586b8dcc84470b3998",
+    "src/components/SourceConfidence.tsx": "d61656768ee467dac91cc9743a6cd440fa50a5207d78eedbf906f343dd9dd7b2",
+    "src/components/source-confidence.css": "0d521c86379799ffa9041bd46e2452d510a2af938854cac1b46bdf9785102a47",
+    "src/components/Notifications.tsx": "3d65b44616b3cb60c0dedc25115c0d4ed67537ad11087738d6acf48ed21ecbbf",
+    "src/components/notifications.css": "fc34f603962392fde990ee98f39e48c8fa431bd45b509e6f0e232ae39c6d9100",
+    "src/mocks/notifications.ts": "f08ed35b32284c7f3744ce743e318a5a4b5242346e5a262dadef318c2c1c1a00",
+    "src/patterns/Patterns.stories.tsx": "63f34f590941ec9c08bfe3b89c5cd1c060f18149977fb9bdb623231fda777da6",
+    "src/workflows/Workbench.tsx": "bbd7ca65a388bcaca5e126c8701e3d5ff92a8f04ef45372a7e3fb5876b17c870",
+    "src/workflows/workbench.css": "9ed018f19c819640c37972e459ac60b1863efa05c2351c81ef3e29863f563fc9",
+    "tests/navigation.spec.ts": "d0a24108852541920a333b817564af7b8c674077d19f188f2d1ce36010d3f367",
+    "tests/navigation.test.tsx": "51b875e922cb5aed07ccdb501601ef0b449df29f9e25c012502feeb5b35921f8",
+    "tests/compact-brand.test.ts": "f728747bbb7cd008766d53e0e593665f1fba0741418f48e47568c81ac7066fba"
+  },
+  "builtAssetHashes": {
+    "storybook-static/assets/AppShell-BuPdNqgA.js": "216e36599bdafdfbdc3a53c011ae1e124f7aa0bcfafd5803807ad22cd6c4cf2c",
+    "storybook-static/assets/AppShell-CcQUCymR.css": "a5ddc82f5cedea214a2d923cd307141280b92f1590e3d56741cea4998dde8f24",
+    "storybook-static/assets/Application.stories-DYPJ9JuB.js": "94c9593d1b3d1ccdba6d5d554d3267646763d5682e73b4689f617dd8c777331f",
+    "storybook-static/assets/Auxiliary-DvbwLiAV.css": "27307cae029c5b39fb9840260448cf91493ea355710c2272cc44d978d5c195bb",
+    "storybook-static/assets/Auxiliary-QJLJ7S3V.js": "d844883e78b0fc3b0bc1a1bac92d3f086d54ef3a5b51e86864cfb3091a856f57",
+    "storybook-static/assets/Auxiliary.stories-BW7J-EI-.js": "5fc8af7594c20338256e65bc6914adb71b3d754d71788de8f814f882bc9fed86",
+    "storybook-static/assets/Catalogs-2zEWL6BU.js": "b6e5e54cd6d82bf2b8eeca77221afbe5643da57e1dfb8994a8e51c4b24a02240",
+    "storybook-static/assets/Catalogs.stories-PUQc8VhQ.js": "63abc29376f988599d03482ec6985db02110512139fd41beae18b6f34c592c2e",
+    "storybook-static/assets/Color-6AOWCN3U-BKh4Sggw.js": "0a445160e16af2a46395221361a90200fea78bf09c34466957ce0a8a6d3e3071",
+    "storybook-static/assets/Components.stories-BLgaBIwp.js": "9dd4a876bb372d33289662d40ef220aa02cbd95dbe8b076fc7497b68a3fcd0ae",
+    "storybook-static/assets/Compositions.stories-k5V-scNA.js": "a9117a902ad52ec3ac6a739ac5d2c2fcde4f08230b6bf67e7ed845842be1da58",
+    "storybook-static/assets/DesignLab.stories-CyUXXbkm.js": "da1c9c73c89a0bb3ad7b1d6bd549f711fd377b7e55e883e6632306cac59c4d05",
+    "storybook-static/assets/DocsRenderer-JROSPFPF-DkzQTbMi.js": "27157612296d2298ea676315c3a451e772fcfbcdb261473cbc844420d4c149db",
+    "storybook-static/assets/Editable-DHM2tVfs.js": "e5025aba32152f02ec0ea331d044f1d88024505c0e9a44139a8e359b6780dd3c",
+    "storybook-static/assets/Editor.stories-CgW2p1eM.js": "b4fc0aa2cd0f9a0a67474976bf250a660ded4e785e838ed6d2abe02f562fcdf0",
+    "storybook-static/assets/Feedback.stories-DvRTW6lL.js": "5e6b378cfa34dbbba168bf8fe3117c6d77615293cff55cb1a88967f274b782ce",
+    "storybook-static/assets/Fields.stories-B8mcEooX.js": "f86b8dde387db907d2f57d862aefd1da1346b5e16c364ab226f1783898e6b040",
+    "storybook-static/assets/Media.stories-CRO8VzCe.js": "16e602263aea1691cc0041c8f193dd5acc5d26580645e555285b6b294afcf2f4",
+    "storybook-static/assets/NotificationWorkflows.stories-Bcv69Uo3.js": "3a3f4b793ffd64fb33d0ece0a8a71f5ed5384170068c72e5c9eb2476b0763474",
+    "storybook-static/assets/Notifications-D47q-uA9.js": "aaec4cef2c0e6d2feba8b4234c14c0f71d0504019aab786ecf5a6d3a715140fb",
+    "storybook-static/assets/Notifications-kvu1MLsU.css": "78778e5c0b8d66722ecad3fd82ed1f5a5a3feed899db4dbe85a96601fab7e938",
+    "storybook-static/assets/Notifications.stories-DNAYLszm.js": "7d702974b8fddd3653686ea83a7e4e00cf5e7b676fc49e10bf10bbbf29b78439",
+    "storybook-static/assets/Patterns.stories-29M0cyEX.js": "6213e76c9e4dbea61186851263ae6edc665fd59960c98ef68548853e578b2b48",
+    "storybook-static/assets/Recorder.stories-DATROErd.js": "3ea2538e595e9bab5495644d2627de5de352f53e89ace383e4e3baf9237bab81",
+    "storybook-static/assets/Reference.stories-50h1SpM7.js": "e2e45f92c56cb429d7d693ae1f76e9e58d808b886a020ecd61767b51c42e112e",
+    "storybook-static/assets/Secondary.stories-DXMCg1Zr.js": "d9e51b94460808cd260459d6e91821869e78de18808b47b6a8890bc0dff875ce",
+    "storybook-static/assets/Selection.stories-B7kyp7uy.js": "f9280992cb6783296374e44788c7ef121f1490e0e009be0d5283bfc73488504d",
+    "storybook-static/assets/SourceConfidence-DXJ4_Bbv.js": "84147b3a90f922cef0008ad2c57c47c8fd210368a94ab4325f64494a8b3777c2",
+    "storybook-static/assets/SourceConfidence-Da9kFkPQ.css": "cc01de4f712bbc0ffd8766e74ebe4dfe6d446f0e2d052da2500744096b7ff155",
+    "storybook-static/assets/SourceConfidence.stories-BlBqqgmZ.js": "6040ab7aaf1e5a69bb652e3c7b2e5dca1e8be4f1ea931953599b69cbf2a3590d",
+    "storybook-static/assets/WithTooltip-CDUNV5IS-ByW_SBHg.js": "df2a8e440becdcf7e97b10e1b3b8bf0b4d95aac41ad097758d092431f9e6de64",
+    "storybook-static/assets/Workflows.stories-wOhctioW.js": "f3c63856a8acda2f123e5138d73711e756fcdf01bccc729f8c380a0f26184f37",
+    "storybook-static/assets/axe-BycJgQNn.js": "b45b0d8410454ee80024c37a3c180d76bc3f94c17a401d6510adcbe0d0d1bf9b",
+    "storybook-static/assets/catalogs-BIYH_y3w.js": "91cbbf1fd630903f7ea0529e079af2f162e3bf808a1b82e98899866d50e3c5ed",
+    "storybook-static/assets/catalogs-Dq-wHIwE.css": "b2dd1ea6a5637a88f54f0b8d5ea430c7af0a4aa3d70e8fb266376f70dd121529",
+    "storybook-static/assets/components-BVJ6vHni.js": "8dac1a869e4be9c902ded413a06583b2890bfa424967be2d520aee4e6623dad9",
+    "storybook-static/assets/formatter-L2YTDE3Q-CXdkSGQj.js": "f3eef33576dfa973e78352e5f1cb0e539c07f510de87f2c5a3885d5d421516ff",
+    "storybook-static/assets/iframe-CGkx5cwS.css": "c083461a1ef810c756865e1b5c38dbd4242bd4f7f5890d1df0c0145dc69139cc",
+    "storybook-static/assets/iframe-CZnLegHv.js": "f58afc6bc2780b74440148f3e7de3ccb5218f9b23f9726e375c2b5ebc87fb95b",
+    "storybook-static/assets/iframe-CtTwhqgy.js": "6804797d46023cfd3926c25d6343ad33a09dbfa37fe1c7599b29ab846b355d2e",
+    "storybook-static/assets/matchers-JIUQ3HVY-DgCpSOpV.js": "7e2797d9d1ba7ac473e5c13cc39eb199fa06ac684197678dab06796ef7219792",
+    "storybook-static/assets/playgroundShared-u-FGYDSf.js": "64f7681bbf7a6998063199a0619875c726d087d0b84b521021791a1d5ea42fa3",
+    "storybook-static/assets/preload-helper-DT1md7C8.js": "b4252d49db03afd0bbbc56d48cca67e59255f990696933e65878ddc52e6f090a",
+    "storybook-static/assets/preview-Rile4tub.js": "c92b85383f3acd132117992af3bdcc7337d6437ba25eeba950de357029361609",
+    "storybook-static/assets/react-18-HcJTZWKx.js": "339d8320460fd68d5a72b50765574581a9f378fcc3accad448f655147a4eb50c",
+    "storybook-static/assets/react-jvTVO8MR.js": "c3975d4e1f6b65351cf7bb90eba49ee88ae4856005e3d2fb7daac0be435033c5",
+    "storybook-static/assets/rolldown-runtime-Dxh6kD9_.js": "d3c1fb8cf6237814d01c3494e22e5a3b2f177c0e565e4b6999649fd16a613368",
+    "storybook-static/assets/syntaxhighlighter-4REYKNEV-CyMQ4Z_b.js": "8c684157ad859b25557e9d1f3356b0f0d07ea26f522106e3be69a60906eaaa83",
+    "storybook-static/assets/theming-DIyWEldp.js": "e129415478cb7476a271a53a50d2550c9bde229452015e799e1e64cf3af66118",
+    "storybook-static/iframe.html": "bbe0cb3c58a6db951bdeae3f51d0e672180487ef4e694b5a09b9da995a00bb9d",
+    "storybook-static/index.json": "a2fd00954ac36b9f7e26d6c4c4b5cb78325a5385038754e52c9427751b5d0ff8"
+  },
+  "snapshotSha256": "45ebdbbb67362c4f95306301daa479cb2d5805b412f4292b65b2f1315c4eeccd",
+  "runtime": {
+    "engine": "Firefox",
+    "playwrightBrowserBuild": 1543,
+    "verificationRunnerVersion": "1.63.0",
+    "canonicalProjectRunnerVersion": "1.65.1",
+    "runnerSubstitution": "Temporary canonical-spec copy changed only the Playwright import; assertions and timeouts were unchanged. Import normalization was verified byte-for-byte."
+  },
+  "verification": {
+    "testFile": "tests/navigation.spec.ts",
+    "status": "passed",
+    "passed": 2,
+    "failed": 0,
+    "durationSeconds": 11.3,
+    "cases": [
+      {
+        "name": "native titlebar compacts measured branding while preserving navigation and window controls",
+        "durationSeconds": 7.5,
+        "checks": [
+          "Full original brand visible at 1280 px before and after narrow layouts",
+          "Selection does not alter tab widths after fonts load",
+          "ArrowRight changes focus; Space activates the destination",
+          "German recording layouts at 860 and 1000 px release exactly 88 px of brand space and show all destinations",
+          "Close remains 46 by 40 px and the window-control row stays inside the desktop bounds",
+          "Source-confidence readout and 40 px notification bell remain visible",
+          "Paused status uses rgb(230, 197, 124) in dark and rgb(167, 118, 26) in light"
+        ]
+      },
+      {
+        "name": "constrained native navigation reveals focused destinations without navigating on arrows",
+        "durationSeconds": 1.5,
+        "checks": [
+          "Shared Tabs genuinely overflows a documented 180 px fixture",
+          "ArrowLeft wraps focus to the final destination and scrolls it fully into view without navigating",
+          "Space activates the focused destination",
+          "ArrowRight wraps to the first destination and resets the scroll position",
+          "Enter activates the first destination"
+        ]
+      }
+    ],
+    "focusedUnitTests": {
+      "files": ["tests/compact-brand.test.ts", "tests/navigation.test.tsx", "tests/brand.test.tsx"],
+      "passed": 8,
+      "failed": 0
+    },
+    "captureReview": "All five German destinations, source-confidence readouts, paused status, notification bell and three window controls are visible in the light 860 by 700 capture. The original mark is retained and the wordmark is hidden."
+  },
+  "captures": [
+    {
+      "file": "docs/evidence/titlebar-compact-light-de-860x700-candidate.png",
+      "sha256": "49b2003acb07203ddc2e9432e65d869421cc229d8149c41f001ed34f2ea65d0d",
+      "viewport": [860, 700],
+      "theme": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "state": "recording paused",
+      "story": "windows-application--live"
+    }
+  ],
+  "limits": [
+    "This is bounded source and interaction qualification; no native pixel-equivalence or human visual-acceptance claim.",
+    "The measured width budget uses browser DOM metrics. Qt implicit sizing, rasterization and device-scale behavior remain distinct.",
+    "The deliberate 180 px fixture tests shared navigation overflow; repaired 860 and 1000 px shell layouts are not claimed to overflow.",
+    "Native edge fades, vertical-wheel-to-horizontal routing, native desktop hit testing/Snap Layouts and exact restore-glyph drawing are outside this patch.",
+    "Only the two navigation browser cases are represented here; other suites have separate records."
+  ]
+}

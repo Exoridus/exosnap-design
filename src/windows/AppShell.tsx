@@ -1,5 +1,7 @@
-import { useEffect, useReducer, useState } from 'react';
-import { Brand, Button, IconButton, Notice, Tabs } from '../components';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { Brand, Button, Dialog, Tabs } from '../components';
+import { NotificationCenter } from '../components/Notifications';
+import { SourceConfidence, recorderConfidenceIndicators } from '../components/SourceConfidence';
 import { Editable } from '../inspector/Editable';
 import { useT, useText } from '../locales';
 import { useEnvironment } from '../workflows/environment';
@@ -7,11 +9,24 @@ import { Recorder } from './Recorder';
 import { Editor } from './Editor';
 import { Settings } from './Settings';
 import { About, Diagnostics, Logs } from './Auxiliary';
+import { useCompactBrand } from './useCompactBrand';
 import './shell.css';
-import { createRecorder, recorderReducer } from '../mocks/recorder';
+import { createRecorder, recorderReducer, type RecorderAction } from '../mocks/recorder';
 import { createEditorState, editorReducer } from '../mocks/editor';
 import { createSettingsState } from '../mocks/settings';
+import {
+  createNotifications,
+  notificationActionLabels,
+  notificationsReducer,
+  type NotificationActionRequest,
+} from '../mocks/notifications';
 export type Surface = 'record' | 'edit' | 'settings' | 'diagnostics' | 'logs' | 'about';
+function shellNotifications(scenario: string) {
+  return {
+    ...createNotifications(scenario === 'notification-hub-many' ? 'many' : 'empty'),
+    hubOpen: scenario === 'notification-hub' || scenario === 'notification-hub-many',
+  };
+}
 export function AppShell({
   surface: initialSurface = 'record',
   scenario = 'ready',
@@ -25,17 +40,52 @@ export function AppShell({
   const [surface, setSurface] = useState<Surface>(initialSurface);
   const [minimized, setMinimized] = useState(false);
   const [closed, setClosed] = useState(false);
-  const [notification, setNotification] = useState(false);
+  const brandRef = useRef<HTMLSpanElement>(null);
+  const compactBrand = useCompactBrand(brandRef, !closed);
+  const [notifications, dispatchNotifications] = useReducer(
+    notificationsReducer,
+    scenario,
+    shellNotifications,
+  );
+  const [notificationDetail, setNotificationDetail] = useState<NotificationActionRequest | null>(
+    null,
+  );
+  const completedRecordings = useRef(0);
   const [maximized, setMaximized] = useState(false);
   const [settings, setSettings] = useState(() => createSettingsState(scenario));
   useEffect(() => {
     setSettings(createSettingsState(scenario));
   }, [initialSurface, scenario]);
-  const [recording, dispatchRecording] = useReducer(
+  const [recording, reduceRecording] = useReducer(
     recorderReducer,
     initialSurface === 'record' ? scenario : 'ready',
     createRecorder,
   );
+  const currentRecording = useRef(recording);
+  currentRecording.current = recording;
+  const dispatchRecording = useCallback((action: RecorderAction) => {
+    const before = currentRecording.current;
+    const after = recorderReducer(before, action);
+    currentRecording.current = after;
+    reduceRecording(action);
+    // A real simulation transition produces the event. Loading a completed preset
+    // or navigating between surfaces must never manufacture another saved result.
+    if (action.type === 'stop' && before.status !== 'completed' && after.status === 'completed') {
+      const sequence = ++completedRecordings.current;
+      dispatchNotifications({
+        type: 'record',
+        event: {
+          type: 'Saved',
+          origin: 'simulation',
+          title: { de: 'Aufnahme gespeichert', en: 'Recording saved' },
+          body: `Recording ${sequence}.mkv`,
+          action: 'Edit',
+          secondaryAction: 'OpenFolder',
+          payload: `simulated-recording-${sequence}`,
+        },
+      });
+    }
+  }, []);
   const [editorState, dispatchEditor] = useReducer(
     editorReducer,
     initialSurface === 'edit' ? scenario : 'edit-default',
@@ -61,6 +111,15 @@ export function AppShell({
     dispatchRecording({ type: 'load', scenario: initialSurface === 'record' ? scenario : 'ready' });
   }, [initialSurface, scenario]);
   useEffect(() => {
+    completedRecordings.current = 0;
+    dispatchNotifications({
+      type: 'reset',
+      scenario: scenario === 'notification-hub-many' ? 'many' : 'empty',
+      open: scenario === 'notification-hub' || scenario === 'notification-hub-many',
+    });
+    setNotificationDetail(null);
+  }, [initialSurface, scenario]);
+  useEffect(() => {
     if (recording.status !== 'recording' && recording.status !== 'countdown') return;
     const timer = window.setInterval(
       () => dispatchRecording({ type: 'tick', milliseconds: 250 }),
@@ -83,6 +142,27 @@ export function AppShell({
             : 'ready',
     );
   }, [surface, scenario, initialSurface, environment.setReference]);
+  const routeNotification = (request: NotificationActionRequest) => {
+    if (request.action === 'Edit') {
+      setSurface('edit');
+      setMinimized(false);
+    } else if (request.action === 'OpenDiagnostics') {
+      setSurface('diagnostics');
+      setMinimized(false);
+    } else if (['ChangeFolder', 'OpenUpdate', 'OpenHotkeys'].includes(request.action)) {
+      setSurface('settings');
+      setMinimized(false);
+    } else {
+      // The browser fixture has no native filesystem, recovery manager or report sender.
+      // Show a concrete local outcome rather than claiming those actions took place.
+      dispatchNotifications({ type: 'close' });
+      setNotificationDetail(request);
+    }
+  };
+  const closeNotificationDetail = () => {
+    setNotificationDetail(null);
+    dispatchNotifications({ type: 'open' });
+  };
   if (closed)
     return (
       <div className="window-closed">
@@ -112,18 +192,25 @@ export function AppShell({
         container
         className="app-titlebar"
       >
-        <Editable id="app.brand" name="ExoBrandWordmark" className="app-brand">
-          <Brand
-            state={
-              recording.status === 'recording' || recording.status === 'countdown'
-                ? 'recording'
-                : recording.status === 'paused' || recording.status === 'recovery'
-                  ? 'paused'
-                  : recording.status === 'failed'
-                    ? 'error'
-                    : 'idle'
-            }
-          />
+        <Editable
+          id="app.brand"
+          name="ExoBrandWordmark"
+          className={`app-brand${compactBrand ? ' app-brand-compact' : ''}`}
+        >
+          <span className="app-brand-viewport">
+            <Brand
+              spanRef={brandRef}
+              state={
+                recording.status === 'recording' || recording.status === 'countdown'
+                  ? 'recording'
+                  : recording.status === 'paused' || recording.status === 'recovery'
+                    ? 'paused'
+                    : recording.status === 'failed'
+                      ? 'error'
+                      : 'idle'
+              }
+            />
+          </span>
         </Editable>
         <Tabs
           value={surface === 'logs' ? 'diagnostics' : surface}
@@ -137,30 +224,13 @@ export function AppShell({
         />
         <span className="exo-spacer" />
         <div className="app-device-status">
-          <IconButton
-            icon="speaker"
-            label={t('systemAudio')}
-            size="compact"
-            quiet
-            selected={recording.systemAudio}
-            onClick={() => dispatchRecording({ type: 'toggle', device: 'systemAudio' })}
-          />
-          <IconButton
-            icon="mic"
-            label={t('microphone')}
-            size="compact"
-            quiet
-            selected={recording.microphone}
-            onClick={() => dispatchRecording({ type: 'toggle', device: 'microphone' })}
-          />
-          <IconButton
-            icon="webcam"
-            label={t('webcam')}
-            size="compact"
-            quiet
-            selected={recording.webcam}
-            onClick={() => dispatchRecording({ type: 'toggle', device: 'webcam' })}
-          />
+          <Editable
+            id="app.source-confidence"
+            name="SourceConfidence"
+            source="app/quick/ExoSnap/Quick/SourceConfidence.qml"
+          >
+            <SourceConfidence indicators={recorderConfidenceIndicators(recording, text)} />
+          </Editable>
           <span className="app-ready" data-status={recording.status}>
             <i />
             {recording.status === 'recording'
@@ -172,12 +242,11 @@ export function AppShell({
                   : t('ready')}
           </span>
         </div>
-        <IconButton
-          icon="flag"
-          label={t('notifications')}
-          size="compact"
-          quiet
-          onClick={() => setNotification(!notification)}
+        <NotificationCenter
+          id="app.notifications"
+          state={notifications}
+          dispatch={dispatchNotifications}
+          onAction={routeNotification}
         />
         <div className="window-controls">
           <button
@@ -207,17 +276,31 @@ export function AppShell({
           </button>
         </div>
       </Editable>
-      {notification && (
-        <div className="app-notification">
-          <Notice
-            title={text('Keine neuen Benachrichtigungen', 'No new notifications')}
-            tone="neutral"
-            onClose={() => setNotification(false)}
-          >
-            {text('Deine letzte Aufnahme ist bereit.', 'Your last recording is ready.')}
-          </Notice>
-        </div>
-      )}
+      <Dialog
+        open={notificationDetail !== null}
+        title={
+          notificationDetail
+            ? text(
+                notificationActionLabels[notificationDetail.action].de,
+                notificationActionLabels[notificationDetail.action].en,
+              )
+            : ''
+        }
+        onClose={closeNotificationDetail}
+        footer={<Button onClick={closeNotificationDetail}>{t('close')}</Button>}
+      >
+        <p>
+          {notificationDetail && ['OpenFolder', 'ShowFile'].includes(notificationDetail.action)
+            ? text(
+                'Diese Aufnahme ist simuliert. Es wurde keine Datei auf dem Computer erstellt.',
+                'This recording is simulated. No file was created on this computer.',
+              )
+            : text(
+                'Diese Beispielaktion ändert keine Dateien oder Systemeinstellungen und sendet keinen Bericht. Der Eintrag bleibt im Verlauf erhalten.',
+                'This example action does not change files or system settings or send a report. Its entry remains in the history.',
+              )}
+        </p>
+      </Dialog>
       {minimized ? (
         <div className="window-closed">
           <Brand />

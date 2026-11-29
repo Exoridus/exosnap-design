@@ -1,0 +1,366 @@
+{
+  "schemaVersion": "exosnap-design.notification-evidence.v1",
+  "recordedAt": "2026-11-29T07:15:39.621365+00:00",
+  "feature": "Notification bell and retained history",
+  "nativeBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "nativeSources": [
+    "app/quick/ExoSnap/Quick/NotificationBell.qml",
+    "app/quick/ExoSnap/Quick/NotificationHub.qml",
+    "app/quick/ExoSnap/Quick/NotificationHubPolicy.h",
+    "app/quick/ExoSnap/Quick/NotificationEntryModel.cpp",
+    "app/quick/ExoSnap/Quick/NotificationsAdapter.cpp",
+    "app/notifications/NotificationEvent.h"
+  ],
+  "build": {
+    "product": "ExoSnap Design",
+    "version": "0.1.0",
+    "sourceCommit": "569a21dd546915e3c457485a2317cf87c387452c",
+    "sourceDirty": true,
+    "nativeBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+    "builtAt": "2026-11-29T07:09:30.988Z"
+  },
+  "runtime": {
+    "browser": "Firefox",
+    "browserBuild": "1543",
+    "playwright": "1.63.0",
+    "productionOrigin": "http://127.0.0.1:6007",
+    "viewport": {
+      "width": 1600,
+      "height": 1100
+    }
+  },
+  "sourceFiles": {
+    "src/mocks/notifications.ts": "f08ed35b32284c7f3744ce743e318a5a4b5242346e5a262dadef318c2c1c1a00",
+    "src/components/Notifications.tsx": "3d65b44616b3cb60c0dedc25115c0d4ed67537ad11087738d6acf48ed21ecbbf",
+    "src/components/notifications.css": "fc34f603962392fde990ee98f39e48c8fa431bd45b509e6f0e232ae39c6d9100",
+    "src/components/Notifications.stories.tsx": "e3aab517883927cd295f06c8a157f654b28ffc110b15b025a6dc96b30f436692",
+    "src/windows/NotificationWorkflows.stories.tsx": "a017b33e272b2c1da24c5d0ec1e598f63b5e8534fff8db466bb286b8cedd35e3",
+    "src/windows/AppShell.tsx": "5bb1fb11d4edfd8ff320564c503cc16e9a6ae4f7ee516b525737eaffec8000f7",
+    "src/windows/shell.css": "1d5b8533badb9f0986a762be474fa0bd06352e9ead8b0cb23bf49dfe4e72c144",
+    "src/windows/useCompactBrand.ts": "797fdd415ca59eca7a2879c24aeec742dfd0bbfbbbb70abafa95748c7f53fb9c",
+    "src/components/Brand.tsx": "cf91ba51c4fa5d8507f2bfc5ff8924cc530201dca2150a22835b2417e4c4b78d",
+    "src/components/index.tsx": "83cbd6c4e36f258562f7adfb987e85db81c92a6b955eb1dd8ee87085b342c75b",
+    "src/foundations/global.css": "53b6f8858f283ecf670ea0d984614b5c0dc84479a5f1c237efb08cd7d7489051",
+    "src/tokens/theme.tsx": "41598210049631dfb4b004cdaf49143f6f1df5d9b98407eee8d461e1b7c7c79f",
+    "tests/notifications.test.ts": "8ff3e9dd9471228522a91a7da7dd6529e7cbd531fde37ee4ce51e12a9d45015d",
+    "tests/notifications-ui.test.tsx": "17511e8c70b11b5e30762ba72b52a38f17b0e23c08a6239b58a07f637a74d285",
+    "tests/notifications-shell.test.tsx": "cec6c67a0cdc4345193999783356419a9ecdf63c1cecae0be424f72802bf9c87",
+    "tests/notifications.spec.ts": "3bf2efe82fb71857d49ee1be431cfe935a40ac2f068c6afaa7d2176471fe13e3"
+  },
+  "builtAssetManifestSha256": "03bd3cf4f229a2294f40257483435311123f658a92d33143bbbdbcecdd7de1be",
+  "builtAssets": [
+    {
+      "path": "assets/AppShell-BuPdNqgA.js",
+      "sha256": "216e36599bdafdfbdc3a53c011ae1e124f7aa0bcfafd5803807ad22cd6c4cf2c"
+    },
+    {
+      "path": "assets/AppShell-CcQUCymR.css",
+      "sha256": "a5ddc82f5cedea214a2d923cd307141280b92f1590e3d56741cea4998dde8f24"
+    },
+    {
+      "path": "assets/Application.stories-DYPJ9JuB.js",
+      "sha256": "94c9593d1b3d1ccdba6d5d554d3267646763d5682e73b4689f617dd8c777331f"
+    },
+    {
+      "path": "assets/Auxiliary-DvbwLiAV.css",
+      "sha256": "27307cae029c5b39fb9840260448cf91493ea355710c2272cc44d978d5c195bb"
+    },
+    {
+      "path": "assets/Auxiliary-QJLJ7S3V.js",
+      "sha256": "d844883e78b0fc3b0bc1a1bac92d3f086d54ef3a5b51e86864cfb3091a856f57"
+    },
+    {
+      "path": "assets/Auxiliary.stories-BW7J-EI-.js",
+      "sha256": "5fc8af7594c20338256e65bc6914adb71b3d754d71788de8f814f882bc9fed86"
+    },
+    {
+      "path": "assets/Catalogs-2zEWL6BU.js",
+      "sha256": "b6e5e54cd6d82bf2b8eeca77221afbe5643da57e1dfb8994a8e51c4b24a02240"
+    },
+    {
+      "path": "assets/Catalogs.stories-PUQc8VhQ.js",
+      "sha256": "63abc29376f988599d03482ec6985db02110512139fd41beae18b6f34c592c2e"
+    },
+    {
+      "path": "assets/Color-6AOWCN3U-BKh4Sggw.js",
+      "sha256": "0a445160e16af2a46395221361a90200fea78bf09c34466957ce0a8a6d3e3071"
+    },
+    {
+      "path": "assets/Components.stories-BLgaBIwp.js",
+      "sha256": "9dd4a876bb372d33289662d40ef220aa02cbd95dbe8b076fc7497b68a3fcd0ae"
+    },
+    {
+      "path": "assets/Compositions.stories-k5V-scNA.js",
+      "sha256": "a9117a902ad52ec3ac6a739ac5d2c2fcde4f08230b6bf67e7ed845842be1da58"
+    },
+    {
+      "path": "assets/DesignLab.stories-CyUXXbkm.js",
+      "sha256": "da1c9c73c89a0bb3ad7b1d6bd549f711fd377b7e55e883e6632306cac59c4d05"
+    },
+    {
+      "path": "assets/DocsRenderer-JROSPFPF-DkzQTbMi.js",
+      "sha256": "27157612296d2298ea676315c3a451e772fcfbcdb261473cbc844420d4c149db"
+    },
+    {
+      "path": "assets/Editable-DHM2tVfs.js",
+      "sha256": "e5025aba32152f02ec0ea331d044f1d88024505c0e9a44139a8e359b6780dd3c"
+    },
+    {
+      "path": "assets/Editor.stories-CgW2p1eM.js",
+      "sha256": "b4fc0aa2cd0f9a0a67474976bf250a660ded4e785e838ed6d2abe02f562fcdf0"
+    },
+    {
+      "path": "assets/Feedback.stories-DvRTW6lL.js",
+      "sha256": "5e6b378cfa34dbbba168bf8fe3117c6d77615293cff55cb1a88967f274b782ce"
+    },
+    {
+      "path": "assets/Fields.stories-B8mcEooX.js",
+      "sha256": "f86b8dde387db907d2f57d862aefd1da1346b5e16c364ab226f1783898e6b040"
+    },
+    {
+      "path": "assets/Media.stories-CRO8VzCe.js",
+      "sha256": "16e602263aea1691cc0041c8f193dd5acc5d26580645e555285b6b294afcf2f4"
+    },
+    {
+      "path": "assets/NotificationWorkflows.stories-Bcv69Uo3.js",
+      "sha256": "3a3f4b793ffd64fb33d0ece0a8a71f5ed5384170068c72e5c9eb2476b0763474"
+    },
+    {
+      "path": "assets/Notifications-D47q-uA9.js",
+      "sha256": "aaec4cef2c0e6d2feba8b4234c14c0f71d0504019aab786ecf5a6d3a715140fb"
+    },
+    {
+      "path": "assets/Notifications-kvu1MLsU.css",
+      "sha256": "78778e5c0b8d66722ecad3fd82ed1f5a5a3feed899db4dbe85a96601fab7e938"
+    },
+    {
+      "path": "assets/Notifications.stories-DNAYLszm.js",
+      "sha256": "7d702974b8fddd3653686ea83a7e4e00cf5e7b676fc49e10bf10bbbf29b78439"
+    },
+    {
+      "path": "assets/Patterns.stories-29M0cyEX.js",
+      "sha256": "6213e76c9e4dbea61186851263ae6edc665fd59960c98ef68548853e578b2b48"
+    },
+    {
+      "path": "assets/Recorder.stories-DATROErd.js",
+      "sha256": "3ea2538e595e9bab5495644d2627de5de352f53e89ace383e4e3baf9237bab81"
+    },
+    {
+      "path": "assets/Reference.stories-50h1SpM7.js",
+      "sha256": "e2e45f92c56cb429d7d693ae1f76e9e58d808b886a020ecd61767b51c42e112e"
+    },
+    {
+      "path": "assets/Secondary.stories-DXMCg1Zr.js",
+      "sha256": "d9e51b94460808cd260459d6e91821869e78de18808b47b6a8890bc0dff875ce"
+    },
+    {
+      "path": "assets/Selection.stories-B7kyp7uy.js",
+      "sha256": "f9280992cb6783296374e44788c7ef121f1490e0e009be0d5283bfc73488504d"
+    },
+    {
+      "path": "assets/SourceConfidence-DXJ4_Bbv.js",
+      "sha256": "84147b3a90f922cef0008ad2c57c47c8fd210368a94ab4325f64494a8b3777c2"
+    },
+    {
+      "path": "assets/SourceConfidence-Da9kFkPQ.css",
+      "sha256": "cc01de4f712bbc0ffd8766e74ebe4dfe6d446f0e2d052da2500744096b7ff155"
+    },
+    {
+      "path": "assets/SourceConfidence.stories-BlBqqgmZ.js",
+      "sha256": "6040ab7aaf1e5a69bb652e3c7b2e5dca1e8be4f1ea931953599b69cbf2a3590d"
+    },
+    {
+      "path": "assets/WithTooltip-CDUNV5IS-ByW_SBHg.js",
+      "sha256": "df2a8e440becdcf7e97b10e1b3b8bf0b4d95aac41ad097758d092431f9e6de64"
+    },
+    {
+      "path": "assets/Workflows.stories-wOhctioW.js",
+      "sha256": "f3c63856a8acda2f123e5138d73711e756fcdf01bccc729f8c380a0f26184f37"
+    },
+    {
+      "path": "assets/axe-BycJgQNn.js",
+      "sha256": "b45b0d8410454ee80024c37a3c180d76bc3f94c17a401d6510adcbe0d0d1bf9b"
+    },
+    {
+      "path": "assets/catalogs-BIYH_y3w.js",
+      "sha256": "91cbbf1fd630903f7ea0529e079af2f162e3bf808a1b82e98899866d50e3c5ed"
+    },
+    {
+      "path": "assets/catalogs-Dq-wHIwE.css",
+      "sha256": "b2dd1ea6a5637a88f54f0b8d5ea430c7af0a4aa3d70e8fb266376f70dd121529"
+    },
+    {
+      "path": "assets/components-BVJ6vHni.js",
+      "sha256": "8dac1a869e4be9c902ded413a06583b2890bfa424967be2d520aee4e6623dad9"
+    },
+    {
+      "path": "assets/formatter-L2YTDE3Q-CXdkSGQj.js",
+      "sha256": "f3eef33576dfa973e78352e5f1cb0e539c07f510de87f2c5a3885d5d421516ff"
+    },
+    {
+      "path": "assets/iframe-CGkx5cwS.css",
+      "sha256": "c083461a1ef810c756865e1b5c38dbd4242bd4f7f5890d1df0c0145dc69139cc"
+    },
+    {
+      "path": "assets/iframe-CZnLegHv.js",
+      "sha256": "f58afc6bc2780b74440148f3e7de3ccb5218f9b23f9726e375c2b5ebc87fb95b"
+    },
+    {
+      "path": "assets/iframe-CtTwhqgy.js",
+      "sha256": "6804797d46023cfd3926c25d6343ad33a09dbfa37fe1c7599b29ab846b355d2e"
+    },
+    {
+      "path": "assets/matchers-JIUQ3HVY-DgCpSOpV.js",
+      "sha256": "7e2797d9d1ba7ac473e5c13cc39eb199fa06ac684197678dab06796ef7219792"
+    },
+    {
+      "path": "assets/playgroundShared-u-FGYDSf.js",
+      "sha256": "64f7681bbf7a6998063199a0619875c726d087d0b84b521021791a1d5ea42fa3"
+    },
+    {
+      "path": "assets/preload-helper-DT1md7C8.js",
+      "sha256": "b4252d49db03afd0bbbc56d48cca67e59255f990696933e65878ddc52e6f090a"
+    },
+    {
+      "path": "assets/preview-Rile4tub.js",
+      "sha256": "c92b85383f3acd132117992af3bdcc7337d6437ba25eeba950de357029361609"
+    },
+    {
+      "path": "assets/react-18-HcJTZWKx.js",
+      "sha256": "339d8320460fd68d5a72b50765574581a9f378fcc3accad448f655147a4eb50c"
+    },
+    {
+      "path": "assets/react-jvTVO8MR.js",
+      "sha256": "c3975d4e1f6b65351cf7bb90eba49ee88ae4856005e3d2fb7daac0be435033c5"
+    },
+    {
+      "path": "assets/rolldown-runtime-Dxh6kD9_.js",
+      "sha256": "d3c1fb8cf6237814d01c3494e22e5a3b2f177c0e565e4b6999649fd16a613368"
+    },
+    {
+      "path": "assets/syntaxhighlighter-4REYKNEV-CyMQ4Z_b.js",
+      "sha256": "8c684157ad859b25557e9d1f3356b0f0d07ea26f522106e3be69a60906eaaa83"
+    },
+    {
+      "path": "assets/theming-DIyWEldp.js",
+      "sha256": "e129415478cb7476a271a53a50d2550c9bde229452015e799e1e64cf3af66118"
+    }
+  ],
+  "unitAndReactTests": {
+    "status": "passed",
+    "count": 20,
+    "files": 3
+  },
+  "browserWorkflows": [
+    {
+      "name": "native hub geometry, urgency, keyboard dismissal and both appearances",
+      "status": "passed",
+      "durationSeconds": 7.3,
+      "run": "initial"
+    },
+    {
+      "name": "completed recording creates retained Saved entries with Editor and local folder actions",
+      "status": "passed",
+      "durationSeconds": 3.5,
+      "run": "initial"
+    },
+    {
+      "name": "keyboard traversal, real scroll end, retained oldest action and scroll restoration across 120 entries",
+      "status": "passed",
+      "durationSeconds": 8.7,
+      "totalRunSeconds": 11.3,
+      "run": "focused-retry"
+    }
+  ],
+  "initialFailure": {
+    "status": "assertion-failed",
+    "assertion": "Oldest history entry visible after one oversized wheel event",
+    "cause": "Firefox normalized the wheel event to about one viewport; 200000 requested pixels moved scrollTop from 0 to 331 while clientHeight was 367. The test had assumed an unlimited one-event jump.",
+    "traceSha256": "e1b3e1eb3c6656c15615517e85321451d4f7eb93f4527625ff4933eff9b64f5d",
+    "runtimeChangedForRetry": false,
+    "timeoutsChangedForRetry": false,
+    "testCorrection": "Repeated bounded real wheel gestures until measured scrollTop + clientHeight reaches scrollHeight; retained action/retention/restoration checks and added Tab-range and in-viewport assertions.",
+    "measuredDiagnostic": {
+      "initial": {
+        "scrollTop": 0,
+        "scrollHeight": 15144,
+        "clientHeight": 367,
+        "mountedPositions": [1, 8]
+      },
+      "afterOneWheel": {
+        "scrollTop": 331,
+        "scrollHeight": 15063,
+        "clientHeight": 367,
+        "mountedPositions": [1, 11]
+      },
+      "trueEnd": {
+        "scrollTop": 11752,
+        "scrollHeight": 12119,
+        "clientHeight": 367,
+        "mountedPositions": [114, 120],
+        "retainedCount": 120
+      }
+    }
+  },
+  "routingVerification": {
+    "status": "passed",
+    "tests": 11,
+    "integrityChecks": 5849,
+    "familiesChanged": [
+      "Record workflow/record_notification-hub",
+      "Record workflow/record_notification-hub-many"
+    ],
+    "addedAfterBrowserBuild": true,
+    "note": "Routing metadata was validated with focused unit tests and source/reference integrity checks; the browser flows navigated directly to the dedicated stories."
+  },
+  "qualification": "All three workflows passed across the initial run and one focused retry. Candidate captures were visually inspected. Native pixel equality, service integration and human visual acceptance are not established.",
+  "boundaries": [
+    "Session-only deterministic fixtures; no native notification service or desktop toast integration.",
+    "Fixed UTC fixture time, not real recording timestamps.",
+    "Native seven stable replacement keys; success arrives read; opening does not mark entries read; no automatic retention limit.",
+    "Edit navigates to the existing synthetic Editor session; no recording file is generated or imported.",
+    "Filesystem/recovery/report actions show local explanations instead of running OS work.",
+    "The browser build has sourceDirty=true and includes changes after its recorded parent commit."
+  ],
+  "captures": [
+    {
+      "file": "notification-empty-dark-1280x800-candidate.png",
+      "sha256": "2d317e319077fae7a4eeef76890eda658f0202b6f020d049d48d181d92014c40",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "previewScale": 100,
+      "scenario": "notification-hub",
+      "kind": "browser-candidate",
+      "visuallyInspected": true
+    },
+    {
+      "file": "notification-many-dark-1280x800-candidate.png",
+      "sha256": "c826392bf9919cdbd1a4ec19af3347ac82e5965fb833f2ab944109ef0f470185",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "previewScale": 100,
+      "scenario": "notification-hub-many",
+      "kind": "browser-candidate",
+      "visuallyInspected": true
+    },
+    {
+      "file": "notification-many-light-1280x800-candidate.png",
+      "sha256": "7591b62d1fcab5dfe3a7c0bcbfbe30044b449a361985d06fdb4800d9c3965dab",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "previewScale": 100,
+      "scenario": "notification-hub-many",
+      "kind": "browser-candidate",
+      "visuallyInspected": true
+    }
+  ]
+}

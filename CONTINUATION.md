@@ -5,10 +5,11 @@ Updated 2026-11-29. Read README.md, docs/architecture.md, docs/authoring-format.
 ## Repository and publication
 
 - Repository: https://github.com/Exoridus/exosnap-design ; target branch `main`.
-- Latest verified deployed implementation on `main` and `work/design-studio`: `c4289864c35af5881640236d6601c80e10571157`, exact tree `f45a459392a5c4910a44b7ea4b91ff859f3f44b9`. The candidate described below builds on this revision. Inspect the branch head and `build-info.json` for subsequent publication commits.
+- Latest verified deployed implementation on `main` and `work/design-studio`: `569a21dd546915e3c457485a2317cf87c387452c`, exact tree `a315b818881a388f9405d1dc48c4f585a269f9b7`. The next candidate builds on this revision. Inspect the branch head and `build-info.json` for subsequent publication commits.
 - Earlier remote checkpoints: initial implementation `ce06689d29e5bebed93ba4f704a03277b96cc215`, first release `f94632c1275e6cc16cdc9ab40e9e7c299a2aa48b`, second development checkpoint `246f9926c711d65099f331b509fffa8261183d18`.
 - Deployment target: https://exoridus.github.io/exosnap-design/ ; standalone `/studio/`.
 - [Release-two Actions run 46231409032](https://github.com/Exoridus/exosnap-design/actions/runs/46231409032) qualified, deployed and independently verified the actual GitHub Pages origin successfully. The public job checked the exact clean source revision, then passed all 29 Chromium cases, including persistence and JSON import/export.
+- [Release-three Actions run 46234051041](https://github.com/Exoridus/exosnap-design/actions/runs/46234051041) also completed all three jobs successfully: 118 unit/component tests, 5,831 reference checks, both production builds, 34 hosted Chromium cases, official deployment, clean public revision verification and all 34 cases against GitHub Pages. See `docs/evidence/public-release-569a21d.json` for exact job and artifact provenance.
 - The first public release was also manually operated for navigation, themes/language, Record/Pause, design changes, named save/reload/restore and return to Preview. A later cloud-browser connection timed out; it does not supersede the successful production-origin automated verification.
 - Native baseline: `69a17774178de752f59305330ba05a3a8ec08a8a`, ExoSnap 0.11.0. Native production source was untouched.
 
@@ -43,11 +44,25 @@ Release two passed **84/84 unit/component tests**, **5,811 reference assertions*
 
 The Firefox keyboard-menu regression is fixed and covered: initial focus waits for a visible positioned popup, and subsequent repositioning preserves the selected item. Local Firefox also qualified application/session retention, junction editing, the narrow popup, typed props and complete design JSON round trips using the matching cached runner.
 
-## Current candidate qualification
+## Release-three qualification
 
-Region selection, source replacement, typed Playgrounds, original branding and component style targets passed the integrated TypeScript/ESLint/Prettier gates, **118/118 unit/component tests across 14 files**, **5,831 reference checks** and both production builds. The index contains **95 stories and nine docs entries**. Local Firefox qualified **28 distinct browser workflows** across application (10), Editor (8), Inspector (4), Region (2), component keyboard/form interactions (3) and Controls synchronization (1). All 17 new Playgrounds also mounted without page errors. Four concurrently launched local suites caused target crashes and one cold-mount timeout; the affected cases passed in isolation without changing runtime code or timeouts. Two new tests needed corrected locators for actual Storybook/inspector inputs. The canonical suite now has 34 cases, including the six axe audits to be repeated by Chromium CI.
+Region selection, source replacement, typed Playgrounds, original branding and component style targets passed the integrated TypeScript/ESLint/Prettier gates, **118/118 unit/component tests across 14 files**, **5,831 reference checks** and both production builds. The index contains **95 stories and nine docs entries**. Local Firefox qualified **28 distinct browser workflows** across application (10), Editor (8), Inspector (4), Region (2), component keyboard/form interactions (3) and Controls synchronization (1). All 17 new Playgrounds also mounted without page errors. Four concurrently launched local suites caused target crashes and one cold-mount timeout; the affected cases passed in isolation without changing runtime code or timeouts. Two new tests needed corrected locators for actual Storybook/inspector inputs.
 
-Candidate captures identify their base `c4289864c35af5881640236d6601c80e10571157`, dirty-source status and source/asset hashes. They are not represented as screenshots of an already deployed revision. Region and relink evidence reports document their bounded native differences. The light-theme timeline's hardcoded clip palette is a known visual defect scheduled for a focused follow-up. Publication and production-origin checks for this candidate remain pending.
+The canonical **34/34 Chromium cases passed on the CI fixture in 58.9 s** and **34/34 passed on the real public origin in 49.5 s**, including the six unchanged default-rule axe audits. The public job first verified the exact clean source revision. Selected actual-public screenshots are retained as `public-recorder-dark-569a21d.png` and `public-region-light-569a21d.png` with an archive digest matching GitHub.
+
+Earlier candidate captures identify their base `c4289864c35af5881640236d6601c80e10571157`, dirty-source status and source/asset hashes; those historical manifests remain unchanged. Region and relink evidence reports document their bounded native differences. The light-theme timeline's hardcoded clip palette was observed as a visual defect in this release.
+
+## Release-four candidate qualification
+
+The next coherent checkpoint adds the source-backed NotificationBell/Hub, retained local notification state, SourceConfidence, native compact titlebar/navigation behavior and the corrected timeline palette. Original wordmark geometry is retained; at German recording widths 860 and 1000 px the compact layout frees 88 px before tabs lose room. Native 46 × 40 window controls remain visible. Derived appearance roles, including paused, are emitted centrally.
+
+The combined runtime and subsequent routing metadata passed TypeScript/ESLint/Prettier, **151/151 unit/component cases across 20 files**, **5,849 reference checks** and both production builds. The built index has 103 stories and 11 docs entries. SourceConfidence, both notification components and all affected native rows remain visually unqualified.
+
+Twelve distinct focused Firefox cases passed across this follow-up: source confidence (2), notification history/actions (3), navigation/compact branding (2), clip palette (1) and Inspector (4). The Inspector suite passed 4/4 in 36.4 seconds, including its full 15-step workflow and export/reset/import equivalence. Notification's initial long-history test assumed one oversized wheel event could traverse the list; Firefox normalized that input to 331 px. A bounded sequence of real wheel events reached the measured end, retained all 120 entries and passed restoration/Tab traversal, with no runtime or timeout change. Exact candidate manifests and reviewed images are in docs/evidence.
+
+The notification ledger now maps two existing native hub families to distinct shell presets. Counts are 51 local presets, 53 supported native families, 166 reference-only families and 44 linked preset IDs. The older auxiliary story is explicitly labelled Notice samples. Component mapping: 13 implemented, 12 composed, 92 partial and 28 not implemented.
+
+Public-origin verification of this next checkpoint is pending until its main commit deploys. The already published release-three result above remains the last verified remote result. Subsequent bounded work is prepared for the missing reusable diagnostic LedgerCard and more native NumberField/Checkbox/Slider behavior; none of that planned follow-up is claimed delivered here.
 
 ## Partial / remaining
 

@@ -55,8 +55,17 @@ export const Countdown: Story = {
   parameters: { windowSize: [860, 500] },
 };
 export const Notifications: Story = {
+  name: 'Notice samples',
   args: { surface: 'notifications' },
-  parameters: { windowSize: [860, 600] },
+  parameters: {
+    windowSize: [860, 600],
+    docs: {
+      description: {
+        story:
+          'Generic shared Notice compositions. The source-backed notification bell and retained history are available under Windows/Notifications.',
+      },
+    },
+  },
 };
 export const SyntheticGamepad: Story = {
   args: { surface: 'gamepad' },

@@ -119,6 +119,28 @@ describe('truthful native-scenario routing', () => {
     ).toBe(false);
   });
 
+  it('routes the two native notification hub families to the qualified shell presets', () => {
+    for (const [scenario, localScenario, story] of [
+      ['record_notification-hub', 'notification-hub', 'windows-notifications--empty'],
+      ['record_notification-hub-many', 'notification-hub-many', 'windows-notifications--many'],
+    ]) {
+      const item = { area: 'Record workflow', scenario };
+      expect(getScenarioSupport(item).support).toBe('local-preset');
+      expect(getScenarioTarget(item)?.scenario).toBe(localScenario);
+      expect(getScenarioTarget(item)?.surface).toBe('record');
+      expect(argsFor(item).get('path')).toBe(`/story/${story}`);
+      expect(argsFor(item).get('args')).toBe(`surface:record;scenario:${localScenario}`);
+      expect(getScenarioSupport(item).visualQualification).toBe('not-qualified');
+    }
+    expect(
+      getScenarioSupport({ area: 'Record workflow', scenario: 'record_notification-hub-history' })
+        .support,
+    ).toBe('reference-only');
+    expect(supportData.presets.find((preset) => preset.id === 'notifications')?.storyId).toBe(
+      'windows-auxiliary--notifications',
+    );
+  });
+
   it('normalizes capitalized Expert and routes Logs and auxiliary windows to their actual stories', () => {
     expect(getScenarioTarget({ area: 'Settings', scenario: 'Expert' })?.scenario).toBe(
       'settings-expert',

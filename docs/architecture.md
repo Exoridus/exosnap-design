@@ -14,6 +14,8 @@ Versioned JSON is the portable authoring format. IndexedDB stores named experime
 
 The application shell owns Recorder and Editor reducers and the Settings session snapshot. Surface navigation unmounts inactive view components without discarding their application state, undo history or progress timers. Selecting a different Story/preset explicitly initializes a new simulation. Design drafts are independent; reloading restores visual overrides, not an in-progress recording or media project.
 
+The shell also owns a pure notification reducer. Native replacement keys and explicit read/dismiss transitions retain history across surface navigation. A completed recording adds one local Saved event; its offered action routes to the existing Editor session. Source-confidence readouts derive from the Recorder's actual fixture state without inventing device-specific telemetry. Notification history is session state, separate from persisted design experiments. See [notifications.md](notifications.md) for the event contract and browser/native boundaries.
+
 `Editable.component` opts a single shared React child into an allowlisted property contract. The inspector clones that existing child with validated presentation props, retaining its controlled value/checked state, event handlers and ref. Stable instance IDs and source metadata travel with exported changes. Original component defaults remain in the source implementation.
 
 - `src/tokens`, `src/foundations`, `src/locales`: shared appearance and language.

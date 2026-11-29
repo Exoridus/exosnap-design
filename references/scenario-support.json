@@ -6,10 +6,10 @@
   "counts": {
     "families": 219,
     "compositions": 614,
-    "localPresets": 49,
-    "familiesWithLocalPreset": 51,
-    "referenceOnlyFamilies": 168,
-    "presetsLinkedByFamilies": 42
+    "localPresets": 51,
+    "familiesWithLocalPreset": 53,
+    "referenceOnlyFamilies": 166,
+    "presetsLinkedByFamilies": 44
   },
   "statusDefinitions": {
     "local-preset": "An explicit supported local preset is available. Its route uses a known canonical initialization case and remains a partial prototype.",
@@ -446,6 +446,26 @@
       "storyId": "windows-auxiliary--notifications",
       "implementationFile": "src/windows/Auxiliary.tsx",
       "behavior": "A small fixed notification list supports dismissal.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "notification-hub-empty",
+      "label": "Notification hub · empty",
+      "surface": "record",
+      "scenario": "notification-hub",
+      "storyId": "windows-notifications--empty",
+      "implementationFile": "src/windows/AppShell.tsx",
+      "behavior": "The source-backed shell hub starts open and empty. Its bell, dismissal and keyboard focus are functional; the local session has no OS notification integration.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "notification-hub-many",
+      "label": "Notification hub · seven retained entries",
+      "surface": "record",
+      "scenario": "notification-hub-many",
+      "storyId": "windows-notifications--many",
+      "implementationFile": "src/windows/AppShell.tsx",
+      "behavior": "The source recipe starts with seven retained entries and six unread. Read/dismiss/clear, action routing and the worst-unread bell dot use the shared local model.",
       "visualQualification": "not-qualified"
     },
     {
@@ -2685,10 +2705,10 @@
         "Record workflow / notification-hub / Dark / Aqua / DE / 1280×800",
         "Record workflow / notification-hub / Light / Aqua / DE / 1280×800"
       ],
-      "support": "reference-only",
-      "presetId": null,
-      "baselinePresetId": "notifications",
-      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "support": "local-preset",
+      "presetId": "notification-hub-empty",
+      "baselinePresetId": "notification-hub-empty",
+      "explanation": "Opens the dedicated empty NotificationHub in the application shell. Geometry and keyboard/outside dismissal are browser-tested; native pixel equivalence and OS services remain unqualified.",
       "visualQualification": "not-qualified"
     },
     {
@@ -2701,10 +2721,10 @@
         "Record workflow / notification-hub-many / Dark / Aqua / DE / 1280×800",
         "Record workflow / notification-hub-many / Light / Aqua / DE / 1280×800"
       ],
-      "support": "reference-only",
-      "presetId": null,
-      "baselinePresetId": "notifications",
-      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "support": "local-preset",
+      "presetId": "notification-hub-many",
+      "baselinePresetId": "notification-hub-empty",
+      "explanation": "Opens the source seven-event NotificationHub fixture in the application shell. Retained actions, unread/read/dismiss/clear, themes and scaling are browser-tested; fixture time and native service behavior remain partial.",
       "visualQualification": "not-qualified"
     },
     {

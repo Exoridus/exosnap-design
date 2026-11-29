@@ -578,11 +578,18 @@ export function Auxiliary({
     return (
       <Editable
         id="notifications.root"
-        name="Notifications"
-        source="app/quick/ExoSnap/Quick/NotificationHub.qml"
+        name="NoticeSamples"
+        source="app/quick/ExoSnap/Quick/ExoNotice.qml"
         className="notifications-demo"
         container
       >
+        <h2>{text('Hinweismuster', 'Notice samples')}</h2>
+        <p>
+          {text(
+            'Gemeinsame Hinweise. Den Benachrichtigungsverlauf zeigt Windows / Notifications.',
+            'Shared notices. Open Windows / Notifications for the notification history.',
+          )}
+        </p>
         {phase !== 'done' && (
           <Notice title={t('completed')} tone="success" onClose={() => setPhase('done')}>
             {text('Aufnahme gespeichert · 00:12.500', 'Recording saved · 00:12.500')}

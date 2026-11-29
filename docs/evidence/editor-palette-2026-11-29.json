@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "title": "Editor native clip-palette local candidate, 2026-11-29",
+  "nativeBaseline": {
+    "version": "ExoSnap 0.11.0",
+    "revision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+    "source": "app/quick/ExoSnap/Quick/EditTimeline.qml"
+  },
+  "status": "Working-tree follow-up after the source-relink checkpoint. The base revision alone does not identify this candidate. Source and built-asset hashes were recorded before subsequent runtime integration.",
+  "baseRevision": "569a21dd546915e3c457485a2317cf87c387452c",
+  "capturedAt": "2026-11-29T06:38:40.558124+00:00",
+  "sourceHashes": {
+    "src/windows/editor.css": "e4be296ad37b55550e9fcd1f099cde82d4ea5a149c744a13ade1d4d79ee959bb",
+    "src/windows/Editor.tsx": "4585b6926ac145cb7a3ad0d825e4a7ac4abc758b76cae673296186b9c59599de",
+    "src/mocks/editor.ts": "7bc661f46f76d3585ac5e94fce5d049b7459c36f3643dd8d0872f8e455942798",
+    "tests/editor.spec.ts": "b85599e1f9610b1488be0d0485d38da5b722d5cf3c2f7af5a04fb4933dcd254e",
+    "src/tokens/theme.tsx": "67d6af4cdde9f9a9eaca443c4f161b21938a36fcaa45cac71665f8852e6ab776",
+    "src/tokens/native-tokens.json": "f0639b79c40df5ddb5340cc80d89a6844ad847e8f5e09189272c47e2ca69a01b",
+    "src/components/index.tsx": "ab0ece70cc86065268cba003f2ac0388f78e90dc8d2ddc20b4c468645e5b86ac",
+    "src/components/Brand.tsx": "abd377adce33fa83cc0e430fbc5eaa5275c2a4eea7fcb9380398a7860b93b65b",
+    "src/tokens/brand.json": "40dd4aa3ded6748ad1d63db07feeb7c7893bfc6477bc6c586b8dcc84470b3998",
+    "src/foundations/global.css": "b4785ebd3690681d8014a5fd6c68131866f27b1e8eee3ef2e501dde2e440f0a1",
+    "src/windows/AppShell.tsx": "1bd675404eb258a731984f72eaecde3556ebbe13467b12f816ca9a367a64e68d",
+    "src/inspector/Editable.tsx": "e931add6a6a5cc6a9de023e64bf81ec5e5a74b9b2357ce3676c36ce99c47bd8b",
+    "src/inspector/StudioEditor.tsx": "7e4fc1411e1196fc246bf1da4b37abf8fef18b7341fbf74877fc5eb9c1879c1c",
+    "src/inspector/componentStyles.ts": "14ad8ca245927fbd3ff13607dbdee78d3306b584051d670e50f65bfa6a48df20",
+    "src/workflows/Workbench.tsx": "bbd7ca65a388bcaca5e126c8701e3d5ff92a8f04ef45372a7e3fb5876b17c870",
+    "src/workflows/workbench.css": "9ed018f19c819640c37972e459ac60b1863efa05c2351c81ef3e29863f563fc9",
+    "storybook-static/index.html": "81dcd21acac65b61217c4beb3e206d21fcb41054bdb4b6a0a54d578dcc4950dd"
+  },
+  "builtAssetHashes": {
+    "storybook-static/assets/AppShell-DzAn3Co2.js": "e88dba86c6df7d87864dba99f913a5c1970fdf5ff9ba0475a4aeade0861e3602",
+    "storybook-static/assets/AppShell-hy-XvOhx.css": "67a085843979cf950f4b862556319569532d0baddf459e1d64077359faee9ccb",
+    "storybook-static/assets/Application.stories-DW25EvjL.js": "5f71b992d972c293bceaef961a6f6ca497993022acf96263cef277d5b6775918",
+    "storybook-static/assets/Auxiliary-CbL3kTc8.js": "befd89eae24d9984d89f6dad6211a213c11d47de58ba01877c38ed623d7e3689",
+    "storybook-static/assets/Auxiliary-DvbwLiAV.css": "27307cae029c5b39fb9840260448cf91493ea355710c2272cc44d978d5c195bb",
+    "storybook-static/assets/Auxiliary.stories-kRPJaxCv.js": "afbf0b837e169b104db273965c9f4b32980618bad421ebac3db81007cad058f7",
+    "storybook-static/assets/Catalogs-DnmbQuJH.js": "8b09f04dab6bdf9858bdaa40d71bf39ec479e4e1b8d0354407b5a4e111a7c0e4",
+    "storybook-static/assets/Catalogs.stories-C8wgyHuV.js": "3ab5a0615038508196e6b5d86b200378a9be0515fbd59478b300495e8453fa17",
+    "storybook-static/assets/Color-6AOWCN3U-B-YeKMLA.js": "df30d2a09746ae33edb75c74c1c0c930b2af810c6b18bfe3bc1e72ebddff67b8",
+    "storybook-static/assets/Components.stories-C2sPCcKq.js": "fedc121a9d6e47f024fe06feca47486f350c3ef2ef73501f172f51c3623258a9",
+    "storybook-static/assets/Compositions.stories-ByljeEks.js": "15ba2e19aeccc7e19b822138915e665bc7919bf947c30e16b61328fc10ac3079",
+    "storybook-static/assets/DesignLab.stories-GAC7S89K.js": "ade5f79ee12db4ccbe3d480c427ff19726d4d079777937b71e83593743fe545a",
+    "storybook-static/assets/DocsRenderer-JROSPFPF-BOWmzGKN.js": "982cba6eb2f86535157d65efed7a193154db169b5a0cfb8d7d86a5e1edb54783",
+    "storybook-static/assets/Editor.stories-iqThnaIP.js": "a7601d728ae4c36beeb51b4ce21659bba942ca135ca77b9a9d23e922c4f9eb9c",
+    "storybook-static/assets/Feedback.stories-CRIdp6ge.js": "a582611755a77f68e96482bf77646f5cd1a1615e9a907deafb1486b20b16426d",
+    "storybook-static/assets/Fields.stories-CvHfxC-4.js": "18c632ee1263d1711d9b4075f019b1cc5e0fc5c658e1a29c106901b9a6639277",
+    "storybook-static/assets/Media.stories-DYErcKz2.js": "fd822ff5497e94f62a41b3df0dd41dc1b40e1d60bd3e5e0a6735dfc2dab0e87d",
+    "storybook-static/assets/Patterns.stories-RWWFJKB2.js": "c43abf85c4363a73a7f9abf352fab0d262d6f545bc38c58f799f4c8020389fd1",
+    "storybook-static/assets/Recorder.stories-DE-fTnfR.js": "2eb7ac939c44c1ea289ac2416a985d3c141a0533e63f9478cb958934c142bf13",
+    "storybook-static/assets/Reference.stories-BTXomUvo.js": "69a070c3eb44b665147715d1229e9854192d2d19e8602f4d89fecd7277fb99dc",
+    "storybook-static/assets/Secondary.stories-Ub_xdiPz.js": "99106a3fe7f73389a5a5d8ecebd43f717493225bbdb79cc60f640dd6883bdbce",
+    "storybook-static/assets/Selection.stories-DdITD5kj.js": "f7fcf4301fbbe3538ef7866072980c3d430dde822beee3f6203b0a0c2982e470",
+    "storybook-static/assets/WithTooltip-CDUNV5IS-DbDhOzcf.js": "44048ecff39a603cd459513e7584870464cd2b71936d1327476e5a28209e8e54",
+    "storybook-static/assets/Workflows.stories-CerKAuj6.js": "fc96d88b6df7fe76ced3c98963d27e36a9a7ab2a5423b4998826e605e929e277",
+    "storybook-static/assets/axe-BycJgQNn.js": "b45b0d8410454ee80024c37a3c180d76bc3f94c17a401d6510adcbe0d0d1bf9b",
+    "storybook-static/assets/catalogs-BIYH_y3w.js": "91cbbf1fd630903f7ea0529e079af2f162e3bf808a1b82e98899866d50e3c5ed",
+    "storybook-static/assets/catalogs-Dq-wHIwE.css": "b2dd1ea6a5637a88f54f0b8d5ea430c7af0a4aa3d70e8fb266376f70dd121529",
+    "storybook-static/assets/components-Cc1WzOzz.js": "a8fb097694089d54b06212759c42f9cf54fd08e3affba44b95c692319ce6c471",
+    "storybook-static/assets/formatter-L2YTDE3Q-B9g--vHj.js": "3ecd71b7a1831e07e2e87f2f7fd209c969aec9912338bbb73773d1cb426664e0",
+    "storybook-static/assets/iframe-fBlOzT-g.css": "cd7fa1687c177b1ebab6928203ecd546bc93063b96c037249ee7118d35c5f266",
+    "storybook-static/assets/iframe-qUNMpDdI.js": "5f834ae006d74f523ddb917f8b67bdf7dd130fe2f4dfa1db61ca5f31d2d977a7",
+    "storybook-static/assets/iframe-zn-mrI3p.js": "810d03f81030e241df70368263657a69255f051b5e8c3b388b10305f42855db4",
+    "storybook-static/assets/matchers-JIUQ3HVY-DgCpSOpV.js": "7e2797d9d1ba7ac473e5c13cc39eb199fa06ac684197678dab06796ef7219792",
+    "storybook-static/assets/playgroundShared-CQdbXUND.js": "252765b476d6912860e10f30fe2015d33a2fc9dc9aa4d9c101414f46223944a5",
+    "storybook-static/assets/preload-helper-DT1md7C8.js": "b4252d49db03afd0bbbc56d48cca67e59255f990696933e65878ddc52e6f090a",
+    "storybook-static/assets/preview-Rile4tub.js": "c92b85383f3acd132117992af3bdcc7337d6437ba25eeba950de357029361609",
+    "storybook-static/assets/react-18-C2E1eKZL.js": "43227ab83655923422dfdd7495d80e8022d6e1dd0aeb73af3e796fc17555a78a",
+    "storybook-static/assets/react-wO3zm9ED.js": "19a0ec741239005299576f93e2f3220fcf60911ab28a690e99cfe34ead84e9cb",
+    "storybook-static/assets/rolldown-runtime-Dxh6kD9_.js": "d3c1fb8cf6237814d01c3494e22e5a3b2f177c0e565e4b6999649fd16a613368",
+    "storybook-static/assets/syntaxhighlighter-4REYKNEV-CUQK7eru.js": "f5a85fcec04dfa18827a959aac77498c8063660add8fc9027d8f97db17747677",
+    "storybook-static/assets/theming-BKCtPIpK.js": "d6c93dabd58858aa629931614cefe07d118d22202863aa2485b0ff7c9bcb4490"
+  },
+  "snapshotSha256": "96c04ea5b02ee5f1063d84045dbe33e926b1432297079702e5303d9cc7eec662",
+  "runtime": {
+    "engine": "Firefox",
+    "playwrightBrowserBuild": 1543,
+    "verificationRunnerVersion": "1.63.0",
+    "canonicalProjectRunnerVersion": "1.65.1",
+    "runnerSubstitution": "Temporary canonical-spec copy changed only the Playwright import; assertions and timeouts unchanged."
+  },
+  "verification": {
+    "testFile": "tests/editor.spec.ts",
+    "testName": "editor clip colors follow native theme, accent and design-token changes",
+    "relativeColorSyntax": {
+      "expression": "hsl(from #9bd9d2 max(0, h) min(s, 25) clamp(0, l, 65) / 1)",
+      "cssSupports": true
+    },
+    "redBaseline": {
+      "status": "failed as expected",
+      "reason": "Existing hard-coded palette differed from source-derived colors by up to 82 channel units."
+    },
+    "changedBuild": {
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 11.6,
+      "testDurationSeconds": 9.2
+    },
+    "build": "Storybook and studio production builds passed",
+    "typecheck": "passed",
+    "scopedEslint": "passed",
+    "formatAndWhitespace": "passed",
+    "scope": [
+      "Dark aqua body/header/label/icon/waveform colors",
+      "One-pixel border and four-pixel ordinary clip corners",
+      "Selected header color and stable border width",
+      "Light aqua appearance",
+      "Magenta accent",
+      "Live Studio accent-token override",
+      "Per-clip foreground/background override precedence"
+    ]
+  },
+  "captures": [
+    {
+      "file": "docs/evidence/editor-palette-dark-1280x800-candidate.png",
+      "sha256": "287fdac591bd63eac5ea1e97ffb27be69c595753e6fb3c23ca001dc9b7a8f970",
+      "viewport": [1280, 800],
+      "theme": "dark",
+      "accent": "aqua",
+      "locale": "en",
+      "selection": ["video-1", "audio-1"],
+      "scenario": "edit-default"
+    },
+    {
+      "file": "docs/evidence/editor-palette-light-1280x800-candidate.png",
+      "sha256": "5ecda8bd6fc03fcc5fcebb634614e5e504545bd30ad8f4502271bd031da48f00",
+      "viewport": [1280, 800],
+      "theme": "light",
+      "accent": "aqua",
+      "locale": "en",
+      "selection": ["video-1", "audio-1"],
+      "scenario": "edit-default"
+    }
+  ],
+  "limits": [
+    "Synthetic images and waveform generation remain illustrative and unchanged.",
+    "This bounded change covers ordinary clip palette and selected chrome; it does not add native donor/disabled/linked-hover states or revise missing-media hatching.",
+    "Only the new focused browser workflow was rerun after this CSS change. The eight existing Editor workflows were qualified at the preceding source-relink checkpoint.",
+    "No native pixel-equivalence, media-engine equivalence, WebGPU parity or human visual acceptance claim."
+  ]
+}

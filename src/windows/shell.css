@@ -13,41 +13,52 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   background: var(--exo-surface);
-  border-bottom: 1px solid var(--exo-line);
+  box-shadow: inset 0 -1px 0 var(--exo-line);
   min-width: 0;
 }
 .app-brand {
-  padding: 0 16px;
+  --app-brand-end-space: var(--exo-space-xl, 24px);
+  padding: 0 var(--app-brand-end-space) 0 16px;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+}
+.app-brand-viewport {
+  display: flex;
+  flex: none;
+  overflow: hidden;
+}
+.app-brand-viewport > .exo-brand {
+  flex: none;
+}
+.app-brand-compact {
+  padding-right: 0;
+}
+.app-brand-compact .app-brand-viewport {
+  width: 18px;
+}
+.app-brand-compact .exo-brand-wordmark {
+  visibility: hidden;
 }
 .app-device-status {
   display: flex;
   align-items: center;
-  gap: 2px;
-}
-.app-device-status .exo-icon-button {
-  width: 25px;
-  min-width: 25px;
-  opacity: 0.6;
-}
-.app-device-status .exo-icon-button[aria-pressed='true'] {
-  opacity: 1;
-  color: var(--exo-success);
+  gap: 4px;
+  flex-shrink: 0;
 }
 .app-ready {
   font-size: 13px;
   color: var(--exo-text-secondary);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding-right: 12px;
 }
 .app-ready i {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   background: var(--exo-success);
   border-radius: 50%;
 }
@@ -56,35 +67,36 @@
   background: var(--exo-error);
 }
 .app-ready[data-status='paused'] i {
-  background: var(--exo-warning);
+  background: var(--exo-paused);
 }
 .window-controls {
   display: flex;
   align-items: center;
-  margin-left: 14px;
+  margin-left: 8px;
+  gap: 4px;
+  flex-shrink: 0;
   height: 100%;
 }
 .window-controls button {
   height: 100%;
-  width: 48px;
+  width: 46px;
   background: transparent;
   color: var(--exo-text-secondary);
   border: 0;
   display: grid;
   place-items: center;
-  opacity: 0.75;
 }
 .window-controls button:hover {
   background: var(--exo-surface-hover);
   opacity: 1;
 }
 .window-controls button.chrome-close:hover {
-  background: #c73542;
-  color: white;
+  background: var(--exo-error);
+  color: var(--exo-error-ink);
 }
 .chrome-minimize {
   display: block;
-  width: 8px;
+  width: 7px;
   height: 1px;
   background: currentColor;
 }
@@ -137,20 +149,8 @@
 .app-shell {
   container-type: inline-size;
 }
-@container (max-width:1050px) {
-  .app-brand {
-    padding: 0 12px;
-  }
-  .app-device-status .exo-icon-button {
-    display: none;
-  }
-  .window-controls {
-    margin-left: 0;
-  }
-  .window-controls button {
-    width: 34px;
-  }
+@container (max-width:999px) {
   .app-titlebar .exo-tabs > button {
-    padding: 0 10px;
+    padding: 0 8px;
   }
 }
