@@ -12,8 +12,11 @@ import {
   KeyValueTable,
   SearchField,
   Select,
+  Slider,
   Switch,
+  type BrandState,
 } from '../components';
+import { brandFrameCount } from '../components/Brand';
 import { ThemeProvider, tokens, useTheme, type Accent, type Theme } from '../tokens/theme';
 import './catalogs.css';
 
@@ -63,7 +66,7 @@ export function WelcomeCatalog() {
       description="One component system for a compact recording workspace. Explore source-backed foundations, interactive controls, native window simulations and editable experiments."
     >
       <div className="catalog-intro-band">
-        <Brand />
+        <Brand size={26} typeSize={22} />
         <span className="exo-spacer" />
         <Badge tone="accent">Baseline 0.11.0</Badge>
         <code>{baseline.slice(0, 8)}</code>
@@ -476,11 +479,67 @@ function SyntheticController() {
 
 export function BrandCatalog() {
   const marks = assets.assets.filter((item) => item.path.includes('/brand/marks/'));
+  const [state, setState] = useState<BrandState>('recording');
+  const [size, setSize] = useState(36);
+  const [density, setDensity] = useState(1);
+  const [animated, setAnimated] = useState(true);
+  const [frame, setFrame] = useState(0);
   return (
     <CatalogPage
       title="Brand and visual assets"
       description="Original marks remain unchanged source assets. State variants communicate ready, recording, paused, processing, success and error states."
     >
+      <div className="catalog-two-columns">
+        <Card
+          title="Live native asset"
+          subtitle="Original geometry, current semantic palette, native optical sizing"
+        >
+          <div className="component-playground">
+            <Brand
+              state={state}
+              size={size}
+              typeSize={28}
+              devicePixelRatio={density}
+              animate={animated}
+              frame={animated ? undefined : frame}
+            />
+          </div>
+          <p className="catalog-prose">
+            Recording has six frames and processing has four, at the native 250 ms cadence.
+            Reduced-motion preferences stop automatic animation. Forced frames remain inspectable.
+          </p>
+        </Card>
+        <Card title="Mark controls">
+          <div className="exo-stack">
+            <Select
+              label="Mark state"
+              value={state}
+              onChange={(value) => {
+                setState(value as BrandState);
+                setFrame(0);
+              }}
+              options={['idle', 'recording', 'processing', 'paused', 'saved', 'warning', 'error']}
+            />
+            <Select
+              label="Device pixel ratio"
+              value={String(density)}
+              onChange={(value) => setDensity(Number(value))}
+              options={['1', '1.5', '2', '3']}
+            />
+            <Slider label="Logical mark size" min={16} max={72} value={size} onChange={setSize} />
+            <Switch label="Animate mark" checked={animated} onChange={setAnimated} />
+            {!animated && (
+              <Slider
+                label="Native mark frame"
+                min={0}
+                max={brandFrameCount(state) - 1}
+                value={frame}
+                onChange={setFrame}
+              />
+            )}
+          </div>
+        </Card>
+      </div>
       <div className="catalog-brand-board">
         {marks.map((item) => {
           const name = item.path.split('/').at(-1)!.replace('.svg', '');

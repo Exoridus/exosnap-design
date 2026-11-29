@@ -40,6 +40,7 @@ export interface EditableMetadata {
 }
 export interface ElementOverride {
   style?: CSSProperties;
+  styleTarget?: 'frame' | 'component';
   text?: string;
   hidden?: boolean;
   props?: ComponentProps;

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29T06:22:55.190594+00:00",
+  "feature": "Region selection simulation",
+  "nativeSources": [
+    "app/quick/ExoSnap/Quick/RegionSelectionOverlay.qml",
+    "app/quick/ExoSnap/Quick/RegionSelectionWindow.qml"
+  ],
+  "build": {
+    "product": "ExoSnap Design",
+    "version": "0.1.0",
+    "sourceCommit": "c4289864c35af5881640236d6601c80e10571157",
+    "sourceDirty": true,
+    "nativeBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+    "builtAt": "2026-11-29T06:16:42.365Z"
+  },
+  "runtime": {
+    "browser": "Firefox",
+    "browserBuild": "1543",
+    "playwright": "1.63.0",
+    "productionOrigin": "http://127.0.0.1:6007",
+    "viewport": {
+      "width": 1600,
+      "height": 1100
+    }
+  },
+  "sourceFiles": {
+    "src/mocks/region.ts": "1d981c38384e83ba8a9ad75baac16645f1a6f7b1ea9c4292575b5d47b8a16f86",
+    "src/windows/RegionSelection.tsx": "48250183a2555f42cf60063f2a22b1d3bb9bab69cceec3d67642efe2f5f0b181",
+    "src/windows/region.css": "7289c8e839c0ecfcbd6322386044dd81cf01525728ba8b66a9c2e5c5c263cd39",
+    "src/windows/Auxiliary.tsx": "8c2625ac39b1b80ba107904b2bcde7f01d7b1d700c8191cf58b5e8cab408b804",
+    "src/windows/Auxiliary.stories.tsx": "db9f7440867a213699358f482a286cff342e91bd6191ca44a4d3c17da6c41fc1",
+    "tests/region.test.ts": "cfbb1b49c003ebb12ab7fcb7879c3339296fd18bf47a9c472c038c8ac51dddb9",
+    "tests/region-ui.test.tsx": "26d01ac2e7ece87bbb650bc214c69dd8335fe05061be74f493fefa344bd5b5b2",
+    "tests/region.spec.ts": "cfa133b51f576d9e7236503bacb49d824148c55865cb917fd2154dea3477e873"
+  },
+  "scenarios": [
+    {
+      "id": "region-selection-empty",
+      "storyId": "windows-auxiliary--region-selection-empty",
+      "authority": "native-source-and-supplied-capture",
+      "nativeVisualQualification": "unreviewed"
+    },
+    {
+      "id": "region-selection-drawn",
+      "storyId": "windows-auxiliary--region-selection",
+      "authority": "native-source-and-supplied-capture",
+      "nativeVisualQualification": "unreviewed"
+    },
+    {
+      "id": "region-selection-locked",
+      "storyId": "windows-auxiliary--region-selection-locked",
+      "authority": "native-source-only",
+      "nativeVisualQualification": "no-supplied-capture"
+    }
+  ],
+  "unitAndReactTests": {
+    "status": "passed",
+    "count": 17
+  },
+  "browserWorkflows": [
+    {
+      "name": "scaled drawing, move, four corner resizes, physical minima, bounds, keyboard and Enter locking",
+      "status": "passed",
+      "durationSeconds": 10.0,
+      "run": "initial"
+    },
+    {
+      "name": "preset rendering in both themes, Apply locking, Escape cancellation and locked-preset immunity",
+      "status": "passed",
+      "durationSeconds": 9.8,
+      "totalRunSeconds": 13.4,
+      "run": "isolated-focused-retry"
+    }
+  ],
+  "initialFailure": {
+    "status": "browser-target-crashed",
+    "action": "Selecting locale after navigation from drawn to empty story",
+    "concurrentSuites": true,
+    "runtimeChangedForRetry": false,
+    "timeoutsChangedForRetry": false,
+    "cause": "Not established; did not recur in the isolated focused retry.",
+    "preservedTraceSha256": "98c696f9a58b713bffbe35d7461a6032a6d69f0e1732befbd45b6bcfbd34a471"
+  },
+  "qualification": "Both workflows passed across the initial run and one isolated focused retry. Candidate screenshots were visually reviewed. Native pixel equivalence and human visual acceptance are not established.",
+  "boundaries": [
+    "Synthetic desktop backdrop; no screen capture or permission APIs.",
+    "Physical source dimensions remain independent of logical preview dimensions and CSS scale.",
+    "Locked preset is source-backed and has no supplied native screenshot.",
+    "This build has sourceDirty=true and predates the next publication checkpoint."
+  ],
+  "captures": [
+    {
+      "file": "region-drawn-dark-1280x800-candidate.png",
+      "sha256": "a272f909d7e7e394ad170ffb8766d0115d00508d12ecd248bd161670c39a8645",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "locale": "de",
+      "accent": "aqua",
+      "kind": "browser-candidate"
+    },
+    {
+      "file": "region-drawn-light-1280x800-candidate.png",
+      "sha256": "82ab438fa58d7f8a0c25dfb7c10a934928287fd9768344d9ffc126d7b566d2c7",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "locale": "de",
+      "accent": "aqua",
+      "kind": "browser-candidate"
+    },
+    {
+      "file": "region-empty-dark-1280x800-candidate.png",
+      "sha256": "a3548de5f9493e7b6c52088a9d79446e0c91eac035a3aaa1c7b3f50762c2b5f5",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "locale": "en",
+      "accent": "aqua",
+      "kind": "browser-candidate"
+    }
+  ]
+}

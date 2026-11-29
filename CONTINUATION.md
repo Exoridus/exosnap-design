@@ -5,24 +5,27 @@ Updated 2026-11-29. Read README.md, docs/architecture.md, docs/authoring-format.
 ## Repository and publication
 
 - Repository: https://github.com/Exoridus/exosnap-design ; target branch `main`.
-- Verified first release on both `main` and `work/design-studio`: `f94632c1275e6cc16cdc9ab40e9e7c299a2aa48b`, tree `14f69d615e5293ca45064420e9435bc2efd61716`. Earlier implementation checkpoint: `ce06689d29e5bebed93ba4f704a03277b96cc215`.
-- Follow-up implementation safeguarded remotely at `work/design-studio`: `246f9926c711d65099f331b509fffa8261183d18`, exact tree `779b07c60657aca9794ffea5bca308deb74c6ad9`. The next release adds the separately verified Firefox menu focus correction and reproducible accessibility/keyboard browser gates.
+- Latest verified deployed implementation on `main` and `work/design-studio`: `c4289864c35af5881640236d6601c80e10571157`, exact tree `f45a459392a5c4910a44b7ea4b91ff859f3f44b9`. The candidate described below builds on this revision. Inspect the branch head and `build-info.json` for subsequent publication commits.
+- Earlier remote checkpoints: initial implementation `ce06689d29e5bebed93ba4f704a03277b96cc215`, first release `f94632c1275e6cc16cdc9ab40e9e7c299a2aa48b`, second development checkpoint `246f9926c711d65099f331b509fffa8261183d18`.
 - Deployment target: https://exoridus.github.io/exosnap-design/ ; standalone `/studio/`.
-- First release is public. [Actions run 46229197637](https://github.com/Exoridus/exosnap-design/actions/runs/46229197637) qualified and deployed successfully. The public site was opened and operated separately: application navigation, themes/language, Record/Pause, design gap changes, named experiment save/reload/restore, reset and return to Preview.
-- This follow-up adds actual component-prop editing, persistent application session state and timeline junctions. Its new `verify-public` job checks the deployed revision manifest and runs the canonical browser suite on the real Pages origin after deployment. Check the latest workflow result before treating these additional public checks as passed.
+- [Release-two Actions run 46231409032](https://github.com/Exoridus/exosnap-design/actions/runs/46231409032) qualified, deployed and independently verified the actual GitHub Pages origin successfully. The public job checked the exact clean source revision, then passed all 29 Chromium cases, including persistence and JSON import/export.
+- The first public release was also manually operated for navigation, themes/language, Record/Pause, design changes, named save/reload/restore and return to Preview. A later cloud-browser connection timed out; it does not supersede the successful production-origin automated verification.
 - Native baseline: `69a17774178de752f59305330ba05a3a8ec08a8a`, ExoSnap 0.11.0. Native production source was untouched.
 
 ## Implemented
 
 - Exact React/TypeScript/Vite/Storybook dependencies, lockfile, official Pages workflow.
-- Source-backed semantic tokens, Dark/Light, four accents, DE/EN, original licensed fonts, glyphs and brand states.
-- Foundation catalogs, shared controls, state matrices, source-based patterns and QML mapping.
+- Source-backed semantic tokens, Dark/Light, four accents, DE/EN, original licensed fonts and glyphs. Runtime branding now uses original SVG mark/wordmark outlines with native optical profiles, state colors and 250 ms animation frames.
+- Foundation catalogs, shared controls, state matrices, source-based patterns and QML mapping. Seventeen additional typed component Playgrounds expose actual Storybook Controls and Actions alongside the existing overview stories.
 - Application shell, Recorder, timeline Editor, Settings, Diagnostics, Logs, About and setup/updater/overlay simulations.
 - Recorder source selection, start/pause/resume/stop/countdown/review, live device toggles, errors/recovery. Recorder state and timing now live in the shell and survive surface navigation.
 - Editor playback/seek/zoom, selection, pointer move/trim, linked split/delete, track operations, inspector, splitter, undo/redo and export/cancel simulation. Editor state/history and Settings values/audio tracks now also survive surface navigation; export/playback clocks are owned by the shell.
 - Logical desktop dimensions, minima, fit in both axes and zoom; auxiliary dimensions; normalized serialized URL globals.
 - Authoring: stable IDs/source metadata, selection/hover/measurements, properties, token overrides, layout-aware resize/reorder/nudge, snapping/guides, undo/redo and bounded composition operations.
 - Typed component props apply to the real shared child: Button tone/size/disabled/label, Card title/subtitle and supported form-control presentation. Values, checked state, event handlers and refs remain application-owned. Versioned imports validate component-specific allowlists; compatible legacy records remain readable.
+- Explicit component style targets now apply control padding, background, typography and dimensions to the real shared control. External layout stays on its stable layer frame; old v1 frame-style records retain their meaning. The inspector exposes the target and CSS handoff emits the corresponding authored selectors.
+- Region selection supports drawing in either direction, bounded movement, four corner handles, physical/logical dimension separation, keyboard move/resize, native minimums, Apply/Enter/Escape and recording lock.
+- Editor source replacement is a reviewed transaction scoped by stable source identity. It validates fixture duration/identity/audio decisions, preserves clip placement and edits, supports explicit content-change adoption, and participates in undo/redo. It does not inspect real local media.
 - IndexedDB drafts/named saves, validated/versioned JSON, reproducible links and source handoff. Official Storybook manager/preview addon integration.
 - Independent Design Lab drafts and composition workshop. Native side-by-side/overlay/blend comparison retains live simulation state while toggling modes.
 - Inventories: 1,496 captures, 614 compositions, 171 registered scenarios and 145 QML sources. Fourteen unchanged reviewed PNGs are public; excluded evidence is metadata-only.
@@ -31,21 +34,25 @@ Updated 2026-11-29. Read README.md, docs/architecture.md, docs/authoring-format.
 
 - First-release hosted CI: TypeScript, ESLint, Prettier, 48 unit/component tests across six files, 5,795 reference assertions, production Storybook (73 stories / four docs entries), standalone build and all 16 Chromium browser tests passed. Official Pages deployment succeeded.
 - Local Firefox used an existing cached browser with its matching Playwright 1.63 runtime. Application 9/9 and authoring/manager 2/2 passed. The final compact track action popup was clipped in Firefox despite Chromium CI passing; this follow-up uses a viewport-aware portal and rechecks the narrow case. Do not describe the first-release Firefox narrow check as passing.
-- Screenshot `docs/evidence/public-editor-f94632c.jpg` is from the public first release, not a mockup or local build. JSON download capture through the manual cloud-browser tool timed out; no manual public export/import success is inferred from it. Automated local/hosted-fixture round trips passed; the new public job will separately exercise that workflow.
+- Screenshot `docs/evidence/public-editor-f94632c.jpg` is from the public first release, not a mockup or local build. The manual cloud-browser JSON download attempt timed out. Public export/import was subsequently verified by the canonical Chromium workflow in release two.
 - Chromium CDN download is blocked in this execution environment; the system launcher lacks a browser binary. CI uses supported Playwright 1.65 Chromium on GitHub Actions. No local Chromium result is claimed.
-- The scenario ledger identifies 44 supported local presets, 47 native families with an explicit preset, and 172 reference-only families. Unsupported native names are not silently passed to a default reducer.
+- The scenario ledger explicitly distinguishes supported local presets from native reference-only families. Unsupported native names are not silently passed to a default reducer. See its current counts in docs/coverage.md.
 - Browser renders were inspected. There is no blanket pixel-perfect or human acceptance claim.
 
-## Follow-up qualification in progress
+Release two passed **84/84 unit/component tests**, **5,811 reference assertions**, TypeScript/ESLint/Prettier and both builds. All **29 Chromium tests passed against the hosted fixture** (33.4 s) and **29/29 passed against the real Pages deployment** (29.3 s). Six default-rule axe scans cover Recorder/Settings/Editor in both appearances with zero reported violations; incomplete/manual reviews remain documented. This is a bounded audit, not general WCAG or screen-reader acceptance.
 
-The follow-up adds typed authoring props, Settings/session retention, Editor crossfade and hard-cut junctions, popup accessibility and independent production-origin tests. Final combined TypeScript/ESLint/Prettier gates, 83 unit/component tests across ten files, 5,811 reference assertions and both production builds passed. All 20 canonical browser workflows passed locally with the matching Firefox runner: application 10/10 (39.8s), Editor 7/7 (45.8s), Inspector 3/3 (45.2s). These include the former narrow popup failure, real junction edits and undo, export advancement while another page is open, standalone assets, typed props and complete design JSON round trips. Later focused refinements add required accessible-label validation, conditional menu relationships, the Settings page heading and native popup centering. The final six-case axe scan reports zero violations for Recorder/Settings/Editor in both appearances; incomplete/manual reviews remain documented. Hosted Chromium and the new production-origin job must still qualify the release commit.
+The Firefox keyboard-menu regression is fixed and covered: initial focus waits for a visible positioned popup, and subsequent repositioning preserves the selected item. Local Firefox also qualified application/session retention, junction editing, the narrow popup, typed props and complete design JSON round trips using the matching cached runner.
 
-The Firefox keyboard menu focus issue is fixed: initial focus waits for the visible positioned popup, and subsequent repositioning retains the chosen item. A visibility-aware DOM regression reproduced the original failure. The full unit suite is now **84/84**. All **nine new browser cases passed in 28.6s**: six default-rule axe scans and three keyboard/form workflows. Together with the prior twenty workflows, the canonical suite now contains **29 browser tests**. The amended native popup-center test also passed separately. Current TypeScript/lint/format and both builds pass; hosted qualification and production-origin checks remain pending for this release.
+## Current candidate qualification
+
+Region selection, source replacement, typed Playgrounds, original branding and component style targets passed the integrated TypeScript/ESLint/Prettier gates, **118/118 unit/component tests across 14 files**, **5,831 reference checks** and both production builds. The index contains **95 stories and nine docs entries**. Local Firefox qualified **28 distinct browser workflows** across application (10), Editor (8), Inspector (4), Region (2), component keyboard/form interactions (3) and Controls synchronization (1). All 17 new Playgrounds also mounted without page errors. Four concurrently launched local suites caused target crashes and one cold-mount timeout; the affected cases passed in isolation without changing runtime code or timeouts. Two new tests needed corrected locators for actual Storybook/inspector inputs. The canonical suite now has 34 cases, including the six axe audits to be repeated by Chromium CI.
+
+Candidate captures identify their base `c4289864c35af5881640236d6601c80e10571157`, dirty-source status and source/asset hashes. They are not represented as screenshots of an already deployed revision. Region and relink evidence reports document their bounded native differences. The light-theme timeline's hardcoded clip palette is a known visual defect scheduled for a focused follow-up. Publication and production-origin checks for this candidate remain pending.
 
 ## Partial / remaining
 
 - 614 compositions are source inventory, not 614 implemented state machines. Expand named cases only when native behavior is represented.
-- Crossfade/hard-cut junction controls are implemented and locally browser-qualified; native screenshot equivalence remains unqualified. Detailed relinking, every native inspector operation and all native failure permutations remain incomplete. All recording/encoding remains simulated.
+- Crossfade/hard-cut junction controls are implemented and browser-qualified; native screenshot equivalence remains unqualified. Source replacement models selected fixture transactions, while real media probing, every native inspector operation and all native failure permutations remain incomplete. All recording/encoding remains simulated.
 - All 145 QML entries are mapped, but coverage varies between direct controls, compositions and native-only behavior. See references/component-coverage.json.
 - Browser/Qt text, menus, focus, density and native chrome differences remain; synthetic media intentionally differs from some references.
 - Public capture selection is limited for privacy/licensing. Original controller redistribution was not established; its demo is synthetic.
@@ -76,12 +83,14 @@ Browser tests start scripts/serve.mjs unless PLAYWRIGHT_BASE_URL is set. Do not 
 3. `src/mocks/`, `src/windows/`: deterministic behavior and native layouts. Preserve one undo transaction per gesture.
 4. `src/components/`, `src/patterns/`, `src/tokens/`: shared implementations; generate variants instead of copying components.
 5. `references/`, `docs/`: revision/provenance, mapping, coverage and differences. Never publish unsanitized source archives wholesale.
-6. Finish follow-up browser qualification, publish the buildable tree and verify the new public-origin job. Then expand measured native fidelity and scenario behavior. Keep main buildable and checkpoint unfinished work remotely.
+6. Finish candidate browser qualification, publish the buildable tree and verify its public-origin job. Then expand measured native fidelity and the explicitly uncovered scenario families. Keep main buildable and checkpoint unfinished work remotely.
 
 ## Recovery preflight
 
 FFX recovered source was safeguarded at https://github.com/Exoridus/ffx-gallery/tree/recovery/2026-11-29-native-gameplay-3914a2a (`ba6bd008e39b84a2f14ae5580b3d56edd5cd662c`), with its exact source tree and original incremental history bundles archived separately. Main was untouched; historical test totals were not rerun.
 
 The seven ExoJS PRs remained Draft. Current evidence matching the four guide heads and local workspace/bundle artifacts were archived separately. Guide required jobs were 72/72 successful at preflight. The previous Playground 111-test report does not describe its newer head; a recovered current local run stopped with 34 pass / 1 fail / exit130. No Draft PR was merged or WebGPU/human visual acceptance claimed.
+
+A bounded final check observed further outside work on PR #1175: head `8e6cd691df5b1bee5dad82e5817caf958e97ca55`, base `55e08c14eed58bc044f47fc139457ca363e992fa`, with [CI run 46232690182](https://github.com/Exoridus/ExoJS/actions/runs/46232690182) in progress. Its observed 20 created jobs comprised 13 successes and seven running jobs. Required-check completeness could not be established because the integration could not read branch protection. This additive report was preserved separately; no outside changes were touched or historical results reassigned to the newer head.
 
 Recovery archives include revision/hash provenance and were preserved outside this public repository. Active process status or inaccessible isolated files cannot be inferred from remote repository state.

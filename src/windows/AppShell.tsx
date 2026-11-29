@@ -113,7 +113,17 @@ export function AppShell({
         className="app-titlebar"
       >
         <Editable id="app.brand" name="ExoBrandWordmark" className="app-brand">
-          <Brand />
+          <Brand
+            state={
+              recording.status === 'recording' || recording.status === 'countdown'
+                ? 'recording'
+                : recording.status === 'paused' || recording.status === 'recovery'
+                  ? 'paused'
+                  : recording.status === 'failed'
+                    ? 'error'
+                    : 'idle'
+            }
+          />
         </Editable>
         <Tabs
           value={surface === 'logs' ? 'diagnostics' : surface}

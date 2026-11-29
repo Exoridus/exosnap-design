@@ -382,3 +382,57 @@ test('typed native and added component props survive save, reload and import, th
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(containerSelect).toHaveValue('MOV');
 });
+
+test('visual styles and resizing affect the actual native Button and round-trip with explicit targets', async ({
+  page,
+}, info) => {
+  await page.goto(route);
+  await page.getByLabel('Studio locale').selectOption('en');
+  await page.getByLabel('Preview scale').selectOption('50');
+  await edit(page);
+  await layer(page, 'RecordButton').click();
+  await expect(page.getByLabel('Style target', { exact: true })).toHaveValue('component');
+  const frame = page.locator('[data-editable-id="recorder.record-button"]');
+  const button = frame.getByRole('button');
+  await field(page, 'Padding', '18px');
+  await page.locator('.studio-property-group').getByText('Appearance', { exact: true }).click();
+  const background = page.getByRole('combobox', { name: 'Background Color', exact: true });
+  await background.fill('#123456');
+  await background.press('Tab');
+  await field(page, 'Width', '260px');
+  await expect(button).toHaveCSS('padding', '18px');
+  await expect(button).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+  await expect(button).toHaveCSS('width', '260px');
+  expect(await frame.evaluate((element) => (element as HTMLElement).style.padding)).toBe('');
+  const handle = await page.getByRole('button', { name: 'Resize e', exact: true }).boundingBox();
+  if (!handle) throw new Error('Native button resize handle is missing');
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + handle.width / 2 + 24, handle.y + handle.height / 2, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  const width = await button.evaluate((element) => (element as HTMLElement).offsetWidth);
+  expect(width).toBeGreaterThanOrEqual(296);
+  expect(width).toBeLessThanOrEqual(320);
+  await page.getByRole('button', { name: '↶ Undo', exact: true }).click();
+  await expect(button).toHaveCSS('width', '260px');
+  await page.getByRole('button', { name: '↷ Redo', exact: true }).click();
+  await expect(button).toHaveCSS('width', `${width}px`);
+  const exported = await exportJSON(page);
+  expect(exported.overrides['recorder.record-button']).toMatchObject({
+    component: 'Button',
+    styleTarget: 'component',
+  });
+  await page.screenshot({ path: info.outputPath('inspector-component-surface.png') });
+  await page.getByRole('button', { name: 'Reset all design changes', exact: true }).click();
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await page.getByLabel('Experiment JSON').fill(JSON.stringify(exported));
+  await page.getByRole('button', { name: 'Apply import', exact: true }).click();
+  await expect(button).toHaveCSS('width', `${width}px`);
+  await expect(button).toHaveCSS('padding', '18px');
+  expect(await exportJSON(page)).toEqual(exported);
+  await edit(page, false);
+  await button.click();
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+});

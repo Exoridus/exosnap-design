@@ -9,6 +9,7 @@ import {
   timelineEnd,
   timelineTimeAt,
   junctionGains,
+  sourceReplacementReview,
   type EditorState,
 } from '../src/mocks/editor';
 
@@ -314,6 +315,113 @@ describe('editor junction transactions', () => {
   });
 });
 
+describe('editor source replacement transactions', () => {
+  it('uses stable source identity and appends the native missing Practice fixture', () => {
+    const baseline = createEditorState();
+    expect(baseline.document.clips.filter((c) => c.sourceId === 'source-ridge')).toHaveLength(4);
+    const missing = createEditorState('edit-missing-media');
+    expect(missing.document.clips).toHaveLength(8);
+    expect(missing.document.clips.filter((c) => c.missing).map((c) => c.sourceId)).toEqual([
+      'source-practice',
+      'source-practice',
+    ]);
+    expect(timelineEnd(missing.document)).toBeCloseTo(189.2);
+    expect(missing.past).toHaveLength(0);
+  });
+
+  it('opens and cancels replacement review without changing the document or history', () => {
+    const original = createEditorState('edit-missing-media');
+    let state = editorReducer(original, { type: 'RELINK', sourceId: 'source-practice' });
+    expect(state.sourceReplacement?.sourceId).toBe('source-practice');
+    expect(state.document).toBe(original.document);
+    state = editorReducer(state, { type: 'REPLACEMENT_CHOOSE', candidate: 'changed' });
+    state = editorReducer(state, { type: 'REPLACEMENT_ADOPT', value: true });
+    state = editorReducer(state, { type: 'REPLACEMENT_CANCEL' });
+    expect(state.sourceReplacement).toBeNull();
+    expect(state.document).toBe(original.document);
+    expect(state.past).toHaveLength(0);
+  });
+
+  it('blocks changed identity until explicit adoption and rejects a short source even after adoption', () => {
+    let state = createEditorState('edit-source-relink-review');
+    expect(sourceReplacementReview(state)?.reasons).toContain('identity');
+    expect(editorReducer(state, { type: 'REPLACEMENT_APPLY' })).toBe(state);
+    state = editorReducer(state, { type: 'REPLACEMENT_ADOPT', value: true });
+    expect(sourceReplacementReview(state)?.canApply).toBe(true);
+    state = editorReducer(state, { type: 'REPLACEMENT_CHOOSE', candidate: 'short' });
+    state = editorReducer(state, { type: 'REPLACEMENT_ADOPT', value: true });
+    expect(sourceReplacementReview(state)?.reasons).toContain('duration');
+    expect(editorReducer(state, { type: 'REPLACEMENT_APPLY' })).toBe(state);
+  });
+
+  it('applies one source replacement while preserving clip edits and supports one-step undo/redo', () => {
+    let state = editorReducer(selected(), { type: 'MOVE', id: 'video-1', start: 5 });
+    state = editorReducer(state, {
+      type: 'CLIP_PROPERTY',
+      id: 'video-1',
+      field: 'opacity',
+      value: 60,
+    });
+    const before = state;
+    state = editorReducer(state, { type: 'RELINK', sourceId: 'source-ridge' });
+    state = editorReducer(state, { type: 'REPLACEMENT_CHOOSE', candidate: 'changed' });
+    state = editorReducer(state, { type: 'REPLACEMENT_ADOPT', value: true });
+    const affected = sourceReplacementReview(state)!.affectedClips;
+    expect(affected).toHaveLength(4);
+    state = editorReducer(state, { type: 'REPLACEMENT_APPLY' });
+    expect(state.document.clips).toEqual(before.document.clips);
+    expect(state.document.sources.find((s) => s.id === 'source-ridge')?.fingerprint).not.toBe(
+      before.document.sources.find((s) => s.id === 'source-ridge')?.fingerprint,
+    );
+    expect(state.document.sources.find((s) => s.id === 'source-summit')).toEqual(
+      before.document.sources.find((s) => s.id === 'source-summit'),
+    );
+    expect(state.past).toHaveLength(before.past.length + 1);
+    expect(state.sourceReplacement).toBeNull();
+    const restored = editorReducer(state, { type: 'UNDO' });
+    expect(restored.document).toEqual(before.document);
+    expect(editorReducer(restored, { type: 'REDO' }).document).toEqual(state.document);
+  });
+
+  it('recovers all clips from the chosen missing source without changing unrelated sources', () => {
+    const before = createEditorState('edit-missing-media');
+    let state = editorReducer(before, { type: 'RELINK', sourceId: 'source-practice' });
+    expect(sourceReplacementReview(state)?.canApply).toBe(true);
+    state = editorReducer(state, { type: 'REPLACEMENT_APPLY' });
+    expect(state.document.clips.some((c) => c.missing)).toBe(false);
+    expect(state.document.clips.filter((c) => c.sourceId !== 'source-practice')).toEqual(
+      before.document.clips.filter((c) => c.sourceId !== 'source-practice'),
+    );
+    expect(editorReducer(state, { type: 'UNDO' }).document).toEqual(before.document);
+  });
+
+  it('requires selected audio and explicit acknowledgement for overlapping streams', () => {
+    let state = createEditorState('edit-source-relink-review');
+    state = editorReducer(state, { type: 'REPLACEMENT_ADOPT', value: true });
+    state = editorReducer(state, { type: 'REPLACEMENT_STREAM', id: 'game', selected: false });
+    state = editorReducer(state, { type: 'REPLACEMENT_STREAM', id: 'microphone', selected: false });
+    expect(sourceReplacementReview(state)?.reasons).toContain('audio');
+    state = editorReducer(state, { type: 'REPLACEMENT_STREAM', id: 'game', selected: true });
+    state = editorReducer(state, { type: 'REPLACEMENT_STREAM', id: 'combined', selected: true });
+    expect(sourceReplacementReview(state)?.reasons).toContain('overlap');
+    state = editorReducer(state, { type: 'REPLACEMENT_OVERLAP', value: true });
+    expect(sourceReplacementReview(state)?.canApply).toBe(true);
+    state = editorReducer(state, { type: 'REPLACEMENT_APPLY' });
+    expect(state.document.sources[0].selectedStreams).toEqual(['game', 'combined']);
+  });
+
+  it('seeds the exact two-second audio-only review preset without an undo entry', () => {
+    const state = createEditorState('edit-source-relink-review');
+    expect(state.document.clips).toHaveLength(2);
+    expect(timelineEnd(state.document)).toBe(2);
+    expect(state.playhead).toBe(0.5);
+    expect(state.leftPanel).toBe('media');
+    expect(state.document.tracks.filter((t) => t.kind === 'audio')).toHaveLength(2);
+    expect(sourceReplacementReview(state)?.affectedClips).toHaveLength(2);
+    expect(state.past).toHaveLength(0);
+  });
+});
+
 describe('editor controls', () => {
   beforeAll(() =>
     vi.stubGlobal(
@@ -382,6 +490,44 @@ describe('editor controls', () => {
     expect(container.querySelectorAll('.editor-junction')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
     expect(container.querySelectorAll('.editor-junction')).toHaveLength(2);
+  });
+
+  it('reviews source identity and duration before enabling Apply, and cancels without an edit', () => {
+    mount('edit-source-relink-review');
+    const apply = screen.getByRole('button', { name: 'Apply' });
+    expect(apply).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Adopt changed content and establish its new identity',
+      }),
+    );
+    expect(apply).toBeEnabled();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Replacement sample' }), {
+      target: { value: 'short' },
+    });
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Adopt changed content and establish its new identity',
+      }),
+    );
+    expect(apply).toBeDisabled();
+    expect(screen.getByText(/Replacement is too short/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' })).toBeDisabled();
+  });
+
+  it('opens missing-source review from the clip inspector and restores missing state with undo', () => {
+    mount('edit-missing-media');
+    const missing = screen.getByRole('button', { name: /Practice.mkv, V1/ });
+    fireEvent.click(missing);
+    fireEvent.doubleClick(missing);
+    fireEvent.click(screen.getByRole('button', { name: 'Relink source' }));
+    expect(screen.getByRole('dialog', { name: 'Relink source: Practice.mkv' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(screen.queryByText('Source not found')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
+    expect(screen.getByText('Source not found')).toBeInTheDocument();
   });
 
   it('connects time entry, linked split and undo to the timeline', () => {

@@ -12,6 +12,9 @@ import {
 import { createPortal } from 'react-dom';
 import { useText } from '../locales';
 import { ThemeProvider, useTheme } from '../tokens/theme';
+import { Brand } from './Brand';
+export { Brand };
+export type { BrandState } from './Brand';
 
 export function assetUrl(path: string) {
   return new URL(`./${path.replace(/^\//, '')}`, window.location.href.split('?')[0]).href;
@@ -107,6 +110,7 @@ export function TextField({
   type = 'text',
   error,
   className = '',
+  style,
 }: {
   label?: string;
   value: string;
@@ -116,6 +120,8 @@ export function TextField({
   type?: string;
   error?: string;
   className?: string;
+  /** Visual styles for the semantic input; the label keeps its own layout. */
+  style?: CSSProperties;
 }) {
   const id = useId();
   return (
@@ -123,6 +129,7 @@ export function TextField({
       {label && <span>{label}</span>}
       <input
         id={id}
+        style={style}
         value={value}
         type={type}
         placeholder={placeholder}
@@ -173,6 +180,7 @@ export function NumberField({
   step = 1,
   disabled,
   suffix,
+  style,
 }: {
   label?: string;
   value: number;
@@ -182,6 +190,7 @@ export function NumberField({
   step?: number;
   disabled?: boolean;
   suffix?: string;
+  style?: CSSProperties;
 }) {
   return (
     <label className="exo-field exo-number-field">
@@ -189,6 +198,7 @@ export function NumberField({
       <div>
         <input
           aria-label={label || 'Value'}
+          style={style}
           type="number"
           value={value}
           min={min}
@@ -212,12 +222,14 @@ export function Select({
   options,
   onChange,
   disabled,
+  style,
 }: {
   label?: string;
   value: string;
   options: (string | { value: string; label: string })[];
   onChange: (v: string) => void;
   disabled?: boolean;
+  style?: CSSProperties;
 }) {
   return (
     <label className="exo-field exo-select">
@@ -225,6 +237,7 @@ export function Select({
       <span className="exo-select-wrap">
         <select
           aria-label={label || 'Select'}
+          style={style}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
@@ -278,11 +291,13 @@ export function Switch({
   checked,
   onChange,
   disabled,
+  style,
 }: {
   label?: string;
   checked: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
+  style?: CSSProperties;
 }) {
   const text = useText();
   return (
@@ -290,6 +305,7 @@ export function Switch({
       {label && <span>{label}</span>}
       <button
         className="exo-switch"
+        style={style}
         type="button"
         role="switch"
         aria-label={label || text('Umschalten', 'Toggle')}
@@ -310,6 +326,7 @@ export function Slider({
   max = 100,
   step = 1,
   disabled,
+  style,
 }: {
   label: string;
   value: number;
@@ -318,6 +335,7 @@ export function Slider({
   max?: number;
   step?: number;
   disabled?: boolean;
+  style?: CSSProperties;
 }) {
   return (
     <label className="exo-slider">
@@ -327,6 +345,7 @@ export function Slider({
       </span>
       <input
         type="range"
+        style={style}
         aria-label={label}
         min={min}
         max={max}
@@ -466,13 +485,15 @@ export function Badge({
   children,
   tone = 'neutral',
   dot = false,
+  style,
 }: {
   children: ReactNode;
   tone?: StatusTone;
   dot?: boolean;
+  style?: CSSProperties;
 }) {
   return (
-    <span className="exo-badge" data-tone={tone}>
+    <span className="exo-badge" data-tone={tone} style={style}>
       {dot && <i />}
       {children}
     </span>
@@ -1105,28 +1126,6 @@ export function RidgeScene({
       <rect x="718" y="12" width="92" height="92" rx="6" fill="#091b15" opacity=".7" />
       <circle cx="738" cy="50" r="4" fill="#ddd" />
     </svg>
-  );
-}
-export function Brand({
-  wordmark = true,
-  active = false,
-}: {
-  wordmark?: boolean;
-  active?: boolean;
-}) {
-  return (
-    <span className="exo-brand" data-active={active}>
-      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="10" cy="10" r="8" fill="none" stroke="var(--exo-accent)" />
-        <circle cx="10" cy="10" r="4.8" fill="none" stroke="var(--exo-text-secondary)" />
-        <circle cx="10" cy="10" r="1.8" fill="var(--exo-accent)" />
-      </svg>
-      {wordmark && (
-        <strong>
-          exo<span>snap</span>
-        </strong>
-      )}
-    </span>
   );
 }
 export function ScrollView({

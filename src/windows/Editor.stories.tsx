@@ -31,6 +31,7 @@ const meta = {
         'edit-export-complete',
         'edit-crossfade-popup',
         'edit-transition-selected',
+        'edit-source-relink-review',
       ],
     },
   },
@@ -51,3 +52,4 @@ export const ExportRunning: Story = { args: { scenario: 'edit-export-running' } 
 export const ExportComplete: Story = { args: { scenario: 'edit-export-complete' } };
 export const CrossfadePopup: Story = { args: { scenario: 'edit-crossfade-popup' } };
 export const TransitionSelected: Story = { args: { scenario: 'edit-transition-selected' } };
+export const SourceRelinkReview: Story = { args: { scenario: 'edit-source-relink-review' } };

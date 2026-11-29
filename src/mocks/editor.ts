@@ -1,5 +1,37 @@
 export const FRAME = 1 / 30;
 export type TrackKind = 'video' | 'audio';
+export interface EditorAudioStream {
+  id: string;
+  name: string;
+  role: 'game' | 'microphone' | 'mix';
+  channels: number;
+  overlapsWith: string[];
+}
+export interface EditorSource {
+  id: string;
+  name: string;
+  path: string;
+  kind: TrackKind;
+  duration: number;
+  fingerprint: string;
+  available: boolean;
+  audioStreams: EditorAudioStream[];
+  selectedStreams: string[];
+  overlapConfirmed: boolean;
+  width?: number;
+  height?: number;
+  fps?: number;
+}
+export type ReplacementCandidate = 'recovered' | 'changed' | 'short';
+export interface EditorSourceReplacement {
+  sourceId: string;
+  candidate: ReplacementCandidate;
+  adoptChangedBytes: boolean;
+  selectedStreams: string[];
+  overlapConfirmed: boolean;
+  reviewRevision: number;
+}
+export type SourceReplacementIssue = 'identity' | 'duration' | 'audio' | 'overlap';
 export interface EditorTrack {
   id: string;
   name: string;
@@ -10,6 +42,7 @@ export interface EditorTrack {
 }
 export interface EditorClip {
   id: string;
+  sourceId: string;
   trackId: string;
   name: string;
   start: number;
@@ -42,6 +75,7 @@ export interface EditorJunction {
   audioLaw: 'equal-gain' | 'equal-power';
 }
 export interface EditorDocument {
+  sources: EditorSource[];
   tracks: EditorTrack[];
   clips: EditorClip[];
   junctions: EditorJunction[];
@@ -63,6 +97,7 @@ export interface EditorState {
   selection: string[];
   selectedJunction: string | null;
   junctionPopup: string | null;
+  sourceReplacement: EditorSourceReplacement | null;
   past: HistoryEntry[];
   future: HistoryEntry[];
   playhead: number;
@@ -123,12 +158,128 @@ export type EditorAction =
   | { type: 'EXPORT_START' }
   | { type: 'EXPORT_CANCEL' }
   | { type: 'EXPORT_TICK'; delta: number }
-  | { type: 'ADD_MEDIA'; name?: string }
-  | { type: 'RELINK' };
+  | { type: 'ADD_MEDIA'; name?: string; sourceId?: string }
+  | { type: 'RELINK'; sourceId?: string }
+  | { type: 'REPLACEMENT_CHOOSE'; candidate: ReplacementCandidate }
+  | { type: 'REPLACEMENT_ADOPT'; value: boolean }
+  | { type: 'REPLACEMENT_STREAM'; id: string; selected: boolean }
+  | { type: 'REPLACEMENT_OVERLAP'; value: boolean }
+  | { type: 'REPLACEMENT_REVIEW' }
+  | { type: 'REPLACEMENT_APPLY' }
+  | { type: 'REPLACEMENT_CANCEL' };
 
 const clamp = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(max, Number.isFinite(n) ? n : min));
 const frame = (n: number) => Math.round(n * 30) / 30;
+// SHA-256 of explicit synthetic fixture labels, not hashes of user media.
+const sourceFingerprints = {
+  ridge: 'b7293d17d6c164f0641c97e58b9a6449f82324c84d76251c4ca7f82fcf34767f',
+  summit: 'a43bea6afb17c152fe66830200a89d25a18d669b438c00a26a59314338bbf415',
+  practice: '2a13d1a19058366fe5a765f1294f5393de2e1b0d44520e11ee29ae01572bb4bf',
+  commentary: 'dd49c0a5f34a1aa54525531daa3000dd4dc8cf4d61de4ea6c39c2bc2bd30ff71',
+  changed: '8b1b32c9eb72fd6a12e44a0d8abd77cfa383098dcb01784ef195a517af8d2020',
+  short: '284606713e204bdbec6b536b91823ba6db758e81363e3592f3b62139a768e64b',
+};
+function fixtureSource(
+  key: 'ridge' | 'summit' | 'practice' | 'commentary',
+  name: string,
+  kind: TrackKind,
+  duration: number,
+): EditorSource {
+  const audioStreams: EditorAudioStream[] = [
+    { id: 'game', name: 'Game', role: 'game', channels: 2, overlapsWith: [] },
+  ];
+  if (key === 'commentary')
+    audioStreams.push({
+      id: 'microphone',
+      name: 'Microphone',
+      role: 'microphone',
+      channels: 2,
+      overlapsWith: [],
+    });
+  return {
+    id: `source-${key}`,
+    name,
+    path: `Sample recordings/${name}`,
+    kind,
+    duration,
+    fingerprint: sourceFingerprints[key],
+    available: true,
+    audioStreams,
+    selectedStreams: audioStreams.map((stream) => stream.id),
+    overlapConfirmed: false,
+    ...(kind === 'video' ? { width: 1920, height: 1080, fps: 30 } : {}),
+  };
+}
+
+export function sourceReplacementReview(state: EditorState) {
+  const draft = state.sourceReplacement;
+  const source = state.document.sources.find((item) => item.id === draft?.sourceId);
+  if (!draft || !source) return null;
+  const affectedClips = state.document.clips.filter((clip) => clip.sourceId === source.id);
+  const requiredSourceEnd = Math.max(
+    0,
+    ...affectedClips.map((clip) => clip.sourceIn + clip.duration),
+  );
+  const audioStreams = source.audioStreams
+    .filter((stream) => draft.candidate !== 'changed' || stream.id !== 'combined')
+    .map((stream) => ({ ...stream, overlapsWith: [...stream.overlapsWith] }));
+  if (draft.candidate === 'changed' && audioStreams.length)
+    audioStreams.push({
+      id: 'combined',
+      name: 'Combined mix',
+      role: 'mix',
+      channels: 2,
+      overlapsWith: audioStreams.map((stream) => stream.id),
+    });
+  const candidate = {
+    path: `Sample replacements/${source.name.replace(/\.(\w+)$/, ` ${draft.candidate}.$1`)}`,
+    fingerprint:
+      draft.candidate === 'recovered' ? source.fingerprint : sourceFingerprints[draft.candidate],
+    duration:
+      draft.candidate === 'short' ? Math.max(FRAME, requiredSourceEnd - 1) : source.duration,
+    audioStreams,
+  };
+  const selectedStreams = draft.selectedStreams.filter((id) =>
+    audioStreams.some((stream) => stream.id === id),
+  );
+  const identityChanged = source.fingerprint !== candidate.fingerprint;
+  const overlapRequired = audioStreams.some(
+    (stream) =>
+      selectedStreams.includes(stream.id) &&
+      stream.overlapsWith.some((id) => selectedStreams.includes(id)),
+  );
+  const reasons: SourceReplacementIssue[] = [];
+  if (candidate.duration + 1e-8 < requiredSourceEnd) reasons.push('duration');
+  if (identityChanged && !draft.adoptChangedBytes) reasons.push('identity');
+  if (audioStreams.length && selectedStreams.length === 0) reasons.push('audio');
+  if (overlapRequired && !draft.overlapConfirmed) reasons.push('overlap');
+  return {
+    source,
+    candidate,
+    affectedClips,
+    requiredSourceEnd,
+    identityChanged,
+    overlapRequired,
+    selectedStreams,
+    reasons,
+    canApply: reasons.length === 0,
+  };
+}
+
+function replacementDraft(
+  source: EditorSource,
+  candidate: ReplacementCandidate = 'recovered',
+): EditorSourceReplacement {
+  return {
+    sourceId: source.id,
+    candidate,
+    adoptChangedBytes: false,
+    selectedStreams: [...source.selectedStreams],
+    overlapConfirmed: false,
+    reviewRevision: 0,
+  };
+}
 export function timelineEnd(document: EditorDocument): number {
   return Math.max(0, ...document.clips.map((c) => c.start + c.duration));
 }
@@ -154,6 +305,10 @@ export function parseTimecode(value: string): number | null {
   );
 }
 export function createEditorState(scenario = 'edit-default'): EditorState {
+  const sources = [
+    fixtureSource('ridge', 'Ridge Run.mkv', 'video', 180),
+    fixtureSource('summit', 'Summit Loop.mkv', 'video', 180),
+  ];
   const tracks: EditorTrack[] = [
     { id: 'track-video', name: 'V1', kind: 'video', muted: false, solo: false, locked: false },
     { id: 'track-audio', name: 'A1 Game', kind: 'audio', muted: false, solo: false, locked: false },
@@ -167,6 +322,7 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
     for (const kind of ['video', 'audio'] as const)
       clips.push({
         id: `${kind}-${index}`,
+        sourceId: index === 3 ? 'source-summit' : 'source-ridge',
         trackId: `track-${kind}`,
         name: index === 3 ? 'Summit Loop.mkv' : 'Ridge Run.mkv',
         start,
@@ -185,10 +341,11 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
       });
   }
   const state: EditorState = {
-    document: { tracks, clips, junctions: [] },
+    document: { sources, tracks, clips, junctions: [] },
     selection: [],
     selectedJunction: null,
     junctionPopup: null,
+    sourceReplacement: null,
     past: [],
     future: [],
     playhead: 42.5,
@@ -219,13 +376,38 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
       state.leftPanel = 'project';
       break;
     case 'edit-missing-media':
-    case 'editor-missing-media':
-      state.document.clips = clips.map((c) => ({ ...c, missing: c.linkedGroup === 'pair-2' }));
-      state.rightPanel = 'details';
-      state.selection = ['video-2', 'audio-2'];
+    case 'editor-missing-media': {
+      const practice = {
+        ...fixtureSource('practice', 'Practice.mkv', 'video', 30),
+        available: false,
+        width: 2560,
+        height: 1440,
+        fps: 60,
+      };
+      state.document.sources.push(practice);
+      state.document.clips.push(
+        ...(['video', 'audio'] as const).map((kind) => ({
+          ...clips[kind === 'video' ? 0 : 1],
+          id: `${kind}-missing`,
+          sourceId: practice.id,
+          name: practice.name,
+          start: 159.2,
+          duration: 30,
+          sourceIn: 0,
+          sourceDuration: 30,
+          linkedGroup: 'pair-missing',
+          missing: true,
+          seed: 9,
+        })),
+      );
       break;
+    }
     case 'edit-multitrack':
     case 'editor-multitrack':
+      state.document.sources.push({
+        ...fixtureSource('commentary', 'Commentary.wav', 'audio', 180),
+        selectedStreams: ['microphone'],
+      });
       state.document.tracks.push({
         id: 'track-mic',
         name: 'A2 Mic',
@@ -237,6 +419,7 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
       state.document.clips.push({
         ...clips[1],
         id: 'audio-mic',
+        sourceId: 'source-commentary',
         trackId: 'track-mic',
         name: 'Commentary.wav',
         start: 12,
@@ -275,6 +458,35 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
     case 'edit-playing':
       state.playing = true;
       break;
+    case 'edit-source-relink-review': {
+      const source = fixtureSource('commentary', 'Commentary.mkv', 'audio', 2);
+      state.document.sources = [source];
+      state.document.tracks.push({
+        id: 'track-mic',
+        name: 'A2 Microphone',
+        kind: 'audio',
+        muted: false,
+        solo: false,
+        locked: false,
+      });
+      state.document.clips = ['track-audio', 'track-mic'].map((trackId, index) => ({
+        ...clips[1],
+        id: `audio-commentary-${index}`,
+        sourceId: source.id,
+        trackId,
+        name: source.name,
+        start: 0,
+        duration: 2,
+        sourceIn: 0,
+        sourceDuration: 2,
+        linkedGroup: 'commentary',
+        seed: 17 + index,
+      }));
+      state.playhead = 0.5;
+      state.leftPanel = 'media';
+      state.sourceReplacement = replacementDraft(source, 'changed');
+      break;
+    }
     case 'edit-crossfade-popup':
     case 'edit-transition-selected': {
       const seeded = editorReducer(state, {
@@ -865,34 +1077,130 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return state.exportJob.status === 'running'
         ? { ...state, exportJob: { ...state.exportJob, status: 'cancelled' } }
         : state;
-    case 'RELINK':
-      return commit(state, {
+    case 'RELINK': {
+      const selectedSource = state.document.clips.find((clip) =>
+        state.selection.includes(clip.id),
+      )?.sourceId;
+      const source = action.sourceId
+        ? state.document.sources.find((item) => item.id === action.sourceId)
+        : state.document.sources.find((item) => !item.available) ||
+          state.document.sources.find((item) => item.id === selectedSource);
+      return source
+        ? { ...state, sourceReplacement: replacementDraft(source), playing: false }
+        : state;
+    }
+    case 'REPLACEMENT_CANCEL':
+      return { ...state, sourceReplacement: null };
+    case 'REPLACEMENT_CHOOSE': {
+      const source = state.document.sources.find(
+        (item) => item.id === state.sourceReplacement?.sourceId,
+      );
+      return source && ['recovered', 'changed', 'short'].includes(action.candidate)
+        ? { ...state, sourceReplacement: replacementDraft(source, action.candidate) }
+        : state;
+    }
+    case 'REPLACEMENT_ADOPT':
+      return state.sourceReplacement
+        ? {
+            ...state,
+            sourceReplacement: { ...state.sourceReplacement, adoptChangedBytes: action.value },
+          }
+        : state;
+    case 'REPLACEMENT_STREAM': {
+      const review = sourceReplacementReview(state);
+      const draft = state.sourceReplacement;
+      if (!draft || !review?.candidate.audioStreams.some((stream) => stream.id === action.id))
+        return state;
+      return {
+        ...state,
+        sourceReplacement: {
+          ...draft,
+          selectedStreams: action.selected
+            ? [...new Set([...draft.selectedStreams, action.id])]
+            : draft.selectedStreams.filter((id) => id !== action.id),
+          overlapConfirmed: false,
+        },
+      };
+    }
+    case 'REPLACEMENT_OVERLAP':
+      return state.sourceReplacement
+        ? {
+            ...state,
+            sourceReplacement: { ...state.sourceReplacement, overlapConfirmed: action.value },
+          }
+        : state;
+    case 'REPLACEMENT_REVIEW':
+      return state.sourceReplacement
+        ? {
+            ...state,
+            sourceReplacement: {
+              ...state.sourceReplacement,
+              reviewRevision: state.sourceReplacement.reviewRevision + 1,
+            },
+          }
+        : state;
+    case 'REPLACEMENT_APPLY': {
+      const review = sourceReplacementReview(state);
+      if (!review?.canApply || !state.sourceReplacement) return state;
+      const next = commit(state, {
         ...state.document,
-        clips: state.document.clips.map((c) => ({ ...c, missing: false })),
+        sources: state.document.sources.map((source) =>
+          source.id === review.source.id
+            ? {
+                ...source,
+                path: review.candidate.path,
+                fingerprint: review.candidate.fingerprint,
+                duration: review.candidate.duration,
+                audioStreams: review.candidate.audioStreams,
+                selectedStreams: review.selectedStreams,
+                available: true,
+                overlapConfirmed:
+                  review.overlapRequired && state.sourceReplacement!.overlapConfirmed,
+              }
+            : source,
+        ),
+        clips: state.document.clips.map((clip) =>
+          clip.sourceId === review.source.id
+            ? { ...clip, missing: false, sourceDuration: review.candidate.duration }
+            : clip,
+        ),
       });
+      return { ...next, sourceReplacement: null };
+    }
     case 'ADD_MEDIA': {
+      const source = action.sourceId
+        ? state.document.sources.find((item) => item.id === action.sourceId)
+        : state.document.sources.find((item) => item.name === action.name) ||
+          state.document.sources[0];
+      if (!source?.available) return state;
       const video = state.document.tracks.find((t) => t.kind === 'video' && !t.locked);
-      const audio = state.document.tracks.find((t) => t.kind === 'audio' && !t.locked);
-      if (!video) return state;
+      const audio = state.document.tracks
+        .filter((t) => t.kind === 'audio' && !t.locked)
+        .slice(0, source.selectedStreams.length);
+      if ((source.kind === 'video' && !video) || (source.kind === 'audio' && !audio.length))
+        return state;
       const group = `media-${state.nextId}`;
-      const additions = [video, ...(audio ? [audio] : [])].map((t) => ({
-        id: `${group}-${t.kind}`,
-        trackId: t.id,
-        name: action.name || 'Ridge Run.mkv',
-        start: end,
-        duration: 38,
-        sourceIn: 0,
-        sourceDuration: 180,
-        linkedGroup: group,
-        missing: false,
-        gain: 0,
-        opacity: 100,
-        scale: 100,
-        rotation: 0,
-        x: 0,
-        y: 0,
-        seed: state.nextId,
-      }));
+      const additions = [...(source.kind === 'video' && video ? [video] : []), ...audio].map(
+        (t) => ({
+          id: `${group}-${t.id}`,
+          sourceId: source.id,
+          trackId: t.id,
+          name: source.name,
+          start: end,
+          duration: Math.min(38, source.duration),
+          sourceIn: 0,
+          sourceDuration: source.duration,
+          linkedGroup: group,
+          missing: false,
+          gain: 0,
+          opacity: 100,
+          scale: 100,
+          rotation: 0,
+          x: 0,
+          y: 0,
+          seed: state.nextId,
+        }),
+      );
       return {
         ...commit(
           state,

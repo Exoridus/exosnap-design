@@ -18,6 +18,7 @@ import {
   validateComponentProps,
 } from './componentProps';
 import type { AddedElement, ComponentProps, EditableProps } from './types';
+import { hasComponentStyleTarget, splitComponentStyles } from './componentStyles';
 
 function Added({ item }: { item: AddedElement }) {
   const design = useDesign();
@@ -111,7 +112,11 @@ export function Editable({
     register,
   ]);
   const override = design?.document.overrides[id];
-  const applied = { ...style, ...override?.style };
+  const styles = splitComponentStyles(
+    override?.style,
+    !!child && hasComponentStyleTarget(component) && override?.styleTarget === 'component',
+  );
+  const applied = { ...style, ...styles.frame };
   const parent = parentId ? design?.registry.get(parentId) : undefined;
   if (parent?.layout !== 'free' && applied.position === 'absolute') {
     delete applied.position;
@@ -142,7 +147,14 @@ export function Editable({
     // Keep the original element, controlled values, refs and application event handlers.
     content = cloneElement(
       child,
-      props,
+      {
+        ...props,
+        ...(Object.keys(styles.component).length
+          ? {
+              style: { ...(child.props.style as object | undefined), ...styles.component },
+            }
+          : {}),
+      },
       container && component === 'Card' ? (
         <>
           {text}

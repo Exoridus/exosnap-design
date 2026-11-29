@@ -78,6 +78,90 @@
 .editor-junction-dialog {
   display: contents;
 }
+.editor-source-replacement-dialog {
+  display: contents;
+}
+.editor-source-replacement-dialog .exo-dialog-backdrop {
+  inset: -40px 0 0;
+}
+.editor-source-replacement-dialog .exo-dialog {
+  width: 620px;
+  border-radius: 16px;
+}
+.editor-source-replacement-dialog .exo-dialog > header h2 {
+  font-size: 16px;
+}
+.editor-source-replacement-dialog .exo-dialog-body {
+  max-height: 440px;
+  padding: 8px 20px 16px;
+}
+.editor-source-replacement-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.editor-source-replacement-fields p {
+  margin: 0;
+}
+.editor-source-replacement-fields .exo-check {
+  align-items: flex-start;
+}
+.editor-source-replacement-proof,
+.editor-source-replacement-proof > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.editor-source-replacement-proof code {
+  overflow-wrap: anywhere;
+  font:
+    10px/1.4 'IBM Plex Mono',
+    monospace;
+  color: var(--exo-text-secondary);
+}
+.editor-source-replacement-paths {
+  overflow-wrap: anywhere;
+}
+.editor-source-replacement-clips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 120px;
+  overflow: auto;
+  border: 1px solid var(--exo-line);
+  border-radius: 6px;
+}
+.editor-source-replacement-clips li {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--exo-line);
+  font-size: 11px;
+}
+.editor-source-replacement-clips li:last-child {
+  border-bottom: 0;
+}
+.editor-source-replacement-streams {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--exo-line);
+  border-radius: 6px;
+}
+.editor-source-replacement-streams legend {
+  padding: 0 4px;
+}
+.editor-source-replacement-status {
+  color: var(--exo-warning, #d6a44d);
+}
+.editor-source-replacement-status.is-ready {
+  color: var(--exo-text-secondary);
+}
 .editor-junction-dialog .exo-dialog-backdrop {
   inset: -40px 0 0;
 }
@@ -386,6 +470,13 @@
   color: var(--exo-text);
   font: inherit;
   cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.editor-source-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 .editor-source-card:hover {
   border-color: var(--exo-accent);
@@ -414,6 +505,10 @@
   flex: 0 0 72px;
   overflow: hidden;
   border-radius: 3px;
+  display: grid;
+  place-items: center;
+  color: var(--exo-text-muted);
+  background: var(--exo-surface);
 }
 .editor-source-thumbnail .exo-ridge-scene {
   width: 100%;

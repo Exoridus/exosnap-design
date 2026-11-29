@@ -183,3 +183,84 @@ test('editor session and undo history survive application navigation', async ({ 
   );
   expect(progressAfter).toBeGreaterThan(progressBefore);
 });
+
+test('editor source replacement reviews identity, duration and audio before applying one undoable edit', async ({
+  page,
+}) => {
+  await openEditor(page, 'source-relink-review');
+  const dialog = page.getByRole('dialog', { name: 'Relink source: Commentary.mkv', exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS('width', '620px');
+  await expect
+    .poll(async () => {
+      const popup = (await dialog.boundingBox())!;
+      const window = (await page.getByTestId('desktop-viewport').boundingBox())!;
+      return Math.abs(popup.y + popup.height / 2 - (window.y + window.height / 2));
+    })
+    .toBeLessThan(1);
+  const expectedIdentity = await dialog
+    .locator('.editor-source-replacement-proof code')
+    .first()
+    .textContent();
+  const apply = dialog.getByRole('button', { name: 'Apply', exact: true });
+  const adoption = dialog.getByRole('checkbox', {
+    name: 'Adopt changed content and establish its new identity',
+    exact: true,
+  });
+  await expect(apply).toBeDisabled();
+  await adoption.check();
+  await expect(apply).toBeEnabled();
+  await dialog
+    .getByRole('combobox', { name: 'Replacement sample', exact: true })
+    .selectOption('short');
+  await adoption.check();
+  await expect(apply).toBeDisabled();
+  await expect(dialog.getByRole('status')).toContainText('Replacement is too short');
+  await dialog
+    .getByRole('combobox', { name: 'Replacement sample', exact: true })
+    .selectOption('changed');
+  await adoption.check();
+  await dialog
+    .getByRole('checkbox', { name: 'Combined mix · Mixed · 2 channels', exact: true })
+    .check();
+  await expect(apply).toBeDisabled();
+  await dialog
+    .getByRole('checkbox', {
+      name: 'Include the named streams together despite overlapping content',
+      exact: true,
+    })
+    .check();
+  await expect(apply).toBeEnabled();
+  await dialog.getByRole('button', { name: 'Review again', exact: true }).click();
+  await expect(dialog.getByRole('status')).toContainText('Review refreshed.');
+  await apply.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.editor-clip')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Commentary.mkv actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Relink source', exact: true }).click();
+  await expect(dialog.locator('.editor-source-replacement-proof code').first()).not.toHaveText(
+    expectedIdentity!,
+  );
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo (Ctrl+Z)', exact: true }).click();
+  await page.getByRole('button', { name: 'Commentary.mkv actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Relink source', exact: true }).click();
+  await expect(dialog.locator('.editor-source-replacement-proof code').first()).toHaveText(
+    expectedIdentity!,
+  );
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+  await openEditor(page, 'missing-media');
+  await expect(page.locator('.editor-clip-missing')).toHaveCount(2);
+  await page
+    .locator('[data-editable-id="editor.clip.video-missing"] .editor-clip-content')
+    .dblclick();
+  await page.getByRole('button', { name: 'Relink source', exact: true }).click();
+  const missing = page.getByRole('dialog', { name: 'Relink source: Practice.mkv', exact: true });
+  await missing.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.locator('.editor-clip-missing')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo (Ctrl+Z)', exact: true }).click();
+  await expect(page.locator('.editor-clip-missing')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Redo (Ctrl+Shift+Z)', exact: true }).click();
+  await expect(page.locator('.editor-clip-missing')).toHaveCount(0);
+});

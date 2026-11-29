@@ -24,6 +24,7 @@ import { Editable } from '../inspector/Editable';
 import { useT, useText } from '../locales';
 import './auxiliary.css';
 import { useEnvironment } from '../workflows/environment';
+import { RegionSelection } from './RegionSelection';
 
 const logRecords = [
   {
@@ -351,7 +352,7 @@ export function About() {
       container
     >
       <div className="about-header">
-        <Brand />
+        <Brand size={44} wordmark={false} />
         <h1>ExoSnap</h1>
         <p>{text('Aufnehmen. Bearbeiten. Teilen.', 'Record. Edit. Share.')}</p>
         <Badge>Version 0.11.0</Badge>
@@ -426,7 +427,9 @@ export function Auxiliary({
   const [paused, setPaused] = useState(false);
   const [pressed, setPressed] = useState('');
   const { setReference } = useEnvironment();
-  useEffect(() => setReference(surface, phase), [setReference, surface, phase]);
+  useEffect(() => {
+    if (surface !== 'region') setReference(surface, phase);
+  }, [setReference, surface, phase]);
   useEffect(() => {
     if (phase !== 'running') return;
     const id = setInterval(
@@ -505,32 +508,19 @@ export function Auxiliary({
         </p>
       </Editable>
     );
-  if (surface === 'region')
-    return (
-      <Editable
-        id="region.root"
-        name="RegionSelectionOverlay"
-        source="app/quick/ExoSnap/Quick/RegionSelectionOverlay.qml"
-        className="region-stage"
-        container
-      >
-        <div className="region-grid" />
-        <div
-          className="region-box"
-          style={{ width: phase === 'done' ? 460 : 620, height: phase === 'done' ? 260 : 348 }}
-        >
-          <span>1280 × 720</span>
-          <div className="region-actions">
-            <Button onClick={() => setPhase(phase === 'done' ? 'ready' : 'done')}>
-              {text('Größe wechseln', 'Change size')}
-            </Button>
-            <Button tone="primary" onClick={() => setPhase('done')}>
-              {t('apply')}
-            </Button>
-          </div>
-        </div>
-      </Editable>
-    );
+  if (surface === 'region') {
+    const empty = ['empty', 'region-selection-empty'].includes(scenario);
+    const drawn = ['', 'ready', 'drawn', 'region-selection-drawn'].includes(scenario);
+    const locked = ['locked', 'region-selection-locked'].includes(scenario);
+    if (!empty && !drawn && !locked)
+      return (
+        <Notice
+          title={text('Bereichsszenario nicht verfügbar', 'Region scenario unavailable')}
+          tone="warning"
+        />
+      );
+    return <RegionSelection scenario={locked ? 'locked' : empty ? 'empty' : 'drawn'} />;
+  }
   if (surface === 'hud')
     return (
       <Editable

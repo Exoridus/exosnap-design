@@ -79,9 +79,6 @@
   border-bottom: 1px solid var(--exo-line-strong);
   margin-bottom: 28px;
 }
-.catalog-intro-band .exo-brand strong {
-  font-size: 22px;
-}
 .catalog-intro-band > code {
   font-size: 11px;
   color: var(--exo-text-muted);

@@ -37,6 +37,12 @@ import {
   validateComponentProps,
 } from './componentProps';
 import type { InspectorAction } from '../addons/events';
+import {
+  COMPONENT_STYLE_SELECTORS,
+  defaultStyleTarget,
+  hasComponentStyleTarget,
+  isFrameProperty,
+} from './componentStyles';
 export { useDesign } from './context';
 export interface StudioEditorProps {
   children: ReactNode;
@@ -200,6 +206,12 @@ export function StudioEditor({
           ...doc.overrides,
           [id]: {
             ...doc.overrides[id],
+            ...(override.style && hasComponentStyleTarget(registry.get(id)?.component)
+              ? {
+                  component: registry.get(id)!.component as ElementOverride['component'],
+                  styleTarget: defaultStyleTarget(doc.overrides[id]),
+                }
+              : {}),
             ...override,
             ...(override.style
               ? { style: { ...doc.overrides[id]?.style, ...override.style } }
@@ -207,7 +219,7 @@ export function StudioEditor({
           },
         },
       })),
-    [change],
+    [change, registry],
   );
   const apply = useCallback((next: DesignDocument) => {
     history.current = new History(next);
@@ -339,7 +351,7 @@ export function StudioEditor({
       }
       if (!key || Object.keys(props).length === 0) {
         delete item.props;
-        delete item.component;
+        if (item.styleTarget !== 'component') delete item.component;
       }
       return { ...doc, overrides: { ...doc.overrides, [node.id]: item } };
     });
@@ -988,6 +1000,25 @@ export function StudioEditor({
                       Reset layer
                     </button>
                   </div>
+                  {hasComponentStyleTarget(node.component) && (
+                    <label className="studio-text-editor">
+                      Style target
+                      <select
+                        aria-label="Style target"
+                        value={defaultStyleTarget(override)}
+                        onChange={(event) =>
+                          patch(node.id, {
+                            component: node.component as ElementOverride['component'],
+                            styleTarget: event.target.value as 'frame' | 'component',
+                          })
+                        }
+                      >
+                        <option value="component">Actual {node.component} control</option>
+                        <option value="frame">Layer frame (legacy)</option>
+                      </select>
+                      <small>Spacing outside the item and layout order stay on its frame.</small>
+                    </label>
+                  )}
                   {(node.editableText || added) && (
                     <label className="studio-text-editor">
                       Text
@@ -1021,6 +1052,9 @@ export function StudioEditor({
                               [added.id]: {
                                 ...doc.overrides[added.id],
                                 component,
+                                styleTarget: hasComponentStyleTarget(component)
+                                  ? doc.overrides[added.id]?.styleTarget
+                                  : 'frame',
                                 props: appliedComponentProps(
                                   component,
                                   doc.overrides[added.id]?.props,
@@ -1199,7 +1233,15 @@ export function StudioEditor({
                           const value = (override?.style as Record<string, unknown> | undefined)?.[
                             key
                           ];
-                          const computed = getComputedStyle(node.element).getPropertyValue(
+                          const surfaceElement =
+                            hasComponentStyleTarget(node.component) &&
+                            defaultStyleTarget(override) === 'component' &&
+                            !isFrameProperty(key)
+                              ? (node.element.querySelector<HTMLElement>(
+                                  `:scope ${COMPONENT_STYLE_SELECTORS[node.component!]}`,
+                                ) ?? node.element)
+                              : node.element;
+                          const computed = getComputedStyle(surfaceElement).getPropertyValue(
                             key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
                           );
                           return (

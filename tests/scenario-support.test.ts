@@ -79,6 +79,46 @@ describe('truthful native-scenario routing', () => {
     }
   });
 
+  it('routes the checked relink review without claiming its unsupported audio-choice sibling', () => {
+    const item = { area: 'Editor', scenario: 'edit-source-relink-review' };
+    expect(getScenarioSupport(item).support).toBe('local-preset');
+    const target = getScenarioTarget(item)!;
+    expect(target.scenario).toBe('edit-source-relink-review');
+    expect(argsFor(item).get('path')).toBe('/story/windows-editor--source-relink-review');
+    const state = createEditorState(target.scenario);
+    expect(state.leftPanel).toBe('media');
+    expect(state.sourceReplacement).toMatchObject({
+      candidate: 'changed',
+      adoptChangedBytes: false,
+      selectedStreams: ['game', 'microphone'],
+    });
+    expect(state.document.clips).toHaveLength(2);
+    expect(state.document.clips.every((clip) => clip.duration === 2)).toBe(true);
+    const sibling = { area: 'Editor', scenario: 'edit-source-audio-choice' };
+    expect(getScenarioSupport(sibling).support).toBe('reference-only');
+    expect(getScenarioTarget(sibling)?.scenario).toBe('edit-default');
+  });
+
+  it('keeps empty and drawn region routes distinct without inventing a captured locked family', () => {
+    for (const [scenario, story] of [
+      ['region-selection-empty', 'windows-auxiliary--region-selection-empty'],
+      ['region-selection-drawn', 'windows-auxiliary--region-selection'],
+    ]) {
+      const item = { area: 'Overlay', scenario };
+      expect(getScenarioSupport(item).support).toBe('local-preset');
+      expect(getScenarioTarget(item)?.scenario).toBe(scenario);
+      expect(argsFor(item).get('path')).toBe(`/story/${story}`);
+    }
+    expect(supportData.presets.find((preset) => preset.id === 'region-locked')).toMatchObject({
+      scenario: 'region-selection-locked',
+      storyId: 'windows-auxiliary--region-selection-locked',
+      visualQualification: 'not-qualified',
+    });
+    expect(
+      supportData.families.some((family) => family.scenario === 'region-selection-locked'),
+    ).toBe(false);
+  });
+
   it('normalizes capitalized Expert and routes Logs and auxiliary windows to their actual stories', () => {
     expect(getScenarioTarget({ area: 'Settings', scenario: 'Expert' })?.scenario).toBe(
       'settings-expert',

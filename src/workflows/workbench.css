@@ -32,9 +32,6 @@
   gap: 6px;
   white-space: nowrap;
 }
-.workbench-brand > .exo-brand strong {
-  font-size: 15px;
-}
 .workbench-brand > span {
   font-size: 15px;
   font-weight: 400;

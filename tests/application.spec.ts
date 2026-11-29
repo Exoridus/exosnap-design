@@ -1,10 +1,19 @@
 import { test, expect } from '@playwright/test';
 test('recorder source, pause, resume, review and application navigation', async ({ page }) => {
   await page.goto('iframe.html?id=windows-application--live&viewMode=story');
+  const mark = page.locator('.app-brand .exo-brand');
+  await expect(mark).toHaveAttribute('data-mark-state', 'idle');
+  await expect(mark.locator('.exo-brand-wordmark svg')).toHaveAttribute(
+    'viewBox',
+    '1.09 -18.118 93.2 23.418',
+  );
   await page.getByRole('button', { name: 'Aufnehmen', exact: true }).last().click();
+  await expect(mark).toHaveAttribute('data-mark-state', 'recording');
   await page.getByRole('button', { name: 'Pausieren', exact: true }).click();
+  await expect(mark).toHaveAttribute('data-mark-state', 'paused');
   await expect(page.getByRole('button', { name: 'Fortsetzen', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Fortsetzen', exact: true }).click();
+  await expect(mark).toHaveAttribute('data-mark-state', 'recording');
   await page.getByRole('button', { name: 'Beenden', exact: true }).click();
   await expect(page.getByText('Aufnahme abgeschlossen', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Im Editor öffnen' }).click();

@@ -353,6 +353,7 @@
 .studio-editor .studio-property input,
 .studio-editor .studio-property select,
 .studio-text-editor textarea,
+.studio-text-editor select,
 .studio-experiments input,
 .studio-experiments select,
 .studio-import textarea {

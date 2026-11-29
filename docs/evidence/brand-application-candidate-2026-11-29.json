@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "title": "Recorder and Editor original-brand follow-up, local candidate",
+  "nativeBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "buildManifest": {
+    "product": "ExoSnap Design",
+    "version": "0.1.0",
+    "sourceCommit": "c4289864c35af5881640236d6601c80e10571157",
+    "sourceDirty": true,
+    "nativeBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+    "builtAt": "2026-11-29T06:16:42.365Z"
+  },
+  "status": "Candidate after the recorded base revision. Source hashes identify the captured runtime; this is not a deployed-revision or pixel-equivalence claim.",
+  "runtime": {
+    "browser": "Firefox1543",
+    "runner": "Playwright1.63.0",
+    "canonicalRunner": "Playwright1.65.1",
+    "runnerDifference": "Only the import in the temporary canonical spec copy changed."
+  },
+  "captures": [
+    {
+      "file": "docs/evidence/recorder-dark-brand-candidate.png",
+      "sha256": "c4b799a480224327938f24cd4f31e69fe67483c482d37e986e9ff6564a68b3fc",
+      "surface": "recorder",
+      "theme": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "applicationSize": [1280, 800],
+      "storyId": "windows-application--live"
+    },
+    {
+      "file": "docs/evidence/editor-dark-brand-candidate.png",
+      "sha256": "a1da3e0db678a5e1baf0fbea258712ea64344c895449c641255afd05f0615947",
+      "surface": "editor",
+      "theme": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "applicationSize": [1280, 800],
+      "storyId": "windows-application--live"
+    },
+    {
+      "file": "docs/evidence/recorder-light-brand-candidate.png",
+      "sha256": "c054a20eab529328c3339dcb8d9fa3f0228c2bad609b4f5101638f637eb7fd9a",
+      "surface": "recorder",
+      "theme": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "applicationSize": [1280, 800],
+      "storyId": "windows-application--live"
+    },
+    {
+      "file": "docs/evidence/editor-light-brand-candidate.png",
+      "sha256": "0d37de1d294e8bb1a5b88ea9436f3d29d69dd8967d76e2104c1bc0703ce20175",
+      "surface": "editor",
+      "theme": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "applicationSize": [1280, 800],
+      "storyId": "windows-application--live"
+    }
+  ],
+  "sourceHashes": {
+    "src/components/Brand.tsx": "abd377adce33fa83cc0e430fbc5eaa5275c2a4eea7fcb9380398a7860b93b65b",
+    "src/tokens/brand.json": "40dd4aa3ded6748ad1d63db07feeb7c7893bfc6477bc6c586b8dcc84470b3998",
+    "src/components/index.tsx": "ab0ece70cc86065268cba003f2ac0388f78e90dc8d2ddc20b4c468645e5b86ac",
+    "src/windows/AppShell.tsx": "1bd675404eb258a731984f72eaecde3556ebbe13467b12f816ca9a367a64e68d",
+    "src/windows/Recorder.tsx": "7c0df420b49b42aec65d4c6d0035c3b2446ac1799de843f18ecc8d5de02e55f7",
+    "src/windows/Editor.tsx": "4585b6926ac145cb7a3ad0d825e4a7ac4abc758b76cae673296186b9c59599de",
+    "src/windows/editor.css": "ca210591c835ee801b2e7bb16575fae08ba5674fef6b47d312d114669600f370",
+    "src/foundations/global.css": "b4785ebd3690681d8014a5fd6c68131866f27b1e8eee3ef2e501dde2e440f0a1",
+    "src/workflows/Workbench.tsx": "bbd7ca65a388bcaca5e126c8701e3d5ff92a8f04ef45372a7e3fb5876b17c870",
+    "src/workflows/workbench.css": "9ed018f19c819640c37972e459ac60b1863efa05c2351c81ef3e29863f563fc9"
+  },
+  "visualReview": [
+    "Original outlined wordmark and 18px mark now use native colors and optical profiles.",
+    "Recorder and Editor major geometry was compared with the supplied equivalent1280x800 native screenshots.",
+    "Browser/Qt text and icon drawing differ; preview scenes and waveform values are synthetic.",
+    "The light-theme timeline still has dark hardcoded clip colors in this candidate; a focused follow-up is planned."
+  ],
+  "verification": {
+    "applicationWorkflows": 10,
+    "initialPass": 9,
+    "initialFailure": "Firefox target crashed during accent selection while four local suites ran concurrently.",
+    "isolatedRetry": "Unchanged theme/accent/minimum-dimensions case passed in4.9s; all ten workflows passed in aggregate."
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "capturedAt": "2026-11-29T06:28:14.905Z",
+  "results": [
+    {
+      "id": "components-compositions--card",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-compositions--confirmation",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-compositions--menu",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-feedback--label",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-feedback--status",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-feedback--inline-notice",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-feedback--progress-bar",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-fields--text-field",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-fields--search",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-fields--number",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-fields--selection-menu",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-media--audio",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-media--preview",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-selection--switch",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-selection--check",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-selection--range",
+      "mounted": true,
+      "pageErrors": []
+    },
+    {
+      "id": "components-selection--segmented",
+      "mounted": true,
+      "pageErrors": []
+    }
+  ],
+  "conditionalPreviewArgsVerified": true,
+  "baseRevision": "c4289864c35af5881640236d6601c80e10571157",
+  "sourceDirty": true,
+  "status": "Local working-tree candidate; original browser runner metadata and source paths are retained below. No published-revision or visual-equivalence claim.",
+  "runtime": {
+    "browser": "Firefox1543",
+    "verificationRunner": "Playwright1.63.0",
+    "canonicalRunner": "Playwright1.65.1"
+  },
+  "captures": [
+    {
+      "file": "docs/evidence/inspector-component-surface-candidate.png",
+      "sha256": "1c3a51aee393b01227d7fef8dbeabf1221f52845a8492115bd26f093a4253658"
+    },
+    {
+      "file": "docs/evidence/typed-controls-fields-candidate.png",
+      "sha256": "023b1eafb94f557ec63260b318fc57270e20e318f937f4a380620ab09c31616b"
+    }
+  ],
+  "sourceHashes": {
+    "src/components/Components.stories.tsx": "a94d713f3b166d541fd37504c4a1e08369eaca48e5bb8a3398df269b92c33ad9",
+    "src/components/Compositions.stories.tsx": "458f108546f8e89a5825c49c11c38d5f80a4da9fe79ae5b89f7bffe5bb216ec5",
+    "src/components/Feedback.stories.tsx": "a738327ef309ff6d79f3a7aea7e64d10335f75b5b3c6ee078604c0bb1baaebf9",
+    "src/components/Fields.stories.tsx": "2ea245195cc8a2ffc88016c3e349386371e1484f774a950d15e9c4841ea79ea2",
+    "src/components/Media.stories.tsx": "2c6ddf81919bc9e26eba8b49792d49e9f5eeee16ed63e53835a6e753aaa6055d",
+    "src/components/Selection.stories.tsx": "a21b4acb05f9728f5a5d27d43a7315e79e1864c53a04f7f4a8c66152564d88ed"
+  },
+  "notes": [
+    "Controls panel was explicitly opened through its actual toolbar control.",
+    "All17 new story mounts passed; manager-to-canvas and canvas-to-manager synchronization passed in the canonical Controls workflow.",
+    "The Inspector capture uses deliberately altered test colors and dimensions; it is an authoring operation, not an approved product design."
+  ]
+}

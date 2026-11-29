@@ -13,6 +13,7 @@ import {
   AudioMeter,
   Badge,
   Button,
+  Checkbox,
   Dialog,
   Icon,
   IconButton,
@@ -37,11 +38,15 @@ import {
   timelineEnd,
   timelineTimeAt,
   junctionGains,
+  sourceReplacementReview,
   type EditorClip,
   type EditorAction,
   type EditorState,
   type EditorJunction,
   type JunctionCurve,
+  type EditorSource,
+  type ReplacementCandidate,
+  type SourceReplacementIssue,
 } from '../mocks/editor';
 import './editor.css';
 
@@ -267,6 +272,245 @@ function JunctionFields({
       >
         {text('Überlappung entfernen', 'Remove overlap')}
       </Button>
+    </Editable>
+  );
+}
+
+function SourceReplacementDialog({
+  state,
+  dispatch,
+}: {
+  state: EditorState;
+  dispatch: Dispatch<EditorAction>;
+}) {
+  const text = useText();
+  const review = sourceReplacementReview(state);
+  const draft = state.sourceReplacement;
+  if (!review || !draft) return null;
+  const reasons: Record<SourceReplacementIssue, string> = {
+    duration: text(
+      'Der Ersatz ist für den vorhandenen Quellbereich zu kurz.',
+      'Replacement is too short for the existing source range.',
+    ),
+    identity: text(
+      'Der Inhalt ist anders. Bestätige die Übernahme seiner neuen Identität.',
+      'The content differs. Confirm adoption of its new identity.',
+    ),
+    audio: text('Wähle mindestens einen Audiostream.', 'Choose at least one audio stream.'),
+    overlap: text(
+      'Bestätige, dass überlappende Streams gemeinsam enthalten sein sollen.',
+      'Confirm that overlapping streams should be included together.',
+    ),
+  };
+  return (
+    <div className="editor-source-replacement-dialog">
+      <Dialog
+        open
+        title={text(
+          `Quelle neu verbinden: ${review.source.name}`,
+          `Relink source: ${review.source.name}`,
+        )}
+        onClose={() => dispatch({ type: 'REPLACEMENT_CANCEL' })}
+        footer={
+          <>
+            <Button size="compact" onClick={() => dispatch({ type: 'REPLACEMENT_CANCEL' })}>
+              {text('Abbrechen', 'Cancel')}
+            </Button>
+            <Button size="compact" onClick={() => dispatch({ type: 'REPLACEMENT_REVIEW' })}>
+              {text('Erneut prüfen', 'Review again')}
+            </Button>
+            <Button
+              size="compact"
+              tone="primary"
+              disabled={!review.canApply}
+              onClick={() => dispatch({ type: 'REPLACEMENT_APPLY' })}
+            >
+              {text('Übernehmen', 'Apply')}
+            </Button>
+          </>
+        }
+      >
+        <Editable
+          id="editor.source-replacement.review"
+          name="Source replacement review"
+          source={`${SOURCE}EditSourceReplacement.qml`}
+          layout="flow"
+          container
+          className="editor-source-replacement-fields"
+        >
+          <p>
+            {text(
+              'Alle Clips dieser Quelle ändern sich gemeinsam. Clippositionen, Gruppen und Bearbeitungen bleiben erhalten.',
+              'Every clip using this source will change together. Clip positions, groups and edits are preserved.',
+            )}
+          </p>
+          <Select
+            label={text('Ersatzbeispiel', 'Replacement sample')}
+            value={draft.candidate}
+            options={[
+              { value: 'recovered', label: text('Wiederhergestellte Datei', 'Recovered content') },
+              { value: 'changed', label: text('Geänderter Inhalt', 'Changed content') },
+              { value: 'short', label: text('Zu kurzer Ausschnitt', 'Short excerpt') },
+            ]}
+            onChange={(candidate) =>
+              dispatch({ type: 'REPLACEMENT_CHOOSE', candidate: candidate as ReplacementCandidate })
+            }
+          />
+          <p className="editor-secondary editor-source-sample-note">
+            {text(
+              'Beispielmetadaten; es wird keine Datei gelesen.',
+              'Sample metadata; no file is read.',
+            )}
+          </p>
+          <p className="editor-source-replacement-paths">
+            {text('Aktuell', 'Current')}: {review.source.path}
+            <br />
+            {text('Ersatz', 'Replacement')}: {review.candidate.path}
+          </p>
+          <p className="editor-source-replacement-proof">
+            <span>
+              {text('Erwartetes SHA-256', 'Expected SHA-256')}:{' '}
+              <code>{review.source.fingerprint}</code>
+            </span>
+            <span>
+              {text('Beobachtetes SHA-256', 'Observed SHA-256')}:{' '}
+              <code>{review.candidate.fingerprint}</code>
+            </span>
+          </p>
+          <p className="editor-secondary">
+            {text('Ersatzdauer', 'Replacement duration')}: {timecode(review.candidate.duration)} ·{' '}
+            {text('Benötigtes Quellende', 'Required source end')}:{' '}
+            {timecode(review.requiredSourceEnd)}
+          </p>
+          <Checkbox
+            label={text(
+              'Geänderten Inhalt übernehmen und seine neue Identität festlegen',
+              'Adopt changed content and establish its new identity',
+            )}
+            checked={draft.adoptChangedBytes}
+            onChange={(value) => dispatch({ type: 'REPLACEMENT_ADOPT', value })}
+          />
+          <p>
+            {text('Betroffene Clips', 'Affected clips')}: {review.affectedClips.length}
+          </p>
+          <ul
+            className="editor-source-replacement-clips"
+            aria-label={text('Betroffene Clips', 'Affected clips')}
+          >
+            {review.affectedClips.map((clip) => (
+              <li key={clip.id}>
+                {clip.name} ·{' '}
+                {state.document.tracks.find((track) => track.id === clip.trackId)?.name} ·{' '}
+                {timecode(clip.start)}–{timecode(clip.start + clip.duration)}
+              </li>
+            ))}
+          </ul>
+          {review.candidate.audioStreams.length > 0 && (
+            <fieldset className="editor-source-replacement-streams">
+              <legend>
+                {text('Audiostreams des Ersatzes wählen', 'Choose the replacement audio streams')}
+              </legend>
+              {review.candidate.audioStreams.map((stream) => (
+                <Checkbox
+                  key={stream.id}
+                  label={`${stream.name} · ${stream.role === 'mix' ? text('Gemischt', 'Mixed') : 'Audio'} · ${stream.channels} ${text('Kanäle', 'channels')}`}
+                  checked={draft.selectedStreams.includes(stream.id)}
+                  onChange={(selected) =>
+                    dispatch({ type: 'REPLACEMENT_STREAM', id: stream.id, selected })
+                  }
+                />
+              ))}
+            </fieldset>
+          )}
+          {review.overlapRequired && (
+            <Checkbox
+              label={text(
+                'Die benannten Streams trotz überlappender Inhalte gemeinsam einbeziehen',
+                'Include the named streams together despite overlapping content',
+              )}
+              checked={draft.overlapConfirmed}
+              onChange={(value) => dispatch({ type: 'REPLACEMENT_OVERLAP', value })}
+            />
+          )}
+          <p
+            className={`editor-source-replacement-status${review.canApply ? ' is-ready' : ''}`}
+            role="status"
+          >
+            {draft.reviewRevision > 0 && `${text('Prüfung aktualisiert.', 'Review refreshed.')} `}
+            {review.canApply
+              ? text('Ersatz ist zum Übernehmen bereit.', 'Replacement is ready to apply.')
+              : review.reasons.map((reason) => reasons[reason]).join(' ')}
+          </p>
+        </Editable>
+      </Dialog>
+    </div>
+  );
+}
+
+function SourceCard({
+  source,
+  index,
+  dispatch,
+}: {
+  source: EditorSource;
+  index: number;
+  dispatch: Dispatch<EditorAction>;
+}) {
+  const text = useText();
+  const relink = () => dispatch({ type: 'RELINK', sourceId: source.id });
+  return (
+    <Editable
+      id={`editor.source.${source.id}`}
+      name={source.name}
+      source={`${SOURCE}EditSourceBrowser.qml`}
+      layout="flex"
+      container
+      className="editor-source-row"
+    >
+      <button
+        className="editor-source-card"
+        type="button"
+        onClick={() =>
+          source.available ? dispatch({ type: 'ADD_MEDIA', sourceId: source.id }) : relink()
+        }
+      >
+        <span className="editor-source-thumbnail" aria-hidden="true">
+          {!source.available ? (
+            <Icon name="preview-broken" size={24} />
+          ) : source.kind === 'audio' ? (
+            <Icon name="speaker" size={24} />
+          ) : (
+            <RidgeScene thumbnail time={index * 40} />
+          )}
+        </span>
+        <span>
+          <strong>{source.name}</strong>
+          <small>
+            {!source.available
+              ? text('Quelle nicht gefunden', 'Source not found')
+              : source.kind === 'audio'
+                ? `${text('Nur Audio', 'Audio only')} · ${timecode(source.duration)}`
+                : `${source.width} × ${source.height} · ${source.fps} fps`}
+          </small>
+        </span>
+        <Icon name={source.available ? 'plus' : 'refresh'} size={16} />
+      </button>
+      <Menu
+        label={text(`${source.name} Aktionen`, `${source.name} actions`)}
+        items={[
+          {
+            label: text('Zur Timeline hinzufügen', 'Add to timeline'),
+            icon: 'plus',
+            disabled: !source.available,
+            onClick: () => dispatch({ type: 'ADD_MEDIA', sourceId: source.id }),
+          },
+          {
+            label: text('Quelle neu verbinden', 'Relink source'),
+            icon: 'refresh',
+            onClick: relink,
+          },
+        ]}
+      />
     </Editable>
   );
 }
@@ -763,7 +1007,10 @@ function EditorSession({
           )}
           {selectedClip.missing && (
             <Notice title={text('Quelle nicht gefunden', 'Source not found')}>
-              <Button size="compact" onClick={() => dispatch({ type: 'RELINK' })}>
+              <Button
+                size="compact"
+                onClick={() => dispatch({ type: 'RELINK', sourceId: selectedClip.sourceId })}
+              >
                 {text('Quelle neu verbinden', 'Relink source')}
               </Button>
             </Notice>
@@ -1133,7 +1380,9 @@ function EditorSession({
                   <Icon name="preview-broken" size={42} />
                   <h2>{text('Medien nicht verfügbar', 'Media unavailable')}</h2>
                   <p>{previewClip?.name}</p>
-                  <Button onClick={() => dispatch({ type: 'RELINK' })}>
+                  <Button
+                    onClick={() => dispatch({ type: 'RELINK', sourceId: previewClip?.sourceId })}
+                  >
                     {text('Quelle neu verbinden', 'Relink source')}
                   </Button>
                 </div>
@@ -1241,22 +1490,8 @@ function EditorSession({
                     <Badge>{timecode(end)}</Badge>
                   </div>
                   <h3>{text('Aufnahmen', 'Recordings')}</h3>
-                  {['Ridge Run.mkv', 'Summit Loop.mkv'].map((name, index) => (
-                    <button
-                      className="editor-source-card"
-                      type="button"
-                      key={name}
-                      onClick={() => dispatch({ type: 'ADD_MEDIA', name })}
-                    >
-                      <span className="editor-source-thumbnail">
-                        <RidgeScene thumbnail time={index * 40} />
-                      </span>
-                      <span>
-                        <strong>{name}</strong>
-                        <small>{text('Zur Timeline hinzufügen', 'Add to timeline')}</small>
-                      </span>
-                      <Icon name="plus" size={16} />
-                    </button>
+                  {state.document.sources.map((source, index) => (
+                    <SourceCard key={source.id} source={source} index={index} dispatch={dispatch} />
                   ))}
                   <Button
                     size="compact"
@@ -1286,26 +1521,20 @@ function EditorSession({
                     onChange={setMediaSearch}
                   />
                   <h3>
-                    {text('Aufnahmen', 'Recordings')} <span className="editor-secondary">2</span>
+                    {text('Aufnahmen', 'Recordings')}{' '}
+                    <span className="editor-secondary">{state.document.sources.length}</span>
                   </h3>
-                  {['Ridge Run.mkv', 'Summit Loop.mkv']
-                    .filter((name) => name.toLowerCase().includes(mediaSearch.toLowerCase()))
-                    .map((name, index) => (
-                      <button
-                        className="editor-source-card"
-                        type="button"
-                        key={name}
-                        onClick={() => dispatch({ type: 'ADD_MEDIA', name })}
-                      >
-                        <span className="editor-source-thumbnail">
-                          <RidgeScene thumbnail time={index * 40} />
-                        </span>
-                        <span>
-                          <strong>{name}</strong>
-                          <small>1920 × 1080 · 30 fps</small>
-                        </span>
-                        <Icon name="plus" size={16} />
-                      </button>
+                  {state.document.sources
+                    .filter((source) =>
+                      source.name.toLowerCase().includes(mediaSearch.toLowerCase()),
+                    )
+                    .map((source, index) => (
+                      <SourceCard
+                        key={source.id}
+                        source={source}
+                        index={index}
+                        dispatch={dispatch}
+                      />
                     ))}
                 </Editable>
               ),
@@ -2145,6 +2374,7 @@ function EditorSession({
             </div>
           </div>
         </Editable>
+        <SourceReplacementDialog state={state} dispatch={dispatch} />
         <div className="editor-junction-dialog">
           <Dialog
             open={Boolean(popupJunction)}

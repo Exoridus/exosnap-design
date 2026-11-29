@@ -6,10 +6,10 @@
   "counts": {
     "families": 219,
     "compositions": 614,
-    "localPresets": 46,
-    "familiesWithLocalPreset": 49,
-    "referenceOnlyFamilies": 170,
-    "presetsLinkedByFamilies": 40
+    "localPresets": 49,
+    "familiesWithLocalPreset": 51,
+    "referenceOnlyFamilies": 168,
+    "presetsLinkedByFamilies": 42
   },
   "statusDefinitions": {
     "local-preset": "An explicit supported local preset is available. Its route uses a known canonical initialization case and remains a partial prototype.",
@@ -410,12 +410,12 @@
     },
     {
       "id": "region-drawn",
-      "label": "Drawn region fixture",
+      "label": "Drawn region selection",
       "surface": "region",
-      "scenario": "ready",
+      "scenario": "region-selection-drawn",
       "storyId": "windows-auxiliary--region-selection",
-      "implementationFile": "src/windows/Auxiliary.tsx",
-      "behavior": "A fixed selection rectangle is drawn; it is not free pointer selection.",
+      "implementationFile": "src/windows/RegionSelection.tsx",
+      "behavior": "A normalized 768 by 480 physical-pixel selection on a synthetic 1280 by 800 desktop. Pointer draw, move and four-corner resize, physical minimum and bounds, keyboard movement/resize, aspect presets, Apply and Cancel are local simulations.",
       "visualQualification": "not-qualified"
     },
     {
@@ -486,6 +486,36 @@
       "storyId": "windows-editor--transition-selected",
       "implementationFile": "src/mocks/editor.ts",
       "behavior": "Linked 0.8-second junction selected in Details without a modal. Timing and curve edits are local simulations; Details remains full stage height instead of the native compact selected-junction height.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "region-empty",
+      "label": "Empty region selection",
+      "surface": "region",
+      "scenario": "region-selection-empty",
+      "storyId": "windows-auxiliary--region-selection-empty",
+      "implementationFile": "src/windows/RegionSelection.tsx",
+      "behavior": "Empty normalized selection with Apply disabled until a valid region is drawn or chosen. Pointer, keyboard and preset interactions run on a synthetic desktop; no real display is captured.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "region-locked",
+      "label": "Locked region selection",
+      "surface": "region",
+      "scenario": "region-selection-locked",
+      "storyId": "windows-auxiliary--region-selection-locked",
+      "implementationFile": "src/windows/RegionSelection.tsx",
+      "behavior": "Source-only locked selection fixture: handles and dimensions are hidden, Apply is disabled and selection changes are ignored. No locked native capture or reference-composition family was supplied.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "editor-source-relink-review",
+      "label": "Source relink review",
+      "surface": "edit",
+      "scenario": "edit-source-relink-review",
+      "storyId": "windows-editor--source-relink-review",
+      "implementationFile": "src/mocks/editor.ts",
+      "behavior": "A 620-pixel review dialog for Commentary.mkv and two two-second audio clips. Local identity, duration and overlapping-stream gates precede Apply; undo/redo restores source identity. A sample selector and Combined mix are synthetic, and no media I/O or audio routing occurs.",
       "visualQualification": "not-qualified"
     }
   ],
@@ -1610,10 +1640,10 @@
         "Editor / edit-source-relink-review / Light / Aqua / DE / 1280×800",
         "Editor / edit-source-relink-review / Light / Aqua / EN / 1280×800"
       ],
-      "support": "reference-only",
-      "presetId": null,
+      "support": "local-preset",
+      "presetId": "editor-source-relink-review",
       "baselinePresetId": "editor-default",
-      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "explanation": "The checked 620-pixel local review validates source identity, duration and overlapping stream choices, with Apply and undo/redo. It starts with identity adoption pending and existing Game/Microphone selections, unlike the native capture with adoption checked and unselected audio rows. Its sample selector and Combined mix are synthetic; media I/O, audio routing and the sibling source-audio-choice state remain outside scope. Visual equivalence is not qualified.",
       "visualQualification": "not-qualified"
     },
     {
@@ -1991,10 +2021,10 @@
         "Overlay / region-selection-empty / Dark / EN / 1280×800",
         "Overlay / region-selection-empty / Light / EN / 1280×800"
       ],
-      "support": "reference-only",
-      "presetId": null,
+      "support": "local-preset",
+      "presetId": "region-empty",
       "baselinePresetId": "region-drawn",
-      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "explanation": "Empty selection initializes its own checked story. Pointer draw/move/four-corner resize, bounds and physical minimum, keyboard actions and aspect presets are browser-verified on a synthetic desktop. Native source and empty capture evidence exist; desktop ownership and visual equivalence remain unqualified.",
       "visualQualification": "not-qualified"
     },
     {
@@ -2012,7 +2042,7 @@
       "support": "local-preset",
       "presetId": "region-drawn",
       "baselinePresetId": "region-drawn",
-      "explanation": "Opens the existing local drawn region fixture. Native desktop ownership, services and full visual/state behavior remain partial.",
+      "explanation": "Initializes the captured normalized selection geometry (0.15, 0.18, 0.6, 0.6) on a synthetic desktop. Scaled pointer and keyboard workflows, Apply/Cancel and locked behavior were browser-verified. Native display capture, window ownership and pixel equivalence are not claimed.",
       "visualQualification": "not-qualified"
     },
     {

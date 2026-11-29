@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "title": "Editor source replacement local candidate, 2026-11-29",
+  "nativeBaseline": {
+    "version": "ExoSnap 0.11.0",
+    "revision": "69a17774178de752f59305330ba05a3a8ec08a8a"
+  },
+  "baseRevision": "c4289864c35af5881640236d6601c80e10571157",
+  "status": "Working-tree follow-up candidate after the named base revision. Source and built-asset hashes identify this snapshot; this is not an exact published-revision acceptance claim.",
+  "snapshotSha256": "390df3d63ea2bec7e079726195ac323cdefed9c2cb34560df0892d41d90057cc",
+  "runtime": {
+    "engine": "Firefox",
+    "playwrightBrowserBuild": 1543,
+    "verificationRunnerVersion": "1.63.0",
+    "canonicalProjectRunnerVersion": "1.65.1",
+    "runnerSubstitution": "Temporary canonical-spec copy changed only the Playwright import; assertions and timeouts unchanged."
+  },
+  "verification": {
+    "unit": {
+      "file": "tests/editor.test.ts",
+      "passed": 39,
+      "failed": 0
+    },
+    "browser": {
+      "file": "tests/editor.spec.ts",
+      "workflowCount": 8,
+      "initialRun": {
+        "passed": 7,
+        "failed": 1,
+        "failure": "First cold .editor-root mount exceeded the default 5-second assertion during four concurrent Firefox suites; application rendered by failure capture and no page errors were recorded."
+      },
+      "isolatedRerun": {
+        "grep": "splits linked clips",
+        "passed": 1,
+        "failed": 0,
+        "durationSeconds": 8.7
+      },
+      "sourceReplacementWorkflow": {
+        "status": "passed",
+        "durationSeconds": 12.7
+      },
+      "result": "All eight workflows passed across the combined run and focused isolated rerun; no source or timeout changes."
+    },
+    "typecheck": "passed",
+    "scopedEslint": "passed"
+  },
+  "capture": {
+    "file": "docs/evidence/editor-source-relink-dark-1280x800-candidate.png",
+    "sha256": "fcac36dbe03e55a6ae420c8cd8becbc0302eb9dafb28fc82f7ae8ca18c5788c0",
+    "capturedAt": "2026-11-29T06:21:05.910Z",
+    "viewport": [1280, 800],
+    "locale": "de",
+    "theme": "dark",
+    "storyId": "windows-editor--source-relink-review",
+    "scenario": "edit-source-relink-review",
+    "geometry": {
+      ".editor-stage": {
+        "x": 8,
+        "y": 48,
+        "width": 1264,
+        "height": 463.04998779296875,
+        "clientHeight": 463,
+        "scrollHeight": 463
+      },
+      ".editor-rail": {
+        "x": 8,
+        "y": 48,
+        "width": 40,
+        "height": 463.04998779296875,
+        "clientHeight": 463,
+        "scrollHeight": 463
+      },
+      ".editor-toolbar": {
+        "x": 9,
+        "y": 521.0499877929688,
+        "width": 1262,
+        "height": 47,
+        "clientHeight": 47,
+        "scrollHeight": 47
+      },
+      ".editor-navigator": {
+        "x": 9,
+        "y": 568.0499877929688,
+        "width": 1262,
+        "height": 32,
+        "clientHeight": 32,
+        "scrollHeight": 32
+      },
+      ".editor-ruler": {
+        "x": 10,
+        "y": 601.0499877929688,
+        "width": 1260,
+        "height": 26,
+        "clientHeight": 26,
+        "scrollHeight": 26
+      },
+      ".editor-track-header": {
+        "x": 10,
+        "y": 627.0499877929688,
+        "width": 168,
+        "height": 64,
+        "clientHeight": 64,
+        "scrollHeight": 64
+      },
+      ".editor-track-row": null,
+      ".editor-side-panel-right": null,
+      ".editor-playhead": {
+        "x": 196.20001220703125,
+        "y": 602.0499877929688,
+        "width": 1,
+        "height": 187.9499969482422,
+        "clientHeight": 188,
+        "scrollHeight": 188
+      },
+      ".editor-timeline-scroll": {
+        "x": 10,
+        "y": 600.0499877929688,
+        "width": 1260,
+        "height": 189.9499969482422,
+        "clientHeight": 189,
+        "scrollHeight": 189
+      },
+      ".editor-timeline-content": {
+        "x": 10,
+        "y": 601.0499877929688,
+        "width": 1260,
+        "height": 188.9499969482422,
+        "clientHeight": 189,
+        "scrollHeight": 189
+      },
+      ".editor-source-replacement-dialog .exo-dialog": {
+        "x": 330,
+        "y": 118.5,
+        "width": 620,
+        "height": 563,
+        "clientHeight": 561,
+        "scrollHeight": 561
+      },
+      ".editor-source-replacement-dialog .exo-dialog-body": {
+        "x": 331,
+        "y": 181.5,
+        "width": 618,
+        "height": 440,
+        "clientHeight": 440,
+        "scrollHeight": 679
+      },
+      ".editor-source-replacement-clips": {
+        "x": 351,
+        "y": 572.9500122070312,
+        "width": 578,
+        "height": 78,
+        "clientHeight": 76,
+        "scrollHeight": 76
+      },
+      ".editor-junction-dialog .exo-dialog": null,
+      ".editor-junction-fields": null,
+      ".editor-junction-fields .exo-field input": null,
+      ".editor-junction": null
+    },
+    "pageErrors": []
+  },
+  "nativeReference": {
+    "capture": "application/edit/edit-source-relink-review_dark-aqua_1280x800.png",
+    "sha256": "269271508dd6e77ef9fb0e221aef569f5392af8b6861b12bbe33644656dd3dcc",
+    "includedInThisEvidence": false
+  },
+  "limits": [
+    "Metadata fixtures only: no file reading, user-media hashing, audio routing, decoding or encoding.",
+    "Sample selector, synthetic Combined mix row and shared Close button are explicit additions to the native review.",
+    "Local initial state uses pending adoption and existing selected Game/Microphone streams; native capture shows checked adoption and unselected audio rows.",
+    "Added fixture controls require scrolling to reach audio choices. The existing minimum 30-second timeline extent compresses this 2-second fixture compared with native.",
+    "The separate source-audio-choice background/family remains reference-only.",
+    "No native pixel-equivalence, media-engine equivalence, WebGPU parity or human visual acceptance claim."
+  ],
+  "sourceHashes": {
+    "src/windows/Editor.tsx": "4585b6926ac145cb7a3ad0d825e4a7ac4abc758b76cae673296186b9c59599de",
+    "src/windows/editor.css": "ca210591c835ee801b2e7bb16575fae08ba5674fef6b47d312d114669600f370",
+    "src/mocks/editor.ts": "7bc661f46f76d3585ac5e94fce5d049b7459c36f3643dd8d0872f8e455942798",
+    "src/windows/Editor.stories.tsx": "5ad008172a02410244fa0a8805faff0cea5b464f6b5bcc1c526831da4c119add",
+    "tests/editor.test.ts": "1a5181f7dbcc932a21208c704a9a75eadd1fb6ac07f39daf3538471f9cf53c8a",
+    "tests/editor.spec.ts": "58d8e51bfbf0556b01ff1331205eec9ee0924621cc915a817b7dfe41cff1111e",
+    "src/windows/AppShell.tsx": "1bd675404eb258a731984f72eaecde3556ebbe13467b12f816ca9a367a64e68d",
+    "src/components/index.tsx": "ab0ece70cc86065268cba003f2ac0388f78e90dc8d2ddc20b4c468645e5b86ac",
+    "src/components/Brand.tsx": "abd377adce33fa83cc0e430fbc5eaa5275c2a4eea7fcb9380398a7860b93b65b",
+    "src/tokens/brand.json": "40dd4aa3ded6748ad1d63db07feeb7c7893bfc6477bc6c586b8dcc84470b3998",
+    "src/foundations/global.css": "b4785ebd3690681d8014a5fd6c68131866f27b1e8eee3ef2e501dde2e440f0a1",
+    "src/workflows/Workbench.tsx": "bbd7ca65a388bcaca5e126c8701e3d5ff92a8f04ef45372a7e3fb5876b17c870",
+    "src/workflows/workbench.css": "9ed018f19c819640c37972e459ac60b1863efa05c2351c81ef3e29863f563fc9",
+    "storybook-static/index.html": "81dcd21acac65b61217c4beb3e206d21fcb41054bdb4b6a0a54d578dcc4950dd"
+  },
+  "builtAssetHashes": {
+    "storybook-static/assets/AppShell-CXx6DPUn.js": "2804539b1ead0629b42cf0f4ffba55859c6712f7a2891051eb9145620d03971d",
+    "storybook-static/assets/AppShell-O5w65Y2Y.css": "c6c49462e2710e9f8fc2ec7e46f349b0247d272282013d9a6a624881b4e53298",
+    "storybook-static/assets/Application.stories-CIlddzhn.js": "c5553ad29fc30261f0297251d736534c8532da565ef56d2a6c7e81534ca9c1b9",
+    "storybook-static/assets/Auxiliary-CQSF1QC7.js": "3d5fb0e644a82590a79b1c1e62493642da2744b06f74152e45000a21e744aff4",
+    "storybook-static/assets/Auxiliary-DvbwLiAV.css": "27307cae029c5b39fb9840260448cf91493ea355710c2272cc44d978d5c195bb",
+    "storybook-static/assets/Auxiliary.stories-ZL6li4ir.js": "ec792267767d02e88f53f6acee2f98dfc4818707e0b49a24ea4692d0df0bf451",
+    "storybook-static/assets/Catalogs-CyB7ZDdi.js": "21628f3e7a3fe9f387262b624ca118e47204e283e4bc4c53b64ee54869ef42ac",
+    "storybook-static/assets/Catalogs.stories-C23xLCxJ.js": "cbc289adade28eca473b73a85e839a86f36b9f873b24363bdfb090754d9fc8cd",
+    "storybook-static/assets/Color-6AOWCN3U-BVTQicT9.js": "1233685184cce0cfc8de0dd38ecf7731e0d8888a2d529544bde670d077a94f04",
+    "storybook-static/assets/Components.stories-DDaXI86P.js": "03067fdf682afc5d914e35e3255892230765d4ea8e0f7831afb9062ec90d4004",
+    "storybook-static/assets/Compositions.stories-aLp5GZ6f.js": "9105b4c2af505f46ad25098ee81306e28c3f18a99d99b7197b5c0244ea9f9990",
+    "storybook-static/assets/DesignLab.stories-C6MwxkDX.js": "8c8e40c18896398574af05e089cd8d14c981ba81576bb6f99a56b774bc3e4451",
+    "storybook-static/assets/DocsRenderer-JROSPFPF-CXirTPG7.js": "88c6f19afc5ed870e18b757e05c6bf0c4c755fb8082f7aa626d86337226c7501",
+    "storybook-static/assets/Editor.stories-ByvACJPF.js": "3bf0a59db6a81045569aeb203d6481e8349b240f0780a31002c9f1f10bdd2068",
+    "storybook-static/assets/Feedback.stories-CShQuJ8V.js": "30f166a373e432069f97d6f1d40eb2829266bf6f8d3c4b3c46e1cab6b34dc85a",
+    "storybook-static/assets/Fields.stories-C5y7MgcU.js": "d0eb5dda1d212b7df460c2a94edccd23371d7d7abb396d9312a461d1f9bb8485",
+    "storybook-static/assets/Media.stories-BBM388WM.js": "6ef44995a23bb5f1f6e81e0e3d06418d451a22429b6151514d8e43fb6bd45e7a",
+    "storybook-static/assets/Patterns.stories-CNeMZ_TF.js": "c6134a3ccc908112ec256adb537b0b39036bac02b90ff12804b73bf9132ad064",
+    "storybook-static/assets/Recorder.stories-n8VwnuGG.js": "60a6d1ae2cd2de6eb6f6dab4ccf4c59ce391b6a9a70e07b2726174fd635af8dd",
+    "storybook-static/assets/Reference.stories-CLj4gQG8.js": "190847ff8b12c1579e9625b2d91534f6163e77dbbcb371ecc83f6acbf30c909b",
+    "storybook-static/assets/Secondary.stories-CkeyW5Hf.js": "97509c42038c70c6ce9bb17e347d9e903f6e6903eebf38e1170d47f33d8db85b",
+    "storybook-static/assets/Selection.stories-Ci5epoi1.js": "4c435a0aef6c02314cdac7ecad03e6792899358c40ce2110413fc330bc93d6c4",
+    "storybook-static/assets/WithTooltip-CDUNV5IS-DXARNlRy.js": "bc364f0bac6f78c09602008f666b44df8f8af8e527791ee3363d3f1242b62d80",
+    "storybook-static/assets/Workflows.stories-D9mX6jhJ.js": "5ae4aeac59bbd8cfd3f83434cdaabebc41092cf74e4136444b82f6fd373ca003",
+    "storybook-static/assets/axe-BycJgQNn.js": "b45b0d8410454ee80024c37a3c180d76bc3f94c17a401d6510adcbe0d0d1bf9b",
+    "storybook-static/assets/catalogs-BIYH_y3w.js": "91cbbf1fd630903f7ea0529e079af2f162e3bf808a1b82e98899866d50e3c5ed",
+    "storybook-static/assets/catalogs-Dq-wHIwE.css": "b2dd1ea6a5637a88f54f0b8d5ea430c7af0a4aa3d70e8fb266376f70dd121529",
+    "storybook-static/assets/components-BUlaxXAn.js": "102b363cb0e0c6c6d53196011ab9690687abac742c16a3ea1a9e870f4ecc1fe4",
+    "storybook-static/assets/formatter-L2YTDE3Q-BI5vix0G.js": "17ca38d00a013a27cedbde78c90062ffc49e46b32bf03d2b3f3e8f94e2b15fba",
+    "storybook-static/assets/iframe-BKqPMEpL.js": "6d00df4d64e8390c6ac59337400eea2b8bfe94bf81308fd05fd261c6c69cac5d",
+    "storybook-static/assets/iframe-XHz9h4Hs.js": "7e6e30846bf7f93e8eded20246ca5e9d549a1afadf6d5fdfa147efa8a26a87f6",
+    "storybook-static/assets/iframe-fBlOzT-g.css": "cd7fa1687c177b1ebab6928203ecd546bc93063b96c037249ee7118d35c5f266",
+    "storybook-static/assets/matchers-JIUQ3HVY-DgCpSOpV.js": "7e2797d9d1ba7ac473e5c13cc39eb199fa06ac684197678dab06796ef7219792",
+    "storybook-static/assets/playgroundShared-Cn8CThQp.js": "f9426513e3a011edd6ee30e86e9986f5a04847956711bc4f77e2eeec4f0e2f5f",
+    "storybook-static/assets/preload-helper-DT1md7C8.js": "b4252d49db03afd0bbbc56d48cca67e59255f990696933e65878ddc52e6f090a",
+    "storybook-static/assets/preview-Rile4tub.js": "c92b85383f3acd132117992af3bdcc7337d6437ba25eeba950de357029361609",
+    "storybook-static/assets/react-18-dQLYBSFZ.js": "54f16fbb4507dbf7fe95daf577a2507dba5705782a83ff05d262c76d932359de",
+    "storybook-static/assets/react-XxKjd9Ao.js": "6d9eda06939ff07a2cf3281c138b152244be5efbe5b5d38fd4bb802b1031d8a5",
+    "storybook-static/assets/rolldown-runtime-Dxh6kD9_.js": "d3c1fb8cf6237814d01c3494e22e5a3b2f177c0e565e4b6999649fd16a613368",
+    "storybook-static/assets/syntaxhighlighter-4REYKNEV-CzKLCDRS.js": "f4487aae67717084610b0280de75117c84ab6368e1c4f9e62eb335cfcb173d17",
+    "storybook-static/assets/theming-S0LOWtAm.js": "8a94cf4bfdc6d09364a8a28320af1182c63ed71b4343ce37254d219f5c1151f0"
+  }
+}

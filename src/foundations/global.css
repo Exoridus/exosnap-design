@@ -902,22 +902,16 @@ code {
   gap: 8px;
   white-space: nowrap;
 }
-.exo-brand strong {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
+.exo-brand-mark,
+.exo-brand-wordmark {
+  display: inline-block;
+  flex: none;
 }
-.exo-brand strong > span {
-  color: var(--exo-accent);
-}
-.exo-brand[data-active='true'] > svg {
-  animation: brand-pulse 1.4s infinite;
-}
-@keyframes brand-pulse {
-  50% {
-    opacity: 0.4;
-    transform: scale(0.9);
-  }
+.exo-brand-mark > svg,
+.exo-brand-wordmark > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .exo-tabs {
   display: flex;

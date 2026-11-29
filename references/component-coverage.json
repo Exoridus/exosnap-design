@@ -468,11 +468,11 @@
       "reactExport": "Editor / EditorSession",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "Missing-source/relink fixture changes local source state. Native path resolution and replacement validation are not performed.",
+      "scope": "A 620-pixel local review implements source identity, duration and overlapping-stream validation, metadata adoption, Apply and undo/redo. The initial adoption/audio selection differs from the native capture; a sample selector and Combined mix are synthetic. Native file resolution, media I/O and audio routing are absent, and visual equivalence remains unqualified.",
       "fidelityNotes": [
-        "Missing-source/relink fixture changes local source state. Native path resolution and replacement validation are not performed."
+        "A 620-pixel local review implements source identity, duration and overlapping-stream validation, metadata adoption, Apply and undo/redo. The initial adoption/audio selection differs from the native capture; a sample selector and Combined mix are synthetic. Native file resolution, media I/O and audio routing are absent, and visual equivalence remains unqualified."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--source-relink-review"
     },
     {
       "id": "edittimefield",
@@ -541,11 +541,11 @@
       "sourceSha256": "b38539ecff7c4a5633898e5177f7937b440472b0c4cc6bf79edb71108f50cb40",
       "status": "partial",
       "reactExport": "Brand",
-      "implementationFile": "src/components/index.tsx",
+      "implementationFile": "src/components/Brand.tsx",
       "qualification": "not-qualified",
-      "scope": "Runtime Brand draws an approximate SVG mark. The original brand SVGs are retained separately in the asset catalog; native optical profiles and state-specific art are not reproduced.",
+      "scope": "Runtime Brand uses the original SVG artwork with native Small/Medium/Large ring-stroke and outer-opacity profiles, including the 250 ms recording-six-frame and processing-four-frame cadence. Standalone content margins, saved-state dwell and Qt SVG/device-pixel-ratio rendering remain unqualified.",
       "fidelityNotes": [
-        "Runtime Brand draws an approximate SVG mark. The original brand SVGs are retained separately in the asset catalog; native optical profiles and state-specific art are not reproduced."
+        "Runtime Brand uses the original SVG artwork with native Small/Medium/Large ring-stroke and outer-opacity profiles, including the 250 ms recording-six-frame and processing-four-frame cadence. Standalone content margins, saved-state dwell and Qt SVG/device-pixel-ratio rendering remain unqualified."
       ],
       "storyId": "foundations-native-system--brand-and-assets"
     },
@@ -556,11 +556,11 @@
       "sourceSha256": "e8679a903c38567466e7a4505358e3a9eb006da47dfbcbe86b99615fb7d2578a",
       "status": "partial",
       "reactExport": "Brand",
-      "implementationFile": "src/components/index.tsx",
+      "implementationFile": "src/components/Brand.tsx",
       "qualification": "not-qualified",
-      "scope": "Runtime wordmark uses live text rather than the original outlined wordmark SVG and native optical sizing. Original SVG evidence is available in the catalog.",
+      "scope": "Runtime Brand uses the original outlined wordmark SVG and the native typeSize height formula. Standalone content margins and Qt SVG/device-pixel-ratio rendering remain unqualified.",
       "fidelityNotes": [
-        "Runtime wordmark uses live text rather than the original outlined wordmark SVG and native optical sizing. Original SVG evidence is available in the catalog."
+        "Runtime Brand uses the original outlined wordmark SVG and the native typeSize height formula. Standalone content margins and Qt SVG/device-pixel-ratio rendering remain unqualified."
       ],
       "storyId": "foundations-native-system--brand-and-assets"
     },
@@ -1600,12 +1600,12 @@
       "sourcePath": "app/quick/ExoSnap/Quick/RegionSelectionOverlay.qml",
       "sourceSha256": "8ff2ae298cd3c016479c313b9e77bd81f5795ea266394f72600b0f715b94818a",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "RegionSelection",
+      "implementationFile": "src/windows/RegionSelection.tsx",
       "qualification": "not-qualified",
-      "scope": "Fixed selection fixtures and confirmation actions exist; native free pointer selection, multi-display geometry and desktop overlay behavior are absent.",
+      "scope": "Normalized pointer draw/move/four-corner resize, 64 physical-pixel minimum, bounds, keyboard movement/resize, aspect presets and empty/drawn/locked local states are implemented and browser-checked. The backdrop is synthetic; native display capture, desktop ownership and exact text/rendering parity are not implemented or qualified.",
       "fidelityNotes": [
-        "Fixed selection fixtures and confirmation actions exist; native free pointer selection, multi-display geometry and desktop overlay behavior are absent."
+        "Normalized pointer draw/move/four-corner resize, 64 physical-pixel minimum, bounds, keyboard movement/resize, aspect presets and empty/drawn/locked local states are implemented and browser-checked. The backdrop is synthetic; native display capture, desktop ownership and exact text/rendering parity are not implemented or qualified."
       ],
       "storyId": "windows-auxiliary--region-selection"
     },
@@ -1615,12 +1615,12 @@
       "sourcePath": "app/quick/ExoSnap/Quick/RegionSelectionWindow.qml",
       "sourceSha256": "628ff038c5af15039c1c5341e52927fbd59565ab05ba5ff1ed60c82cc5185ea5",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "RegionSelection",
+      "implementationFile": "src/windows/RegionSelection.tsx",
       "qualification": "not-qualified",
-      "scope": "Fixed selection fixtures and confirmation actions exist; native free pointer selection, multi-display geometry and desktop overlay behavior are absent.",
+      "scope": "A source-linked browser region window composes the interactive overlay, independent source-pixel size and Apply/Cancel callbacks. It does not own a native top-level transparent window, capture the desktop or reproduce multi-display/window-manager behavior. The locked fixture is source-only; native visual equivalence remains unqualified.",
       "fidelityNotes": [
-        "Fixed selection fixtures and confirmation actions exist; native free pointer selection, multi-display geometry and desktop overlay behavior are absent."
+        "A source-linked browser region window composes the interactive overlay, independent source-pixel size and Apply/Cancel callbacks. It does not own a native top-level transparent window, capture the desktop or reproduce multi-display/window-manager behavior. The locked fixture is source-only; native visual equivalence remains unqualified."
       ],
       "storyId": "windows-auxiliary--region-selection"
     },

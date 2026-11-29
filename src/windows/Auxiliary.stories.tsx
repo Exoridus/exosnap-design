@@ -34,8 +34,17 @@ export const UpdaterFailed: Story = {
   parameters: { windowSize: [480, 240] },
 };
 export const RegionSelection: Story = {
-  args: { surface: 'region' },
-  parameters: { windowSize: [1000, 700] },
+  name: 'Region Selection · Drawn',
+  args: { surface: 'region', scenario: 'region-selection-drawn' },
+  parameters: { windowSize: [1280, 800] },
+};
+export const RegionSelectionEmpty: Story = {
+  args: { surface: 'region', scenario: 'region-selection-empty' },
+  parameters: { windowSize: [1280, 800] },
+};
+export const RegionSelectionLocked: Story = {
+  args: { surface: 'region', scenario: 'region-selection-locked' },
+  parameters: { windowSize: [1280, 800] },
 };
 export const RecordingHud: Story = {
   args: { surface: 'hud' },

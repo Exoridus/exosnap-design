@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "exosnap.brand.v1",
+  "baselineCommit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "references": [
+    {
+      "path": "app/ui/brand/BrandMark.h",
+      "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "sha256": "2fec2aa39a16daff75381d8964c88882701a0ef3175a4ebc5fc7ffc1054bc3d8"
+    },
+    {
+      "path": "app/ui/brand/BrandMarkSvg.cpp",
+      "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "sha256": "d91a50d27809b9d7e95d4adc36c4bcd270f5cab0c052c83f36ca4880d3b96cd0",
+      "line": 125
+    },
+    {
+      "path": "app/ui/brand/ShellIconRenderer.cpp",
+      "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "sha256": "b17294d2ef419d8c72911c58f0ec88930544dd5425c49dd279e00fc20b728f48",
+      "line": 209
+    }
+  ],
+  "colorSubstitution": {
+    "#9BD9D2": "accent/{appearance}/{accent}/accent",
+    "#E0786C": "{appearance}/error",
+    "#E7C875": "{appearance}/warning",
+    "#8FD0AF": "{appearance}/success",
+    "#F1F1EF": "{appearance}/text"
+  },
+  "resolvedByAppearance": {
+    "dark": {
+      "#E0786C": "#E0786C",
+      "#E7C875": "#E6C57C",
+      "#8FD0AF": "#84CBA2",
+      "#F1F1EF": "#F1F1EF",
+      "#9BD9D2": {
+        "aqua": "#9BD9D2",
+        "sky": "#7FB7D9",
+        "violet": "#B6A7E6",
+        "magenta": "#E3A0CE"
+      }
+    },
+    "light": {
+      "#E0786C": "#C94631",
+      "#E7C875": "#A7761A",
+      "#8FD0AF": "#1C915B",
+      "#F1F1EF": "#171B24",
+      "#9BD9D2": {
+        "aqua": "#127C74",
+        "sky": "#18708F",
+        "violet": "#6A4FC7",
+        "magenta": "#A63C7E"
+      }
+    }
+  },
+  "outerRing": {
+    "referenceOpacity": 0.64,
+    "darkBaseOpacity": 0.64,
+    "lightBaseOpacity": 0.82,
+    "formula": "clamp(baseOpacity * opticalProfile.outer_opacity_scale, 0, 1)",
+    "scope": "Replace only opacity=\"0.64\" literal in source SVG."
+  },
+  "opticalProfiles": {
+    "Small": {
+      "devicePixelHeightMax": 20,
+      "ringStrokeScale": 1.25,
+      "outerOpacityScale": 1.3,
+      "contentScale": 1.06,
+      "outerOpacityDark": 0.832,
+      "outerOpacityLight": 1
+    },
+    "Medium": {
+      "devicePixelHeightMinExclusive": 20,
+      "devicePixelHeightMax": 48,
+      "ringStrokeScale": 1.1,
+      "outerOpacityScale": 1.12,
+      "contentScale": 1.03,
+      "outerOpacityDark": 0.7168,
+      "outerOpacityLight": 0.9184
+    },
+    "Large": {
+      "devicePixelHeightMinExclusive": 48,
+      "ringStrokeScale": 1,
+      "outerOpacityScale": 1,
+      "contentScale": 1,
+      "outerOpacityDark": 0.64,
+      "outerOpacityLight": 0.82
+    }
+  },
+  "strokeAdjustmentScope": "Only circle stroke-width attributes are multiplied; internal glyph strokes and dash patterns remain unchanged.",
+  "marginRule": {
+    "inlineContentScale": 1,
+    "standaloneContentScale": "min(0.88 * profile.contentScale, 1)"
+  },
+  "idleMark": {
+    "file": "assets/brand/marks/idle.svg",
+    "viewBox": [0, 0, 32, 32],
+    "rings": "selected accent",
+    "center": "appearance.error, not accent",
+    "defaultUiSizePx": [18, 18],
+    "devicePixelHeight": "round(min(width,height) * devicePixelRatio)"
+  },
+  "wordmark": {
+    "file": "assets/brand/marks/wordmark.svg",
+    "viewBox": [1.09, -18.118, 93.2, 23.418],
+    "aspect": 3.9798445640105906,
+    "emUnits": 26,
+    "exoFill": "appearance.text",
+    "snapFill": "selected accent",
+    "fontOrigin": "Hanken Grotesk SemiBold outlines",
+    "implicitHeight": "max(1, round(typePixelSize * 23.418 / 26))",
+    "implicitWidth": "round(implicitHeight * 93.2 / 23.418)",
+    "examples": {
+      "shellType16": {
+        "typePixelSize": 16,
+        "widthPx": 56,
+        "heightPx": 14
+      },
+      "aboutType28": {
+        "typePixelSize": 28,
+        "widthPx": 99,
+        "heightPx": 25
+      }
+    }
+  },
+  "notes": [
+    "Keep raw original SVG files unchanged; substitute palette and optical profile only in derived instances.",
+    "Color substitution follows appearance/accent for application brand; shell caller may pass the independent shell appearance."
+  ]
+}
