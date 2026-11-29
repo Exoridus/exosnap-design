@@ -9,6 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   AudioMeter,
   Badge,
@@ -573,6 +574,7 @@ function EditorSession({
   const headerWidth = timelineWidth < 1000 ? 96 : 168;
   const laneWidth = Math.max(260, timelineWidth - headerWidth);
   const scale = (laneWidth * state.zoom) / duration;
+  const interactionRef = useRef({ state, scale, headerWidth });
   const contentWidth = headerWidth + Math.max(laneWidth, duration * scale);
   const selected = state.document.clips.filter((c) => state.selection.includes(c.id));
   const selectedAudio = selected.filter(
@@ -614,6 +616,10 @@ function EditorSession({
       (c) => state.playhead - c.start >= FRAME && c.start + c.duration - state.playhead >= FRAME,
     );
   const hasMissing = state.document.clips.some((c) => c.missing);
+
+  useLayoutEffect(() => {
+    interactionRef.current = { state, scale, headerWidth };
+  }, [state, scale, headerWidth]);
 
   useEffect(() => {
     if (state.junctionPopup)
@@ -754,6 +760,7 @@ function EditorSession({
   function seekFromPointer(event: ReactPointerEvent) {
     const body = timelineRef.current;
     if (!body) return;
+    const current = interactionRef.current;
     const seek = (clientX: number) => {
       const bounds = body.getBoundingClientRect();
       dispatch({
@@ -766,13 +773,23 @@ function EditorSession({
             logicalWidth: body.clientWidth,
             scrollLeft: body.scrollLeft,
           },
-          scale,
-          headerWidth,
+          current.scale,
+          current.headerWidth,
         ),
       });
     };
     seek(event.clientX);
     event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function finishFocusedNumberDraft() {
+    const input = rootRef.current?.querySelector<HTMLInputElement>('.exo-number-field input:focus');
+    if (input) {
+      // A timeline pointer-down changes selection before the browser's normal blur.
+      // Finish this Editor-owned field while its original target callback still owns
+      // the draft, then read the committed document before initializing a gesture.
+      flushSync(() => input.blur());
+    }
+    return interactionRef.current;
   }
   function dragStart(
     event: ReactPointerEvent<HTMLButtonElement>,
@@ -781,19 +798,22 @@ function EditorSession({
   ) {
     if (event.button !== 0) return;
     event.stopPropagation();
-    dispatch({ type: 'SELECT', id: clip.id, additive: event.shiftKey });
-    if (state.document.tracks.find((t) => t.id === clip.trackId)?.locked) return;
+    const current = finishFocusedNumberDraft().state;
+    const canonical = current.document.clips.find((candidate) => candidate.id === clip.id);
+    if (!canonical) return;
+    dispatch({ type: 'SELECT', id: canonical.id, additive: event.shiftKey });
+    if (current.document.tracks.find((t) => t.id === canonical.trackId)?.locked) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const next: Drag = {
-      id: clip.id,
+      id: canonical.id,
       pointerId: event.pointerId,
       mode,
       originX: event.clientX,
-      time: mode === 'end' ? clip.start + clip.duration : clip.start,
-      start: clip.start,
-      duration: clip.duration,
-      trackId: clip.trackId,
-      group: clip.linkedGroup,
+      time: mode === 'end' ? canonical.start + canonical.duration : canonical.start,
+      start: canonical.start,
+      duration: canonical.duration,
+      trackId: canonical.trackId,
+      group: canonical.linkedGroup,
       moved: false,
     };
     dragRef.current = next;
@@ -1051,6 +1071,7 @@ function EditorSession({
                     layout="flow"
                   >
                     <NumberField
+                      key={`${selectedClip.id}:${field}`}
                       label={label}
                       onDraftChange={setNumericDraftPending}
                       value={selectedClip[field]}
@@ -1067,6 +1088,10 @@ function EditorSession({
           )}
           {selectedAudio.length > 0 && (
             <NumberField
+              key={`gain:${selectedAudio
+                .map((clip) => clip.id)
+                .sort()
+                .join(':')}`}
               onDraftChange={setNumericDraftPending}
               label={
                 selected.length > 1
@@ -1116,6 +1141,7 @@ function EditorSession({
               {timingOpen && (
                 <div className="editor-timing-fields">
                   <NumberField
+                    key={`start:${selectedClip.id}:${state.linked ? selectedClip.linkedGroup : 'single'}`}
                     label={text('Start (s)', 'Start (s)')}
                     onDraftChange={setNumericDraftPending}
                     value={Math.round(selectedClip.start * 1000) / 1000}
@@ -1127,6 +1153,7 @@ function EditorSession({
                     }
                   />
                   <NumberField
+                    key={`duration:${selectedClip.id}:${state.linked ? selectedClip.linkedGroup : 'single'}`}
                     label={text('Dauer (s)', 'Duration (s)')}
                     onDraftChange={setNumericDraftPending}
                     value={Math.round(selectedClip.duration * 1000) / 1000}
@@ -2137,6 +2164,7 @@ function EditorSession({
                       data-editor-track={track.id}
                       onPointerDown={(event) => {
                         if (event.target === event.currentTarget) {
+                          finishFocusedNumberDraft();
                           dispatch({ type: 'CLEAR_SELECTION' });
                           seekFromPointer(event);
                         }

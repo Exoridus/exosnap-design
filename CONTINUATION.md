@@ -5,7 +5,8 @@ Updated 2026-11-29. Read README.md, docs/architecture.md, docs/authoring-format.
 ## Repository and publication
 
 - Repository: https://github.com/Exoridus/exosnap-design ; target branch `main`.
-- Latest verified deployed implementation on `main` and `work/design-studio`: `3596068f4a62a06f941479adac32ff77b0ff8a67`, exact tree `a2e907f143cced1f060bb368103e4319e8427d31`. The next candidate builds on this revision. Inspect the branch head and `build-info.json` for subsequent publication commits.
+- Latest independently verified public implementation: `3596068f4a62a06f941479adac32ff77b0ff8a67`, exact tree `a2e907f143cced1f060bb368103e4319e8427d31`. The next candidate builds on this revision. Inspect the branch head and `build-info.json` for subsequent publication commits.
+- Protected development checkpoint on `work/design-studio`: `629cb320116099a2bee299f070061ca790f91eb0`, tree `62d3e4243fa6d4ceb49fb2002fc1530d0050bdae`. It preserved the initial follow-up while public `main` remained on release four. The reviewed candidate below adds the recorded fixes and evidence to this checkpoint.
 - Earlier remote checkpoints: initial implementation `ce06689d29e5bebed93ba4f704a03277b96cc215`, first release `f94632c1275e6cc16cdc9ab40e9e7c299a2aa48b`, second development checkpoint `246f9926c711d65099f331b509fffa8261183d18`.
 - Deployment target: https://exoridus.github.io/exosnap-design/ ; standalone `/studio/`.
 - [Release-two Actions run 46231409032](https://github.com/Exoridus/exosnap-design/actions/runs/46231409032) qualified, deployed and independently verified the actual GitHub Pages origin successfully. The public job checked the exact clean source revision, then passed all 29 Chromium cases, including persistence and JSON import/export.
@@ -64,13 +65,19 @@ The notification ledger now maps two existing native hub families to distinct sh
 
 [Actions run 46237617083](https://github.com/Exoridus/exosnap-design/actions/runs/46237617083) completed all three jobs successfully. It qualified 151 unit/component cases, 5,849 reference checks, both builds and **42/42 Chromium workflows** before official deployment. The public job verified the exact clean revision `3596068f4a62a06f941479adac32ff77b0ff8a67`, then passed **42/42 cases against GitHub Pages in 58.6 seconds**.
 
-## Follow-up candidate — not yet a public release
+## Release-five candidate qualification
 
 The next checkpoint implements a reusable diagnostic LedgerCard, retained synthetic current/stopped sessions, committed NumberField drafts and source-backed Checkbox/Slider drawing and presentation states. The Inspector token allowlist now matches the six derived appearance roles already emitted by the theme, with a red-to-green portable-document contract test. Counts are 108 built stories / 12 docs entries, 53 local presets, 53 native families linked to presets and 166 reference-only families. Component mapping is 15 implemented / 12 composed / 91 partial / 27 not implemented; every native visual-qualification flag remains unchanged.
 
-The integrated unit run passed 191/191 cases across 26 files. An additional synthetic-versus-native routing guard subsequently passed with the complete 12-case routing suite. TypeScript, ESLint, Prettier and both builds passed; reference verification passed 5,868 checks. The first typecheck caught a Storybook fixture callback type mismatch, now corrected. A browser diagnostic then proved that the new NumberField label appeared twice inside Settings; the direct-span compatibility correction passed 17 focused cases and a fresh production build.
+The final combined run passed **203/203 unit/component cases across 27 files**, TypeScript, ESLint, Prettier, **5,868 reference checks** and both production builds. The first typecheck caught a Storybook fixture callback type mismatch, now corrected. Browser checks found a duplicate NumberField Settings label and a generic disabled-opacity cascade; both were corrected without weakening assertions. Accepted input height now expands its containing control and stacked steppers; a real style-prop case measured 64/32 px and restored the native 36/18 px default.
 
-All five selection browser workflows passed, including geometry, both themes/all accents, keyboard and pointer changes, disabled precedence and actual-versus-forced presentation. One focus test required actual Tab/Shift+Tab entry instead of assuming a Space press after a pointer click changed Firefox's focus-visible modality; no runtime or timeout adjustment was made. NumberField and Ledger browser qualification is still in progress at this checkpoint. Do not infer public delivery until the next branch publication and successful public-origin job. Actual-public screenshots from release four are preserved in `docs/evidence/public-release-3596068.json`.
+All five selection browser workflows passed, including geometry, both themes/all accents, keyboard and pointer changes, disabled precedence and actual-versus-forced presentation. One focus test required actual Tab/Shift+Tab entry instead of assuming a Space press after a pointer click changed Firefox's focus-visible modality; no runtime or timeout adjustment was made. Both Ledger browser cases passed on their first run, covering retained history, Logs, Editor seeking, assisted Settings navigation and a scaled narrow layout.
+
+Independent review found a P1 ownership bug: selection-changing pointer-down could rebind or unmount a focused NumberField before blur, applying its draft to another clip or losing it. Eleven added real-Editor regressions first produced nine failures and two passing invalid-draft guards. The Editor now completes the original transaction before SELECT/CLEAR, reads the committed document for gesture geometry, and uses target-specific child keys. The independent reviewer passed 28 focused cases and rechecked the original reproductions. The final production-build Firefox run passed **15/15 canonical cases in 1.4 minutes**: all nine existing Editor workflows, three NumberField workflows, two ownership/gesture workflows and one actual height-override workflow.
+
+Candidate evidence remains tied to its actual dirty-source build and file/bundle hashes. Earlier manifests and images were preserved; later fixes have separate follow-up evidence. Actual-public screenshots from release four are retained in `docs/evidence/public-release-3596068.json`. At this source checkpoint the next public deployment/Chromium result has not yet been observed; inspect the subsequent Actions run and exact clean public manifest before attributing hosted results to it.
+
+The canonical Playwright 1.65.1 / Node 24 runner collects **55 Chromium cases across 15 files**. Its collection check caught a missing JSON import attribute in the new selection specification; the explicit attribute fixes Node loading without changing any assertion or runtime code. The older Firefox compatibility evidence retains its actual tested source hashes.
 
 ## Partial / remaining
 
@@ -106,7 +113,8 @@ Browser tests start scripts/serve.mjs unless PLAYWRIGHT_BASE_URL is set. Do not 
 3. `src/mocks/`, `src/windows/`: deterministic behavior and native layouts. Preserve one undo transaction per gesture.
 4. `src/components/`, `src/patterns/`, `src/tokens/`: shared implementations; generate variants instead of copying components.
 5. `references/`, `docs/`: revision/provenance, mapping, coverage and differences. Never publish unsanitized source archives wholesale.
-6. Finish candidate browser qualification, publish the buildable tree and verify its public-origin job. Then expand measured native fidelity and the explicitly uncovered scenario families. Keep main buildable and checkpoint unfinished work remotely.
+6. `docs/qml-handoff.md`: package an approved experiment with its scope, native paths, layout/input contract and equivalent capture conditions. Native production changes belong to a separately reviewed implementation task.
+7. Publish the qualified candidate and verify the exact public-origin job. Then expand measured native fidelity and the explicitly uncovered scenario families. Keep main buildable and checkpoint unfinished work remotely.
 
 ## Recovery preflight
 

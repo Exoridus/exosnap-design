@@ -131,6 +131,7 @@ export const Number: StoryObj<NumberArgs> = {
     suffix: 'kbps',
     disabled: false,
     errorText: '',
+    style: {},
     onChange: fn<NumberArgs['onChange']>(),
   },
   argTypes: {
@@ -142,6 +143,11 @@ export const Number: StoryObj<NumberArgs> = {
     suffix: { control: 'text' },
     disabled: { control: 'boolean' },
     errorText: { control: 'text' },
+    style: {
+      control: 'object',
+      description:
+        'Existing styles apply to the input. A custom input height also sizes its surrounding field and steppers.',
+    },
     onChange: eventArg,
     onDraftChange: { control: false, table: { disable: true } },
   },

@@ -4,6 +4,8 @@ This audit compares the React implementation with the supplied ExoSnap 0.11.0 so
 
 The complete, searchable mapping is [component-coverage.json](../references/component-coverage.json). Each of its 145 rows preserves the native path and SHA-256, names the current React implementation when present, identifies a relevant story, and explains the remaining scope. [source-inventory.json](../references/source-inventory.json) retains the broader native property, dependency, geometry and accessibility inventory. [source-manifest.json](../references/source-manifest.json) pins all 173 supplied source files.
 
+Use [the QML handoff workflow](qml-handoff.md) to turn an approved experiment into a native implementation task with explicit scope, layout ownership, input behavior and equivalent capture conditions.
+
 ## What the current map claims
 
 | Native role       | Principal behavior implemented | Shared composition | Partial counterpart | No counterpart claimed |   Total |

@@ -59,6 +59,7 @@ Before browser tests run `npm run build` and `npx playwright install --with-deps
 - [Architecture](docs/architecture.md): shared components, simulation boundaries and Storybook integration.
 - [Authoring format](docs/authoring-format.md): validated `exosnap.design-experiment` JSON, source summaries and persistence.
 - [Native mapping](docs/native-mapping.md): version-aligned QML correspondence and CSS/Qt differences.
+- [QML handoff](docs/qml-handoff.md): approved experiment package, layout translation, input ownership and equivalent native capture review.
 - [Notifications](docs/notifications.md): source-backed bell/history rules, accessible actions, retained local state and simulation boundaries.
 - [Number fields](docs/number-field.md): draft/commit behavior, bounded steppers, accessibility and one-transaction Editor undo.
 - [Diagnostic ledger](docs/ledger-card.md): source-backed evidence cards, retained sessions and bounded action routing.

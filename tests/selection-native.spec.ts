@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import tokens from '../src/tokens/native-tokens.json';
+import tokens from '../src/tokens/native-tokens.json' with { type: 'json' };
 
 type Theme = 'dark' | 'light';
 type Accent = 'aqua' | 'sky' | 'violet' | 'magenta';

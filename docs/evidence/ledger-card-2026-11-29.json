@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "exosnap-design.ledger-evidence.v1",
+  "recordedAt": "2026-11-29T07:49:15.058736+00:00",
+  "feature": "LedgerCard and retained synthetic Diagnostics session",
+  "nativeBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "nativeSources": [
+    "app/quick/ExoSnap/Quick/ExoLedgerCard.qml",
+    "app/quick/ExoSnap/Quick/ExoBadge.qml",
+    "app/quick/ExoSnap/Quick/ExoChevron.qml",
+    "app/quick/ExoSnap/Quick/DiagnosticsPage.qml",
+    "app/quick/ExoSnap/Quick/SessionLedgerModel.cpp",
+    "app/quick/ExoSnap/Quick/DiagnosticsAdapter.cpp",
+    "app/diagnostics/RecommendationEngine.cpp",
+    "app/quick/ExoSnap/Quick/QuickApplication.cpp"
+  ],
+  "build": {
+    "product": "ExoSnap Design",
+    "version": "0.1.0",
+    "sourceCommit": "e623fbf77b11231150eedf5bf9f1e4bc14d047da",
+    "sourceDirty": true,
+    "nativeBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+    "builtAt": "2026-11-29T07:45:42.598Z"
+  },
+  "runtime": {
+    "browser": "Firefox",
+    "browserBuild": "1543",
+    "playwright": "1.63.0",
+    "productionOrigin": "http://127.0.0.1:6007",
+    "viewport": {
+      "width": 1600,
+      "height": 1100
+    }
+  },
+  "sourceFiles": {
+    "src/components/LedgerCard.tsx": "18e5e1e6a827d80feb16b765693da9a07871128f265f94c6615c22015856c1d0",
+    "src/components/ledger-card.css": "74c53d8c8ac63fa6f07ef0705b0f838fb186b69ad729ccd01a540be90c101a79",
+    "src/components/LedgerCard.stories.tsx": "3df95264a839beef82bbbacf0aba9abf8bf8d318d8e045591485e7495332a584",
+    "src/mocks/ledger.ts": "f2e11c7380e9bec6880633e219e82be7781b3cebc1109043cf212c76a70f0cba",
+    "src/windows/LedgerWorkflows.stories.tsx": "07c965c8e3db8db0646652b910528a287a8e1e02b86b898d4327f42218062e1b",
+    "src/windows/Auxiliary.tsx": "0b7ecf4078b0e77701cc78e8d1e7fd2914796b3e42a987a07daa64072f987e75",
+    "src/windows/AppShell.tsx": "e3f0cd544a597a37894a267252db5149f8aa282f0bb0682e27f23406e9ff06dd",
+    "src/components/index.tsx": "938ddbc632342ab7ddb60246b0c18c7ce61b10e8dab25258837497267c8a26b5",
+    "src/components/number-field.css": "9bee3d116af89995a06faee69d9bab5426fb93d9abcde2471e71f41e6d88e0fd",
+    "src/foundations/global.css": "925ae43d09a6e42986a0d69abc7b984481a03bc45cc6017e7dce83691b7d5de1",
+    "src/tokens/theme.tsx": "41598210049631dfb4b004cdaf49143f6f1df5d9b98407eee8d461e1b7c7c79f",
+    "tests/ledger-card.test.tsx": "bfa31743728fbd68d263eb533af33890c44acdbd1a53cf1f3eda7d676d730d3c",
+    "tests/ledger-model.test.ts": "01f7063e24b71949b1cb84bd62352fd730fdf1b4c730d904e70b44b39688bb53",
+    "tests/ledger-shell.test.tsx": "e7fa8ba7c2a41c70d4e2d168efe1f2b51be648e1bbe023c373331ee90a619068",
+    "tests/ledger.spec.ts": "374cff75c496351e9219a1f6827f792fe742bb697431f748aaeeb0590b570d3d"
+  },
+  "builtAssetManifestSha256": "42ecd25fc969c5c22a0d40af7b98d8c499f97e49510e8b9cd1b7a91482300b9a",
+  "builtAssetManifestHashEncoding": "SHA-256 of UTF-8 JSON for builtAssets, sorted object keys, no extra whitespace",
+  "builtAssets": [
+    {
+      "path": "assets/AppShell-CcQUCymR.css",
+      "sha256": "a5ddc82f5cedea214a2d923cd307141280b92f1590e3d56741cea4998dde8f24"
+    },
+    {
+      "path": "assets/AppShell-D0Ew_Hh5.js",
+      "sha256": "b43d95b9649b36c3f5a2adbe3582fbfeb3ca04a98e4a6039b491f283983a0a3a"
+    },
+    {
+      "path": "assets/Application.stories-Chm8jUrY.js",
+      "sha256": "43654d5f36b12ccf825911cd248e3b791c76043dda4e949b45438135da793507"
+    },
+    {
+      "path": "assets/Auxiliary-D-ebnV0l.js",
+      "sha256": "ca44d060c68bb438a37a1cf50cc398d36a61ace172c8e4cc1f1794acde7c0873"
+    },
+    {
+      "path": "assets/Auxiliary-DvbwLiAV.css",
+      "sha256": "27307cae029c5b39fb9840260448cf91493ea355710c2272cc44d978d5c195bb"
+    },
+    {
+      "path": "assets/Auxiliary.stories-BCOzNaSG.js",
+      "sha256": "166b4098e4da993efe588a0884971ab4c31d3c141cc42d6826d60e708a99a9ff"
+    },
+    {
+      "path": "assets/Catalogs-DATSHWII.js",
+      "sha256": "7b893615a218efe1933b9f7b07635f527e990f994bf49c0ecff8b6a3049f9a16"
+    },
+    {
+      "path": "assets/Catalogs.stories-DWj4U6Kh.js",
+      "sha256": "8f0e09f3a91643d0d70b567207604a3d354c9e0011e412eb15a339d4cdcb14ae"
+    },
+    {
+      "path": "assets/Color-6AOWCN3U-MoHlOv19.js",
+      "sha256": "f86f6faf9513494327be71d9b4035d0ae85df5cfcbb320df1289fb92027a2696"
+    },
+    {
+      "path": "assets/Components.stories-CtY2HpId.js",
+      "sha256": "aad8fdf126aa37ef1da4bf70952e499b3feba7a178ecc3ce2189bd2086c21183"
+    },
+    {
+      "path": "assets/Compositions.stories-Dzg6aN41.js",
+      "sha256": "6260062a942172267d4872b7ba742a610666eb5f116a13df6317f1b531b884ea"
+    },
+    {
+      "path": "assets/DesignLab.stories-DJ6XxGdT.js",
+      "sha256": "8811a087d39a85e2d0ef45ed17730b7cd3952327579bb256ec360c8866f543cf"
+    },
+    {
+      "path": "assets/DocsRenderer-JROSPFPF-u5LZv7gz.js",
+      "sha256": "e697a2f7d12ae3cf7ae51c8977b8dc8c691ed9a2292e91db3d3b5bb7443f3d31"
+    },
+    {
+      "path": "assets/Editable-Dkpo63mr.js",
+      "sha256": "6dde8243faae4b487771a0f178f376cc2d9f46e166a0a1dca0b30f1076113a3d"
+    },
+    {
+      "path": "assets/Editor.stories-qCJ37atX.js",
+      "sha256": "efd29652b8238f8025889b1e18fbe23898c1e729f537c193f0b2bff17e69764b"
+    },
+    {
+      "path": "assets/Feedback.stories-DJBhnlYT.js",
+      "sha256": "d6528861fb9ea416ff78d4a44206735181ab6aae8b41df141b332e6e50e7fbf7"
+    },
+    {
+      "path": "assets/Fields.stories-DVgTLkf_.js",
+      "sha256": "c768da21318268d4c162d6b5b9b282f38446c5b6f40cb6a0ac400b930dfcd37f"
+    },
+    {
+      "path": "assets/LedgerCard.stories-Ds2wVz54.js",
+      "sha256": "8da33ad01da215d8f836eb8cc40c9a6e2a3f6506de27de5aeda3a2123eae563b"
+    },
+    {
+      "path": "assets/LedgerWorkflows.stories-CEcIJnME.js",
+      "sha256": "2490769aac32fcfbea6356f3a5896ac5f08bdbbdd7567a666e04a2acab9d180b"
+    },
+    {
+      "path": "assets/Media.stories-Cc5XEk4x.js",
+      "sha256": "f46eae24b13b914464152907e574d2f8ef91a81774bd3704b3051dcc580348a6"
+    },
+    {
+      "path": "assets/NotificationWorkflows.stories-CbhHd0UQ.js",
+      "sha256": "ef7d62b8f021ba25fd305baa4564bbe8160035f4bb0126eb7f8db7a4e5db976f"
+    },
+    {
+      "path": "assets/Notifications-D1PJPzpU.js",
+      "sha256": "24dbc82f8b543dd6d1ee5225a095fe0f76907d42df80969618428f453c57e6d9"
+    },
+    {
+      "path": "assets/Notifications-kvu1MLsU.css",
+      "sha256": "78778e5c0b8d66722ecad3fd82ed1f5a5a3feed899db4dbe85a96601fab7e938"
+    },
+    {
+      "path": "assets/Notifications.stories-C5uOGRJ8.js",
+      "sha256": "91d8bcf13958aa06dbe72ddf4617faa8b0a32f69bc96e53dd584c5426952f97b"
+    },
+    {
+      "path": "assets/Patterns.stories-Tdzm_wYT.js",
+      "sha256": "91125615ab2a8b89ef3cc694914c0e2e063fd29f900ca1b1559c4929eefc7d7b"
+    },
+    {
+      "path": "assets/Recorder.stories-DFUBGiLg.js",
+      "sha256": "56f9a6ef72e927edbf47735e280be98ac7720d33ad2b9ce03ed2584cf6462469"
+    },
+    {
+      "path": "assets/Reference.stories-DSMtFb73.js",
+      "sha256": "6e1d7d4706423a99baa8336aebfde6587d934ec5180210588a91a4d33cae83b8"
+    },
+    {
+      "path": "assets/Secondary.stories-DF4wjitY.js",
+      "sha256": "b1466c59ba93a74204179e91e7e2ee067e8ba8ea439bda2b388fe8d18f80ec26"
+    },
+    {
+      "path": "assets/Selection.stories-DsVYX5T1.js",
+      "sha256": "fe1263b3a0b58b42bf4a59d17e39475cac3046fc02ba7aa1fc98b9db698579aa"
+    },
+    {
+      "path": "assets/SourceConfidence-012yqn_8.js",
+      "sha256": "804a2017ec25d06cd7f4a252e9c4a7c0143c332677f04a6dfafe4def8aafd40c"
+    },
+    {
+      "path": "assets/SourceConfidence-Da9kFkPQ.css",
+      "sha256": "cc01de4f712bbc0ffd8766e74ebe4dfe6d446f0e2d052da2500744096b7ff155"
+    },
+    {
+      "path": "assets/SourceConfidence.stories-C_XJpwdX.js",
+      "sha256": "2b931c116732d5cdc60f5e645397207231fcd7d87f40fbdcd037d49207bf5e37"
+    },
+    {
+      "path": "assets/WithTooltip-CDUNV5IS-CIkYw0xp.js",
+      "sha256": "d9d748842789b971a836a5036c8a9da04f357514fc1aeb9bef77f61e1eba3afa"
+    },
+    {
+      "path": "assets/Workflows.stories-C6Y8WVz3.js",
+      "sha256": "cb53a57d51dc8563b85d68742b0101b0d1f89007a7dda3dfa9883913f5c53944"
+    },
+    {
+      "path": "assets/axe-BycJgQNn.js",
+      "sha256": "b45b0d8410454ee80024c37a3c180d76bc3f94c17a401d6510adcbe0d0d1bf9b"
+    },
+    {
+      "path": "assets/catalogs-BIYH_y3w.js",
+      "sha256": "91cbbf1fd630903f7ea0529e079af2f162e3bf808a1b82e98899866d50e3c5ed"
+    },
+    {
+      "path": "assets/catalogs-Dq-wHIwE.css",
+      "sha256": "b2dd1ea6a5637a88f54f0b8d5ea430c7af0a4aa3d70e8fb266376f70dd121529"
+    },
+    {
+      "path": "assets/components-DCiw8itO.js",
+      "sha256": "c92d76ff06c3de65326904ae38691a21e9753218ac98df52eaa1962d30480395"
+    },
+    {
+      "path": "assets/formatter-L2YTDE3Q-BWx0sxPt.js",
+      "sha256": "22d441e32c7b5aaa53900dd81264412d83f363da8985fa007415a9d125b7cda5"
+    },
+    {
+      "path": "assets/iframe-B462ck4b.js",
+      "sha256": "9375af2b1e86e57befa265b9fa6f962bbfc2876b9a6f6e242d85e8e68ae9abe5"
+    },
+    {
+      "path": "assets/iframe-CotD1rJk.js",
+      "sha256": "2d203e249234e3e8600089b3bc078af730e59bf9928c5ca7a70fa13558af84e3"
+    },
+    {
+      "path": "assets/iframe-DqJalLwn.css",
+      "sha256": "d6a8966d66a74234a6f4ec33bf104e7c00180b9a4fc9d053f1c689dc9ca85663"
+    },
+    {
+      "path": "assets/ledger-D0hT9E1X.css",
+      "sha256": "f8e1f9507ad757fe1999e8228329a16f3375bc4688ed4753a80080c6400c0d3c"
+    },
+    {
+      "path": "assets/ledger-cTGHA8Ot.js",
+      "sha256": "147c5bafff979a805452aac41e5f54b5798fb2f159c4ff2927e5951b20179e10"
+    },
+    {
+      "path": "assets/matchers-JIUQ3HVY-DgCpSOpV.js",
+      "sha256": "7e2797d9d1ba7ac473e5c13cc39eb199fa06ac684197678dab06796ef7219792"
+    },
+    {
+      "path": "assets/playgroundShared-DezP5HrL.js",
+      "sha256": "cadd0905189c99578867e9e74b5e5c21f6039430ca0dfd900b5c1537bfc14cf3"
+    },
+    {
+      "path": "assets/preload-helper-DT1md7C8.js",
+      "sha256": "b4252d49db03afd0bbbc56d48cca67e59255f990696933e65878ddc52e6f090a"
+    },
+    {
+      "path": "assets/preview-Rile4tub.js",
+      "sha256": "c92b85383f3acd132117992af3bdcc7337d6437ba25eeba950de357029361609"
+    },
+    {
+      "path": "assets/react-18-C8qOeHnQ.js",
+      "sha256": "5decd26e959fd9be7bc632d4429cdd042a77e7c12ac72d9a3be95009cbcb872b"
+    },
+    {
+      "path": "assets/react-Dw8DvZpf.js",
+      "sha256": "d975e2d5034b81efcdb33c1c77e0320df5c76bb1749e8dbbf0ebe32c19618e88"
+    },
+    {
+      "path": "assets/rolldown-runtime-Dxh6kD9_.js",
+      "sha256": "d3c1fb8cf6237814d01c3494e22e5a3b2f177c0e565e4b6999649fd16a613368"
+    },
+    {
+      "path": "assets/syntaxhighlighter-4REYKNEV-CTYAjKWz.js",
+      "sha256": "019089cce1dcb8d6673c967089d0266832ce8e41537ba179f52b2c0d122dc9c8"
+    },
+    {
+      "path": "assets/theming-Ca6SisZf.js",
+      "sha256": "51c81f729482b2d5ec615c6fba5720e3f8abd9641c39fd265740066466dd4174"
+    }
+  ],
+  "unitAndReactTests": {
+    "status": "passed",
+    "count": 14,
+    "files": 3,
+    "breakdown": {
+      "component": 9,
+      "model": 3,
+      "shell": 2
+    },
+    "observedRedPhases": [
+      "Absent component, model and shell integration",
+      "Focus fell to document body when Stop removed the active button; regression requires Reset focus"
+    ]
+  },
+  "browserWorkflows": [
+    {
+      "name": "shared LedgerCard exposes native geometry, independent evidence actions and controlled disclosures",
+      "status": "passed",
+      "durationSeconds": 4.1,
+      "run": "initial"
+    },
+    {
+      "name": "Diagnostics ledger retains evidence, filters logs, seeks Editor and routes assisted settings with scaled layouts",
+      "status": "passed",
+      "durationSeconds": 7.0,
+      "run": "initial"
+    }
+  ],
+  "browserRun": {
+    "passed": 2,
+    "failed": 0,
+    "totalSeconds": 13.6,
+    "attempts": 1,
+    "runtimeChangedDuringQualification": false,
+    "timeoutsChanged": false,
+    "logSha256": "11b830697300303324df48791cf3575bd0a823e7f29c20ed860129882b2d056d",
+    "observedPageErrorsInIntegratedWorkflow": []
+  },
+  "qualification": "Both canonical workflows passed in the first run. Three candidate captures were visually inspected. Native pixel equality, live diagnostics and human visual acceptance are not established.",
+  "boundaries": [
+    "Deterministic two-entry fixture explicitly labelled synthetic; no live diagnostic collection.",
+    "Caller-formatted evidence uses fixed fixture times and measurements.",
+    "Assisted fix only navigates to Audio settings and does not settle or repair the condition.",
+    "Occurrence actions seek the existing synthetic Editor; no recording is generated or imported.",
+    "Stopped projection retains records, changes ordering and omits current-session fix/compensation.",
+    "Native live-after-stop-expanded remains reference-only. Native live-degraded-expanded retains its earlier partial diagnostic fixture route, with no visual-qualification promotion from these ledger stories.",
+    "The tested build records sourceDirty=true; its parent commit alone does not identify all captured runtime changes."
+  ],
+  "captures": [
+    {
+      "file": "ledger-current-dark-1280x800-candidate.png",
+      "sha256": "4983306dfd08407d21f049b4fc24413c18f2830d2f52404dec29016da3442ea3",
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "accent": "aqua",
+      "locale": "de",
+      "previewScale": 100,
+      "scenario": "diagnostics-ledger",
+      "sessionState": "current",
+      "kind": "browser-candidate",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ledger-current-light-1280x800-candidate.png",
+      "sha256": "422f15c677de37bac6ff413968bc0dcb6e67e33d70d29e1dd787ddbc70f17606",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "previewScale": 100,
+      "scenario": "diagnostics-ledger",
+      "sessionState": "current",
+      "kind": "browser-candidate",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ledger-stopped-light-1280x800-candidate.png",
+      "sha256": "9221a47637b8369b737c6218d774170c5ea19d5425af252e41c6841ca829d096",
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "accent": "aqua",
+      "locale": "de",
+      "previewScale": 100,
+      "scenario": "diagnostics-ledger",
+      "sessionState": "stopped",
+      "kind": "browser-candidate",
+      "visuallyInspected": true
+    }
+  ]
+}

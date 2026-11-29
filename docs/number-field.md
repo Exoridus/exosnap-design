@@ -20,7 +20,7 @@ The controlled API retains `value`, `onChange`, optional `min`, `max`, `step`, `
 
 Editor uses that pending signal only to make Undo available while a numeric draft is valid. Clicking Undo first blurs the field, committing the edit, and then runs the existing document Undo action. One complete typed value therefore makes one history entry. The document reducer and history model are unchanged.
 
-The real input still matches the authoring selector `> .exo-number-field > div > input`. Styling continues to reach that input, and existing controlled values and handlers remain application-owned.
+The real input still matches the authoring selector `> .exo-number-field > div > input`. Styling continues to reach that input, and existing controlled values and handlers remain application-owned. The established direct label span is retained around its semantic label so Settings can suppress the redundant internal label beside its existing row label.
 
 ## Geometry and accessibility
 
@@ -38,4 +38,4 @@ Native reset menus, editable/read-only mode, press-and-hold repetition, exact ho
 
 Seventeen dedicated unit cases cover the reproduced typing failure, Enter/blur commits, invalid-range rollback, external updates and cancellation, Unicode minus, fractional stepping and finite bounds, pointer cancellation, disabled/error descriptions, pending-draft signaling, invalid spinbutton metadata and a complete Editor Undo/Redo transaction. The failing assertions were observed before the corresponding fixes. The integrated unit run passed 190 cases across 26 files, and TypeScript plus scoped lint/format checks passed at this source checkpoint.
 
-The canonical browser additions are in `tests/number-field.spec.ts`: real Settings bitrate entry and retention, Editor scale Undo/Redo plus fractional duration steps, and the original Number Playground's Controls synchronization and geometry. The existing Editor inspector browser workflow remains unchanged and will be included in the coordinated browser qualification. Browser results and candidate provenance will be recorded separately after the production build.
+The canonical browser additions are in `tests/number-field.spec.ts`: real Settings bitrate entry and retention, Editor scale Undo/Redo plus fractional duration steps, and the original Number Playground's Controls synchronization and geometry. Those three workflows and the unchanged existing Editor inspector workflow passed across an initial three-pass run and a focused Controls retry after correcting disabled-text opacity. The [browser evidence and manifest](evidence/number-field-2026-11-29.md) record the exact scope, regression observations, both tested snapshots and reviewed candidate capture.

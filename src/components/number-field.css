@@ -5,7 +5,7 @@
 .exo-number-field > .exo-number-control {
   display: flex;
   align-items: center;
-  height: 36px;
+  height: auto;
   min-width: 0;
   border: 0;
   border-radius: 8px;
@@ -53,10 +53,11 @@
 }
 .exo-number-steppers {
   flex: 0 0 30px;
+  align-self: stretch;
   display: grid;
   grid-template-rows: 1fr 1fr;
   width: 30px;
-  height: 36px;
+  height: auto;
   border-left: 1px solid var(--exo-line);
 }
 .exo-number-steppers > button {
@@ -86,6 +87,7 @@
 }
 .exo-number-field[data-disabled='true'] > .exo-number-control > input {
   color: var(--exo-text-secondary);
+  opacity: 1;
 }
 .exo-number-field[data-disabled='true'] .exo-number-steppers,
 .exo-number-field[data-disabled='true'] .exo-number-steppers > button + button {

@@ -20,6 +20,8 @@ An explicit diagnostic-ledger reducer retains synthetic warning evidence and exp
 
 `NumberField` owns only its focused text draft. The caller owns the committed number and receives one `onChange` per completed valid edit. Its nonportable pending-draft signal lets the Editor enable Undo before blur commits that edit; pointer/keyboard stepping still produces bounded numeric changes. Keep this lifecycle separate from the immediate controlled `TextField` contract and from persisted design overrides. See [number-field.md](number-field.md).
 
+Timeline selection changes during pointer-down, before the browser's ordinary blur. The Editor therefore finishes its own focused NumberField synchronously before SELECT or CLEAR, then reads the newly committed document when constructing drag/trim geometry. Child identity includes the clip or complete audio target set; stable design-layer IDs remain unchanged. A completed draft and the following gesture are distinct undo transactions. Keep this boundary in the Editor rather than capturing stale application callbacks inside the reusable field.
+
 `Editable.component` opts a single shared React child into an allowlisted property contract. The inspector clones that existing child with validated presentation props, retaining its controlled value/checked state, event handlers and ref. Stable instance IDs and source metadata travel with exported changes. Original component defaults remain in the source implementation.
 
 - `src/tokens`, `src/foundations`, `src/locales`: shared appearance and language.
