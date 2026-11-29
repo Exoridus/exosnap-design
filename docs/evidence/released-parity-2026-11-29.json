@@ -312,5 +312,27 @@
     }
   ],
   "privacy": "Only hashes, measurements and synthetic browser conditions are committed. No additional private native screenshot pixels are published.",
-  "verification": "Final integrated commands and publication result are recorded in CONTINUATION.md; comparisons are not functional-test or native-acceptance substitutes."
+  "verification": "Final integrated commands and publication result are recorded in CONTINUATION.md; comparisons are not functional-test or native-acceptance substitutes.",
+  "runtimeIntegrationCommit": "d9319f7c291bc49bcb42c983e7099f6c928de99c",
+  "runtimeIntegrationTree": "83ec5adbf18c88f72e8167132352703d7e4a8829",
+  "localProductionBrowser": {
+    "testCount": 83,
+    "completeSerialRun": {
+      "passed": 82,
+      "failed": 1,
+      "rendererCrashes": 0
+    },
+    "finalFocusedRun": {
+      "passed": 1,
+      "failed": 0,
+      "case": "Editor clip colors",
+      "change": "Test now checks the documented Lab runtime selection reset and reselects the clip before checking the unchanged selected-header RGB values."
+    },
+    "parallelRun": {
+      "passed": 78,
+      "failed": 5,
+      "failureKind": "Chromium renderer crashes"
+    },
+    "applicationSourceChangedAfterRuntimeCommit": false
+  }
 }

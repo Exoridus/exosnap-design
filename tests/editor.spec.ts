@@ -356,6 +356,10 @@ test('editor clip colors follow native theme, accent and design-token changes', 
   await accent.fill('#336699');
   await accent.press('Tab');
   await page.locator('.studio-mode').getByRole('button', { name: 'Preview', exact: true }).click();
+  // Current → Lab starts a fresh simulation, so restore the selected-clip state.
+  await expect(clip.locator('.editor-clip-content')).toHaveAttribute('aria-pressed', 'false');
+  await clip.locator('.editor-clip-content').click();
+  await expect(clip.locator('.editor-clip-content')).toHaveAttribute('aria-pressed', 'true');
   await check({ body: [227, 231, 235], header: [182, 192, 203] });
 
   await page
