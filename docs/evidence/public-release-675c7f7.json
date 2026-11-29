@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "675c7f7897915d965b9a831ae27cd7bd8dfcd85c",
+  "sourceTree": "dfe1335ce03d290d3761033dc198eb2d3c7e9ebc",
+  "sourceDirty": false,
+  "publicUrl": "https://exoridus.github.io/exosnap-design/",
+  "workflowRun": "https://github.com/Exoridus/exosnap-design/actions/runs/46242007795",
+  "jobs": {
+    "qualify": 141280705539,
+    "deploy": 141281173543,
+    "verifyPublic": 141281222563
+  },
+  "results": {
+    "unitTests": 203,
+    "unitFiles": 27,
+    "referenceChecks": 5868,
+    "hostedChromiumTests": 55,
+    "hostedDuration": "1.0 minute",
+    "publicChromiumCases": 55,
+    "publicFirstPass": 54,
+    "publicFlakyPassedOnRetry": 1,
+    "publicDuration": "1.2 minutes",
+    "publicRevisionVerified": true,
+    "typecheck": "passed",
+    "eslint": "passed",
+    "prettier": "passed",
+    "storybookBuild": "passed",
+    "standaloneBuild": "passed",
+    "deployment": "success"
+  },
+  "artifact": {
+    "id": 15301614395,
+    "name": "production-browser-evidence",
+    "sha256": "d2f6bcd901b61f224c2941977bd924f583e3d2aa59930f2be546221ed6d0e5dc",
+    "bytes": 3587000,
+    "integrity": "Downloaded archive digest matched GitHub; ZIP integrity check passed.",
+    "scope": "Independent post-deployment test job against the real public Pages origin. Canonical capture filenames containing candidate do not change the observed public origin."
+  },
+  "retry": {
+    "test": "slider pointer, fractional steps and Arrow/Home/End remain bounded browser operations",
+    "spec": "tests/selection-native.spec.ts",
+    "observed": "The first attempt expected -10 after Home then ArrowLeft; polls observed 10 followed by 7.5. The unchanged test passed on retry.",
+    "traceArchiveEntry": "test-results/selection-native-slider-po-17183--bounded-browser-operations-chromium/trace.zip",
+    "traceSha256": "831990cb35e9c9209c870442dbc5b712464aeef736d79cfaee611814cdfff29b",
+    "followUp": "A separate checkpoint strengthens intermediate Home/End assertions and observes the rendered canonical Storybook output. Its results must not be reassigned to this run."
+  },
+  "captures": [
+    {
+      "file": "docs/evidence/public-ledger-light-675c7f7.png",
+      "archiveEntry": "test-results/ledger-Diagnostics-ledger--76923-ettings-with-scaled-layouts-chromium/ledger-current-light-1280x800.png",
+      "sha256": "6f74bffd967504bf180723e70124096e0969dbe77b115eb18f50edc1f31841de",
+      "dimensions": [1280, 800]
+    },
+    {
+      "file": "docs/evidence/public-number-field-light-675c7f7.png",
+      "archiveEntry": "test-results/number-field-original-Numb-ac26e-ose-native-stepper-geometry-chromium/number-field-light-candidate.png",
+      "sha256": "5a510cfd7de7586b65327a46f02e2c35fa37936043e0241afc9d1020a6d7f24a",
+      "dimensions": [1166, 61]
+    },
+    {
+      "file": "docs/evidence/public-inspector-675c7f7.png",
+      "archiveEntry": "test-results/inspector-visual-styles-an-c165c--trip-with-explicit-targets-chromium/inspector-component-surface.png",
+      "sha256": "fbe4bb60681e830947a2a5476e1d4323a91ca512d2aeba88c4ff73904d9e8f53",
+      "dimensions": [1600, 1100]
+    }
+  ],
+  "limitations": [
+    "No claim of pixel-perfect native equivalence.",
+    "This public run had one flaky case; it is not a 55-case first-pass success.",
+    "The unchanged PNGs document this exact clean release. Later changes require separate qualification.",
+    "Ledger measurements and Editor media are deterministic synthetic fixtures.",
+    "The Inspector capture shows a temporary experiment applied to the actual component style target."
+  ]
+}

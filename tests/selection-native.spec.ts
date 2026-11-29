@@ -116,9 +116,13 @@ test('slider pointer, fractional steps and Arrow/Home/End remain bounded browser
   await page.keyboard.press('ArrowDown');
   await expect(range).toHaveValue('0');
   await page.keyboard.press('End');
+  await expect(range).toHaveValue('10');
+  await expect(live.locator('output')).toHaveText('10');
   await page.keyboard.press('ArrowRight');
   await expect(range).toHaveValue('10');
   await page.keyboard.press('Home');
+  await expect(range).toHaveValue('-10');
+  await expect(live.locator('output')).toHaveText('-10');
   await page.keyboard.press('ArrowLeft');
   await expect(range).toHaveValue('-10');
   await page.keyboard.press('ArrowUp');
