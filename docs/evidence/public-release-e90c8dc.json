@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "e90c8dc08d8013588d490a106f48ce77749892b1",
+  "sourceTree": "715c38376d3aa9ca824c96f03c46b580fd7db560",
+  "sourceDirty": false,
+  "runtimeSourceRevision": "675c7f7897915d965b9a831ae27cd7bd8dfcd85c",
+  "changeScope": "Four stronger Slider Home/End assertions and verification documentation; no runtime-source change.",
+  "publicUrl": "https://exoridus.github.io/exosnap-design/",
+  "workflowRun": "https://github.com/Exoridus/exosnap-design/actions/runs/46243372265",
+  "jobs": {
+    "qualify": 141284941578,
+    "deploy": 141285596307,
+    "verifyPublic": 141285641383
+  },
+  "results": {
+    "unitTests": 203,
+    "unitFiles": 27,
+    "referenceChecks": 5868,
+    "hostedChromiumTests": 55,
+    "hostedDuration": "1.5 minutes",
+    "hostedFlakyCases": 0,
+    "publicChromiumCases": 55,
+    "publicFirstPass": 55,
+    "publicFlakyCases": 0,
+    "publicDuration": "1.3 minutes",
+    "publicRevisionVerified": true,
+    "typecheck": "passed",
+    "eslint": "passed",
+    "prettier": "passed",
+    "storybookBuild": "passed",
+    "standaloneBuild": "passed",
+    "deployment": "success"
+  },
+  "artifact": {
+    "id": 15303166249,
+    "name": "production-browser-evidence",
+    "sha256": "0bfac7e367eae817c8cda8d98dcd5fb09f1ada0f90b5c59722745d85bff1b576",
+    "bytes": 2208783,
+    "integrity": "Downloaded archive digest matched GitHub; ZIP integrity check passed.",
+    "scope": "Post-deployment canonical browser tests against the real public Pages origin, after exact clean revision verification.",
+    "reportStats": {
+      "total": 55,
+      "expected": 55,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "ok": true
+    }
+  },
+  "captures": [
+    {
+      "archiveEntry": "test-results/application-visual-recorder-and-editor-dark-chromium/editor-dark.png",
+      "sha256": "d6d97475a716872d424079f4f23aa29190ca7037a0dcd8db4fe3bc4cff8f810b",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/application-visual-recorder-and-editor-dark-chromium/recorder-dark.png",
+      "sha256": "0d586572c21bdc5a2a151b6447a1ea9954583d9428b130d0d80b170b8faccdd9",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/application-visual-recorder-and-editor-light-chromium/editor-light.png",
+      "sha256": "2375f52e70b09eb83117bb9a131f0d3b9cae7e91ce7bbe08020f14ad6839bd5b",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/application-visual-recorder-and-editor-light-chromium/recorder-light.png",
+      "sha256": "053966de5cb247a17d94d9c9f34fa093b95a41307079236ee78e7c02abd66e22",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/editor-editor-clip-colors--de8ab-nt-and-design-token-changes-chromium/editor-palette-dark-candidate.png",
+      "sha256": "2b0bfc7fc3083fe441223ac6a559a6261d56bd97a516b990623c1c72456af003",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/editor-editor-clip-colors--de8ab-nt-and-design-token-changes-chromium/editor-palette-light-candidate.png",
+      "sha256": "debdf5e8546e91ad5d6b00ea2342ae40c2c889bf5a144049d9d381ba10f66814",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/inspector-visual-styles-an-c165c--trip-with-explicit-targets-chromium/inspector-component-surface.png",
+      "sha256": "51177a572e3a22f26cdfd9d189702f79683d436d12c31e2669f2ec64bd1e2f72",
+      "dimensions": [1600, 1100],
+      "retainedFile": "docs/evidence/public-inspector-e90c8dc.png",
+      "retention": "New unchanged PNG from this exact public verification job."
+    },
+    {
+      "archiveEntry": "test-results/ledger-Diagnostics-ledger--76923-ettings-with-scaled-layouts-chromium/ledger-current-dark-1280x800.png",
+      "sha256": "834316b9db64aa9826455ccf4d13edf8769be5be93fdaa04b1a83013d39a380e",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/ledger-Diagnostics-ledger--76923-ettings-with-scaled-layouts-chromium/ledger-current-light-1280x800.png",
+      "sha256": "6f74bffd967504bf180723e70124096e0969dbe77b115eb18f50edc1f31841de",
+      "dimensions": [1280, 800],
+      "retainedFile": "docs/evidence/public-ledger-light-675c7f7.png",
+      "retention": "Byte-identical to the previously retained PNG; not duplicated."
+    },
+    {
+      "archiveEntry": "test-results/ledger-Diagnostics-ledger--76923-ettings-with-scaled-layouts-chromium/ledger-stopped-light-1280x800.png",
+      "sha256": "f302645026ad4e5c3b118f2e0d2710ab0089c187e61b9870f61cff298ee24a3e",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/navigation-native-titlebar-233ad-igation-and-window-controls-chromium/titlebar-minimum-de.png",
+      "sha256": "6f0c6f8ff0f14e3b144a9c3b28249dbce0fe220b53cdf11d2e7121012b92cded",
+      "dimensions": [860, 700]
+    },
+    {
+      "archiveEntry": "test-results/notifications-native-notif-f6f50-missal-and-both-appearances-chromium/notification-empty-dark-1280x800.png",
+      "sha256": "2d3cbf131b47d6bdf56ccf5fd07b1aac569519fcfce9112ba7b7d99a036c2a01",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/notifications-native-notif-f6f50-missal-and-both-appearances-chromium/notification-many-dark-1280x800.png",
+      "sha256": "b2cad19afa8880397a471d0f8a4c6c53c4382980659dc9140aae218ab9e4f854",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/notifications-native-notif-f6f50-missal-and-both-appearances-chromium/notification-many-light-1280x800.png",
+      "sha256": "4dfc0f27a06b8fa31acc3492f3a3ffb2da543aca4f74d8a2dcf1b65087a35653",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/number-field-original-Numb-ac26e-ose-native-stepper-geometry-chromium/number-field-light-candidate.png",
+      "sha256": "5a510cfd7de7586b65327a46f02e2c35fa37936043e0241afc9d1020a6d7f24a",
+      "dimensions": [1166, 61],
+      "retainedFile": "docs/evidence/public-number-field-light-675c7f7.png",
+      "retention": "Byte-identical to the previously retained PNG; not duplicated."
+    },
+    {
+      "archiveEntry": "test-results/region-region-native-prese-782f5-es-only-an-unlocked-overlay-chromium/region-drawn-dark.png",
+      "sha256": "f0d9a382c78c69f2884a23c9e757ccf6d4ad2f81f8610aa2ca9a9247c05143a5",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/region-region-native-prese-782f5-es-only-an-unlocked-overlay-chromium/region-drawn-light.png",
+      "sha256": "12cdece8cd239a1327a717a05341b5e25640191f0bf8151bb38793cd44dc89ef",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/region-region-native-prese-782f5-es-only-an-unlocked-overlay-chromium/region-empty.png",
+      "sha256": "d79342cd2aa8cf4b01aa738de38bae833443a882b384e1a4e0276aae7d4eb5e2",
+      "dimensions": [1280, 800]
+    },
+    {
+      "archiveEntry": "test-results/selection-native-checkbox--30986-havior-after-custom-drawing-chromium/checkbox-keyboard-dark-candidate.png",
+      "sha256": "e256764ff0a70e5ea8bd48ddef1e39d7f22bcfd729fbd7d87c44fa4b7e03f4ff",
+      "dimensions": [1600, 1100]
+    },
+    {
+      "archiveEntry": "test-results/selection-native-native-ch-33d7a-alette-and-all-four-accents-chromium/checkbox-dark-violet-candidate.png",
+      "sha256": "206f658f845dddee2a3809c77bb33bcec053f693f366e5ad2f0dc8a740322232",
+      "dimensions": [1600, 1100]
+    },
+    {
+      "archiveEntry": "test-results/selection-native-native-ch-33d7a-alette-and-all-four-accents-chromium/slider-dark-violet-candidate.png",
+      "sha256": "19bdb03d8f6448fda8f65b08fdb60e1722c9ec7fdc49c58a261bdd4ff52e4f18",
+      "dimensions": [1600, 1100]
+    },
+    {
+      "archiveEntry": "test-results/selection-native-native-ch-423fd-alette-and-all-four-accents-chromium/checkbox-light-violet-candidate.png",
+      "sha256": "8c7b0ca29daff4102a389e727a1149cca71baab78ee82961cd69163760f47506",
+      "dimensions": [1600, 1100]
+    },
+    {
+      "archiveEntry": "test-results/selection-native-native-ch-423fd-alette-and-all-four-accents-chromium/slider-light-violet-candidate.png",
+      "sha256": "ec814a6a659138eb2776e68aa6a0462e4e7c5ae3abaf7f63f91a0f9cdb4afa20",
+      "dimensions": [1600, 1100]
+    }
+  ],
+  "limitations": [
+    "Behavior, browser-local persistence and representative rendering were checked. This is not native pixel-fidelity acceptance.",
+    "Earlier release-five retry evidence remains unchanged in public-release-675c7f7.json.",
+    "The final documentation commit may advance the public build-info revision; inspect main and its independent deployment job.",
+    "Existing PNGs are reused only when their bytes match a capture in this exact public artifact."
+  ]
+}
