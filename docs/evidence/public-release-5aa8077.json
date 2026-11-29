@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "exosnap-design.public-release.v1",
+  "observedAt": "2026-11-29T22:30:46Z",
+  "repository": "Exoridus/exosnap-design",
+  "commit": "5aa8077466cb0bd5ee1bfc0427abfe5d5f3665b0",
+  "tree": "7418cfb607db14844d29472bbafbea50fa055088",
+  "nativeSourceRevision": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "workflow": {
+    "id": 46317487947,
+    "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46317487947",
+    "name": "Qualify and publish ExoSnap Design",
+    "branch": "main",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "updatedAt": "2026-11-29T22:29:31Z"
+  },
+  "jobs": {
+    "qualify": {
+      "id": 141517613423,
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46317487947/job/141517613423",
+      "conclusion": "success",
+      "checks": "format, lint and typecheck passed",
+      "unitTests": {
+        "passed": 359,
+        "failed": 0,
+        "filesPassed": 48,
+        "filesTotal": 48
+      },
+      "referenceIntegrityChecks": 7242,
+      "builds": ["Storybook", "standalone studio"],
+      "browser": {
+        "target": "CI-built site",
+        "baseUrl": "http://127.0.0.1:6007/",
+        "passed": 83,
+        "failed": 0,
+        "flaky": 0,
+        "workers": 2,
+        "observedPassEntries": 83,
+        "observedRetries": 0,
+        "reportedDuration": "2.3m"
+      }
+    },
+    "deploy": {
+      "id": 141518769966,
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46317487947/job/141518769966",
+      "conclusion": "success",
+      "deploymentCommit": "5aa8077466cb0bd5ee1bfc0427abfe5d5f3665b0",
+      "pageUrl": "https://exoridus.github.io/exosnap-design/"
+    },
+    "verifyPublic": {
+      "id": 141518830013,
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46317487947/job/141518830013",
+      "conclusion": "success",
+      "verifiedDeployedCommit": "5aa8077466cb0bd5ee1bfc0427abfe5d5f3665b0",
+      "revisionVerificationAt": "2026-11-29T22:27:39.3115690Z",
+      "browser": {
+        "target": "published GitHub Pages",
+        "baseUrl": "https://exoridus.github.io/exosnap-design/",
+        "passed": 83,
+        "failed": 0,
+        "flaky": 0,
+        "workers": 2,
+        "observedPassEntries": 83,
+        "observedRetries": 0,
+        "reportedDuration": "1.8m"
+      }
+    }
+  },
+  "execution": {
+    "runnerImage": "ubuntu-26.04",
+    "browser": "Chrome for Testing 159.0.8154.6",
+    "playwrightChromiumRevision": 1255,
+    "configuredRetriesPerTest": 1,
+    "retryObservation": "Both completed browser logs contain exactly 83 successful test entries and no retry-attempt, flaky-test or failed-test entries; the workflow remained on attempt 1."
+  },
+  "artifacts": [
+    {
+      "id": 15333175499,
+      "name": "github-pages",
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46317487947/artifacts/15333175499",
+      "sha256": "47562fc2526a48dfbb936fd95062384978158bb6058a7c00d2236cc5e4fb873f",
+      "sizeBytes": 6111648,
+      "expiresAt": "2026-11-30T22:26:59Z"
+    },
+    {
+      "id": 15332357165,
+      "name": "production-browser-evidence",
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46317487947/artifacts/15332357165",
+      "sha256": "e8fdbfdf41aa4668699f8578ec7d8c48742e05d63a4cca0ffc898312840dd39e",
+      "sizeBytes": 2305197,
+      "expiresAt": "2026-12-13T22:29:26Z"
+    },
+    {
+      "id": 15332313089,
+      "name": "browser-evidence",
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46317487947/artifacts/15332313089",
+      "sha256": "02abb1cd89cc70d038f62f2b559966422c9d302a8ab0ae8c748c6de7ed1ac43b",
+      "sizeBytes": 2304922,
+      "expiresAt": "2026-12-13T22:26:57Z"
+    }
+  ],
+  "evidenceMethod": "Read GitHub Actions run/job metadata, all three completed job logs and artifact metadata through the GitHub connector. Counts and retry observations belong only to this exact commit, tree and run.",
+  "scope": {
+    "qualified": "Linux Chromium execution of the React product simulations and authoring workflows, CI build/integrity checks, deployment and real-public workflow verification.",
+    "windowsNativeExecution": "not-run",
+    "nativeVisualEquivalence": "not-qualified",
+    "limitations": [
+      "No native Qt/Windows application, hardware capture, real media encoding, native installation or OS integration was executed.",
+      "Historical native screenshots retain their original provenance and are not results of this run.",
+      "Any later documentation checkpoint is a different commit and must retain this run's original identity."
+    ]
+  }
+}

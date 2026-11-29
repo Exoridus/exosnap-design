@@ -1,6 +1,6 @@
 # Continuation — ExoSnap Design
 
-Session checkpoint: 2026-11-29 UTC. Target repository `Exoridus/exosnap-design`, branch `main`. Read README, this file, architecture and coverage before continuing.
+Session checkpoint: 2026-11-29. Target repository `Exoridus/exosnap-design`, branch `main`. Read README, this file, architecture and coverage before continuing.
 
 ## Authority and protected history
 
@@ -9,6 +9,7 @@ Session checkpoint: 2026-11-29 UTC. Target repository `Exoridus/exosnap-design`,
 - Design starting point: `618c8ab31e21d0a6263dd0ea1c1f7f12465387fc`.
 - Published development checkpoints: `b2b6d235c9e7fcd1753114dc8d872f0aa6da7b15` (released baseline/provenance), `f4aea0dd5efb9355398b43854b765854feec1307` (Editor contracts and scenarios), on `work/released-product-parity`.
 - Product/workspace integration checkpoint: **`d9319f7c291bc49bcb42c983e7099f6c928de99c`**, tree `83ec5adbf18c88f72e8167132352703d7e4a8829`, pushed to `work/released-product-parity`. The exact subsequently deployed source revision is obtained from `build-info.json` and the existing Pages workflow; documentation/test follow-ups do not change this runtime implementation.
+- Verified public checkpoint: **`5aa8077466cb0bd5ee1bfc0427abfe5d5f3665b0`**, tree `7418cfb607db14844d29472bbafbea50fa055088`, published from `main`. [Workflow run 46317487947](https://github.com/Exoridus/exosnap-design/actions/runs/46317487947) completed qualification, deployment and public verification successfully on its first attempt. `docs/evidence/public-release-5aa8077.json` pins the jobs, counts and artifact identities to that exact revision. This documentation follow-up changes no runtime code; its own publication identity is available from the served manifest and workflow.
 - Public entry points: https://exoridus.github.io/exosnap-design/ and https://exoridus.github.io/exosnap-design/studio/.
 
 Historical detailed logs remain under `docs/evidence/` and Git history. This file deliberately records current facts rather than accumulating every earlier implementation narrative.
@@ -39,20 +40,21 @@ Settings now has reusable audio routing/track/source controls, hotkey capture, n
 
 The runtime integration above was built from a clean tree. Its production `build-info.json` identifies both the released source and the historical capture revision separately.
 
-| Gate                                                     | Actual result                                                                                                                                                                                   |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Strict TypeScript, ESLint, Prettier                      | Passed                                                                                                                                                                                          |
-| Unit/component suite                                     | 359 passed in 48 files                                                                                                                                                                          |
-| Reference integrity                                      | 7,242 checks passed; 83 assets, 14 original native PNGs, 145 mapped items, 614 compositions, 171 native scenarios, 213 local presets                                                            |
-| Storybook and standalone production builds               | Passed                                                                                                                                                                                          |
-| Production browser suite                                 | 83 distinct cases exercised: 82 passed in the complete single-worker run; the remaining clip-palette case passed after correcting its test setup for the documented Current→Lab selection reset |
-| Focused final palette run                                | 1/1 passed; all original native RGB expectations preserved                                                                                                                                      |
-| Current/Lab/Targets restoration and actual generated TSX | 21/21 focused unit cases passed; production browser cases passed                                                                                                                                |
-| Native Windows execution                                 | Not performed                                                                                                                                                                                   |
+| Gate                                                     | Actual result                                                                                                                        |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Strict TypeScript, ESLint, Prettier                      | Passed locally and in CI                                                                                                             |
+| Unit/component suite                                     | 359 passed in 48 files locally and in CI                                                                                             |
+| Reference integrity                                      | 7,242 checks passed; 83 assets, 14 original native PNGs, 145 mapped items, 614 compositions, 171 native scenarios, 213 local presets |
+| Storybook and standalone production builds               | Passed locally and in CI                                                                                                             |
+| CI production browser suite                              | 83/83 passed, two workers, no retry or flaky test; exact checkpoint `5aa8077`                                                        |
+| Public GitHub Pages browser suite                        | 83/83 passed, two workers, no retry or flaky test; clean deployed checkpoint `5aa8077` and both baseline identities verified         |
+| Current/Lab/Targets restoration and actual generated TSX | Focused unit cases and production browser cases passed; emitted TSX compiled and rendered                                            |
+| Direct public browser inspection                         | Studio recording → pause → review → Editor exercised; rendered Editor inspected and Storybook foundations/navigation loaded          |
+| Native Windows execution                                 | Not performed                                                                                                                        |
 
-The local two-worker Chromium 158 run had five renderer crashes; the complete single-worker run had no renderer crash. Its only assertion failure was the old test's assumption that live clip selection persists into Lab. The corrected test verifies the reset, selects the clip and keeps every original color assertion. No product assertion or pixel threshold was weakened. The published workflow retains its full existing suite and is the gate for an exact all-suite public pass.
+The local two-worker Chromium 158 run had five renderer crashes; its complete single-worker repeat had no renderer crash. An old clip-palette test assumed live selection persisted into Lab; its corrected setup explicitly verifies the documented reset and reselects the clip, retaining every original color assertion. No product assertion or pixel threshold was weakened. The exact committed suite then passed all 83 cases in both CI and against the public site using Chrome for Testing 159.0.8154.6 on Ubuntu 26.04, without retries.
 
-The existing Pages workflow performs qualification, official deployment and a separate verification of the actual public origin. It checks a clean exact source commit plus native/capture baselines, then repeats all 83 browser cases against the public site. Consult its run and served manifest for publication status; local successful builds are not treated as deployment evidence.
+The existing Pages workflow performs qualification, official deployment and a separate verification of the actual public origin. Run 46317487947 completed all three jobs successfully. The direct cloud-browser inspection also exercised the public application, preserving an existing historical Lab draft and its explicit migration prompt. These checks verify the React simulation and authoring workflow; they do not establish native visual equivalence.
 
 ## Concrete remaining work and boundaries
 
