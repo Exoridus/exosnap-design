@@ -65,7 +65,10 @@ for (const changed of baseline.changedSourceFiles)
       changed.releaseSourceSha256,
     `Release reconciliation hash mismatch: ${changed.path}`,
   );
-assert(assets.assets.length === 82, 'Expected 82 imported assets');
+assert(
+  new Set(assets.assets.map((asset) => asset.path)).size === assets.assets.length,
+  'Duplicate asset provenance',
+);
 for (const asset of assets.assets) {
   const bytes = await readFile(safePath(asset.path));
   assert(sha(bytes) === asset.sha256, `Asset hash mismatch: ${asset.path}`);
@@ -111,10 +114,34 @@ assert(
 );
 assert(sources.sourceFiles.length === 173, 'Expected 173 source manifest entries');
 const sourceByPath = new Map(sources.sourceFiles.map((source) => [source.path, source]));
-// Inspector provenance must resolve to real pinned files, including Editor's static prefix.
-for (const filename of await readdir(safePath('src/windows'))) {
+async function sourceFiles(directory) {
+  const entries = await readdir(safePath(directory), { withFileTypes: true });
+  const nested = await Promise.all(
+    entries.map((entry) =>
+      entry.isDirectory()
+        ? sourceFiles(`${directory}/${entry.name}`)
+        : [`${directory}/${entry.name}`],
+    ),
+  );
+  return nested.flat();
+}
+const assetFiles = (await sourceFiles('public/assets')).filter((file) =>
+  /\.(svg|ttf|png)$/.test(file),
+);
+assert(
+  assetFiles.length === assets.assets.length,
+  'Every distributed visual asset needs provenance',
+);
+for (const filename of assetFiles)
+  assert(
+    assets.assets.some((asset) => asset.path === filename),
+    `Uncatalogued visual asset: ${filename}`,
+  );
+// Inspector provenance must resolve to real pinned files, including nested components
+// and Editor's static prefix. This covers newly extracted product compositions too.
+for (const filename of await sourceFiles('src')) {
   if (!filename.endsWith('.tsx')) continue;
-  const contents = await readFile(safePath(`src/windows/${filename}`), 'utf8');
+  const contents = await readFile(safePath(filename), 'utf8');
   const literals = [...contents.matchAll(/source=["']([^"']+\.qml)["']/g)].map((match) => match[1]);
   const prefix = contents.match(/const SOURCE = ['"]([^'"]+)['"]/u)?.[1];
   if (prefix)
@@ -277,5 +304,5 @@ for (const relative of [
 const ibm = await readFile(safePath('public/assets/licenses/IBM-Plex-OFL.txt'));
 assert(sha(ibm) === assets.fontLicenseSupplement.sha256, 'IBM notice hash mismatch');
 console.log(
-  `Reference verification passed: ${checks} integrity checks; 82 assets, 14 original PNGs, 145 source components, 614 compositions, 171 scenarios.`,
+  `Reference verification passed: ${checks} integrity checks; ${assets.assets.length} assets, ${samples.samples.length} original PNGs, ${components.components.length} source components, ${support.counts.compositions} compositions, ${scenarios.scenarios?.length ?? 171} native scenarios, ${support.counts.localPresets} local presets.`,
 );

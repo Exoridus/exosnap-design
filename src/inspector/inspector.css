@@ -32,6 +32,7 @@
   background: var(--studio-panel);
   position: relative;
   z-index: 3;
+  flex-wrap: wrap;
 }
 .studio-editor button {
   cursor: pointer;
@@ -86,6 +87,90 @@
   display: flex;
   gap: 6px;
   margin-left: auto;
+  flex-wrap: wrap;
+}
+.studio-workspaces {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--studio-panel);
+  border-top: 1px solid var(--studio-line);
+}
+.studio-workspaces button,
+.studio-targets button,
+.studio-migration button {
+  font: inherit;
+  color: var(--studio-ink);
+  background: #232832;
+  border: 1px solid var(--studio-line);
+  border-radius: 5px;
+  padding: 6px 12px;
+}
+.studio-workspaces button[aria-pressed='true'] {
+  color: #b5f2ed;
+  background: #1b4244;
+  border-color: #2b5d62;
+}
+.studio-workspaces > span {
+  color: var(--studio-muted);
+  margin-left: 8px;
+  flex: 1;
+}
+.studio-targets {
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--studio-panel);
+  border-top: 1px solid var(--studio-line);
+}
+.studio-targets h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.studio-targets p {
+  flex-basis: 100%;
+  color: var(--studio-muted);
+  margin: 0;
+}
+.studio-targets select {
+  font: inherit;
+  color: var(--studio-ink);
+  background: var(--studio-bg);
+  padding: 7px;
+  border: 1px solid var(--studio-line);
+  border-radius: 4px;
+  min-width: 240px;
+}
+.studio-targets button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.studio-css-input {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  color: var(--studio-muted);
+  font-size: 11px;
+}
+.studio-css-input textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  background: var(--studio-bg);
+  border: 1px solid var(--studio-line);
+  border-radius: 4px;
+  padding: 8px;
+  color: var(--studio-ink);
+}
+.design-replay {
+  position: relative;
+  overflow: hidden;
+  background: var(--exo-background);
+  color: var(--exo-text);
 }
 .studio-draft-status {
   color: var(--studio-muted);

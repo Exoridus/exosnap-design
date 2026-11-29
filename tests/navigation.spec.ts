@@ -71,7 +71,8 @@ test('native titlebar compacts measured branding while preserving navigation and
     const right = (await chrome.boundingBox())!;
     expect(right.x + right.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
   }
-  await page.getByRole('button', { name: 'Pausieren', exact: true }).click();
+  await page.getByRole('button', { name: 'Weitere Aufnahmeaktionen', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Pausieren', exact: true }).click();
   await expect(page.locator('.app-ready')).toHaveAttribute('data-status', 'paused');
   await expect(page.locator('.app-ready i')).toHaveCSS('background-color', 'rgb(230, 197, 124)');
   await page.getByLabel('Studio theme').selectOption('light');

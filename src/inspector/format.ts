@@ -5,7 +5,8 @@ import {
   hasComponentStyleTarget,
   splitComponentStyles,
 } from './componentStyles';
-export const BASELINE = '69a17774178de752f59305330ba05a3a8ec08a8a';
+export const BASELINE = 'cee33654a26bb10e3ad020e62f75e2c4756d337b';
+export const LEGACY_BASELINE = '69a17774178de752f59305330ba05a3a8ec08a8a';
 export const STYLE_KEYS = [
   'width',
   'height',
@@ -49,6 +50,10 @@ export const STYLE_KEYS = [
   'letterSpacing',
   'textAlign',
   'textTransform',
+  'whiteSpace',
+  'overflowWrap',
+  'wordBreak',
+  'textOverflow',
   'color',
   'background',
   'backgroundColor',
@@ -177,6 +182,9 @@ export function createDocument(
     name: 'Untitled experiment',
     storyId,
     baseline: BASELINE,
+    ...(storyId === 'design-lab-compositions--workshop'
+      ? { composition: 'workshop' as const, scene: { surface: 'workshop', scenario: 'default' } }
+      : {}),
     overrides: {},
     tokens: {},
     added: [],
@@ -205,6 +213,10 @@ export function parseDocument(json: string): DesignDocument {
     'name',
     'storyId',
     'baseline',
+    'originBaseline',
+    'composition',
+    'scene',
+    'sources',
     'overrides',
     'tokens',
     'added',
@@ -214,9 +226,54 @@ export function parseDocument(json: string): DesignDocument {
     d.format === DESIGN_FORMAT && d.version === DESIGN_VERSION && d.componentVersion === '1',
     'Unsupported document or component version.',
   );
-  assert(d.baseline === BASELINE, 'This experiment uses an incompatible native baseline.');
   assert(
-    typeof d.name === 'string' && d.name.length > 0 && d.name.length <= 100,
+    d.baseline === BASELINE || d.baseline === LEGACY_BASELINE,
+    'This experiment uses an incompatible native baseline.',
+  );
+  if (d.originBaseline !== undefined)
+    assert(
+      d.baseline === BASELINE && d.originBaseline === LEGACY_BASELINE,
+      'Unsupported baseline migration provenance.',
+    );
+  if (d.composition !== undefined)
+    assert(
+      typeof d.composition === 'string' &&
+        ['product', 'workshop', 'custom'].includes(d.composition),
+      'Unsupported composition.',
+    );
+  if (d.composition === 'product')
+    assert(d.scene !== undefined, 'Product composition requires a scene.');
+  if (d.scene !== undefined) {
+    assert(safeObject(d.scene), 'Invalid scene configuration.');
+    keys(d.scene, ['surface', 'scenario']);
+    identifier(d.scene.surface);
+    identifier(d.scene.scenario);
+  }
+  if (d.sources !== undefined) {
+    assert(
+      safeObject(d.sources) && Object.keys(d.sources).length <= 500,
+      'Invalid source mappings.',
+    );
+    for (const [id, source] of Object.entries(d.sources)) {
+      identifier(id);
+      assert(safeObject(source), 'Invalid source mapping.');
+      keys(source, ['name', 'source', 'parentId', 'component']);
+      assert(typeof source.name === 'string' && source.name.length <= 200, 'Invalid source name.');
+      if (source.source !== undefined)
+        assert(
+          typeof source.source === 'string' && source.source.length <= 500,
+          'Invalid source path.',
+        );
+      if (source.parentId !== undefined) identifier(source.parentId);
+      if (source.component !== undefined)
+        assert(
+          typeof source.component === 'string' && source.component.length <= 100,
+          'Invalid source component.',
+        );
+    }
+  }
+  assert(
+    typeof d.name === 'string' && d.name.trim().length > 0 && d.name.length <= 100,
     'Experiment name must contain 1–100 characters.',
   );
   identifier(d.storyId);
@@ -368,7 +425,7 @@ export function cssSuggestions(document: DesignDocument, metadata: EditableMetad
   ]);
   const clean = (value: string) => value.replace(/[\r\n]/g, ' ').replace(/\*\//g, '');
   return [
-    `/* ExoSnap design suggestions · ${clean(document.name)} · source baseline ${BASELINE} */`,
+    `/* ExoSnap design suggestions · ${clean(document.name)} · source baseline ${document.baseline} */`,
     ...Object.entries(document.tokens).map(
       ([key, value]) => `:root { --exo-${key.replace(/^--exo-/, '')}: ${value}; }`,
     ),

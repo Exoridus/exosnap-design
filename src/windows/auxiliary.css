@@ -101,27 +101,6 @@
   text-align: center;
   color: var(--exo-text-muted);
 }
-.about-page {
-  flex: 1;
-  padding: 32px max(32px, calc((100% - 780px) / 2));
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.about-header {
-  text-align: center;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 10px;
-  padding: 4px 0 12px;
-}
-.about-header h1 {
-  font-size: 28px;
-}
-.about-header p {
-  color: var(--exo-text-muted);
-}
 .installer-window {
   width: 100%;
   height: 100%;

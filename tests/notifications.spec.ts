@@ -134,7 +134,7 @@ test('a stopped simulated recording creates a retained Saved entry with a workin
   await expect(hub).toBeVisible();
   await expect(hub.getByRole('button', { name: 'Mark all read', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'New recording', exact: true }).click();
+  await page.getByRole('button', { name: 'Close recording review', exact: true }).click();
   await page
     .locator('.record-start-split')
     .getByRole('button', { name: 'Record', exact: true })

@@ -10,6 +10,8 @@ export default tseslint.config(
       'public/**',
       'test-results/**',
       'playwright-report/**',
+      '.cache/**',
+      '.workspace/**',
     ],
   },
   js.configs.recommended,

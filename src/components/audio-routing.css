@@ -1,0 +1,71 @@
+.audio-track-card {
+  display: flex;
+  gap: 16px;
+  padding: 8px;
+  border-top: 1px solid var(--exo-line);
+  min-width: 0;
+}
+.audio-track-position {
+  color: var(--exo-text-muted);
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  padding-top: 5px;
+}
+.audio-track-content {
+  flex: 1;
+  min-width: 0;
+}
+.audio-track-content > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  min-height: 28px;
+}
+.audio-track-content strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.audio-route-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.audio-track-card[data-enabled='false'] .audio-route-chips {
+  opacity: 0.5;
+}
+.audio-route-muted {
+  text-decoration: line-through;
+}
+.audio-routing-help {
+  color: var(--exo-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.audio-source-create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.audio-source-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--exo-line);
+}
+.audio-source-parameter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+.audio-source-parameter > .exo-field {
+  max-width: 180px;
+}

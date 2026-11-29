@@ -17,7 +17,7 @@ function argsFor(item: { area: string; scenario: string }) {
 }
 
 describe('truthful native-scenario routing', () => {
-  it('keeps synthetic current/stopped ledger presets distinct from the unported native after-stop family', () => {
+  it('keeps standalone ledger examples distinct from the explicit native after-stop initialization', () => {
     const current = supportData.presets.find((preset) => preset.id === 'diagnostics-ledger')!;
     const stopped = supportData.presets.find(
       (preset) => preset.id === 'diagnostics-ledger-stopped',
@@ -26,8 +26,9 @@ describe('truthful native-scenario routing', () => {
     expect(createLedgerSession(stopped.scenario).phase).toBe('stopped');
     expect(current.storyId).not.toBe(stopped.storyId);
     const native = { area: 'Diagnostics', scenario: 'live-after-stop-expanded' };
-    expect(getScenarioSupport(native).support).toBe('reference-only');
-    expect(getScenarioTarget(native)?.scenario).toBe('diagnostics-healthy');
+    expect(getScenarioSupport(native).support).toBe('local-preset');
+    expect(getScenarioTarget(native)?.scenario).toBe('diagnostics-live-after-stop-expanded');
+    expect(createLedgerSession(getScenarioTarget(native)!.scenario).phase).toBe('stopped');
   });
   it('keeps an unsupported native state reference-only and opens a named baseline', () => {
     const item = { area: 'Record', scenario: 'preparing' };
@@ -49,8 +50,8 @@ describe('truthful native-scenario routing', () => {
     const item = { area: 'Editor', scenario: 'edit-export-done' };
     expect(getScenarioSupport(item).support).toBe('local-preset');
     const target = getScenarioTarget(item)!;
-    expect(target.scenario).toBe('edit-export-complete');
-    expect(argsFor(item).get('path')).toBe('/story/windows-editor--workspace');
+    expect(target.scenario).toBe('edit-export-done');
+    expect(argsFor(item).get('path')).toBe('/story/windows-editor--export-complete');
     const state = createEditorState(target.scenario);
     expect(state.rightPanel).toBe('export');
     expect(state.exportJob).toEqual({ status: 'complete', progress: 100 });
@@ -64,7 +65,7 @@ describe('truthful native-scenario routing', () => {
   });
 
   it('does not infer unsupported editor families from available editing features', () => {
-    const item = { area: 'Editor', scenario: 'edit-audio-envelope' };
+    const item = { area: 'Editor', scenario: 'edit-spacer-selected' };
     expect(getScenarioSupport(item).support).toBe('reference-only');
     const target = getScenarioTarget(item)!;
     expect(target.scenario).toBe('edit-default');
@@ -92,7 +93,7 @@ describe('truthful native-scenario routing', () => {
     }
   });
 
-  it('routes the checked relink review without claiming its unsupported audio-choice sibling', () => {
+  it('routes relink review and the newly implemented explicit source audio-choice fixture', () => {
     const item = { area: 'Editor', scenario: 'edit-source-relink-review' };
     expect(getScenarioSupport(item).support).toBe('local-preset');
     const target = getScenarioTarget(item)!;
@@ -108,8 +109,12 @@ describe('truthful native-scenario routing', () => {
     expect(state.document.clips).toHaveLength(2);
     expect(state.document.clips.every((clip) => clip.duration === 2)).toBe(true);
     const sibling = { area: 'Editor', scenario: 'edit-source-audio-choice' };
-    expect(getScenarioSupport(sibling).support).toBe('reference-only');
-    expect(getScenarioTarget(sibling)?.scenario).toBe('edit-default');
+    expect(getScenarioSupport(sibling).support).toBe('local-preset');
+    expect(getScenarioTarget(sibling)?.scenario).toBe('edit-source-audio-choice');
+    expect(createEditorState(getScenarioTarget(sibling)!.scenario).sourceChoice).toMatchObject({
+      selectedStreams: [],
+      overlapConfirmed: false,
+    });
   });
 
   it('keeps empty and drawn region routes distinct without inventing a captured locked family', () => {
@@ -168,7 +173,7 @@ describe('truthful native-scenario routing', () => {
       '/story/windows-auxiliary--updater',
     );
     expect(argsFor({ area: 'Overlay', scenario: 'hud-countdown' }).get('args')).toBe(
-      'surface:countdown;scenario:ready',
+      'surface:countdown;scenario:hud-countdown',
     );
   });
 

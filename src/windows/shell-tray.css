@@ -1,0 +1,17 @@
+.exo-shell-tray {
+  display: inline-flex;
+}
+.exo-shell-tray-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--exo-text);
+  border-radius: 4px;
+}
+.exo-shell-tray-icon:hover {
+  background: var(--exo-surface-hover);
+}

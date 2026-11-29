@@ -70,7 +70,7 @@ test('Recorder transport owns inclusion while the header remains a localized sta
   await microphone.click();
   await expect(microphone).toHaveAttribute('data-included', 'false');
   const transport = page.locator('.record-source-toggles');
-  await transport.getByRole('button', { name: 'Microphone', exact: true }).click();
+  await transport.getByRole('checkbox', { name: 'Microphone', exact: true }).click();
   await expect(microphone).toHaveAttribute('data-included', 'true');
   await expect(microphone).toHaveAttribute('title', 'Microphone: included.');
   await expect(microphone.locator('.source-confidence-exclusion')).toHaveCount(0);

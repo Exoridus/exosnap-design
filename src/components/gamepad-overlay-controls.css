@@ -1,0 +1,78 @@
+.exo-gamepad-controls {
+  display: inline-flex;
+  min-width: 0;
+}
+.exo-gamepad-popup-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  pointer-events: none;
+  background: transparent;
+}
+.exo-gamepad-options-popup {
+  box-sizing: border-box;
+  z-index: 1100;
+  width: 340px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  border: 1px solid var(--exo-line-strong);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--exo-text);
+  background: var(--exo-surface);
+}
+.exo-gamepad-settings,
+.exo-gamepad-settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+}
+.exo-gamepad-settings-heading .exo-switch-row {
+  width: 100%;
+}
+.exo-gamepad-settings .exo-field {
+  gap: 4px;
+}
+.exo-gamepad-settings .exo-field > span:first-child {
+  font-size: 14px;
+}
+.exo-gamepad-settings .exo-field select {
+  font-size: 14px;
+}
+.exo-gamepad-settings .exo-field select:disabled {
+  opacity: 1;
+  color: var(--exo-text-secondary);
+  background: var(--exo-surface);
+  cursor: default;
+}
+.exo-gamepad-settings .exo-field:has(select:disabled) .exo-chevron {
+  color: var(--exo-text-dim);
+}
+.exo-gamepad-opacity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exo-gamepad-opacity > .exo-slider {
+  flex: 1;
+  min-width: 0;
+}
+.exo-gamepad-opacity .exo-slider > span {
+  display: none;
+}
+.exo-gamepad-status p {
+  margin: 0;
+  color: var(--exo-text-muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.exo-gamepad-status small {
+  display: block;
+  margin-top: 4px;
+  color: var(--exo-text-dim);
+  font-size: 10px;
+}

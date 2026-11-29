@@ -1,0 +1,60 @@
+.record-scene-overlay {
+  position: absolute;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: none;
+  touch-action: none;
+}
+.record-scene-overlay[data-editable] {
+  cursor: move;
+}
+.record-scene-overlay[data-selected] {
+  border-color: var(--exo-accent);
+}
+.record-scene-overlay[data-error][data-selected] {
+  border-color: var(--exo-error);
+}
+.record-scene-content {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 7px;
+  pointer-events: none;
+}
+.record-scene-grip {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--exo-accent);
+  border-style: solid;
+}
+.record-scene-grip[data-corner='0'] {
+  left: -1px;
+  top: -1px;
+  border-width: 2px 0 0 2px;
+  cursor: nwse-resize;
+}
+.record-scene-grip[data-corner='1'] {
+  right: -1px;
+  top: -1px;
+  border-width: 2px 2px 0 0;
+  cursor: nesw-resize;
+}
+.record-scene-grip[data-corner='2'] {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 2px 2px 0;
+  cursor: nwse-resize;
+}
+.record-scene-grip[data-corner='3'] {
+  left: -1px;
+  bottom: -1px;
+  border-width: 0 0 2px 2px;
+  cursor: nesw-resize;
+}
+.record-scene-hidden {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: var(--exo-accent);
+}

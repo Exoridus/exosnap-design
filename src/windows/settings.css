@@ -2,7 +2,7 @@
   container-type: inline-size;
   flex: 1;
   min-height: 0;
-  padding: 24px 32px 36px;
+  padding: 24px 40px 36px 24px;
 }
 .settings-heading {
   position: absolute;
@@ -58,6 +58,42 @@
 }
 .settings-column .exo-card h3 {
   font-size: 16px;
+  line-height: 20px;
+}
+.settings-column .exo-card {
+  border-color: var(--exo-line);
+}
+.settings-column .exo-card-header p {
+  line-height: 16px;
+  margin-top: 3px;
+}
+.settings-column .exo-setting-row small {
+  margin-top: 0;
+  line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-column .exo-setting-control {
+  flex: none;
+  max-width: calc(100% - 100px);
+}
+.settings-column .exo-setting-control > small {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.settings-column .exo-field input,
+.settings-column .exo-field select {
+  border-color: var(--exo-line);
+}
+.settings-preset > .exo-menu > .exo-menu-trigger {
+  width: 36px;
+  height: 36px;
+  background: var(--exo-surface-raised);
+  border: 1px solid var(--exo-line-strong);
+  border-radius: 8px;
 }
 .settings-column .exo-setting-control > .exo-field > span:first-child:not(.exo-select-wrap),
 .settings-column .settings-editable-control > .exo-field > span:first-child:not(.exo-select-wrap) {
@@ -73,6 +109,15 @@
 }
 .settings-editable-control > .exo-field {
   width: 100%;
+}
+.settings-editable-control:has(> .exo-field) {
+  width: 100%;
+}
+[data-editable-id='settings.audio'] .exo-card-header {
+  margin-bottom: 8px;
+}
+.settings-chroma-slider > .exo-slider > span {
+  display: none;
 }
 .settings-audio-track {
   display: flex;
@@ -104,4 +149,16 @@
   .settings-preset .exo-spacer {
     min-width: 20px;
   }
+}
+.settings-column .exo-setting-row:has(> .exo-setting-control .exo-switch-row) {
+  min-height: 30px;
+}
+.settings-active-context {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--exo-text-muted);
+}
+.settings-active-context > span {
+  flex: 1;
 }

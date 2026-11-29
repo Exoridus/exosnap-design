@@ -1,22 +1,46 @@
-import { useEffect, useReducer, useState, type Dispatch } from 'react';
 import {
-  AudioMeter,
-  Badge,
-  Button,
-  Card,
-  Dialog,
-  Icon,
-  IconButton,
-  Menu,
-  Notice,
-  SegmentedControl,
-  Select,
-  SettingRow,
-  Slider,
-  Switch,
-  TestCard,
-  TextField,
-} from '../components';
+  cloneElement,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+  type Dispatch,
+} from 'react';
+import { Button, Dialog, Icon, Notice, Select, SettingRow, Switch, TestCard } from '../components';
+import { AudioRoutingPanel } from '../components/AudioRouting';
+import { createAudioRoutingState, type AudioRoutingState } from '../mocks/audioRouting';
+import { RecordingReview } from '../components/RecordingReview';
+import { RecordSplitButton } from '../components/RecordSplitButton';
+import { RecordSourceToggle } from '../components/RecordSourceToggle';
+import { RecordActionButton } from '../components/RecordActionButton';
+import { RecordSceneOverlay, type SceneRect } from '../components/RecordSceneOverlay';
+import {
+  SceneItemContextMenu,
+  sameSceneItemTarget,
+  type SceneItemMenuTarget,
+} from '../components/SceneItemContextMenu';
+import { GamepadOverlayControls } from '../components/GamepadOverlayControls';
+import {
+  createGamepadOverlayState,
+  gamepadOverlayReducer,
+  gamepadTarget,
+  gamepadMenuTarget,
+  gamepadDeviceMenuEntries,
+} from '../mocks/gamepadOverlay';
+import { NativePopup } from '../components/NativePopup';
+import { RecordPreviewChrome } from '../components/RecordPreviewChrome';
+import { PreviewMetricsOverlay } from '../components/PreviewMetricsOverlay';
+import { RecordSourcePicker } from '../components/RecordSourcePicker';
+import { sourcePickerScenarios } from '../mocks/sourcePicker';
+import { RegionSelection } from './RegionSelection';
+import { RecoveryOverlay } from './auxiliary/RecoveryOverlay';
+import {
+  CrashReportOverlay,
+  RecordingErrorOverlay,
+  WhatsNewOverlay,
+} from './auxiliary/ReportOverlays';
 import { Editable } from '../inspector/Editable';
 import {
   createRecorder,
@@ -32,44 +56,137 @@ import './recorder.css';
 export function Recorder({
   scenario = 'ready',
   onEdit,
+  onOpenLogs,
   state: controlledState,
   dispatch: controlledDispatch,
+  audioRouting: controlledAudioRouting,
+  onAudioRoutingChange,
 }: {
   scenario?: string;
   onEdit?: () => void;
+  onOpenLogs?: () => void;
   state?: RecorderState;
   dispatch?: Dispatch<RecorderAction>;
+  audioRouting?: AudioRoutingState;
+  onAudioRoutingChange?: (state: AudioRoutingState) => void;
 }) {
   const [internalState, internalDispatch] = useReducer(recorderReducer, scenario, createRecorder);
   const state = controlledState ?? internalState;
-  const dispatch = controlledDispatch ?? internalDispatch;
+  const [clockRunning, setClockRunning] = useState(false);
+  const dispatch = useCallback(
+    (action: RecorderAction) => {
+      if (action.type === 'load' || action.type === 'reset') setClockRunning(false);
+      else if (['start', 'resume', 'countdown'].includes(action.type)) setClockRunning(true);
+      (controlledDispatch ?? internalDispatch)(action);
+    },
+    [controlledDispatch],
+  );
   const { setReference } = useEnvironment();
   useEffect(() => setReference('record', state.status), [setReference, state.status]);
-  const [picker, setPicker] = useState(false);
-  const [sourceType, setSourceType] = useState('display');
-  const [chosen, setChosen] = useState('Display 1');
+  const [picker, setPicker] = useState(() =>
+    (sourcePickerScenarios as readonly string[]).includes(scenario),
+  );
+  const [regionAspect, setRegionAspect] = useState<number | null | undefined>(undefined);
   const [deviceDialog, setDeviceDialog] = useState<'audio' | 'webcam' | null>(null);
-  const [volume, setVolume] = useState(80);
+  const [internalAudioRouting, setInternalAudioRouting] = useState(() => createAudioRoutingState());
+  const audioRouting = controlledAudioRouting ?? internalAudioRouting;
   const [device, setDevice] = useState('Default');
   const [resolution, setResolution] = useState('1920×1080');
   const [notice, setNotice] = useState('');
+  const [scenarioOverlay, setScenarioOverlay] = useState(true);
+  const timerRef = useRef<HTMLSpanElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [dockWidth, setDockWidth] = useState(1200);
+  useLayoutEffect(() => {
+    const dock = timerRef.current?.closest<HTMLElement>('.record-transport');
+    if (!dock || typeof ResizeObserver === 'undefined') return;
+    const observe = new ResizeObserver(() => setDockWidth(dock.offsetWidth));
+    observe.observe(dock);
+    setDockWidth(dock.offsetWidth || 1200);
+    return () => observe.disconnect();
+  }, []);
+  const compact = dockWidth < 1000;
+  const [more, setMore] = useState<HTMLElement | null>(null);
+  const [gamepad, setGamepad] = useState(() => createGamepadOverlayState('disabled', true));
+  const [gamepadOptions, setGamepadOptions] = useState(false);
+  const [gamepadAnchor, setGamepadAnchor] = useState<HTMLElement | null>(null);
+  const [webcamRect, setWebcamRect] = useState<SceneRect>({
+    x: 0,
+    y: 0,
+    width: 0.25,
+    height: 0.25,
+  });
+  const [gamepadRect, setGamepadRect] = useState<SceneRect>({
+    x: 0.7,
+    y: 0.65,
+    width: 0.25,
+    height: 0.3,
+  });
+  const [webcamVisible, setWebcamVisible] = useState(true);
+  const [webcamRevision, setWebcamRevision] = useState(1);
+  const [selectedOverlay, setSelectedOverlay] = useState<'webcam' | 'gamepad' | null>(null);
+  const [frontOverlay, setFrontOverlay] = useState<'webcam' | 'gamepad'>('gamepad');
+  const [sceneMenu, setSceneMenu] = useState<{
+    item: 'webcam' | 'gamepad';
+    target: SceneItemMenuTarget;
+    point: { x: number; y: number };
+    anchor: HTMLElement;
+  } | null>(null);
+  const [showMetrics, setShowMetrics] = useState(false);
   const text = useText(),
     t = useT();
   useEffect(() => {
-    if (controlledState) return;
+    if (controlledState || !clockRunning) return;
     if (state.status !== 'recording' && state.status !== 'countdown') return;
     const timer = window.setInterval(() => dispatch({ type: 'tick', milliseconds: 250 }), 250);
     return () => clearInterval(timer);
-  }, [state.status, controlledState, dispatch]);
+  }, [state.status, controlledState, clockRunning, dispatch]);
   const locked = state.status === 'recording' || state.status === 'paused';
-  const status =
-    state.status === 'recording'
-      ? t('recording')
-      : state.status === 'paused'
-        ? t('paused')
-        : state.status === 'completed'
-          ? t('completed')
-          : t('ready');
+  const sourceLocked = locked || ['countdown', 'preparing', 'finalizing'].includes(state.status);
+  const sceneEditable = !['preparing', 'finalizing', 'failed'].includes(state.status);
+  const webcamTarget: SceneItemMenuTarget = {
+    sourceId: 'fixture-webcam',
+    itemId: 'fixture-webcam-item',
+    runtime: '1',
+    editRevision: `webcam:${webcamRevision}`,
+    editable: sceneEditable,
+    outputVisible: webcamVisible,
+    canBringToFront: gamepad.enabled && frontOverlay !== 'webcam',
+    canSendToBack: gamepad.enabled && frontOverlay === 'webcam',
+  };
+  const controllerTarget = {
+    ...gamepadMenuTarget(gamepad),
+    editable: sceneEditable,
+    canBringToFront: state.webcam && frontOverlay !== 'gamepad',
+    canSendToBack: state.webcam && frontOverlay === 'gamepad',
+  };
+  const openSceneMenu = (
+    item: 'webcam' | 'gamepad',
+    point: { x: number; y: number },
+    anchor: HTMLElement,
+  ) => {
+    setSelectedOverlay(item);
+    setSceneMenu({
+      item,
+      point,
+      anchor,
+      target: item === 'webcam' ? webcamTarget : controllerTarget,
+    });
+  };
+  const removeOverlay = (item: 'webcam' | 'gamepad') => {
+    if (item === 'webcam') {
+      if (state.webcam) dispatch({ type: 'toggle', device: 'webcam' });
+      setWebcamRevision((value) => value + 1);
+    } else
+      setGamepad((value) =>
+        gamepadOverlayReducer(value, {
+          type: 'enabled',
+          target: gamepadTarget(value),
+          value: false,
+        }),
+      );
+    setSelectedOverlay(null);
+  };
   return (
     <Editable
       id="recorder.root"
@@ -85,107 +202,146 @@ export function Recorder({
         source="app/quick/ExoSnap/Quick/RecordPage.qml"
         className="record-preview"
       >
-        {state.source ? (
-          <div className="record-media">
+        {state.source && state.status !== 'completed' ? (
+          <div ref={frameRef} className="record-media">
             <TestCard />
+            {state.webcam && (
+              <RecordSceneOverlay
+                label={text('Webcam-Overlay', 'Webcam overlay')}
+                rect={webcamRect}
+                editable={sceneEditable}
+                selected={selectedOverlay === 'webcam'}
+                outputVisible={webcamVisible}
+                style={{ zIndex: frontOverlay === 'webcam' ? 3 : 2 }}
+                onSelect={() => setSelectedOverlay('webcam')}
+                onRectChange={(rect) => {
+                  setWebcamRect(rect);
+                  setWebcamRevision((value) => value + 1);
+                }}
+                onRemove={() => removeOverlay('webcam')}
+                onContextMenu={(point, anchor) => openSceneMenu('webcam', point, anchor)}
+              >
+                <Editable
+                  id="recorder.webcam"
+                  name="WebcamOverlay"
+                  source="app/quick/ExoSnap/Quick/RecordWebcamOverlay.qml"
+                  className="record-webcam-fixture"
+                >
+                  <Icon name="webcam" size={28} />
+                  <span>{text('Webcam-Vorschau', 'Webcam preview')}</span>
+                </Editable>
+              </RecordSceneOverlay>
+            )}
+            {gamepad.enabled && (
+              <RecordSceneOverlay
+                label={text('Gamepad-Overlay', 'Gamepad overlay')}
+                rect={gamepadRect}
+                editable={sceneEditable}
+                selected={selectedOverlay === 'gamepad'}
+                outputVisible={gamepad.outputVisible}
+                style={{ zIndex: frontOverlay === 'gamepad' ? 3 : 2 }}
+                onSelect={() => setSelectedOverlay('gamepad')}
+                onRectChange={(rect) => {
+                  setGamepadRect(rect);
+                  setGamepad((value) => ({
+                    ...value,
+                    editRevision: `${value.editRevision}:placement`,
+                  }));
+                }}
+                onRemove={() => removeOverlay('gamepad')}
+                onContextMenu={(point, anchor) => openSceneMenu('gamepad', point, anchor)}
+              >
+                <div className="record-gamepad-fixture" style={{ opacity: gamepad.opacity }}>
+                  <Icon name="gamepad" size={120} />
+                </div>
+              </RecordSceneOverlay>
+            )}
+            {scenario === 'benchmark-metrics' && (
+              <PreviewMetricsOverlay
+                frameReady
+                presentationRate={59.94}
+                sourceDeliveryRate={60}
+                frameTimeP95Ms={1.8}
+                frameTimeP99Ms={2.7}
+                expanded={showMetrics}
+                onToggle={setShowMetrics}
+                style={{ position: 'absolute', top: 48, left: 12 }}
+              />
+            )}
           </div>
-        ) : (
+        ) : !state.source ? (
           <div className="record-empty">
-            <Icon name="display" size={48} />
-            <h2>{t('noSource')}</h2>
+            <h2>{text('Aufnahmequelle wählen', 'Choose recording source')}</h2>
             <p>
               {text(
-                'Wähle einen Bildschirm, ein Fenster oder einen Bereich.',
-                'Choose a display, window, or region to record.',
+                'Wähle einen Bildschirm, ein Fenster oder einen Bereich, um fortzufahren.',
+                'Choose a display, window, or region to continue.',
               )}
             </p>
-            <Button tone="primary" icon="plus" onClick={() => setPicker(true)}>
-              {t('sourceSelection')}
+            <Button tone="primary" icon="layers" onClick={() => setPicker(true)}>
+              {text('Quelle wählen', 'Choose source')}
             </Button>
           </div>
-        )}
-        <div className="record-preview-chrome">
-          <Badge>1920×1080 · AV1 · 60 CFR</Badge>
-          <div className="exo-row">
-            <Button size="compact" icon="display" disabled={locked} onClick={() => setPicker(true)}>
-              {t('display')}: {state.source || '—'}
-            </Button>
-            <IconButton
-              icon="plus"
-              label={t('sourceSelection')}
-              size="compact"
-              onClick={() => setPicker(true)}
-              disabled={locked}
-            />
-          </div>
-        </div>
-        {state.webcam && (
-          <Editable id="recorder.webcam" name="WebcamOverlay" className="record-webcam">
-            <div>
-              <Icon name="webcam" size={28} />
-              <span>{text('Webcam-Vorschau', 'Webcam preview')}</span>
-            </div>
-          </Editable>
-        )}
-        {state.status === 'countdown' && (
-          <div className="record-countdown" role="status">
-            <strong>{Math.ceil(state.countdown)}</strong>
-            <Button onClick={() => dispatch({ type: 'reset' })}>{t('cancel')}</Button>
-          </div>
-        )}
-        {state.status === 'paused' && (
-          <div className="record-paused">
-            <Icon name="pause" size={20} />
-            {t('paused')}
-          </div>
+        ) : null}
+        {state.status !== 'completed' && (
+          <RecordPreviewChrome
+            formatText={state.source ? '1920×1080 · AV1 · 60 CFR' : 'AV1 · 60 CFR'}
+            sourceText={
+              state.source
+                ? `${t(state.sourceKind === 'window' ? 'window' : state.sourceKind === 'region' ? 'region' : 'display')}: ${state.source}`
+                : t('sourceSelection')
+            }
+            sourceGlyph={
+              state.sourceKind === 'window'
+                ? 'app-window'
+                : state.sourceKind === 'region'
+                  ? 'region'
+                  : 'display'
+            }
+            sourceEnabled={!sourceLocked}
+            overlayEnabled={sceneEditable}
+            webcamEnabled={state.webcam}
+            controllerEnabled={gamepad.enabled}
+            controllerAvailable
+            controllerEditable={sceneEditable}
+            metricsVisible={locked}
+            dropsText="0 drops"
+            driftText="+0.5 ms"
+            sizeText="24 MiB"
+            onSourceRequested={() => setPicker(true)}
+            onWebcamRequested={() => {
+              if (state.webcam) setDeviceDialog('webcam');
+              else {
+                dispatch({ type: 'toggle', device: 'webcam' });
+                setWebcamVisible(true);
+                setSelectedOverlay('webcam');
+              }
+            }}
+            onControllerRequested={(anchor) => {
+              setGamepadAnchor(anchor);
+              if (gamepad.enabled) setGamepadOptions(true);
+              else {
+                setGamepad((value) => ({
+                  ...gamepadOverlayReducer(value, {
+                    type: 'enabled',
+                    target: gamepadTarget(value),
+                    value: true,
+                  }),
+                  outputVisible: true,
+                }));
+                setSelectedOverlay('gamepad');
+              }
+            }}
+          />
         )}
         {state.status === 'completed' && (
-          <div className="record-review">
-            <Card
-              title={t('completed')}
-              subtitle={`${formatDuration(state.elapsed)} · 1920 × 1080 · 60 fps`}
-            >
-              <div className="exo-row">
-                <Button onClick={() => dispatch({ type: 'reset' })}>{t('newRecording')}</Button>
-                <Button tone="primary" onClick={onEdit} icon="scissors">
-                  {t('openInEditor')}
-                </Button>
-              </div>
-            </Card>
-          </div>
-        )}
-        {(state.status === 'failed' || state.status === 'recovery') && (
-          <div className="record-review">
-            <Card
-              title={
-                state.status === 'recovery'
-                  ? t('recovery')
-                  : state.failure === 'audio'
-                    ? t('deviceUnavailable')
-                    : state.failure === 'output'
-                      ? text('Zielordner nicht beschreibbar', 'Output folder is not writable')
-                      : t('encoderUnavailable')
-              }
-            >
-              <p className="exo-muted">
-                {state.status === 'recovery'
-                  ? text(
-                      'Eine unvollständige Aufnahme kann wiederhergestellt werden.',
-                      'An interrupted recording can be recovered.',
-                    )
-                  : text(
-                      'Prüfe deine Konfiguration und versuche es erneut.',
-                      'Check the configuration and try again.',
-                    )}
-              </p>
-              <div className="exo-row" style={{ marginTop: 20 }}>
-                <Button onClick={() => dispatch({ type: 'reset' })}>{t('cancel')}</Button>
-                <Button tone="primary" onClick={() => dispatch({ type: 'recover' })}>
-                  {text('Wiederherstellen', 'Recover')}
-                </Button>
-              </div>
-            </Card>
-          </div>
+          <RecordingReview
+            durationMs={
+              ['completed', 'record-completed'].includes(scenario) ? 754000 : state.elapsed
+            }
+            initialPositionMs={['completed', 'record-completed'].includes(scenario) ? 12000 : 0}
+            onClose={() => dispatch({ type: 'reset' })}
+          />
         )}
       </Editable>
       {state.failure === 'audio' && state.status === 'recording' && (
@@ -202,7 +358,7 @@ export function Recorder({
         source="app/quick/ExoSnap/Quick/RecordTransportDock.qml"
         layout="flex"
         container
-        className="record-transport"
+        className={`record-transport${compact ? ' is-compact' : ''}`}
       >
         <Editable
           id="recorder.sources"
@@ -211,57 +367,89 @@ export function Recorder({
           container
           className="record-source-toggles"
         >
-          <IconButton
-            icon="speaker"
-            label={t('systemAudio')}
-            selected={state.systemAudio}
-            pill
-            size="large"
+          <RecordSourceToggle
+            glyph="speaker"
+            shortLabel="SYS"
+            accessibleLabel={t('systemAudio')}
+            checkedState={state.systemAudio}
+            available={!['countdown', 'preparing', 'finalizing', 'failed'].includes(state.status)}
+            unavailableReason={
+              ['countdown', 'preparing', 'finalizing', 'failed'].includes(state.status)
+                ? text(
+                    'Audioquellen können in diesem Aufnahmezustand nicht geändert werden.',
+                    'Audio sources cannot be changed in this recording state.',
+                  )
+                : ''
+            }
+            compact={compact}
+            meterLevel={locked && state.status !== 'paused' && state.systemAudio ? 0.44 : 0}
             onClick={() => dispatch({ type: 'toggle', device: 'systemAudio' })}
             onContextMenu={(e) => {
               e.preventDefault();
               setDeviceDialog('audio');
             }}
           />
-          <IconButton
-            icon="mic"
-            label={t('microphone')}
-            selected={state.microphone}
-            pill
-            size="large"
+          <RecordSourceToggle
+            glyph="mic"
+            shortLabel="MIC"
+            accessibleLabel={t('microphone')}
+            checkedState={state.microphone}
+            available={!['countdown', 'preparing', 'finalizing', 'failed'].includes(state.status)}
+            unavailableReason={
+              ['countdown', 'preparing', 'finalizing', 'failed'].includes(state.status)
+                ? text(
+                    'Audioquellen können in diesem Aufnahmezustand nicht geändert werden.',
+                    'Audio sources cannot be changed in this recording state.',
+                  )
+                : ''
+            }
+            compact={compact}
+            errorState={state.failure === 'audio'}
+            meterLevel={
+              locked && state.status !== 'paused' && state.microphone && state.failure !== 'audio'
+                ? 0.28
+                : 0
+            }
             onClick={() => dispatch({ type: 'toggle', device: 'microphone' })}
             onContextMenu={(e) => {
               e.preventDefault();
               setDeviceDialog('audio');
             }}
           />
-          <IconButton
-            icon="webcam"
-            label={t('webcam')}
-            selected={state.webcam}
-            pill
-            size="large"
+          <RecordSourceToggle
+            glyph="webcam"
+            shortLabel="CAM"
+            accessibleLabel={t('webcam')}
+            checkedState={state.webcam}
+            compact={compact}
+            available={sceneEditable}
+            unavailableReason={
+              sceneEditable
+                ? ''
+                : text(
+                    'Die Kamera kann in diesem Aufnahmezustand nicht geändert werden.',
+                    'The camera cannot be changed in this recording state.',
+                  )
+            }
             onClick={() => dispatch({ type: 'toggle', device: 'webcam' })}
             onContextMenu={(e) => {
               e.preventDefault();
               setDeviceDialog('webcam');
             }}
           />
-          {locked && (
-            <div className="record-live-meter">
-              <AudioMeter
-                value={
-                  state.status === 'paused' ? 0 : 40 + Math.abs(Math.sin(state.elapsed / 280)) * 44
-                }
-              />
-            </div>
-          )}
         </Editable>
         <Editable id="recorder.timer" name="RecordingTime" editableText className="record-timer">
-          <span className="exo-mono" role="timer" aria-label={t('duration')}>
-            {formatDuration(state.elapsed)}
+          <span
+            ref={timerRef}
+            className="exo-mono"
+            role="timer"
+            aria-label={t('duration')}
+            data-phase={state.status}
+          >
+            {state.status === 'countdown'
+              ? Math.ceil(state.countdown)
+              : formatDuration(state.status === 'completed' ? 0 : state.elapsed)}
           </span>
-          {locked && <small>{status}</small>}
         </Editable>
         <Editable
           id="recorder.actions"
@@ -270,153 +458,372 @@ export function Recorder({
           container
           className="record-action-group"
         >
-          <IconButton
-            icon="shutter"
-            label={text('Screenshot erstellen', 'Take screenshot')}
-            size="large"
-            pill
-            onClick={() =>
-              setNotice(
-                text('Screenshot im Entwurf erstellt', 'Screenshot added to the simulated session'),
-              )
-            }
-          />
+          {dockWidth >= 1100 && !['preparing', 'finalizing', 'failed'].includes(state.status) && (
+            <RecordActionButton
+              glyph="shutter"
+              accessibleLabel={text('Screenshot erstellen', 'Take screenshot')}
+              compact={compact}
+              available={!!state.source && state.status !== 'completed'}
+              unavailableReason={text(
+                'Die Vorschau hat noch kein Bild bereitgestellt.',
+                'The preview has not produced a frame yet.',
+              )}
+              onClick={() =>
+                setNotice(
+                  text(
+                    'Screenshot im Entwurf erstellt',
+                    'Screenshot added to the simulated session',
+                  ),
+                )
+              }
+            />
+          )}
+          {(dockWidth < 1100 || (locked && dockWidth < 1600)) && state.status !== 'failed' && (
+            <span className="record-more-action">
+              <RecordActionButton
+                glyph="overflow"
+                accessibleLabel={text('Weitere Aufnahmeaktionen', 'More recording actions')}
+                compact={compact}
+                onClick={() =>
+                  setMore(
+                    timerRef.current
+                      ?.closest('.record-transport')
+                      ?.querySelector<HTMLElement>('.record-more-action button') ?? null,
+                  )
+                }
+              />
+            </span>
+          )}
+          {dockWidth >= 1600 && locked && (
+            <>
+              <RecordActionButton
+                glyph="flag"
+                accessibleLabel={text('Marker hinzufügen', 'Add marker')}
+                compact={compact}
+                onClick={() =>
+                  setNotice(
+                    text(
+                      'Marker zum Aufnahmebeispiel hinzugefügt',
+                      'Marker added to the simulated recording',
+                    ),
+                  )
+                }
+              />
+              <RecordActionButton
+                glyph="split-track"
+                accessibleLabel={text('Aufnahme teilen', 'Split recording')}
+                compact={compact}
+                onClick={() =>
+                  setNotice(
+                    text(
+                      'Neues Aufnahmesegment im Beispiel begonnen',
+                      'New simulated recording segment started',
+                    ),
+                  )
+                }
+              />
+            </>
+          )}
           {locked ? (
             <>
-              <Button
-                icon={state.status === 'paused' ? 'run' : 'pause'}
-                size="large"
-                onClick={() => dispatch({ type: state.status === 'paused' ? 'resume' : 'pause' })}
-              >
-                {state.status === 'paused' ? t('resume') : t('pause')}
-              </Button>
-              <Button
-                icon="stop"
-                tone="primary"
-                size="large"
+              {(state.status === 'paused' || dockWidth >= 1100) && (
+                <RecordActionButton
+                  glyph={state.status === 'paused' ? undefined : 'pause'}
+                  text={state.status === 'paused' ? t('resume') : t('pause')}
+                  accessibleLabel={state.status === 'paused' ? t('resume') : t('pause')}
+                  round={state.status !== 'paused'}
+                  emphasised={state.status === 'paused'}
+                  compact={compact}
+                  onClick={() => dispatch({ type: state.status === 'paused' ? 'resume' : 'pause' })}
+                />
+              )}
+              <RecordActionButton
+                accessibleLabel={t('stop')}
+                text={t('stop')}
+                round={false}
+                emphasised
+                compact={compact}
+                emphasisColor="var(--exo-error)"
+                emphasisTextColor="var(--exo-error-ink)"
+                emphasisOutlined={state.status === 'paused'}
                 onClick={() => dispatch({ type: 'stop' })}
-              >
-                {t('stop')}
-              </Button>
+              />
             </>
+          ) : state.status === 'failed' ? (
+            <RecordActionButton
+              glyph="back"
+              accessibleLabel={text('Zurück zum Aufnahmebereich', 'Back to the transport')}
+              compact={compact}
+              onClick={() => dispatch({ type: 'recover' })}
+            />
           ) : (
             <div className="record-start-split">
-              <Editable
-                id="recorder.record-button"
-                name="RecordButton"
-                component="Button"
-                source="app/quick/ExoSnap/Quick/ExoButton.qml"
-                editableText
-                as="span"
-                style={{ display: 'inline-flex' }}
-              >
-                <Button
-                  tone="primary"
-                  size="large"
-                  disabled={state.status !== 'ready'}
-                  onClick={() => dispatch({ type: 'start' })}
-                >
-                  {t('start')}
-                </Button>
-              </Editable>
-              <Menu
-                label={text('Aufnahmeoptionen', 'Recording options')}
-                items={[
-                  {
-                    label: text('Mit Countdown starten', 'Start with countdown'),
-                    icon: 'clock',
-                    onClick: () => dispatch({ type: 'countdown' }),
-                    disabled: state.status !== 'ready',
-                  },
-                  {
-                    label: text('Audiogeräte', 'Audio devices'),
-                    icon: 'mixer',
-                    onClick: () => setDeviceDialog('audio'),
-                  },
-                  {
-                    label: text('Webcam konfigurieren', 'Configure webcam'),
-                    icon: 'webcam',
-                    onClick: () => setDeviceDialog('webcam'),
-                  },
-                ]}
+              <RecordSplitButton
+                compact={compact}
+                canStart={['ready', 'completed'].includes(state.status) && !!state.source}
+                countdownActive={state.status === 'countdown'}
+                preparing={state.status === 'preparing'}
+                finalizing={state.status === 'finalizing'}
+                savingProgress={state.savingProgress}
+                accessibleLabel={
+                  state.status === 'countdown'
+                    ? text('Countdown abbrechen', 'Cancel countdown')
+                    : ['ready', 'completed', 'no-source', 'failed'].includes(state.status)
+                      ? t('start')
+                      : undefined
+                }
+                onStart={(seconds) =>
+                  dispatch(seconds === 0 ? { type: 'start' } : { type: 'countdown', seconds })
+                }
+                onCancelCountdown={() => dispatch({ type: 'reset' })}
+                renderMain={(button) => (
+                  <Editable
+                    id="recorder.record-button"
+                    name="RecordButton"
+                    component="Button"
+                    source="app/quick/ExoSnap/Quick/RecordSplitButton.qml"
+                    editableText
+                    as="span"
+                    style={{ display: 'inline-flex' }}
+                  >
+                    {cloneElement(button, {
+                      'aria-label': ['ready', 'completed', 'no-source', 'failed'].includes(
+                        state.status,
+                      )
+                        ? undefined
+                        : button.props['aria-label'],
+                    })}
+                  </Editable>
+                )}
               />
             </div>
           )}
+          {state.status === 'completed' && (
+            <Button onClick={onEdit} aria-label={t('openInEditor')}>
+              {t('edit')}
+            </Button>
+          )}
         </Editable>
       </Editable>
+      <NativePopup
+        open={!!more}
+        label={text('Weitere Aufnahmeaktionen', 'More recording actions')}
+        anchor={more}
+        placement="above-end"
+        returnFocus={more}
+        onClose={() => setMore(null)}
+      >
+        {locked && (
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              dispatch({ type: state.status === 'paused' ? 'resume' : 'pause' });
+              setMore(null);
+            }}
+          >
+            {state.status === 'paused' ? t('resume') : t('pause')}
+          </button>
+        )}
+        <button
+          type="button"
+          role="menuitem"
+          disabled={
+            !state.source || ['preparing', 'finalizing', 'completed'].includes(state.status)
+          }
+          onClick={() => {
+            setNotice(
+              text('Screenshot im Entwurf erstellt', 'Screenshot added to the simulated session'),
+            );
+            setMore(null);
+          }}
+        >
+          {text('Screenshot erstellen', 'Capture frame')}
+        </button>
+        {locked && (
+          <>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setNotice(
+                  text(
+                    'Marker zum Aufnahmebeispiel hinzugefügt',
+                    'Marker added to the simulated recording',
+                  ),
+                );
+                setMore(null);
+              }}
+            >
+              {text('Marker hinzufügen', 'Add marker')}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setNotice(
+                  text(
+                    'Neues Aufnahmesegment im Beispiel begonnen',
+                    'New simulated recording segment started',
+                  ),
+                );
+                setMore(null);
+              }}
+            >
+              {text('Aufnahme teilen', 'Split recording')}
+            </button>
+          </>
+        )}
+      </NativePopup>
+      <GamepadOverlayControls
+        state={{ ...gamepad, editable: sceneEditable }}
+        onRequest={(request) => {
+          if (sceneEditable) setGamepad((value) => gamepadOverlayReducer(value, request));
+        }}
+        showButton={false}
+        open={gamepadOptions}
+        onOpenChange={setGamepadOptions}
+        anchor={gamepadAnchor ?? frameRef.current}
+        idPrefix="recorder.gamepad.controls"
+      />
+      {sceneMenu && (
+        <SceneItemContextMenu
+          open
+          target={sceneMenu.target}
+          currentTarget={
+            sceneMenu.item === 'webcam'
+              ? state.webcam
+                ? webcamTarget
+                : null
+              : gamepad.enabled
+                ? controllerTarget
+                : null
+          }
+          entries={
+            sceneMenu.item === 'gamepad'
+              ? gamepadDeviceMenuEntries(gamepad).map((entry) => ({
+                  ...entry,
+                  label: text('Eingabegerät', 'Input device'),
+                }))
+              : []
+          }
+          point={sceneMenu.point}
+          anchor={sceneMenu.anchor}
+          onClose={() => setSceneMenu(null)}
+          onCommand={(target, command) => {
+            if (
+              !sceneEditable ||
+              !sameSceneItemTarget(
+                target,
+                sceneMenu.item === 'webcam' ? webcamTarget : controllerTarget,
+              )
+            )
+              return false;
+            if (command === 'remove') removeOverlay(sceneMenu.item);
+            else if (command === 'front' || command === 'back') {
+              setWebcamRevision((value) => value + 1);
+              setGamepad((value) => ({ ...value, editRevision: `${value.editRevision}:stack` }));
+              setFrontOverlay(
+                command === 'front'
+                  ? sceneMenu.item
+                  : sceneMenu.item === 'webcam'
+                    ? 'gamepad'
+                    : 'webcam',
+              );
+            } else if (sceneMenu.item === 'webcam') {
+              setWebcamVisible(command === 'show');
+              setWebcamRevision((value) => value + 1);
+            } else
+              setGamepad((value) => ({
+                ...value,
+                outputVisible: command === 'show',
+                editRevision: `${value.editRevision}:host`,
+              }));
+          }}
+          onChoice={(entry, value) => {
+            if (!sceneEditable || entry.action !== 'select-device') return false;
+            setGamepad((current) =>
+              gamepadOverlayReducer(current, {
+                type: 'select',
+                target: { ...sceneMenu.target, recordScope: true },
+                action: 'select-device',
+                value,
+              }),
+            );
+          }}
+        />
+      )}
+      {scenarioOverlay &&
+        [
+          'crash-report',
+          'crash-report-recording',
+          'crash-report-no-dump',
+          'crash-report-no-folder',
+          'crash-report-remember',
+          'crash-report-expanded',
+          'crash-report-long',
+        ].includes(scenario) && (
+          <CrashReportOverlay scenario={scenario} onDecision={() => setScenarioOverlay(false)} />
+        )}
+      {scenarioOverlay && ['whats-new', 'whats-new-post-update'].includes(scenario) && (
+        <WhatsNewOverlay scenario={scenario} onDismiss={() => setScenarioOverlay(false)} />
+      )}
+      {state.status === 'failed' && (
+        <RecordingErrorOverlay
+          scenario={scenario}
+          onDismiss={() => dispatch({ type: 'recover' })}
+          onOpenLogs={onOpenLogs}
+          failure={state.failure}
+        />
+      )}
+      {state.status === 'recovery' && (
+        <RecoveryOverlay
+          scenario={scenario}
+          onDismiss={() => dispatch({ type: 'recover' })}
+          onContinue={() => {
+            dispatch({ type: 'recover' });
+            dispatch({ type: 'start' });
+          }}
+        />
+      )}
       {notice && (
         <div className="record-toast">
           <Notice title={notice} tone="success" onClose={() => setNotice('')} />
         </div>
       )}
-      <Dialog
+      <RecordSourcePicker
         open={picker}
-        title={t('sourceSelection')}
-        onClose={() => setPicker(false)}
-        footer={
-          <>
-            <Button onClick={() => setPicker(false)}>{t('cancel')}</Button>
-            <Button
-              tone="primary"
-              onClick={() => {
-                dispatch({ type: 'source', source: chosen });
-                setPicker(false);
-              }}
-            >
-              {t('apply')}
-            </Button>
-          </>
+        scenario={scenario}
+        selectedId={state.sourceId}
+        selectedKind={state.sourceKind}
+        preferences={state.sourcePreferences}
+        onPreferencesChange={(preferences) => dispatch({ type: 'source-preferences', preferences })}
+        onCommit={(source) =>
+          dispatch({ type: 'source', source: source.title, identity: source.id, kind: source.kind })
         }
-      >
-        <SegmentedControl
-          label={t('sources')}
-          value={sourceType}
-          onChange={(v) => {
-            setSourceType(v);
-            setChosen(
-              v === 'display' ? 'Display 1' : v === 'window' ? 'ExoSnap Design' : 'Region 1280×720',
-            );
-          }}
-          options={[
-            { value: 'display', label: t('display'), icon: 'display' },
-            { value: 'window', label: t('window'), icon: 'app-window' },
-            { value: 'region', label: t('region'), icon: 'region' },
-          ]}
-        />
-        <div className="source-picker-grid">
-          {(sourceType === 'display'
-            ? ['Display 1', 'Display 2']
-            : sourceType === 'window'
-              ? ['ExoSnap Design', 'Browser', 'Terminal']
-              : ['Region 1280×720', 'Region 1920×1080']
-          ).map((name) => (
-            <button
-              key={name}
-              className="source-choice"
-              aria-pressed={chosen === name}
-              onClick={() => setChosen(name)}
-            >
-              <div className="source-thumb">
-                <TestCard />
-              </div>
-              <span>
-                <Icon
-                  name={
-                    sourceType === 'window'
-                      ? 'app-window'
-                      : sourceType === 'region'
-                        ? 'region'
-                        : 'display'
-                  }
-                  size={16}
-                />
-                {name}
-                {chosen === name && <Icon name="check" size={16} />}
-              </span>
-            </button>
-          ))}
+        onRegionPreset={setRegionAspect}
+        onClose={() => setPicker(false)}
+      />
+      {regionAspect !== undefined && (
+        <div className="recorder-region-editor">
+          <RegionSelection
+            key={String(regionAspect)}
+            scenario="empty"
+            initialAspect={regionAspect ?? undefined}
+            sourcePixelSize={{ width: 1920, height: 1080 }}
+            onCancel={() => setRegionAspect(undefined)}
+            onApply={(rect) => {
+              dispatch({
+                type: 'source',
+                source: `Display 1 (${Math.round(rect.width * 1920)} × ${Math.round(rect.height * 1080)})`,
+                identity: 'display-1',
+                kind: 'region',
+              });
+              setRegionAspect(undefined);
+            }}
+          />
         </div>
-      </Dialog>
+      )}
       <Dialog
         open={!!deviceDialog}
         title={deviceDialog === 'webcam' ? t('webcam') : text('Audio-Routing', 'Audio routing')}
@@ -427,16 +834,28 @@ export function Recorder({
           </Button>
         }
       >
-        <div className="exo-stack">
-          <SettingRow label={text('Gerät', 'Device')}>
-            <Select
-              label={text('Gerät', 'Device')}
-              value={device}
-              options={['Default', 'USB Audio', 'Virtual Device']}
-              onChange={setDevice}
-            />
-          </SettingRow>
-          {deviceDialog === 'webcam' ? (
+        {deviceDialog === 'audio' ? (
+          <AudioRoutingPanel
+            idPrefix="recorder.audio"
+            state={audioRouting}
+            active={locked}
+            readOnly={locked}
+            onChange={(next) => {
+              if (locked) return;
+              if (controlledAudioRouting === undefined) setInternalAudioRouting(next);
+              onAudioRoutingChange?.(next);
+            }}
+          />
+        ) : (
+          <div className="exo-stack">
+            <SettingRow label={text('Gerät', 'Device')}>
+              <Select
+                label={text('Gerät', 'Device')}
+                value={device}
+                options={['Default', 'Integrated camera', 'USB camera']}
+                onChange={setDevice}
+              />
+            </SettingRow>
             <>
               <SettingRow label={text('Webcam aktiv', 'Webcam enabled')}>
                 <Switch
@@ -452,18 +871,8 @@ export function Recorder({
                 onChange={setResolution}
               />
             </>
-          ) : (
-            <>
-              <Slider label={t('volume')} value={volume} onChange={setVolume} />
-              <AudioMeter value={volume * 0.7} label={text('Testsignal', 'Test signal')} />
-              <TextField
-                label={text('Spurname', 'Track name')}
-                value={device}
-                onChange={setDevice}
-              />
-            </>
-          )}
-        </div>
+          </div>
+        )}
       </Dialog>
     </Editable>
   );

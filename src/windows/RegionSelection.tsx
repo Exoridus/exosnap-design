@@ -42,6 +42,7 @@ export interface RegionSelectionProps {
   scenario?: RegionScenario;
   /** Physical monitor pixels, independent from the logical desktop viewport and its display scale. */
   sourcePixelSize?: RegionSize;
+  initialAspect?: number;
   onApply?: (selection: RegionRect) => void;
   onCancel?: () => void;
 }
@@ -49,6 +50,7 @@ export interface RegionSelectionProps {
 export function RegionSelection({
   scenario = 'empty',
   sourcePixelSize = DEFAULT_REGION_SOURCE,
+  initialAspect,
   onApply,
   onCancel,
 }: RegionSelectionProps) {
@@ -80,7 +82,9 @@ export function RegionSelection({
       scenario,
       sourcePixelSize: { width: sourcePixelSize.width, height: sourcePixelSize.height },
     });
-  }, [scenario, sourcePixelSize.width, sourcePixelSize.height]);
+    if (initialAspect !== undefined && initialAspect > 0 && Number.isFinite(initialAspect))
+      dispatch({ type: 'preset', aspect: initialAspect });
+  }, [scenario, sourcePixelSize.width, sourcePixelSize.height, initialAspect]);
   useEffect(() => {
     if (state.phase !== 'cancelled') canvas.current?.focus({ preventScroll: true });
   }, [state.phase, scenario]);

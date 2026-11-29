@@ -1,20 +1,12 @@
-# From an approved design experiment to native QML
+# From a Target to native QML
 
-ExoSnap Design supplies a reproducible visual and behavioral specification. Native implementation remains a deliberate change in the C++/Qt Quick repository. The initial authority is ExoSnap 0.11.0 at `69a17774178de752f59305330ba05a3a8ec08a8a`; record a new target revision explicitly when working on a later product version.
+ExoSnap Design supplies a reproducible visual and behavioral specification. Current follows released ExoSnap 0.11.0 at `cee33654a26bb10e3ad020e62f75e2c4756d337b`. The supplied captures retain their historical `69a17774178de752f59305330ba05a3a8ec08a8a` provenance; [product-baseline.json](../references/product-baseline.json) records that distinction. Native implementation happens in the C++/Qt Quick repository, and a later product baseline must be recorded explicitly.
 
-## Prepare a reviewable handoff
+## Hand off one portable Target
 
-Save the named experiment, export its versioned JSON and source-oriented CSS/change summary, and preserve the Story URL. Include the following context in the native task:
+Save the Lab design as a named Target and give the native coding agent its portable JSON. The document carries its baseline, source mappings, deterministic scene, appearance, dimensions and authored changes. A PNG or exported TSX is optional when it helps explain the result; no additional artifact bundle is required. See [Current, Lab and Targets](current-lab-targets.md).
 
-| Item         | Required detail                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| Baseline     | Native revision, design repository commit and the qualified build revision          |
-| Reproduction | Story/preset, theme, accent, locale, logical window dimensions and preview scale    |
-| Identity     | Stable editable IDs, React source locations and mapped native QML paths             |
-| Scope        | Instance override, shared component default, semantic token or scenario-only change |
-| Result       | Before/after capture at equivalent configuration and the behavior that must remain  |
-| Verification | Keyboard/pointer sequence, resize cases and relevant existing regression tests      |
-| Acceptance   | Approver, intended product version and any explicitly deferred discrepancy          |
+Ask: **“Implement this design in ExoSnap and update the design reference.”** The agent uses the document's identities to locate the existing QML/C++ composition, preserves the behavior represented by its controls and verifies the native result. Mention any intended shared-default change or behavior that is not apparent from the Target. Saving or editing a Target leaves Current on the released baseline; Current is updated after the native change and its reference are verified.
 
 Use [component-coverage.json](../references/component-coverage.json) and [source-inventory.json](../references/source-inventory.json) to resolve the native authority. A source path identifies a starting point; the caller or containing layout may own the property being changed. A change to one Record button does not by itself authorize changing every `ExoButton`.
 

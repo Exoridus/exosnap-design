@@ -1185,6 +1185,20 @@
         "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
         "sha256": "0debb682993fb01554a6e086c95d0ab47980ed004385b0585ddfa36b59f10bb7"
       }
+    },
+    {
+      "path": "public/assets/preview-content/record-review-12s.svg",
+      "sha256": "0fd7df5f43130034880d6d23afbddbb14e162e03cbfe0a16faf0829e11e9f6b6",
+      "bytes": 9533,
+      "processing": "Unchanged imported SVG rendering of the native PaintEditSourceFrame test-media recipe; IBM Plex Mono Regular text outlined. SCORE uses a synthetic bold approximation; no native UI pixels are embedded.",
+      "license": "GPL-3.0",
+      "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+      "source": {
+        "path": "app/visual_tests/EditVisualMedia.cpp",
+        "commit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+        "sha256": "d028e85a2e487def61bfed4f67e17f13bb557d37dc5e8d593dcfe05a50e3f31d",
+        "symbol": "PaintEditSourceFrame"
+      }
     }
   ],
   "fontLicenseSupplement": {

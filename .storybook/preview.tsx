@@ -71,6 +71,11 @@ const preview: Preview = {
           onGlobalsChange={updateGlobals}
           storyId={context.id}
           windowSize={context.parameters.windowSize}
+          initialScene={
+            typeof context.args.surface === 'string' && typeof context.args.scenario === 'string'
+              ? { surface: context.args.surface, scenario: context.args.scenario }
+              : undefined
+          }
         >
           <Story />
         </Workbench>

@@ -15,7 +15,8 @@ test('recorder source, pause, resume, review and application navigation', async 
   await page.getByRole('button', { name: 'Fortsetzen', exact: true }).click();
   await expect(mark).toHaveAttribute('data-mark-state', 'recording');
   await page.getByRole('button', { name: 'Beenden', exact: true }).click();
-  await expect(page.getByText('Aufnahme abgeschlossen', { exact: true })).toBeVisible();
+  await expect(page.locator('.recording-review')).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Aufnahme durchsuchen' })).toBeVisible();
   await page.getByRole('button', { name: 'Im Editor öffnen' }).click();
   await expect(page.locator('.editor-root')).toBeVisible();
   await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
@@ -35,13 +36,18 @@ test('theme, accent, locale and native minimum dimensions are orthogonal', async
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.locator('.settings-columns')).toHaveCSS('grid-template-columns', /\d/);
 });
-test('logs filter real fixture entries and recoverable diagnostics clear', async ({ page }) => {
+test('logs filter fixture entries and assisted diagnostics retain session evidence', async ({
+  page,
+}) => {
   await page.goto('iframe.html?id=windows-settings-and-diagnostics--degraded&viewMode=story');
-  await page.getByRole('button', { name: 'Standardgerät verwenden' }).click();
-  await expect(
-    page.locator('.exo-notice').getByText('Audiogerät nicht verfügbar', { exact: true }),
-  ).toHaveCount(0);
-  await page.getByRole('button', { name: 'Protokolle', exact: true }).click();
+  await page.getByRole('button', { name: 'Audiogeräte prüfen' }).click();
+  await expect(page.locator('[data-editable-id="settings.audio"]')).toBeVisible();
+  await page
+    .locator('.app-titlebar')
+    .getByRole('button', { name: 'Diagnose', exact: true })
+    .click();
+  await expect(page.getByRole('region', { name: 'Synthetisches Sitzungsprotokoll' })).toBeVisible();
+  await page.getByRole('button', { name: 'Logs öffnen', exact: true }).click();
   await page.getByLabel('Schweregrad').selectOption('error');
   await expect(page.locator('.log-line')).toHaveCount(1);
   await page.getByPlaceholder('Suchen').fill('not present');
@@ -86,10 +92,10 @@ test('serialized edit:false keeps the application in interactive Preview', async
   await expect(page.getByRole('complementary', { name: 'Design inspector' })).toHaveCount(0);
   const microphone = page
     .locator('[data-editable-id="recorder.sources"]')
-    .getByRole('button', { name: 'Microphone', exact: true });
-  const before = await microphone.getAttribute('aria-pressed');
+    .getByRole('checkbox', { name: 'Microphone', exact: true });
+  const before = await microphone.getAttribute('aria-checked');
   await microphone.click();
-  await expect(microphone).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true');
+  await expect(microphone).toHaveAttribute('aria-checked', before === 'true' ? 'false' : 'true');
 });
 
 test('compact updater uses its 480 by 176 native size and saves a valid share document', async ({
@@ -100,7 +106,7 @@ test('compact updater uses its 480 by 176 native size and saves a valid share do
   await expect(page.getByTestId('desktop-viewport')).toHaveCSS('height', '176px');
   await expect(page.getByLabel('Window width')).toHaveValue('480');
   await expect(page.getByLabel('Window height')).toHaveValue('176');
-  await expect(page.locator('.studio-draft-status')).toHaveText('Draft autosaved');
+  await expect(page.locator('.studio-draft-status')).toHaveText('Baseline cee33654');
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   await expect(page).toHaveURL(/#design=/);
   await page.reload();
@@ -129,7 +135,8 @@ test('reference comparison preserves paused recorder state and normal navigation
   await expect(page.getByRole('button', { name: 'Fortsetzen', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Fortsetzen', exact: true }).click();
   await page.getByRole('button', { name: 'Beenden', exact: true }).click();
-  await expect(page.getByText('Aufnahme abgeschlossen', { exact: true })).toBeVisible();
+  await expect(page.locator('.recording-review')).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Aufnahme durchsuchen' })).toBeVisible();
 });
 
 test('standalone studio loads project assets and retains settings across navigation', async ({

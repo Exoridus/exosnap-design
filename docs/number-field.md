@@ -2,7 +2,9 @@
 
 The reusable `NumberField` separates its focused text draft from its controlled numeric value. This fixes the former per-character clamping problem: clearing an Audio bitrate of 160 no longer writes the minimum of 32, and typing 96 no longer appends to that replacement value and reaches 512.
 
-The native authority is [ExoNumberField.qml](https://github.com/Exoridus/exosnap/blob/69a17774178de752f59305330ba05a3a8ec08a8a/app/quick/ExoSnap/Quick/ExoNumberField.qml), pinned to ExoSnap 0.11.0 at `69a17774178de752f59305330ba05a3a8ec08a8a`. The browser adapter adopts its finite, bounded parsing policy, Unicode minus normalization, committed-value distinction, stacked steppers, suffix and validation presentation. It remains a partial counterpart.
+The native authority is [ExoNumberField.qml](https://github.com/Exoridus/exosnap/blob/cee33654a26bb10e3ad020e62f75e2c4756d337b/app/quick/ExoSnap/Quick/ExoNumberField.qml), pinned to released ExoSnap 0.11.0 at `cee33654a26bb10e3ad020e62f75e2c4756d337b`. The browser adapter adopts its finite, bounded parsing policy, Unicode minus normalization, committed-value distinction, stacked steppers, suffix and validation presentation. It remains a partial counterpart.
+
+The [released-baseline reconciliation](../references/product-baseline.json) checked this QML against the imported source; ExoNumberField.qml is unchanged. Historical captures and dated verification evidence retain their original provenance.
 
 ## Value ownership
 

@@ -2,7 +2,7 @@
   "schemaVersion": "exosnap-design.component-coverage.v1",
   "sourceRevision": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
   "snapshotDate": "2026-11-29",
-  "scope": "Source-by-source audit of shared controls, seven reusable pattern stories and current React window simulations; every item remains visually unqualified.",
+  "scope": "Released 0.11.0 source-by-source audit of reusable React controls and bounded deterministic window simulations. Implementation coverage and released availability are recorded separately from native screenshot qualification.",
   "statusDefinitions": {
     "implemented": "An explicit reusable React counterpart implements the principal semantic control behavior. It does not claim every native property or pixel equivalence.",
     "composed": "The source item is represented by a reusable assembly of shared React controls or inline composition; the full native component contract is not claimed.",
@@ -10,10 +10,10 @@
     "notimplemented": "Catalogued source with no dedicated counterpart or complete native behavior claimed at this checkpoint."
   },
   "counts": {
-    "composed": 12,
-    "partial": 91,
-    "notimplemented": 27,
-    "implemented": 15
+    "implemented": 36,
+    "composed": 11,
+    "partial": 92,
+    "notimplemented": 6
   },
   "components": [
     {
@@ -21,13 +21,13 @@
       "nativeName": "AboutMetadataRow",
       "sourcePath": "app/quick/ExoSnap/Quick/AboutMetadataRow.qml",
       "sourceSha256": "7ab242bc80675f394ae97f685e8064376ba01b361358288dc6db28e4710f0e26",
-      "status": "composed",
-      "reactExport": "About / KeyValueTable",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "status": "implemented",
+      "reactExport": "AboutMetadataRow",
+      "implementationFile": "src/windows/About.tsx",
       "qualification": "not-qualified",
-      "scope": "About metadata is expressed as shared key/value rows instead of a source-specific native row component.",
+      "scope": "Reusable label/value metadata row with an optional accessible link; About composes the rows from supplied metadata.",
       "fidelityNotes": [
-        "About metadata is expressed as shared key/value rows instead of a source-specific native row component."
+        "Native Qt geometry, text metrics and screenshot equivalence remain unqualified."
       ],
       "storyId": "windows-settings-and-diagnostics--about"
     },
@@ -38,11 +38,11 @@
       "sourceSha256": "58dd5a3158c22860cecbc148ea5a8e483f1852357fec73ecd3af018dbe14acb5",
       "status": "partial",
       "reactExport": "About",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "implementationFile": "src/windows/About.tsx",
       "qualification": "not-qualified",
-      "scope": "Version/source/license summary and external source links. Native exact metadata layout, build string and acknowledgements differ from the supplied 0.11.0-dev capture.",
+      "scope": "Released version/source metadata, portable or managed installation, unofficial/debug/dirty markers, source/license links and clipboard copy with a selectable fallback are represented.",
       "fidelityNotes": [
-        "Version/source/license summary and external source links. Native exact metadata layout, build string and acknowledgements differ from the supplied 0.11.0-dev capture."
+        "Native executable build/hash and installation metadata are not available in the browser; unknown binary facts are explicitly unavailable. Qt layout remains unqualified."
       ],
       "storyId": "windows-settings-and-diagnostics--about"
     },
@@ -55,9 +55,9 @@
       "reactExport": "AppShell",
       "implementationFile": "src/windows/AppShell.tsx",
       "qualification": "not-qualified",
-      "scope": "Reusable app chrome, navigation and status region. Native window manager, tray, process lifetime and all service state bindings are not reproduced.",
+      "scope": "Shared product chrome, retained surface/scenario state, navigation, notifications, editor routing and bounded overlays compose the application window.",
       "fidelityNotes": [
-        "Reusable app chrome, navigation and status region. Native window manager, tray, process lifetime and all service state bindings are not reproduced."
+        "Native window management, tray/process lifetime and service bindings remain browser simulations."
       ],
       "storyId": "windows-application--live"
     },
@@ -66,14 +66,15 @@
       "nativeName": "AudioRoutingPanel",
       "sourcePath": "app/quick/ExoSnap/Quick/AudioRoutingPanel.qml",
       "sourceSha256": "d6ef3ce3e4b0a7a547fac31a7a16e9e71ff16c10d9c418e74e0965f229441e86",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "AudioRoutingPanel",
+      "implementationFile": "src/components/AudioRouting.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Shared source/track graph supports track creation, naming, order, assignment, route gain/mute, source details, monitor selection and an active-plan read-only state.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Native legacy-plan conversion confirmation, revision-bound backend operation errors and complete device lifecycle are not represented; routing and devices are deterministic fixtures."
+      ],
+      "storyId": "components-audio-routing--multiple-tracks"
     },
     {
       "id": "audiosourcedetailspopup",
@@ -81,14 +82,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/AudioSourceDetailsPopup.qml",
       "sourceSha256": "148c0f72b997085c2de41cb2782b8c450ded6f3d77ecb3ec6e6b2fb9eb42d6e1",
       "status": "partial",
-      "reactExport": "Diagnostics device details disclosure",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "AudioSourceDetailsPopup",
+      "implementationFile": "src/components/AudioRouting.tsx",
       "qualification": "not-qualified",
-      "scope": "Source details are represented as an inline disclosure; the dedicated native popup and device lifecycle are absent.",
+      "scope": "A dedicated source dialog edits fixture device, channel mode, source gain/mute and microphone processing while preserving shared-source identity.",
       "fidelityNotes": [
-        "Source details are represented as an inline disclosure; the dedicated native popup and device lifecycle are absent."
+        "Native source-kind/application-target selection, live device lifecycle and the complete revision/error contract remain partial."
       ],
-      "storyId": "windows-settings-and-diagnostics--diagnostics"
+      "storyId": "components-audio-routing--source-details"
     },
     {
       "id": "audiotrackcard",
@@ -96,98 +97,104 @@
       "sourcePath": "app/quick/ExoSnap/Quick/AudioTrackCard.qml",
       "sourceSha256": "fc539c4fae669c6efd96ff7cfa2bd5eda13a3c9fa9875f0307cfdd056b314558",
       "status": "partial",
-      "reactExport": "AudioTrackLedger",
-      "implementationFile": "src/patterns/Patterns.stories.tsx",
+      "reactExport": "AudioTrackCard",
+      "implementationFile": "src/components/AudioRouting.tsx",
       "qualification": "not-qualified",
-      "scope": "Keyed fixture tracks support adding, removing, mute and level changes using shared controls; native device and routing models are absent.",
+      "scope": "Reusable keyed track card presents source routes, independent route gain/mute, monitor/actions and keyboard reordering.",
       "fidelityNotes": [
-        "Keyed fixture tracks support adding, removing, mute and level changes using shared controls; native device and routing models are absent."
+        "Native pointer drag reordering, inline rename, live metering and operation-error/revision presentation are not fully represented."
       ],
-      "storyId": "patterns-native-compositions--audio-tracks"
+      "storyId": "components-audio-routing--multiple-tracks"
     },
     {
       "id": "crashreportoverlay",
       "nativeName": "CrashReportOverlay",
       "sourcePath": "app/quick/ExoSnap/Quick/CrashReportOverlay.qml",
       "sourceSha256": "fa277adbabe177aee57f182816189eddde1a2a2ea89f4058e7e4faa2a3b74fbc",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "CrashReportOverlay",
+      "implementationFile": "src/windows/auxiliary/ReportOverlays.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable consent overlay supports details, remember policy, no-dump/recording variants and explicit send/decline decisions.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Report content is synthetic; no native dump packaging, upload or persisted report policy is performed."
+      ],
+      "storyId": "windows-auxiliary--crash-report-expanded"
     },
     {
       "id": "deviceadaptercard",
       "nativeName": "DeviceAdapterCard",
       "sourcePath": "app/quick/ExoSnap/Quick/DeviceAdapterCard.qml",
       "sourceSha256": "0d8c3187bac8f33d27eb50a14a2cbeaf3c5fe3801f98244c31b394e2f8fc4145",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "DeviceAdapterCard",
+      "implementationFile": "src/windows/diagnostics/DeviceCapabilities.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable adapter card exposes title, kind/backend and active status independently from inspection selection, with accessible activation.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Adapter facts are supplied fixtures; native rendering remains unqualified."
+      ],
+      "storyId": "components-diagnostics--hardware-capabilities"
     },
     {
       "id": "devicecapabilitymatrix",
       "nativeName": "DeviceCapabilityMatrix",
       "sourcePath": "app/quick/ExoSnap/Quick/DeviceCapabilityMatrix.qml",
       "sourceSha256": "b8537da5de002a1196edeb9c1b2ad73c2ca52b664ef4dac4111d7bf700658c86",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "DeviceCapabilityMatrix",
+      "implementationFile": "src/windows/diagnostics/DeviceCapabilities.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Dedicated matrix presents selected adapter identity, codecs, probed versus unprobed features and system-wide provenance.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Feature rows beyond codec availability are a bounded fixture rather than the full DeviceAdapter schema or per-device probe publication."
+      ],
+      "storyId": "components-diagnostics--hardware-capabilities"
     },
     {
       "id": "devicecapabilitypanel",
       "nativeName": "DeviceCapabilityPanel",
       "sourcePath": "app/quick/ExoSnap/Quick/DeviceCapabilityPanel.qml",
       "sourceSha256": "295f20557d84b9cb0ab2b1ccf8a6a88f5af5a8012f31e6541145afbf348409b9",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "DeviceCapabilityPanel",
+      "implementationFile": "src/windows/diagnostics/DeviceCapabilities.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable hardware panel presents inspection selection independently from active encoding, rescan callbacks and ready/empty/unprobed fixtures.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Native visibility-triggered scans, scanning/busy guards, dynamic adapter inventory and all probe result fields remain partial."
+      ],
+      "storyId": "components-diagnostics--hardware-empty"
     },
     {
       "id": "devicecapabilityrow",
       "nativeName": "DeviceCapabilityRow",
       "sourcePath": "app/quick/ExoSnap/Quick/DeviceCapabilityRow.qml",
       "sourceSha256": "37d60b8aefbc281b90c58761c58744f7dc3149654ac53681520884e595474679",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "DeviceCapabilityRow",
+      "implementationFile": "src/windows/diagnostics/DeviceCapabilities.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable capability row presents either a shared value or three codec availability/value cells.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Capability facts are supplied fixtures; native rendering remains unqualified."
+      ],
+      "storyId": "components-diagnostics--hardware-capabilities"
     },
     {
       "id": "devicecodecchip",
       "nativeName": "DeviceCodecChip",
       "sourcePath": "app/quick/ExoSnap/Quick/DeviceCodecChip.qml",
       "sourceSha256": "beea490fe368408ea7f6751fe84762f8f91a257b00cdbb685fe206fa90a542d8",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "DeviceCodecChip",
+      "implementationFile": "src/windows/diagnostics/DeviceCapabilities.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable codec chip presents supplied availability with source-backed icon and accessible supported/unsupported text.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Capability facts are supplied fixtures; native rendering remains unqualified."
+      ],
+      "storyId": "components-diagnostics--codec-chips"
     },
     {
       "id": "diagnosticspage",
@@ -195,59 +202,59 @@
       "sourcePath": "app/quick/ExoSnap/Quick/DiagnosticsPage.qml",
       "sourceSha256": "0cfea65716a121a0c9e98a15e692bb6cc3f2a5971d2fb8ea6d73be9621dd48b6",
       "status": "partial",
-      "reactExport": "Diagnostics",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "DiagnosticsWorkspace",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsWorkspace.tsx",
       "qualification": "not-qualified",
-      "scope": "Healthy/degraded local state, status tiles, pipeline and environment details are interactive. An explicit synthetic ledger retains current/stopped history and routes occurrence, log and assisted Audio-settings actions. Full capture-state matrix, live probes and native diagnostic layout are not reproduced.",
+      "scope": "Released Diagnostics composition includes In-depth, readiness/warning banner, four tiles, pipeline/runtime/resources, session ledger and reference disclosures, with retained Overview/Logs navigation.",
       "fidelityNotes": [
-        "The two ledger stories are bounded synthetic sessions. They do not automatically qualify any native after-stop, issues or in-depth screenshot family."
+        "Native device probes, elevation, self-test execution, repair and support ZIP generation are simulated or absent; scenario fixtures and native screenshot equivalence remain separately qualified."
       ],
-      "storyId": "windows-settings-and-diagnostics--diagnostics"
+      "storyId": "windows-diagnostics--readiness"
     },
     {
       "id": "diagnosticsresourcescard",
       "nativeName": "DiagnosticsResourcesCard",
       "sourcePath": "app/quick/ExoSnap/Quick/DiagnosticsResourcesCard.qml",
       "sourceSha256": "3ce03094f2f83371697ae6a5c2208a7cd9aa4660b85f2f639ab18cdc3829a9f4",
-      "status": "partial",
-      "reactExport": "Diagnostics environment card",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "status": "implemented",
+      "reactExport": "DiagnosticsResourcesCard",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsResources.tsx",
       "qualification": "not-qualified",
-      "scope": "A limited environment/details card exists; native resource graphs, memory/GPU sampling and complete model fields are absent.",
+      "scope": "Reusable resource groups show per-owner cumulative metrics, unavailable values as Not measured with reasons, and hide empty groups/card.",
       "fidelityNotes": [
-        "A limited environment/details card exists; native resource graphs, memory/GPU sampling and complete model fields are absent."
+        "Values are explicit fixtures supplied to the presentation component; no resource sampling or live CPU/GPU/audio accounting is claimed."
       ],
-      "storyId": "windows-settings-and-diagnostics--diagnostics"
+      "storyId": "components-diagnostics--audio-resources"
     },
     {
       "id": "diagnosticssectionheader",
       "nativeName": "DiagnosticsSectionHeader",
       "sourcePath": "app/quick/ExoSnap/Quick/DiagnosticsSectionHeader.qml",
       "sourceSha256": "43e1651ed6634b6d96eaf429409eb82eedf6b77c5799b364470a48383be68769",
-      "status": "composed",
-      "reactExport": "Diagnostics heading / Card heading",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "status": "implemented",
+      "reactExport": "DiagnosticsSectionHeader",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsPrimitives.tsx",
       "qualification": "not-qualified",
-      "scope": "Section titles and actions are composed from shared card/page headers; source-specific geometry is unqualified.",
+      "scope": "Reusable taxonomy header presents the source-backed kicker, extending rule and optional metadata.",
       "fidelityNotes": [
-        "Section titles and actions are composed from shared card/page headers; source-specific geometry is unqualified."
+        "Native Qt geometry, text metrics and screenshot equivalence remain unqualified."
       ],
-      "storyId": "windows-settings-and-diagnostics--diagnostics"
+      "storyId": "windows-diagnostics--expanded"
     },
     {
       "id": "diagnosticsselftestrow",
       "nativeName": "DiagnosticsSelfTestRow",
       "sourcePath": "app/quick/ExoSnap/Quick/DiagnosticsSelfTestRow.qml",
       "sourceSha256": "3543f6a52d59175515d270519a9404edf7c9188483800e74be17ba99b9225449",
-      "status": "partial",
-      "reactExport": "ReferenceDisclosure",
-      "implementationFile": "src/patterns/Patterns.stories.tsx",
+      "status": "implemented",
+      "reactExport": "DiagnosticsSelfTestRow",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsPrimitives.tsx",
       "qualification": "not-qualified",
-      "scope": "Reference pattern demonstrates expandable fixture verdicts and a local rerun count. Native self-test orchestration and result schema are absent.",
+      "scope": "Reusable result row displays typed pass/notice/blocker and not-run states, keeping missing measurements distinct from a failed check.",
       "fidelityNotes": [
-        "Reference pattern demonstrates expandable fixture verdicts and a local rerun count. Native self-test orchestration and result schema are absent."
+        "Self-test execution is owned by callers; no real diagnostics are run."
       ],
-      "storyId": "patterns-native-compositions--reference-checks"
+      "storyId": "components-diagnostics--self-test-not-run"
     },
     {
       "id": "diagnosticsworkspace",
@@ -255,14 +262,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/DiagnosticsWorkspace.qml",
       "sourceSha256": "fa03084b4c017c68d11b91cbb355853da6f06129a694101bec40e0693963eeb3",
       "status": "partial",
-      "reactExport": "Diagnostics",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "DiagnosticsWorkspace",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsWorkspace.tsx",
       "qualification": "not-qualified",
-      "scope": "Healthy/degraded local state, status tiles, pipeline, session and environment details are interactive. Full capture-state matrix, live probes and native diagnostic layout are not reproduced.",
+      "scope": "Workspace composes active/paused/stopped, healthy/degraded/no-data and device fixtures; ledger occurrence, log and assisted Audio-settings actions retain session identity.",
       "fidelityNotes": [
-        "Healthy/degraded local state, status tiles, pipeline, session and environment details are interactive. Full capture-state matrix, live probes and native diagnostic layout are not reproduced."
+        "Pipeline/resource facts and service actions are deterministic. The full native measured state space and real backend/platform effects are not implemented."
       ],
-      "storyId": "windows-settings-and-diagnostics--diagnostics"
+      "storyId": "windows-diagnostics--recording-degraded-expanded"
     },
     {
       "id": "editactionbutton",
@@ -273,11 +280,11 @@
       "reactExport": "IconButton",
       "implementationFile": "src/components/index.tsx",
       "qualification": "not-qualified",
-      "scope": "Shared icon action represents the basic editor action; native editor-specific checked/hover/density states remain partial.",
+      "scope": "Editor actions compose the shared icon button with selected, disabled and tooltip states.",
       "fidelityNotes": [
-        "Shared icon action represents the basic editor action; native editor-specific checked/hover/density states remain partial."
+        "No dedicated EditActionButton export reproduces the complete native editor density, delayed disabled-reason and checkability contract."
       ],
-      "storyId": "components-controls--buttons"
+      "storyId": "windows-editor--selected-clip-inspector"
     },
     {
       "id": "editdraftfield",
@@ -285,14 +292,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditDraftField.qml",
       "sourceSha256": "199791626d3ad76621eb10aacb270d38fecf3f2645b82bd1498f71b2249894be",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "The editor time field owns a temporary draft, but this does not implement the reusable native draft-field contract for every editor input.",
+      "scope": "Inline EditorDraftInput and shared NumberField drafts preserve target ownership, canonical rollback, Escape cancellation and one-commit undo behavior.",
       "fidelityNotes": [
-        "The editor time field owns a temporary draft, but this does not implement the reusable native draft-field contract for every editor input."
+        "The generic native EditDraftField contract is not independently exported or matched for every time/gain/name grammar."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--selected-clip-inspector"
     },
     {
       "id": "editexportpanel",
@@ -300,14 +307,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditExportPanel.qml",
       "sourceSha256": "65d78cb9bf9290020eadc72e6cefd6938149b4c7e595b0913124c6bb5f0c17cb",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
-      "implementationFile": "src/windows/Editor.tsx",
+      "reactExport": "EditorExportPanel",
+      "implementationFile": "src/windows/editor/EditorExportPanel.tsx",
       "qualification": "not-qualified",
-      "scope": "Local format/range/size/audio controls and progress/cancel simulation exist. No encoder, muxer or exported media is produced.",
+      "scope": "Dedicated panel supports filename/format/range/resolution/quality/audio configuration, review, immutable job snapshots, progress, cancellation, retry, failed/complete and outdated-result states.",
       "fidelityNotes": [
-        "Local format/range/size/audio controls and progress/cancel simulation exist. No encoder, muxer or exported media is produced."
+        "Native destination chooser/retry semantics, complete copy/render planning and Preparing/Cancelling lifecycle are not fully represented; no encoded file is produced."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--export-review"
     },
     {
       "id": "editgainfield",
@@ -315,14 +322,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditGainField.qml",
       "sourceSha256": "0f8ef74c20e240de731be270571812e52f6c15d508323663346503e326701d1b",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
-      "implementationFile": "src/windows/Editor.tsx",
+      "reactExport": "EditorMixPanel",
+      "implementationFile": "src/windows/editor/EditorMixPanel.tsx",
       "qualification": "not-qualified",
-      "scope": "Gain uses the shared numeric control and local editor model. Native dB draft formatting, commit signals and reset details remain partial.",
+      "scope": "Mix, inspector and envelope gains use shared NumberField drafts with bounded decibel values and one-edit commits.",
       "fidelityNotes": [
-        "Gain uses the shared numeric control and local editor model. Native dB draft formatting, commit signals and reset details remain partial."
+        "There is no dedicated EditGainField component implementing all native dB formatting, mixed-selection/reset and target-binding rules."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--mix"
     },
     {
       "id": "editinspector",
@@ -330,29 +337,29 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditInspector.qml",
       "sourceSha256": "69bdcccf15cbd3fcf9af12a00102138a331daf3560cfe99e19aa940c86d5cf62",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "Selected-clip properties and trim/gain state are locally editable. Native property model, all validation and mixed-selection cases are incomplete.",
+      "scope": "Inspector composes clip/track/range properties with extracted EditorVideoProperties, EditorGainEnvelope, EditorClipFades and EditorRangeInspector controls.",
       "fidelityNotes": [
-        "Selected-clip properties and trim/gain state are locally editable. Native property model, all validation and mixed-selection cases are incomplete."
+        "Native normalized transform units, all mixed-selection validations and pending range-scope review are not fully represented; extracted controls live in src/windows/editor/EditorAnimation.tsx."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--video-automation"
     },
     {
       "id": "editmixpanel",
       "nativeName": "EditMixPanel",
       "sourcePath": "app/quick/ExoSnap/Quick/EditMixPanel.qml",
       "sourceSha256": "897fcdc1750529fe93507e55737741e112265b3cc77b3e72d256b28b888baf8c",
-      "status": "partial",
-      "reactExport": "Editor / EditorSession",
-      "implementationFile": "src/windows/Editor.tsx",
+      "status": "implemented",
+      "reactExport": "EditorMixPanel",
+      "implementationFile": "src/windows/editor/EditorMixPanel.tsx",
       "qualification": "not-qualified",
-      "scope": "Per-track gain and mute/solo fixtures operate locally; no audio mixing or native meter service is connected.",
+      "scope": "Reusable audio-track mix panel implements locked mute/gain, monitor-only solo, empty state and cancellable fader gestures committed as one document edit.",
       "fidelityNotes": [
-        "Per-track gain and mute/solo fixtures operate locally; no audio mixing or native meter service is connected."
+        "The panel intentionally shows no measured level meters, matching native. Audio output is simulated and the shared gain-field formatting is tracked separately."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--mix"
     },
     {
       "id": "editoverview",
@@ -360,14 +367,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditOverview.qml",
       "sourceSha256": "cc09d0c2f9388233e587d56db6755d434832d9e3589f017ffb5e1f2aadd26e25",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "Overview supports local seek and zoomed timeline navigation; native range composition and miniature rendering remain partial.",
+      "scope": "Inline overview presents document extent and supports local seek and zoomed timeline navigation.",
       "fidelityNotes": [
-        "Overview supports local seek and zoomed timeline navigation; native range composition and miniature rendering remain partial."
+        "Native miniature clip rendering, range composition and every overview interaction remain partial."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--multitrack"
     },
     {
       "id": "editpage",
@@ -375,12 +382,12 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditPage.qml",
       "sourceSha256": "b7e732046bdd4287297e26d8f001259ead65ae9aea56a2aa4905a1fcc7a8f727",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "Stateful local editing workspace with undo/redo, clip operations, selection and view configuration. It is not a native media pipeline or an implementation of every captured editor scenario.",
+      "scope": "Stateful workspace composes project/media/mix/export panels, multi-track trim/move/split/snap/ripple, context menus, animations, gain envelopes, transitions and undo/redo.",
       "fidelityNotes": [
-        "Stateful local editing workspace with undo/redo, clip operations, selection and view configuration. It is not a native media pipeline or an implementation of every captured editor scenario."
+        "Media, projects and export are deterministic fixtures. Native spacers, pending range-scope boundary review and the complete preview-operation/state matrix are not implemented."
       ],
       "storyId": "windows-editor--workspace"
     },
@@ -390,14 +397,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditPlayer.qml",
       "sourceSha256": "74394ee5f629177466b2e647e3a1ac36528b055ede7b8b274f87fa2be9c02ae5",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "Code-drawn preview follows local playhead state; no native video decoder, frame renderer or exact reference media is used.",
+      "scope": "Preview composition follows fixture playhead, monitoring/volume and opening/buffering/degraded/failed presentation states.",
       "fidelityNotes": [
-        "Code-drawn preview follows local playhead state; no native video decoder, frame renderer or exact reference media is used."
+        "A synthetic still/test scene replaces native decoder output, frame rendering and precise media transport."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--preview-buffering"
     },
     {
       "id": "editprojectactions",
@@ -405,14 +412,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditProjectActions.qml",
       "sourceSha256": "885faac63b70b63b60b31f2c590b33cb8f559245f82b2293bb31ab8a126c4c54",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
-      "implementationFile": "src/windows/Editor.tsx",
+      "reactExport": "EditorProjectAccess",
+      "implementationFile": "src/windows/editor/EditorProjectActions.tsx",
       "qualification": "not-qualified",
-      "scope": "Fixture project controls manipulate the local editor document; native project files and media import APIs are absent.",
+      "scope": "EditorProjectAccess and EditorProjectDialogs provide project menu, open/save, discard, recovery and error flows over session snapshots.",
       "fidelityNotes": [
-        "Fixture project controls manipulate the local editor document; native project files and media import APIs are absent."
+        "Native project filesystem dialogs, serialization and file/recovery lifecycle are simulated."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--project-menu"
     },
     {
       "id": "editsidepanel",
@@ -420,14 +427,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditSidePanel.qml",
       "sourceSha256": "71500ac6a65d6a116ddc359a7573cf54d0bb12503bd8a5fdf985b2497735feee",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "Resizable/dockable left/right panels retain the native rail/panel density constraints where practical; CSS/browser layout and all source states are unqualified.",
+      "scope": "Inline rails and panels support Project/Media/Mix/Export contexts, pinning and browser resizing.",
       "fidelityNotes": [
-        "Resizable/dockable left/right panels retain the native rail/panel density constraints where practical; CSS/browser layout and all source states are unqualified."
+        "The source-specific standalone side-panel API, complete keyboard focus handoff and all native adaptive layouts are not fully reproduced."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--panels-pinned"
     },
     {
       "id": "editsourcebrowser",
@@ -435,14 +442,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditSourceBrowser.qml",
       "sourceSha256": "a97ab503fc8bf599cd35f59bad33cdfe346e0df49b8fe5d6f5d6680328c6c405",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
-      "implementationFile": "src/windows/Editor.tsx",
+      "reactExport": "EditorSourceBrowser",
+      "implementationFile": "src/windows/editor/EditorSourceBrowser.tsx",
       "qualification": "not-qualified",
-      "scope": "Fixture sources can be selected/added to the local timeline. Native filesystem/media metadata and thumbnail services are absent.",
+      "scope": "Dedicated browser supplies Project/Folders/Recordings/Media tabs, selection, folder expansion, search/import fixture choice, media cards and source menus.",
       "fidelityNotes": [
-        "Fixture sources can be selected/added to the local timeline. Native filesystem/media metadata and thumbnail services are absent."
+        "Filesystem discovery, asynchronous media inspection, real thumbnails and the complete pending-recording/replacement lifecycle remain partial."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--media-panel"
     },
     {
       "id": "editsourcechoice",
@@ -450,14 +457,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditSourceChoice.qml",
       "sourceSha256": "7ea77b828c58e6eaec18fb707972825c57ee14028e7c2f8f2f509c03a831af86",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
-      "implementationFile": "src/windows/Editor.tsx",
+      "reactExport": "EditorSourceChoice",
+      "implementationFile": "src/windows/editor/EditorSourceBrowser.tsx",
       "qualification": "not-qualified",
-      "scope": "Fixture sources can be selected/added to the local timeline. Native filesystem/media metadata and thumbnail services are absent.",
+      "scope": "Dedicated audio-choice dialog selects source streams, requires overlap acknowledgement and validates Apply/Cancel against the current fixture source.",
       "fidelityNotes": [
-        "Fixture sources can be selected/added to the local timeline. Native filesystem/media metadata and thumbnail services are absent."
+        "Native initial source-choice listing, asynchronous checking/busy state and per-stream unavailable reasons are not fully represented."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--source-audio-choice"
     },
     {
       "id": "editsourcereplacement",
@@ -465,12 +472,12 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditSourceReplacement.qml",
       "sourceSha256": "d019d1939c7d012312a8c6a6cdc8447af9ef856118086fd8d751170f09289dc4",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "A 620-pixel local review implements source identity, duration and overlapping-stream validation, metadata adoption, Apply and undo/redo. The initial adoption/audio selection differs from the native capture; a sample selector and Combined mix are synthetic. Native file resolution, media I/O and audio routing are absent, and visual equivalence remains unqualified.",
+      "scope": "Inline replacement review checks fixture source identity, duration and overlapping streams, previews metadata adoption, and applies one undoable replacement.",
       "fidelityNotes": [
-        "A 620-pixel local review implements source identity, duration and overlapping-stream validation, metadata adoption, Apply and undo/redo. The initial adoption/audio selection differs from the native capture; a sample selector and Combined mix are synthetic. Native file resolution, media I/O and audio routing are absent, and visual equivalence remains unqualified."
+        "Actual file fingerprints, media resolution, native stream discovery and the complete source replacement lifecycle are absent; sample selection is a disclosed fixture affordance."
       ],
       "storyId": "windows-editor--source-relink-review"
     },
@@ -480,14 +487,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditTimeField.qml",
       "sourceSha256": "6ee1a373fbc176c9f67526554460fc25647b52f9c2d37bef3268a959a43c89a8",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "The editor time display has its own draft and blur/Enter commit behavior. Native accepted grammar, precision and all validation states are not fully matched.",
+      "scope": "Owned temporary time drafts support blur/Enter commit, Escape cancellation and canonical rollback within editor fields.",
       "fidelityNotes": [
-        "The editor time display has its own draft and blur/Enter commit behavior. Native accepted grammar, precision and all validation states are not fully matched."
+        "Native accepted timecode grammar, source precision and the full field validation contract remain incomplete."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--range"
     },
     {
       "id": "edittimeline",
@@ -495,14 +502,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditTimeline.qml",
       "sourceSha256": "eb4cd2a4026bdca0568a7a0f175bf315abd37a9b587ae4319cf683d129575643",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "Local keyed clips support selection, drag/trim, snap, split/delete, track operations and undo. Native playback synchronization, complete edit semantics and visual parity remain unqualified.",
+      "scope": "Keyed multi-track timeline supports selection, move/trim, snapping, split/delete/ripple, track locks, markers, gain/animation overlays and crossfade edits with undo.",
       "fidelityNotes": [
-        "Local keyed clips support selection, drag/trim, snap, split/delete, track operations and undo. Native playback synchronization, complete edit semantics and visual parity remain unqualified."
+        "Native spacers, full range-scope preview/commit semantics and media-synchronized preview operations remain partial; automation presentation is extracted to src/windows/editor/EditorAnimation.tsx."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--multitrack"
     },
     {
       "id": "edittimelineruler",
@@ -510,14 +517,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/EditTimelineRuler.qml",
       "sourceSha256": "c902a095643693d86d418092a8b2d1e76102df7b090dbcf5ac729e338f701451",
       "status": "partial",
-      "reactExport": "Editor / EditorSession",
+      "reactExport": "Editor",
       "implementationFile": "src/windows/Editor.tsx",
       "qualification": "not-qualified",
-      "scope": "Seekable ruler derives labels from simulated zoom/time. Native frame-grid rendering and all tick-density regimes are not fully reproduced.",
+      "scope": "Seekable inline ruler presents simulated zoom/time labels, range and loop interaction.",
       "fidelityNotes": [
-        "Seekable ruler derives labels from simulated zoom/time. Native frame-grid rendering and all tick-density regimes are not fully reproduced."
+        "Complete native frame-grid drawing, tick-density regimes and media clock synchronization are not implemented."
       ],
-      "storyId": "windows-editor--workspace"
+      "storyId": "windows-editor--range"
     },
     {
       "id": "exobadge",
@@ -705,14 +712,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/ExoIssueCard.qml",
       "sourceSha256": "234f8cec84a14c24b21ad01b3045cc8cb722c3012c8406c38dc4423e33b267fc",
       "status": "composed",
-      "reactExport": "IssueCard",
-      "implementationFile": "src/components/index.tsx",
+      "reactExport": "DiagnosticsWorkspace",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsWorkspace.tsx",
       "qualification": "not-qualified",
-      "scope": "Notice and action inside a shared Card; deterministic corrective action is demonstrated. Native severity taxonomy and all detail slots are not claimed.",
+      "scope": "Workspace assembles severity notices, explanation and assisted actions for source-backed diagnostic issues.",
       "fidelityNotes": [
-        "Notice and action inside a shared Card; deterministic corrective action is demonstrated. Native severity taxonomy and all detail slots are not claimed."
+        "Issue rendering is contextual composition; no standalone complete native severity/detail/action schema is claimed."
       ],
-      "storyId": "patterns-native-compositions--diagnostics"
+      "storyId": "windows-diagnostics--issues-expanded"
     },
     {
       "id": "exokeyvaluetable",
@@ -734,15 +741,15 @@
       "nativeName": "ExoLastSessionCard",
       "sourcePath": "app/quick/ExoSnap/Quick/ExoLastSessionCard.qml",
       "sourceSha256": "b7a92c7ed803c830803e8a99b75efa0714d87364b7a2cde03e5347ea355b43fc",
-      "status": "composed",
-      "reactExport": "LastSessionCard",
-      "implementationFile": "src/components/index.tsx",
+      "status": "partial",
+      "reactExport": "DiagnosticsSession",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsSession.tsx",
       "qualification": "not-qualified",
-      "scope": "Shared card, status and key/value rows represent a session outcome using supplied fixture data; full native telemetry schema is absent.",
+      "scope": "Dedicated session composition presents the saved outcome, facts, occurrence timeline, frozen ledger and Editor/log/folder follow-up actions.",
       "fidelityNotes": [
-        "Shared card, status and key/value rows represent a session outcome using supplied fixture data; full native telemetry schema is absent."
+        "Fact contents and file outcome are fixed fixtures rather than the complete caller-supplied native summary; folder reveal and real media services are absent."
       ],
-      "storyId": "patterns-native-compositions--last-session"
+      "storyId": "windows-diagnostics--after-stop-expanded"
     },
     {
       "id": "exoledgercard",
@@ -825,14 +832,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/ExoMenu.qml",
       "sourceSha256": "3fc77af50140b91ce4e58038864396413dc25f903e7609f5cf3807b64517ceb1",
       "status": "partial",
-      "reactExport": "Menu",
-      "implementationFile": "src/components/index.tsx",
+      "reactExport": "NativePopup",
+      "implementationFile": "src/components/NativePopup.tsx",
       "qualification": "not-qualified",
-      "scope": "A themed portal escapes clipping, follows transformed trigger geometry and clamps within the desktop viewport. Arrow/Home/End navigation, Escape, Tab dismissal, focus return and disabled-action guards are tested. Full Qt placement, submenu, type-ahead and assistive-technology parity remain unqualified.",
+      "scope": "Reusable menu popup stays inside the scaled application canvas, clamps to bounds, supports anchored/point/submenu placement, keyboard navigation, dismissal and focus return.",
       "fidelityNotes": [
-        "A themed portal escapes clipping, follows transformed trigger geometry and clamps within the desktop viewport. Arrow/Home/End navigation, Escape, Tab dismissal, focus return and disabled-action guards are tested. Full Qt placement, submenu, type-ahead and assistive-technology parity remain unqualified."
+        "Source-owned menu/value rows are composed by callers; complete Qt type-ahead, submenu timing and native popup behavior are not claimed. The older shared Menu remains used by other compositions."
       ],
-      "storyId": "components-controls--overlays"
+      "storyId": "patterns-scene-item-menu--live"
     },
     {
       "id": "exomenuitem",
@@ -840,14 +847,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/ExoMenuItem.qml",
       "sourceSha256": "a7e09d30509a6a72701b6aa0307b535124b9f3a41e779eaab1325a48a51eb92b",
       "status": "composed",
-      "reactExport": "Menu item renderer",
-      "implementationFile": "src/components/index.tsx",
+      "reactExport": "SceneItemContextMenu",
+      "implementationFile": "src/components/SceneItemContextMenu.tsx",
       "qualification": "not-qualified",
-      "scope": "Menu items are rendered within the reusable Menu instead of implementing the full native item property contract.",
+      "scope": "Source-owned scene choices and host actions render as keyboard-accessible menu, check and submenu rows within NativePopup.",
       "fidelityNotes": [
-        "Menu items are rendered within the reusable Menu instead of implementing the full native item property contract."
+        "Rows are inline composition, not a standalone implementation of every ExoMenuItem property."
       ],
-      "storyId": "components-controls--overlays"
+      "storyId": "patterns-scene-item-menu--live"
     },
     {
       "id": "exonavtab",
@@ -899,15 +906,15 @@
       "nativeName": "ExoOverlayCard",
       "sourcePath": "app/quick/ExoSnap/Quick/ExoOverlayCard.qml",
       "sourceSha256": "0cb9c8ebda5e87d6185fa34feb032b051d5cd28ed3bdba2d03613177ee46b634",
-      "status": "partial",
-      "reactExport": "Dialog",
-      "implementationFile": "src/components/index.tsx",
+      "status": "implemented",
+      "reactExport": "NativeOverlayCard",
+      "implementationFile": "src/components/NativeOverlayCard.tsx",
       "qualification": "not-qualified",
-      "scope": "Accessible modal composition with focus trap and dismissal, but not the full native overlay-card sizing and placement contract.",
+      "scope": "Reusable 620-pixel maximum modal card provides severity/title/hint, scrolling body, persistent content, actions, shell scrim, neutral initial focus, focus containment and dismissal guards.",
       "fidelityNotes": [
-        "Accessible modal composition with focus trap and dismissal, but not the full native overlay-card sizing and placement contract."
+        "Native window placement and Qt rendering remain unqualified; parent overlays own service actions."
       ],
-      "storyId": "components-controls--overlays"
+      "storyId": "windows-auxiliary--crash-report"
     },
     {
       "id": "exopipelineflow",
@@ -915,14 +922,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/ExoPipelineFlow.qml",
       "sourceSha256": "fadf7e88b5138fdb8e6abf828e2093e690c651fdecaa3a85f51dfdb3b26f277a",
       "status": "partial",
-      "reactExport": "PipelineFlow",
-      "implementationFile": "src/components/index.tsx",
+      "reactExport": "DiagnosticsPipeline",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsPrimitives.tsx",
       "qualification": "not-qualified",
-      "scope": "Ordered status-step illustration; full native pipeline topology, routing and detailed stage telemetry are not represented.",
+      "scope": "Six source-named pipeline stages reflow in the Diagnostics composition and display a paused snapshot label.",
       "fidelityNotes": [
-        "Ordered status-step illustration; full native pipeline topology, routing and detailed stage telemetry are not represented."
+        "Stage values/status are fixed fixtures rather than the native supplied stable per-stage model, complete telemetry and all stage-level tones."
       ],
-      "storyId": "patterns-native-compositions--diagnostics"
+      "storyId": "components-diagnostics--pipeline"
     },
     {
       "id": "exopipelinestepcard",
@@ -930,14 +937,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/ExoPipelineStepCard.qml",
       "sourceSha256": "729ea66abe788cf3733ed397f38aea32f0493432377ae4ad94e489ef69c44761",
       "status": "composed",
-      "reactExport": "PipelineStepCard",
-      "implementationFile": "src/components/index.tsx",
+      "reactExport": "DiagnosticsPipeline",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsPrimitives.tsx",
       "qualification": "not-qualified",
-      "scope": "Status, primary measurement and detail compose a pipeline stage. Full native diagnostics backend and all stage-specific fields are absent.",
+      "scope": "DiagnosticsPipeline composes keyed stage label/value/execution-lane rows inline.",
       "fidelityNotes": [
-        "Status, primary measurement and detail compose a pipeline stage. Full native diagnostics backend and all stage-specific fields are absent."
+        "There is no standalone five-property ExoPipelineStepCard contract; stage telemetry and native geometry remain partial."
       ],
-      "storyId": "patterns-native-compositions--diagnostics"
+      "storyId": "components-diagnostics--pipeline"
     },
     {
       "id": "exoprogressbar",
@@ -959,15 +966,15 @@
       "nativeName": "ExoReferenceRow",
       "sourcePath": "app/quick/ExoSnap/Quick/ExoReferenceRow.qml",
       "sourceSha256": "481e013dcdd238a4c494927211b3c7741ca3b3896513c42ca2bc06df81b077b1",
-      "status": "composed",
-      "reactExport": "ReferenceRow",
-      "implementationFile": "src/components/index.tsx",
+      "status": "implemented",
+      "reactExport": "DiagnosticsReferenceRow",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsPrimitives.tsx",
       "qualification": "not-qualified",
-      "scope": "Status badge, summary, rerun action and disclosure share a reusable row. Native self-test execution and all result fields are absent.",
+      "scope": "Reusable reference card keeps its summary visible when collapsed, expands the body and supports independent trailing actions and opening callbacks.",
       "fidelityNotes": [
-        "Status badge, summary, rerun action and disclosure share a reusable row. Native self-test execution and all result fields are absent."
+        "Source-specific service actions and exact Qt measurement/animation remain outside this presentation contract."
       ],
-      "storyId": "patterns-native-compositions--reference-checks"
+      "storyId": "components-diagnostics--reference-row"
     },
     {
       "id": "exoscrollbar",
@@ -1049,15 +1056,15 @@
       "nativeName": "ExoSessionTimeline",
       "sourcePath": "app/quick/ExoSnap/Quick/ExoSessionTimeline.qml",
       "sourceSha256": "33254961ec089c22a589ba52c9f891f76adb061eadec890347007c52122dad96",
-      "status": "composed",
-      "reactExport": "SessionTimeline",
-      "implementationFile": "src/components/index.tsx",
+      "status": "implemented",
+      "reactExport": "DiagnosticsSessionTimeline",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsSessionTimeline.tsx",
       "qualification": "not-qualified",
-      "scope": "Stable keyed event rows display deterministic fixture events; native event grouping, clock and session data model are not ported.",
+      "scope": "Reusable session-clock timeline places occurrence spans, seeks exact occurrence starts or any track position, and clamps Editor requests to media duration.",
       "fidelityNotes": [
-        "Stable keyed event rows display deterministic fixture events; native event grouping, clock and session data model are not ported."
+        "Marks and durations are supplied fixtures; no playback service or native text/rasterization equivalence is implied."
       ],
-      "storyId": "patterns-native-compositions--last-session"
+      "storyId": "components-diagnostics--session-timeline"
     },
     {
       "id": "exosettingrow",
@@ -1080,29 +1087,29 @@
       "sourcePath": "app/quick/ExoSnap/Quick/ExoSetupHeader.qml",
       "sourceSha256": "bfed6c5ad11c271aac67192fde2f38f117b9ca86fd327985c335a6ec6cab3ba3",
       "status": "composed",
-      "reactExport": "SetupHeader",
-      "implementationFile": "src/components/index.tsx",
+      "reactExport": "InstallerWindow",
+      "implementationFile": "src/windows/auxiliary/InstallerWindow.tsx",
       "qualification": "not-qualified",
-      "scope": "Shared brand, mode/version and close action compose app-owned header chrome. Native drag/system-menu integration is absent.",
+      "scope": "The installer composition supplies the shared setup/update heading, original brand, subtitle and window actions.",
       "fidelityNotes": [
-        "Shared brand, mode/version and close action compose app-owned header chrome. Native drag/system-menu integration is absent."
+        "There is no standalone ExoSetupHeader export; exact native header layout remains unqualified."
       ],
-      "storyId": "patterns-native-compositions--auxiliary-progress"
+      "storyId": "windows-auxiliary--live"
     },
     {
       "id": "exosetupprogress",
       "nativeName": "ExoSetupProgress",
       "sourcePath": "app/quick/ExoSnap/Quick/ExoSetupProgress.qml",
       "sourceSha256": "752e7444c6e5a35857a440395a423529935b57ac234d7c0d7c58ea42e9aff8e9",
-      "status": "composed",
+      "status": "partial",
       "reactExport": "SetupProgress",
-      "implementationFile": "src/components/index.tsx",
+      "implementationFile": "src/windows/auxiliary/InstallerWindow.tsx",
       "qualification": "not-qualified",
-      "scope": "Shared title, progress, detail and cancel action compose progress content; native installer/updater work is not performed.",
+      "scope": "Reusable four-pixel setup progress presents a caller-supplied 0–100 percentage and an indeterminate accessible state.",
       "fidelityNotes": [
-        "Shared title, progress, detail and cancel action compose progress content; native installer/updater work is not performed."
+        "Native ExoSetupProgress uses a normalized fraction and hides its fill when indeterminate; the browser composition animates an indeterminate cue and does not clamp the standalone value prop."
       ],
-      "storyId": "patterns-native-compositions--auxiliary-progress"
+      "storyId": "windows-auxiliary--setup-installing"
     },
     {
       "id": "exoslider",
@@ -1154,15 +1161,15 @@
       "nativeName": "ExoStatusTile",
       "sourcePath": "app/quick/ExoSnap/Quick/ExoStatusTile.qml",
       "sourceSha256": "99e869594a938a9da0a3e3e633bd3f4a756e586f1f3f2bdba29a5e32ab399e2e",
-      "status": "partial",
-      "reactExport": "StatusTile",
-      "implementationFile": "src/components/index.tsx",
+      "status": "implemented",
+      "reactExport": "DiagnosticsStatusTile",
+      "implementationFile": "src/windows/diagnostics/DiagnosticsPrimitives.tsx",
       "qualification": "not-qualified",
-      "scope": "Reusable summary card with tone and value; not the full native tile property and layout contract.",
+      "scope": "Reusable status tile separates overall tone, value severity, status text, metadata, details and missing-value presentation.",
       "fidelityNotes": [
-        "Reusable summary card with tone and value; not the full native tile property and layout contract."
+        "Values are caller-owned fixtures; native rendering remains unqualified."
       ],
-      "storyId": "components-controls--patterns"
+      "storyId": "components-diagnostics--value-severity"
     },
     {
       "id": "exoswitch",
@@ -1229,29 +1236,30 @@
       "nativeName": "GamepadOverlayControls",
       "sourcePath": "app/quick/ExoSnap/Quick/GamepadOverlayControls.qml",
       "sourceSha256": "2c1f74286f607ffe3582931c6c600335f590b8bef1d391a8e72d09c5043cdce1",
-      "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "status": "implemented",
+      "reactExport": "GamepadOverlayControls",
+      "implementationFile": "src/components/GamepadOverlayControls.tsx",
       "qualification": "not-qualified",
-      "scope": "A labelled code-drawn generic controller and local key/button fixture replace original controller art. No hardware input or native asset family is reproduced.",
+      "scope": "Reusable popup and settings panel implement enabled state, ordered Input device/View/Layout choices, opacity, retry/status and source-owned device context choices with captured source/item/runtime/revision guards.",
       "fidelityNotes": [
-        "A labelled code-drawn generic controller and local key/button fixture replace original controller art. No hardware input or native asset family is reproduced."
+        "Only the released controls contract is claimed. Device/status facts are fixtures and controller artwork is explicitly synthetic; no native 3D asset or input runtime is supplied."
       ],
-      "storyId": "windows-auxiliary--synthetic-gamepad"
+      "storyId": "components-gamepad-overlay-controls--options-open"
     },
     {
       "id": "hotkeycapturefield",
       "nativeName": "HotkeyCaptureField",
       "sourcePath": "app/quick/ExoSnap/Quick/HotkeyCaptureField.qml",
       "sourceSha256": "dda31f536eb5ad7a705d9564cd83205def6c0d6ef7f650f882f12254134b78e3",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "HotkeyCaptureField",
+      "implementationFile": "src/components/HotkeyCaptureField.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable local chord capture displays held modifiers/keycaps, controlled bindings, validation rejection, clear versus discard, disabled state and preserved prior bindings.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Browser key events substitute for Qt; global OS registration and every platform/reserved chord are outside the control contract."
+      ],
+      "storyId": "components-hotkey-capture--live"
     },
     {
       "id": "logspage",
@@ -1274,12 +1282,12 @@
       "sourcePath": "app/quick/ExoSnap/Quick/Main.qml",
       "sourceSha256": "ae97fa7101cba628ca30622a5860ce2bbc45d27a5de6f694e74f2d997fc5adca",
       "status": "partial",
-      "reactExport": "Workbench",
-      "implementationFile": "src/workflows/Workbench.tsx",
+      "reactExport": "AppShell",
+      "implementationFile": "src/windows/AppShell.tsx",
       "qualification": "not-qualified",
-      "scope": "Composition and scenario selection instantiate the React application within a design workbench; native process bootstrap and backend service ownership are absent.",
+      "scope": "AppShell is the product-window composition used inside the standalone and Storybook authoring hosts.",
       "fidelityNotes": [
-        "Composition and scenario selection instantiate the React application within a design workbench; native process bootstrap and backend service ownership are absent."
+        "Workbench is an authoring host, not a counterpart of the native Main window lifecycle. Native startup, window management and inter-window services are not reproduced."
       ],
       "storyId": "windows-application--live"
     },
@@ -1321,12 +1329,12 @@
       "sourcePath": "app/quick/ExoSnap/Quick/OverlayCountdown.qml",
       "sourceSha256": "72ab696b5c4528367ac225a1e7ecfb9168f21e0cd1670689df1fcdb852a8e31d",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "CountdownOverlay",
+      "implementationFile": "src/windows/auxiliary/CaptureOverlays.tsx",
       "qualification": "not-qualified",
-      "scope": "Local countdown and cancellation are simulated; native screen overlay ownership and capture timing are absent.",
+      "scope": "Reusable countdown presents caller-supplied seconds/progress with a fixed-dark ring and an optional deterministic clock.",
       "fidelityNotes": [
-        "Local countdown and cancellation are simulated; native screen overlay ownership and capture timing are absent."
+        "The bounded browser scene does not provide a native transparent always-on-top screen overlay or capture timing."
       ],
       "storyId": "windows-auxiliary--countdown"
     },
@@ -1351,14 +1359,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/OverlayQuickControlPill.qml",
       "sourceSha256": "e4f6fc319ce35dd33570fcf46ecef16fbf4ba24f274ab36bad389ae4997a3881",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "QuickControlPill",
+      "implementationFile": "src/windows/auxiliary/CaptureOverlays.tsx",
       "qualification": "not-qualified",
-      "scope": "Local pause/stop fixture controls represent a recording HUD. Native capture clock, always-on-top placement and desktop service bindings are absent.",
+      "scope": "Reusable quick controls support bounded dragging, collapse, pause/resume, stop and capture-frame actions.",
       "fidelityNotes": [
-        "Local pause/stop fixture controls represent a recording HUD. Native capture clock, always-on-top placement and desktop service bindings are absent."
+        "Placement is inside the browser scene; native monitor/window anchoring, capture exclusion and recording effects remain callbacks or fixtures."
       ],
-      "storyId": "windows-auxiliary--recording-hud"
+      "storyId": "windows-auxiliary--quick-controls"
     },
     {
       "id": "overlayrecording",
@@ -1366,28 +1374,30 @@
       "sourcePath": "app/quick/ExoSnap/Quick/OverlayRecording.qml",
       "sourceSha256": "e3fc33aff139670be815bd68939621ad3857425bdec85c6c67490efbae366d7c",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "RecordingHud",
+      "implementationFile": "src/windows/auxiliary/CaptureOverlays.tsx",
       "qualification": "not-qualified",
-      "scope": "Local pause/stop fixture controls represent a recording HUD. Native capture clock, always-on-top placement and desktop service bindings are absent.",
+      "scope": "Read-only HUD composes recording/paused/warning, health and technical diagnostic fields from explicit fixture scenarios.",
       "fidelityNotes": [
-        "Local pause/stop fixture controls represent a recording HUD. Native capture clock, always-on-top placement and desktop service bindings are absent."
+        "Native overlay window placement, capture exclusion and measured telemetry are not reproduced."
       ],
-      "storyId": "windows-auxiliary--recording-hud"
+      "storyId": "windows-auxiliary--recording-hud-diagnostics"
     },
     {
       "id": "previewmetricsoverlay",
       "nativeName": "PreviewMetricsOverlay",
       "sourcePath": "app/quick/ExoSnap/Quick/PreviewMetricsOverlay.qml",
       "sourceSha256": "5e533380c75e7dc28b543b24a7a87108c02d96b076f4aab4aa8e1542867e49b2",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "PreviewMetricsOverlay",
+      "implementationFile": "src/components/PreviewMetricsOverlay.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Controlled fixed-dark disclosure presents frame-ready state, delivery/presentation rates and p95/p99 timing values.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "RecordPage.qml instantiates this only when benchmarkInteractionActive is true. Fixture values are not measured telemetry or an ordinary released Recorder feature."
+      ],
+      "storyId": "patterns-preview-metrics--expanded",
+      "availability": "benchmark-harness-only"
     },
     {
       "id": "previewtestcard",
@@ -1409,15 +1419,15 @@
       "nativeName": "RecordActionButton",
       "sourcePath": "app/quick/ExoSnap/Quick/RecordActionButton.qml",
       "sourceSha256": "28ad3656919fa06fd6027cf93530e162040cd570930387759249eb68e52e2998",
-      "status": "partial",
-      "reactExport": "Recorder",
-      "implementationFile": "src/windows/Recorder.tsx",
+      "status": "implemented",
+      "reactExport": "RecordActionButton",
+      "implementationFile": "src/components/RecordActionButton.tsx",
       "qualification": "not-qualified",
-      "scope": "Shared transport actions drive the recording simulator. Native capture service, device validity and complete accessibility/state model are not connected.",
+      "scope": "Reusable controlled recorder action implements compact/normal circles, emphasized stop/edit geometry, outlined pause state, availability guards and delayed reason tooltips.",
       "fidelityNotes": [
-        "Shared transport actions drive the recording simulator. Native capture service, device validity and complete accessibility/state model are not connected."
+        "Action effects remain caller-owned; Qt rendering and tooltip equivalence are unqualified."
       ],
-      "storyId": "windows-recorder--live"
+      "storyId": "components-record-action-button--pause"
     },
     {
       "id": "recordpage",
@@ -1428,9 +1438,9 @@
       "reactExport": "Recorder",
       "implementationFile": "src/windows/Recorder.tsx",
       "qualification": "not-qualified",
-      "scope": "Local recording workflow includes source choice, countdown, recording/pause/finalization and review/error fixtures. It does not implement all registered native record scenarios or capture media.",
+      "scope": "Recorder composes source selection, preview chrome, scene overlays, audio routing, native-shaped transport, controller options, recording states and review.",
       "fidelityNotes": [
-        "Local recording workflow includes source choice, countdown, recording/pause/finalization and review/error fixtures. It does not implement all registered native record scenarios or capture media."
+        "The source/runtime are deterministic simulations; native capture, encoding, file output and the full measured state matrix remain outside this browser implementation."
       ],
       "storyId": "windows-recorder--live"
     },
@@ -1439,15 +1449,15 @@
       "nativeName": "RecordPreviewChrome",
       "sourcePath": "app/quick/ExoSnap/Quick/RecordPreviewChrome.qml",
       "sourceSha256": "02ccadecf7c712d361c98bd44e9019bd7493d2d943a69d3cbf3fea3a3ad4a670",
-      "status": "partial",
-      "reactExport": "Recorder",
-      "implementationFile": "src/windows/Recorder.tsx",
+      "status": "implemented",
+      "reactExport": "RecordPreviewChrome",
+      "implementationFile": "src/components/RecordPreviewChrome.tsx",
       "qualification": "not-qualified",
-      "scope": "Preview header/source affordances use the Recorder composition. Full native status overlays and exact framing are incomplete.",
+      "scope": "Reusable fixed-dark preview chrome provides source/format caps, independent source/webcam/controller edit gates, contextual Add/settings menu and caller-owned telemetry.",
       "fidelityNotes": [
-        "Preview header/source affordances use the Recorder composition. Full native status overlays and exact framing are incomplete."
+        "The caller supplies source and runtime facts; actual capture/overlay rendering and native screenshot equivalence are not implied."
       ],
-      "storyId": "windows-recorder--live"
+      "storyId": "patterns-record-preview-chrome--overlay-menu"
     },
     {
       "id": "recordsourcepicker",
@@ -1455,43 +1465,44 @@
       "sourcePath": "app/quick/ExoSnap/Quick/RecordSourcePicker.qml",
       "sourceSha256": "f5553e925a2abc1f4e91d772eb0ee441a9d88511ff748a1de505bfab010032bd",
       "status": "partial",
-      "reactExport": "Recorder",
-      "implementationFile": "src/windows/Recorder.tsx",
+      "reactExport": "RecordSourcePicker",
+      "implementationFile": "src/components/RecordSourcePicker.tsx",
       "qualification": "not-qualified",
-      "scope": "Source choices are local fixture cards/toggles. Native asynchronous discovery, region/window lifetime and capability models are absent.",
+      "scope": "Dedicated picker implements pending versus committed selection, tab/search/filter/hide state, stable identity revalidation, unavailable guards and region confirmation.",
       "fidelityNotes": [
-        "Source choices are local fixture cards/toggles. Native asynchronous discovery, region/window lifetime and capability models are absent."
+        "Targets, display geometry and thumbnail drawings are deterministic fixtures; native enumeration, preview capture and persistent OS source identity are absent."
       ],
-      "storyId": "windows-recorder--live"
+      "storyId": "windows-recorder--source-windows-many"
     },
     {
       "id": "recordsourcetoggle",
       "nativeName": "RecordSourceToggle",
       "sourcePath": "app/quick/ExoSnap/Quick/RecordSourceToggle.qml",
       "sourceSha256": "2706cd9cd48aff56311999e0bdf81ef2f9a1e0d52324ce649f39e85d2f5ce55a",
-      "status": "partial",
-      "reactExport": "Recorder",
-      "implementationFile": "src/windows/Recorder.tsx",
+      "status": "implemented",
+      "reactExport": "RecordSourceToggle",
+      "implementationFile": "src/components/RecordSourceToggle.tsx",
       "qualification": "not-qualified",
-      "scope": "Source choices are local fixture cards/toggles. Native asynchronous discovery, region/window lifetime and capability models are absent.",
+      "scope": "Reusable controlled source toggle supports included/locked/unavailable/error states, label fallback, source level rail with native thresholds and delayed reason tooltips.",
       "fidelityNotes": [
-        "Source choices are local fixture cards/toggles. Native asynchronous discovery, region/window lifetime and capability models are absent."
+        "Levels are caller-provided fixtures, not measured audio; Qt rendering remains unqualified."
       ],
-      "storyId": "windows-recorder--live"
+      "storyId": "components-record-source-toggle--on"
     },
     {
       "id": "recordsplitbutton",
       "nativeName": "RecordSplitButton",
       "sourcePath": "app/quick/ExoSnap/Quick/RecordSplitButton.qml",
       "sourceSha256": "c1ec6ceb4e1892cd128dd2da89d6714e7846db1851b6763e2770dea3f1c8906d",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "RecordSplitButton",
+      "implementationFile": "src/components/RecordSplitButton.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable record control supports start availability, countdown choices, preparing/finalizing states and measured or indeterminate finalization progress.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "The control emits actions; it does not start capture or claim native encoder progress."
+      ],
+      "storyId": "components-recorder-controls--ready"
     },
     {
       "id": "recordtransportdock",
@@ -1502,11 +1513,11 @@
       "reactExport": "Recorder",
       "implementationFile": "src/windows/Recorder.tsx",
       "qualification": "not-qualified",
-      "scope": "Shared transport actions drive the recording simulator. Native capture service, device validity and complete accessibility/state model are not connected.",
+      "scope": "Inline dock composes RecordSplitButton, RecordActionButton, RecordSourceToggle, elapsed state, source confidence and recording actions.",
       "fidelityNotes": [
-        "Shared transport actions drive the recording simulator. Native capture service, device validity and complete accessibility/state model are not connected."
+        "There is no standalone dock export; native runtime service bindings and every adaptive layout/state remain partial. Recording Clips stay unavailable in this release."
       ],
-      "storyId": "windows-recorder--live"
+      "storyId": "windows-recorder--active"
     },
     {
       "id": "recordwebcamoverlay",
@@ -1514,12 +1525,12 @@
       "sourcePath": "app/quick/ExoSnap/Quick/RecordWebcamOverlay.qml",
       "sourceSha256": "fb3fd8ccbe1b1d80b85cf9906a5507b6d6c5954e08b86ad8d6ce27e61af2ac30",
       "status": "partial",
-      "reactExport": "Recorder",
-      "implementationFile": "src/windows/Recorder.tsx",
+      "reactExport": "RecordSceneOverlay",
+      "implementationFile": "src/components/RecordSceneOverlay.tsx",
       "qualification": "not-qualified",
-      "scope": "A toggleable webcam placeholder exists in the preview. Native camera texture, pointer placement, resizing and real device frames are absent.",
+      "scope": "Reusable normalized scene overlay supports selection, bounded drag/corner resize, keyboard moves, output visibility and context actions.",
       "fidelityNotes": [
-        "A toggleable webcam placeholder exists in the preview. Native camera texture, pointer placement, resizing and real device frames are absent."
+        "Native pointer gestures hold a draft, commit on release and discard on cancellation; the generic browser callback commits each move and retains it on cancellation. Scene content is synthetic, and local overlay placement resets on product navigation."
       ],
       "storyId": "windows-recorder--live"
     },
@@ -1528,15 +1539,15 @@
       "nativeName": "RecordingClipPanel",
       "sourcePath": "app/quick/ExoSnap/Quick/RecordingClipPanel.qml",
       "sourceSha256": "37049cf83cde1c30fd022dc22f07eb4c2598b997fe2932212dffdf64eaf8ccae",
-      "status": "partial",
-      "reactExport": "Recorder",
-      "implementationFile": "src/windows/Recorder.tsx",
+      "status": "notimplemented",
+      "reactExport": null,
+      "implementationFile": null,
       "qualification": "not-qualified",
-      "scope": "Completed local-session review and actions are represented without encoded media or the full native clip model.",
+      "scope": "Recording Clips are unavailable in released 0.11.0; no active panel or substitute feature is exposed.",
       "fidelityNotes": [
-        "Completed local-session review and actions are represented without encoded media or the full native clip model."
+        "app/models/RecordingCapabilities.h fixes kRecordingClipsAvailable=false. RecordingClipAdapter exposes that constant and RecordTransportDock.qml gates its actions and panel Loader on product availability."
       ],
-      "storyId": "windows-recorder--live"
+      "availability": "unavailable-in-release"
     },
     {
       "id": "recordingerroroverlay",
@@ -1544,14 +1555,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/RecordingErrorOverlay.qml",
       "sourceSha256": "9c3f74aeb518f57fd62119f3746298b1058d0d6ad048a27a6b2a8d2b3a591f21",
       "status": "partial",
-      "reactExport": "Recorder",
-      "implementationFile": "src/windows/Recorder.tsx",
+      "reactExport": "RecordingErrorOverlay",
+      "implementationFile": "src/windows/auxiliary/ReportOverlays.tsx",
       "qualification": "not-qualified",
-      "scope": "The simulator renders an error state and local retry path; native error taxonomy and system recovery actions are absent.",
+      "scope": "Source-backed failure overlay shows outcome facts, details and a log action through the shared modal card.",
       "fidelityNotes": [
-        "The simulator renders an error state and local retry path; native error taxonomy and system recovery actions are absent."
+        "Recording failure facts and reveal/log effects are fixtures, with no native capture-engine result or output-file recovery."
       ],
-      "storyId": "windows-recorder--live"
+      "storyId": "windows-auxiliary--recording-error"
     },
     {
       "id": "recordingreview",
@@ -1559,14 +1570,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/RecordingReview.qml",
       "sourceSha256": "13f6f9818d29851cdd0111d2dec1e47fd52aef62663ca1dfae32af8edccd0e91",
       "status": "partial",
-      "reactExport": "Recorder",
-      "implementationFile": "src/windows/Recorder.tsx",
+      "reactExport": "RecordingReview",
+      "implementationFile": "src/components/RecordingReview.tsx",
       "qualification": "not-qualified",
-      "scope": "Completed local-session review and actions are represented without encoded media or the full native clip model.",
+      "scope": "Dedicated review provides deterministic play/seek, restart after end, mute/volume and close controls around a source-derived static still.",
       "fidelityNotes": [
-        "Completed local-session review and actions are represented without encoded media or the full native clip model."
+        "Native media decoding, frame-accurate playback and file-backed review are absent."
       ],
-      "storyId": "windows-recorder--live"
+      "storyId": "windows-recorder--review"
     },
     {
       "id": "recordingworkspacesurface",
@@ -1577,9 +1588,9 @@
       "reactExport": "Recorder",
       "implementationFile": "src/windows/Recorder.tsx",
       "qualification": "not-qualified",
-      "scope": "A CSS/code-drawn fixture stands in for live capture. Source identity, GPU textures and native compositing are absent.",
+      "scope": "Recorder composes source/preview workspace, active-scene selection, movable overlays and contextual controls.",
       "fidelityNotes": [
-        "A CSS/code-drawn fixture stands in for live capture. Source identity, GPU textures and native compositing are absent."
+        "Native compositor textures, live runtime publications and all captured workspace layouts are not implemented."
       ],
       "storyId": "windows-recorder--live"
     },
@@ -1589,14 +1600,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/RecoveryOverlay.qml",
       "sourceSha256": "d26ad8d912ad1003f684e9826bcd363a88deaba1cc2cb438c98d34bf2780ad4c",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "RecoveryOverlay",
+      "implementationFile": "src/windows/auxiliary/RecoveryOverlay.tsx",
       "qualification": "not-qualified",
-      "scope": "Single recovery fixture offers local actions. Native recovery discovery, crash reports, file operations and all confirmation paths are absent.",
+      "scope": "Recovery candidates, finish progress/cancel, two-step deletion, busy dismissal guard and continue callbacks are represented.",
       "fidelityNotes": [
-        "Single recovery fixture offers local actions. Native recovery discovery, crash reports, file operations and all confirmation paths are absent."
+        "Candidates and effects are deterministic fixtures; native file discovery, finalization and deletion are not performed."
       ],
-      "storyId": "windows-auxiliary--recovery"
+      "storyId": "windows-auxiliary--recovery-multiple"
     },
     {
       "id": "regionselectionoverlay",
@@ -1633,14 +1644,15 @@
       "nativeName": "SceneItemContextMenu",
       "sourcePath": "app/quick/ExoSnap/Quick/SceneItemContextMenu.qml",
       "sourceSha256": "a9cfb6b2471b20a9673622ba5514f1121100defff475ce695b12999a1d730e03",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "SceneItemContextMenu",
+      "implementationFile": "src/components/SceneItemContextMenu.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable scene menu combines source-owned choices with host front/back/show/hide/remove actions and validates captured source/item/runtime/revision context.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Host and source mutations are caller-owned deterministic effects; native Qt menu rendering remains unqualified."
+      ],
+      "storyId": "patterns-scene-item-menu--live"
     },
     {
       "id": "settingsappearancesection",
@@ -1648,14 +1660,14 @@
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsAppearanceSection.qml",
       "sourceSha256": "2eee5ae0ac6c44c49fe9de511dd600c7bb44cc2a1b489cbb6bc546f88af2f0fb",
       "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "reactExport": "SettingsAppearanceSection",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Appearance, accent and locale controls use the shared provider; native system-follow mode and full visual-settings behavior are not all represented.",
+      "scope": "Appearance rows independently control locale, dark/light mode and four native accent swatches through shared globals.",
       "fidelityNotes": [
-        "Appearance, accent and locale controls use the shared provider; native system-follow mode and full visual-settings behavior are not all represented."
+        "Native System-language selection and restart-needed language behavior are not represented; the browser reference changes locale immediately."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--standard"
     },
     {
       "id": "settingsaudioencodingsection",
@@ -1666,84 +1678,86 @@
       "reactExport": "Settings",
       "implementationFile": "src/windows/Settings.tsx",
       "qualification": "not-qualified",
-      "scope": "Audio codec/rate/channel fixture controls are editable; native encoder capabilities and conditional constraints are not fully reproduced.",
+      "scope": "Audio encoding rows compose native codec/container choices, bitrate, depth/format/sample-rate relevance and limiter fields with SettingsAdvancedAudio.",
       "fidelityNotes": [
-        "Audio codec/rate/channel fixture controls are editable; native encoder capabilities and conditional constraints are not fully reproduced."
+        "Codec capability facts and encoding effects are fixtures; the entire native adapter validation and dynamic option model are not reproduced."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--audio-encoding"
     },
     {
       "id": "settingsaudiosourcerow",
       "nativeName": "SettingsAudioSourceRow",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsAudioSourceRow.qml",
       "sourceSha256": "3988393baeed5e953daf347d928e585d0596608eead61bf96a2abe9f92c019cd",
-      "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "status": "notimplemented",
+      "reactExport": null,
+      "implementationFile": null,
       "qualification": "not-qualified",
-      "scope": "Keyed audio-source rows provide fixture selection, mute/removal and meters. Native source discovery, stable device identity and full routing graph are absent.",
+      "scope": "Catalogued legacy QML has no dedicated React counterpart and is not instantiated by the released Settings window.",
       "fidelityNotes": [
-        "Keyed audio-source rows provide fixture selection, mute/removal and meters. Native source discovery, stable device identity and full routing graph are absent."
+        "Only CMake catalog references remain. SettingsAudioSourcesSection.qml instantiates AudioRoutingPanel; its shared graph is tracked under the current audio components."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "availability": "unused-by-released-window"
     },
     {
       "id": "settingsaudiosourcessection",
       "nativeName": "SettingsAudioSourcesSection",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsAudioSourcesSection.qml",
       "sourceSha256": "831da54827c655146a41be4597dba8b486d15b323224e1c2453417c09613cfa2",
-      "status": "partial",
+      "status": "composed",
       "reactExport": "Settings",
       "implementationFile": "src/windows/Settings.tsx",
       "qualification": "not-qualified",
-      "scope": "Keyed audio-source rows provide fixture selection, mute/removal and meters. Native source discovery, stable device identity and full routing graph are absent.",
+      "scope": "The released QML section is an AudioRoutingPanel wrapper; Settings composes the dedicated React AudioRoutingPanel with active versus next-recording editing state.",
       "fidelityNotes": [
-        "Keyed audio-source rows provide fixture selection, mute/removal and meters. Native source discovery, stable device identity and full routing graph are absent."
+        "Its incomplete routing/device contracts are tracked on AudioRoutingPanel rather than attributed to the obsolete legacy source-row controls."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--audio-sources"
     },
     {
       "id": "settingsaudiotrackledger",
       "nativeName": "SettingsAudioTrackLedger",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsAudioTrackLedger.qml",
       "sourceSha256": "b9650c333448897360264150b0a77ba106c6fc8040ae56358a84db37eaa9a999",
-      "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "status": "notimplemented",
+      "reactExport": null,
+      "implementationFile": null,
       "qualification": "not-qualified",
-      "scope": "Keyed audio-source rows provide fixture selection, mute/removal and meters. Native source discovery, stable device identity and full routing graph are absent.",
+      "scope": "Catalogued legacy QML has no dedicated React counterpart and is not instantiated by the released Settings window.",
       "fidelityNotes": [
-        "Keyed audio-source rows provide fixture selection, mute/removal and meters. Native source discovery, stable device identity and full routing graph are absent."
+        "Only CMake catalog references remain. SettingsAudioSourcesSection.qml instantiates AudioRoutingPanel; its shared graph is tracked under the current audio components."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "availability": "unused-by-released-window"
     },
     {
       "id": "settingschromaslider",
       "nativeName": "SettingsChromaSlider",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsChromaSlider.qml",
       "sourceSha256": "66db76ed31235b284747633090b71ead2a57de5e56c7ba9170342a07e0384b3e",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "SettingsChromaSlider",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable locked or editable integer 0–100 slider displays the percentage and emits caller-owned changes.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Normalized engine conversion remains adapter-owned; no live chroma-key processing is claimed."
+      ],
+      "storyId": "windows-settings-sections--webcam"
     },
     {
       "id": "settingsdevelopersection",
       "nativeName": "SettingsDeveloperSection",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsDeveloperSection.qml",
       "sourceSha256": "5ec8dfbebd2eb667f976aee1984de4754398b9d19783f2b50c1639b0966f4edc",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "SettingsDeveloperSection",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Support settings compose administrator policy, source-backed log levels, crash-report consent policy, Diagnostics navigation and preview-cache action.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Native elevation, log-service reconfiguration, policy persistence and service errors are not performed."
+      ],
+      "storyId": "windows-settings-sections--standard"
     },
     {
       "id": "settingsformatsection",
@@ -1754,11 +1768,11 @@
       "reactExport": "Settings",
       "implementationFile": "src/windows/Settings.tsx",
       "qualification": "not-qualified",
-      "scope": "Container, video/audio codec and frame-rate fixtures are editable. Native compatibility resolution and format-specific model rules are absent.",
+      "scope": "Format rows and SettingsAdvancedFormat implement MKV/MP4/WebM, compatible codec choices, bit-depth/chroma gates, HDR source relevance, timing and native frame-rate choices.",
       "fidelityNotes": [
-        "Container, video/audio codec and frame-rate fixtures are editable. Native compatibility resolution and format-specific model rules are absent."
+        "Hardware capabilities and display facts are bounded fixtures; complete per-device native option projection is not implemented."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--format"
     },
     {
       "id": "settingsgrouptoggle",
@@ -1766,71 +1780,75 @@
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsGroupToggle.qml",
       "sourceSha256": "5d7be02bf8bf3bc19c87132e714f2c14dd4c66fe9ee3ff113b3bad76c7c4cee5",
       "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "reactExport": "SettingsGroupToggle",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Expert visibility is represented by shared toggle logic instead of a source-specific group toggle.",
+      "scope": "Reusable Configure/Hide group control composes a settings row and an expandable group body.",
       "fidelityNotes": [
-        "Expert visibility is represented by shared toggle logic instead of a source-specific group toggle."
+        "Native owns only a host-bound open toggle with Space activation; the React component owns its body/open state and lacks the complete native chevron/focus contract."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--expert"
     },
     {
       "id": "settingshotkeyssection",
       "nativeName": "SettingsHotkeysSection",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsHotkeysSection.qml",
       "sourceSha256": "7f0b88e3cb669990127e3c62f5388212981d0e8bed10d1599cf08fb5444b1e72",
-      "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "status": "composed",
+      "reactExport": "SettingsHotkeysSection",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Shortcut values are displayed and changed as fixture controls; native key capture, conflicts and global registration are absent.",
+      "scope": "Five released hotkey rows compose local HotkeyCaptureField controls with source-backed defaults, duplicate rejection and recording-context locks.",
       "fidelityNotes": [
-        "Shortcut values are displayed and changed as fixture controls; native key capture, conflicts and global registration are absent."
+        "The settings composition does not register global operating-system shortcuts."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--standard"
     },
     {
       "id": "settingsmicdspgroup",
       "nativeName": "SettingsMicDspGroup",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsMicDspGroup.qml",
       "sourceSha256": "16ddf7fb8f3b0bd033fb0fe1850666465e9c7fa5abdf1c5ec513ef2f71710951",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "composed",
+      "reactExport": "SettingsMicDspGroup",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Shared setting rows compose high-pass cutoff, gate threshold, AGC target and RNNoise choices with native bounds and conditional fields.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Only source-backed controls are composed; audio processing and device ownership remain simulated."
+      ],
+      "storyId": "windows-settings-sections--legacy-microphone"
     },
     {
       "id": "settingsmicrophonesection",
       "nativeName": "SettingsMicrophoneSection",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsMicrophoneSection.qml",
       "sourceSha256": "3630b10ec25784f1cd81a6e1ce281b8db2f1d9bc91dba5e7c9e64f8a45bfb0a9",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "SettingsMicrophoneSection",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Dedicated legacy microphone section composes device/no-device, channel, gain and expandable post-processing controls.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Dynamic native device enumeration, live microphone state and full adapter availability remain fixture boundaries."
+      ],
+      "storyId": "windows-settings-sections--legacy-microphone"
     },
     {
       "id": "settingsoutputfolderdialog",
       "nativeName": "SettingsOutputFolderDialog",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsOutputFolderDialog.qml",
       "sourceSha256": "4abb40e439a4c79554ff397e1e31cb7fd5f35cdd6976b71cbf74c2b77f2365c0",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "SettingsOutputControls",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "A bounded fixture chooser lets the output settings exercise folder selection and cancellation.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Native-file boundary: SettingsOutputFolderDialog.qml delegates to an operating-system folder dialog; no native directory access or permission selection is reproduced."
+      ],
+      "storyId": "windows-settings-sections--output",
+      "availability": "native-file-boundary"
     },
     {
       "id": "settingsoutputsection",
@@ -1838,29 +1856,29 @@
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsOutputSection.qml",
       "sourceSha256": "59384f92789923272cb78b8b47bc5322d0f787a6c7d2fc457a765d0bdff7b6b7",
       "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "reactExport": "SettingsOutputControls",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Output path and filename values are locally editable. Native folder picker, validation, persistence and disk capability checks are absent.",
+      "scope": "Output controls provide fixture folder selection, source-backed filename tokens, output-size/custom-dimension validation and recording split choices.",
       "fidelityNotes": [
-        "Output path and filename values are locally editable. Native folder picker, validation, persistence and disk capability checks are absent."
+        "Native folder access, disk-space validation and file-output effects remain simulated."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--output"
     },
     {
       "id": "settingsoverlayssection",
       "nativeName": "SettingsOverlaysSection",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsOverlaysSection.qml",
       "sourceSha256": "377378e2691bbdd836825a8673d70d7acba091d8987adc1ad7d19b6da82b25fc",
-      "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "status": "composed",
+      "reactExport": "SettingsOverlaysSection",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Basic overlay enable/configuration fixtures exist; native overlay models, desktop placement and device-specific controls are incomplete.",
+      "scope": "Shared rows compose native recording/diagnostics content presets, custom field choices, placement preferences and quick controls.",
       "fidelityNotes": [
-        "Basic overlay enable/configuration fixtures exist; native overlay models, desktop placement and device-specific controls are incomplete."
+        "Overlay preferences update fixtures; operating-system placement, monitor selection and live capture overlays remain separate partial surfaces."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--standard"
     },
     {
       "id": "settingspage",
@@ -1871,25 +1889,26 @@
       "reactExport": "Settings",
       "implementationFile": "src/windows/Settings.tsx",
       "qualification": "not-qualified",
-      "scope": "Shared settings sections with controlled values, expert mode, search/filtering and localized labels. Native persistence, capability resolution and all 25 section/dialog contracts are not fully ported.",
+      "scope": "Controlled Standard/Expert profile and runtime sections compose audio routing, five native presets, recording locks, capability-relevant format/quality choices and source-backed defaults.",
       "fidelityNotes": [
-        "Shared settings sections with controlled values, expert mode, search/filtering and localized labels. Native persistence, capability resolution and all 25 section/dialog contracts are not fully ported."
+        "Hardware/path values are synthetic, native persistence and services are not connected, and complete native capability/lifecycle behavior is not claimed."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--expert"
     },
     {
       "id": "settingspresencesection",
       "nativeName": "SettingsPresenceSection",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsPresenceSection.qml",
       "sourceSha256": "3773c601a44b3ec56f3e9bfc3ac688edbe3f4dc4d6cfaaa43cb39d99b9297933",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "composed",
+      "reactExport": "SettingsPresenceSection",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Shared rows compose source-backed preview-rate choices, notifications, tray minimization and capture exclusion preferences.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Preferences update local fixture state; native preview throttling, tray and capture exclusion services are not connected."
+      ],
+      "storyId": "windows-settings-sections--standard"
     },
     {
       "id": "settingspresetbar",
@@ -1897,42 +1916,45 @@
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsPresetBar.qml",
       "sourceSha256": "1c83659646c02b092b948659ecd9f2cb812424749d2562ec24932c0d321d8975",
       "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "reactExport": "SettingsPresetControls",
+      "implementationFile": "src/windows/settings/SettingsPresets.tsx",
       "qualification": "not-qualified",
-      "scope": "Local preset selection and actions exist. Native serialized preset import/export, naming and destructive prompts are not fully ported.",
+      "scope": "Dedicated preset controls implement the five source-backed built-ins, save-copy/rename/delete/reset, collision validation and full audio-routing fixture import/export.",
       "fidelityNotes": [
-        "Local preset selection and actions exist. Native serialized preset import/export, naming and destructive prompts are not fully ported."
+        "Native persistence and the released preset-file format are not implemented; import/export uses explicitly typed browser JSON fixtures."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--standard"
     },
     {
       "id": "settingspresetfiledialog",
       "nativeName": "SettingsPresetFileDialog",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsPresetFileDialog.qml",
       "sourceSha256": "a3f2eb06490bca592112c980f69a544c8749f57ca223119fa02ac7d6838d2048",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "SettingsPresetControls",
+      "implementationFile": "src/windows/settings/SettingsPresets.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Preset import uses a browser file input and validated JSON; export downloads a complete typed fixture including the audio graph.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Native-file boundary: the native preset file dialog and released preset serialization/OS file behavior are not reproduced."
+      ],
+      "storyId": "windows-settings-sections--standard",
+      "availability": "native-file-boundary"
     },
     {
       "id": "settingspresetnamedialog",
       "nativeName": "SettingsPresetNameDialog",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsPresetNameDialog.qml",
       "sourceSha256": "efdd507f04e5432a92ecebc7660fbc611662f744810b44e4e981dd7136f43ceb",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "SettingsPresetNameDialog",
+      "implementationFile": "src/windows/settings/SettingsPresets.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable save/rename dialog provides controlled name editing, normalized collision rejection, length/reserved validation and guarded actions.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "The shared Dialog differs from native 380-pixel popup sizing and its Enter-to-submit/focus contract is not fully reproduced."
+      ],
+      "storyId": "windows-settings-sections--standard"
     },
     {
       "id": "settingsqualitysection",
@@ -1943,39 +1965,41 @@
       "reactExport": "Settings",
       "implementationFile": "src/windows/Settings.tsx",
       "qualification": "not-qualified",
-      "scope": "Simple/expert codec and quality fixture controls exist. Native codec-dependent capability and encoding models are not connected.",
+      "scope": "Quality rows and SettingsAdvancedQuality implement the native Ultra/High/Balanced/Low/Draft CQ ladder plus NVENC, B-frame, lookahead, multipass and AQ controls.",
       "fidelityNotes": [
-        "Simple/expert codec and quality fixture controls exist. Native codec-dependent capability and encoding models are not connected."
+        "The implementation uses fixture capability limits rather than the full native encoder/device settings adapter."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--quality"
     },
     {
       "id": "settingsstoragesection",
       "nativeName": "SettingsStorageSection",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsStorageSection.qml",
       "sourceSha256": "9c5b8f6cee163fce67b06cf8e3ef7724060e2147d60fc2f3090c889a28cfd765",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "SettingsStorageSection",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable preview-cache row exposes a clear callback and acknowledgement while preserving the source-recording message.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "The fixture acknowledges its local action immediately; it does not wait for native mediaCachesCleared or clear actual cached previews."
+      ],
+      "storyId": "windows-settings-sections--standard"
     },
     {
       "id": "settingsupdatessection",
       "nativeName": "SettingsUpdatesSection",
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsUpdatesSection.qml",
       "sourceSha256": "be962b881fac8dc80ce0a79add60656f8a300e9f28d5a2666ba8526af391739b",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "SettingsUpdatesSection",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Dedicated section presents channel/startup checks and deterministic checking/current/failed/managed states with retry.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Native update availability, download/staging/install lifecycle and package-manager policy integration are not fully represented."
+      ],
+      "storyId": "windows-settings-sections--update-failure"
     },
     {
       "id": "settingswebcamsection",
@@ -1983,28 +2007,29 @@
       "sourcePath": "app/quick/ExoSnap/Quick/SettingsWebcamSection.qml",
       "sourceSha256": "3329092fe05d8418b3a5373b0acf4ad97cd107d00d220039769b475ab9780f9f",
       "status": "partial",
-      "reactExport": "Settings",
-      "implementationFile": "src/windows/Settings.tsx",
+      "reactExport": "SettingsWebcamControls",
+      "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Webcam enabled/device fixture controls exist; no camera discovery, permission or capture is performed.",
+      "scope": "Webcam controls compose fixture device/format, mirror, availability, chroma color and locked percentage sliders.",
       "fidelityNotes": [
-        "Webcam enabled/device fixture controls exist; no camera discovery, permission or capture is performed."
+        "Actual camera discovery/output, complete format capability selection and native color/device dialogs are not implemented."
       ],
-      "storyId": "windows-settings-and-diagnostics--settings"
+      "storyId": "windows-settings-sections--webcam"
     },
     {
       "id": "shelltray",
       "nativeName": "ShellTray",
       "sourcePath": "app/quick/ExoSnap/Quick/ShellTray.qml",
       "sourceSha256": "016f2d0a2affcb4f5f1d957378d44f7018fab722cb362f7d4a443414fb31a533",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "ShellTray",
+      "implementationFile": "src/windows/ShellTray.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Dedicated tray presentation supplies ready/paused/blocked/inactive states and source-backed recording/window/folder/quit actions.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Actual operating-system tray activation, window restoration, folder reveal and process termination remain callback/fixture boundaries."
+      ],
+      "storyId": "windows-shell-tray--ready"
     },
     {
       "id": "sourceconfidence",
@@ -2028,28 +2053,30 @@
       "nativeName": "VisualSettingsForm",
       "sourcePath": "app/quick/ExoSnap/Quick/VisualSettingsForm.qml",
       "sourceSha256": "dc4ebfa79b7dfdca53b4622e3403f8b73efb22614faa213f546f2e44f8442a67",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "VisualSettingsForm",
+      "implementationFile": "src/components/VisualSettingsForm.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable form dispatches typed select/action rows with source/item/revision context and caller-owned values.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "The generic form lacks native string/record-scope revisions, per-choice disabled reasons and automatic source-state refresh. The controller-specific form separately implements those controller contracts."
+      ],
+      "storyId": "components-visual-settings-form--live"
     },
     {
       "id": "whatsnewoverlay",
       "nativeName": "WhatsNewOverlay",
       "sourcePath": "app/quick/ExoSnap/Quick/WhatsNewOverlay.qml",
       "sourceSha256": "8a4e5fb7fa4d38f25775c4f7bf0794a0ef57d99f9e61f0a8c4a84095084be24e",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "partial",
+      "reactExport": "WhatsNewOverlay",
+      "implementationFile": "src/windows/auxiliary/ReportOverlays.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable release-notes overlay supports ordinary and post-update presentation with acknowledgement.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "Release-note bodies are explicit 0.9.1/0.9.0 fixture content; native release-feed selection and persisted acknowledgement are not connected."
+      ],
+      "storyId": "windows-auxiliary--whats-new"
     },
     {
       "id": "windowchromebutton",
@@ -2057,12 +2084,12 @@
       "sourcePath": "app/quick/ExoSnap/Quick/WindowChromeButton.qml",
       "sourceSha256": "a6ebf0cb6e83ae9c88db9db8e7eaa2076bd5384ee0b562f02862bbd3ca8e1d18",
       "status": "partial",
-      "reactExport": "AppShell chrome action",
+      "reactExport": "AppShell",
       "implementationFile": "src/windows/AppShell.tsx",
       "qualification": "not-qualified",
-      "scope": "Local shell controls retain native 46 by 40 geometry, secondary text glyphs and semantic Close hover colors; compact branding protects their visibility. Operating-system hit tests, Snap Layouts, restore-glyph drawing and native window ownership are not implemented.",
+      "scope": "Inline titlebar actions compose source-backed glyphs and shared buttons in the product shell.",
       "fidelityNotes": [
-        "Local shell controls retain native 46 by 40 geometry, secondary text glyphs and semantic Close hover colors; compact branding protects their visibility. Operating-system hit tests, Snap Layouts, restore-glyph drawing and native window ownership are not implemented."
+        "There is no dedicated WindowChromeButton API or native minimize/maximize/close integration."
       ],
       "storyId": "windows-application--live"
     },
@@ -2072,14 +2099,14 @@
       "sourcePath": "apps/setup/quick/SetupDecision.qml",
       "sourceSha256": "891ff1d00d19907a7327c359ee1f8708795677e44e74f56134289211faa097f2",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "InstallerWindow",
+      "implementationFile": "src/windows/auxiliary/InstallerWindow.tsx",
       "qualification": "not-qualified",
-      "scope": "Decision/progress/done/failure fixtures use a compact app-owned window. Native installer, exact Windows destination, permissions and all product decisions are not reproduced.",
+      "scope": "InstallerWindow composes install, repair and uninstall decisions, including destructive data-option reset and cancel/back guards.",
       "fidelityNotes": [
-        "Decision/progress/done/failure fixtures use a compact app-owned window. Native installer, exact Windows destination, permissions and all product decisions are not reproduced."
+        "The decision is inline in the shared installer composition; native installation discovery and destructive operations remain fixtures."
       ],
-      "storyId": "windows-auxiliary--live"
+      "storyId": "windows-auxiliary--setup-uninstall"
     },
     {
       "id": "setupmain",
@@ -2087,12 +2114,12 @@
       "sourcePath": "apps/setup/quick/SetupMain.qml",
       "sourceSha256": "f2e25c321561937b52fc763fc95887d150ae908fafe9e1f0429d9cfc1936e13c",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "InstallerWindow",
+      "implementationFile": "src/windows/auxiliary/InstallerWindow.tsx",
       "qualification": "not-qualified",
-      "scope": "Decision/progress/done/failure fixtures use a compact app-owned window. Native installer, exact Windows destination, permissions and all product decisions are not reproduced.",
+      "scope": "Source-backed setup window covers install/manage/uninstall, fixed destination, optional shortcut, license/details, cancellation and outcome decisions.",
       "fidelityNotes": [
-        "Decision/progress/done/failure fixtures use a compact app-owned window. Native installer, exact Windows destination, permissions and all product decisions are not reproduced."
+        "Native Windows Installer, permissions, filesystem changes, app launch and reboot are simulated; screen placement remains unqualified."
       ],
       "storyId": "windows-auxiliary--live"
     },
@@ -2102,14 +2129,14 @@
       "sourcePath": "apps/setup/quick/SetupStatus.qml",
       "sourceSha256": "00cc0d13c50bd2b6420a58c7a53d9f733e2c38799d2b1f498809231cf2d41282",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "InstallerWindow",
+      "implementationFile": "src/windows/auxiliary/InstallerWindow.tsx",
       "qualification": "not-qualified",
-      "scope": "Decision/progress/done/failure fixtures use a compact app-owned window. Native installer, exact Windows destination, permissions and all product decisions are not reproduced.",
+      "scope": "InstallerWindow composes checking, progress, protected/cancelling phases, success, reboot, removal and failure decisions.",
       "fidelityNotes": [
-        "Decision/progress/done/failure fixtures use a compact app-owned window. Native installer, exact Windows destination, permissions and all product decisions are not reproduced."
+        "Native phase/event plumbing and installer effects are simulated; no standalone SetupStatus API is claimed."
       ],
-      "storyId": "windows-auxiliary--live"
+      "storyId": "windows-auxiliary--setup-protected"
     },
     {
       "id": "updaterglyph",
@@ -2120,10 +2147,11 @@
       "reactExport": null,
       "implementationFile": null,
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Catalogued updater helper is not instantiated by the released UpdaterMain window; no dedicated React counterpart is claimed.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "UpdaterMain.qml does not reference these helpers. UpdaterRing.qml and UpdaterStepList.qml reference UpdaterGlyph only within their unused definitions."
+      ],
+      "availability": "unused-by-released-window"
     },
     {
       "id": "updatermain",
@@ -2131,14 +2159,14 @@
       "sourcePath": "apps/updater/quick/UpdaterMain.qml",
       "sourceSha256": "41a8d4d23128a5de824e3594896bead3efb764fb8aa0c63e1af9ca5014ca4efa",
       "status": "partial",
-      "reactExport": "Auxiliary",
-      "implementationFile": "src/windows/Auxiliary.tsx",
+      "reactExport": "InstallerWindow",
+      "implementationFile": "src/windows/auxiliary/InstallerWindow.tsx",
       "qualification": "not-qualified",
-      "scope": "Local progress/failure/completion is simulated. Native download/signature/apply/rollback work and all captured state variants are absent.",
+      "scope": "Shared updater composition covers idle, availability, download/preparation, ready, install/verify, success/reboot, retry and repair decisions.",
       "fidelityNotes": [
-        "Local progress/failure/completion is simulated. Native download/signature/apply/rollback work and all captured state variants are absent."
+        "Native download verification, staging, install, rollback and repair are not performed; bounded deterministic states do not qualify every native transition."
       ],
-      "storyId": "windows-auxiliary--updater"
+      "storyId": "windows-auxiliary--updater-ready"
     },
     {
       "id": "updaterring",
@@ -2149,10 +2177,11 @@
       "reactExport": null,
       "implementationFile": null,
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Catalogued updater helper is not instantiated by the released UpdaterMain window; no dedicated React counterpart is claimed.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "UpdaterMain.qml does not reference these helpers. UpdaterRing.qml and UpdaterStepList.qml reference UpdaterGlyph only within their unused definitions."
+      ],
+      "availability": "unused-by-released-window"
     },
     {
       "id": "updatersteplist",
@@ -2163,25 +2192,27 @@
       "reactExport": null,
       "implementationFile": null,
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Catalogued updater helper is not instantiated by the released UpdaterMain window; no dedicated React counterpart is claimed.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "UpdaterMain.qml does not reference these helpers. UpdaterRing.qml and UpdaterStepList.qml reference UpdaterGlyph only within their unused definitions."
+      ],
+      "availability": "unused-by-released-window"
     }
   ],
   "byRole": {
-    "control": {
-      "partial": 22,
-      "implemented": 15,
-      "composed": 10
+    "surface-component": {
+      "implemented": 17,
+      "partial": 59,
+      "notimplemented": 6,
+      "composed": 5
     },
     "screen": {
       "partial": 11
     },
-    "surface-component": {
-      "composed": 2,
-      "notimplemented": 27,
-      "partial": 58
+    "control": {
+      "partial": 22,
+      "implemented": 19,
+      "composed": 6
     }
   },
   "visualQualification": {
@@ -2189,5 +2220,11 @@
     "qualifiedComponents": 0,
     "qualifiedReferenceCompositions": 0,
     "note": "Source hashes and browser interaction checks do not establish native pixel equivalence."
+  },
+  "availabilityCounts": {
+    "benchmark-harness-only": 1,
+    "unavailable-in-release": 1,
+    "unused-by-released-window": 5,
+    "native-file-boundary": 2
   }
 }

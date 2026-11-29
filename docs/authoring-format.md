@@ -10,7 +10,7 @@ The optional Storybook manager panel is registered by importing `src/addons/mana
 
 ## Format v1
 
-A document has `format: "exosnap.design-experiment"`, `version: 1`, `componentVersion: "1"` and the exact native baseline `69a17774178de752f59305330ba05a3a8ec08a8a`. It contains:
+A new document has `format: "exosnap.design-experiment"`, `version: 1`, `componentVersion: "1"` and the exact released native baseline `cee33654a26bb10e3ad020e62f75e2c4756d337b`. Earlier `69a17774` documents remain readable and require an explicit migration action before their overrides are applied to current components. See [Current, Lab and Targets](current-lab-targets.md) for the workspace boundary, migration provenance, PNG export and TSX reconstruction. It contains:
 
 | Field       | Purpose                                                                                                    |
 | ----------- | ---------------------------------------------------------------------------------------------------------- |
@@ -43,7 +43,7 @@ The original version-1 format permitted five untyped primitive keys (`variant`, 
 
 ## Validation boundary
 
-JSON and shared links pass through `parseDocument` before entering history or persistence. Validation rejects unknown root or override properties, unsupported format/component versions, a different native baseline, invalid IDs, prototype-related keys, invalid scalar types, parent cycles and unsupported component names. Limits are 500,000 JSON characters, 300 overridden elements, 100 additions, 4,000 characters per text field, 200 characters per CSS value, a 240–4096 px viewport width and 120–4096 px height (including compact auxiliary windows).
+JSON and shared links pass through `parseDocument` before entering history or persistence. Validation rejects unknown root or override properties, unsupported format/component versions, an unsupported native baseline, invalid IDs, prototype-related keys, invalid scalar types, parent cycles and unsupported component names. Limits are 500,000 JSON characters, 300 overridden elements, 100 additions, 4,000 characters per text field, 200 characters per CSS value, a 240–4096 px viewport width and 120–4096 px height (including compact auxiliary windows).
 
 Styles use an explicit property allowlist. URL values, JavaScript/expression syntax, CSS statements, comments, escapes, HTML delimiters and unknown token references are rejected. Positioning values do not include fixed or sticky; absolute positioning is applied only to children of metadata-declared free-layout parents. Exports are authoring suggestions, not executable scripts or native QML modifications.
 
@@ -55,13 +55,13 @@ The emitted derived appearance roles are also authorable: `success-ink`, `warnin
 
 Selection geometry comes from the registered element's current bounding rectangle. Handles correct pointer deltas for the element's displayed scale. Dimensions snap to an 8 px grid; nearby sibling edges and centers produce alignment guides. Alt disables snapping. Resize and movement gestures are coalesced into a single undo entry. Movement adjusts layout margins; absolute coordinates are restricted to explicit free-layout containers. Arrow keys nudge by 1 px and Shift-arrow by 8 px. Escape clears selection.
 
-Dragging sibling rows in the layer tree changes CSS `order`. A flow parent is explicitly converted to a column flex layout when needed so reordering changes actual layout. Elements retain their stable identities. Added components are offered only for explicit containers; added cards can themselves contain new elements. Added components support duplicate, type swap and recursive removal. Native elements can be hidden and reset but arbitrary native compositions are not cloned.
+Dragging sibling rows in the layer tree changes CSS `order`. A flow parent is explicitly converted to a column flex layout when needed so reordering changes actual layout. Elements retain their stable identities. Added components are offered only for explicit containers; added cards can themselves contain new elements. Added components support branch duplication, type swap, recursive removal and safe movement between explicit containers. Parent cycles are rejected; native application parents remain application-owned. Native elements can be hidden and reset but arbitrary native compositions are not cloned.
 
 The history retains up to 100 previous document states. A new edit after undo abandons redo. Resetting a property removes its override so its source style becomes visible again. Reset layer and reset all are undoable actions.
 
 ## Persistence and sharing
 
-IndexedDB via `idb-keyval` stores a debounced autosaved draft per story and up to 50 named experiments. A draft autosave is distinct from a named save. The toolbar reports that distinction and reports unavailable storage rather than pretending a save succeeded. Named experiments retain their complete document and a saved timestamp. Open and imported documents are validated again.
+IndexedDB via `idb-keyval` stores a debounced Lab draft per story, up to 50 named experiments and up to 50 independent Targets. Current never applies draft overrides or their appearance. Returning to Lab explicitly reopens temporary work. A draft autosave is distinct from a named save. The toolbar reports that distinction and reports unavailable storage rather than pretending a save succeeded. Named experiments retain their complete document and a saved timestamp. Open and imported documents are validated again.
 
 JSON export carries all design state. CSS export includes stable selectors, QML/source references, text suggestions and comments listing component-prop changes for a developer to apply deliberately. The browser does not write repository files.
 
@@ -88,3 +88,9 @@ The inspector exposes **Style target** so the author can deliberately choose the
 CSS handoff exports use explicit authored selectors for the component surface and a separate frame rule for external layout. Original component defaults and event handlers remain intact. Selection hierarchy and layout operations still refer to the stable semantic layer; a labelled field's layer bounds include its label as well as its control.
 
 The fourth canonical Inspector browser case verifies actual Button padding, background and width, a scale-correct resize at 50%, a single undo/redo transaction, explicit target metadata, reset/import equality and the original Record action after returning to Preview. It passed locally in Firefox (8.0 s with the evidence capture). Three additional DOM tests cover the real control style target, preserved controlled Select state, legacy frame behavior and validated/exported selectors. All four Inspector workflows passed across the initial run and focused retries after concurrent browser-process failures; the hosted suite qualifies the exact release separately.
+
+## Composition and runtime restoration
+
+Portable v1 documents optionally include `composition: "product" | "workshop" | "custom"`. Product documents require a scene. Workshop documents resolve to the shared `CompositionWorkshop` and canonical `workshop/default` scene. Older Workshop records without the field retain their story-ID-based identity even if they carried the old default `record/ready` scene. The same composition resolver drives JSON/Target restore and TSX export. Custom stories require the original matching composition.
+
+Workbench restores a document's scene, composition and appearance as one operation, using the destination surface's dimension limits. An explicit restore or Current/Lab/Targets boundary remounts only the application simulation; unchanged scene names do not retain source, settings or editor mutations from the previous workspace. Ordinary application callbacks and Preview/Edit within Lab do not remount it. A known live Recorder status is captured as its deterministic scenario before the boundary. This preserves a paused scene while keeping runtime sessions out of the portable schema.

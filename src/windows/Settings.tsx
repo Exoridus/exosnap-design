@@ -1,29 +1,40 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
-  Badge,
   Button,
   Card,
-  Checkbox,
-  IconButton,
-  Menu,
   Notice,
   NumberField,
   Select,
   SettingRow,
-  Slider,
   Switch,
   TextField,
 } from '../components';
 import { Editable } from '../inspector/Editable';
-import { useT, useText } from '../locales';
-import { createSettingsState, type SettingsState } from '../mocks/settings';
+import { AudioRoutingPanel } from '../components/AudioRouting';
+import { SettingsPresetControls } from './settings/SettingsPresets';
 import {
-  useTheme,
-  type Accent,
-  type DesignGlobals,
-  type Locale,
-  type Theme,
-} from '../tokens/theme';
+  SettingsAdvancedFormat,
+  SettingsAdvancedQuality,
+  SettingsAdvancedAudio,
+  SettingsMicrophoneSection,
+  SettingsWebcamControls,
+  SettingsWebcamPreview,
+  SettingsOutputControls,
+  SettingsPresenceSection,
+  SettingsHotkeysSection,
+  SettingsAppearanceSection,
+  SettingsOverlaysSection,
+  SettingsUpdatesSection,
+  SettingsDeveloperSection,
+} from './settings/SettingsSections';
+import { useT, useText } from '../locales';
+import {
+  createSettingsState,
+  runtimeSettings,
+  setSettingsValue,
+  type SettingsState,
+} from '../mocks/settings';
+import type { DesignGlobals } from '../tokens/theme';
 import './settings.css';
 
 export function Settings({
@@ -31,26 +42,55 @@ export function Settings({
   onGlobalsChange,
   state: controlledState,
   onStateChange,
+  onOpenDiagnostics,
+  activeState,
 }: {
   scenario?: string;
+  onOpenDiagnostics?: () => void;
+  /** Immutable configuration captured when the simulated recording starts. */
+  activeState?: SettingsState;
   onGlobalsChange?: (value: Partial<DesignGlobals>) => void;
   state?: SettingsState;
   onStateChange?: Dispatch<SetStateAction<SettingsState>>;
 }) {
   const t = useT(),
-    text = useText(),
-    globals = useTheme();
+    text = useText();
   const [internalState, setInternalState] = useState(() => createSettingsState(scenario));
   const controlled = controlledState !== undefined && onStateChange !== undefined;
-  const { values, tracks, trackSources } = controlled ? controlledState : internalState;
+  const nextState = controlled ? controlledState : internalState;
+  const [editingNext, setEditingNext] = useState(false);
+  const controlsLocked = !!activeState && !editingNext;
+  const currentState = controlsLocked
+    ? {
+        ...activeState,
+        values: {
+          ...activeState.values,
+          ...Object.fromEntries(
+            Object.entries(nextState.values).filter(([key]) => runtimeSettings.has(key)),
+          ),
+        },
+      }
+    : nextState;
+  const { values } = currentState;
   const update = controlled ? onStateChange : setInternalState;
-  const setTracks = (change: (tracks: string[]) => string[]) =>
-    update((old) => ({ ...old, tracks: change(old.tracks) }));
-  const setTrackSources = (change: (sources: Record<string, string>) => Record<string, string>) =>
-    update((old) => ({ ...old, trackSources: change(old.trackSources) }));
   const [notice, setNotice] = useState('');
-  const set = (key: string, value: string | number | boolean) =>
-    update((old) => ({ ...old, values: { ...old.values, [key]: value } }));
+  const set = (key: string, value: string | number | boolean) => {
+    if (!controlsLocked || runtimeSettings.has(key))
+      update((old) => setSettingsValue(old, key, value));
+  };
+  const sectionProps = { values, onValueChange: set, controlsLocked };
+  const runtimeProps = { values, onValueChange: set, controlsLocked: false };
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const target = scenario.match(
+      /^profile-(preset|format|quality|audio-encoding|audio|microphone|output|webcam)/,
+    )?.[1];
+    if (!target) return;
+    const id = target === 'audio-encoding' ? 'encoding' : target;
+    page.current
+      ?.querySelector<HTMLElement>(`[data-editable-id="settings.${id}"]`)
+      ?.scrollIntoView?.({ block: 'start' });
+  }, [scenario]);
   const select = (key: string, label: string, options: string[]) => (
     <Editable
       id={`settings.field.${key}`}
@@ -60,9 +100,26 @@ export function Settings({
       className="settings-editable-control"
     >
       <Select
+        disabled={controlsLocked && !runtimeSettings.has(key)}
         label={label}
         value={String(values[key])}
-        options={options}
+        options={options.map((option) => ({
+          value: option,
+          label: text(
+            (
+              {
+                High: 'Hoch',
+                Ultra: 'Ultra',
+                Balanced: 'Ausgewogen',
+                Low: 'Niedrig',
+                Draft: 'Entwurf',
+                Constant: 'Konstante Bildrate',
+                Variable: 'Variable Bildrate',
+              } as Record<string, string>
+            )[option] ?? option,
+            option,
+          ),
+        }))}
         onChange={(v) => set(key, v)}
       />
     </Editable>
@@ -76,7 +133,12 @@ export function Settings({
       as="span"
       className="settings-editable-control"
     >
-      <Switch label={label} checked={Boolean(values[key])} onChange={(v) => set(key, v)} />
+      <Switch
+        disabled={controlsLocked && !runtimeSettings.has(key)}
+        label={label}
+        checked={Boolean(values[key])}
+        onChange={(v) => set(key, v)}
+      />
     </Editable>
   );
   return (
@@ -89,60 +151,47 @@ export function Settings({
       className="settings-page exo-scroll"
     >
       <h2 className="settings-heading">{t('settings')}</h2>
-      <div className="settings-content">
-        <Editable
-          id="settings.preset"
-          name="SettingsPresetBar"
-          layout="flex"
-          container
-          className="settings-preset"
-        >
-          <strong>Preset</strong>
-          <Select
-            label="Preset"
-            value={String(values.preset)}
-            options={['Default', 'Gameplay', 'Tutorial', 'Design review']}
-            onChange={(v) => set('preset', v)}
-          />
-          <Button
-            onClick={() => {
-              set('preset', 'Design review');
-              setNotice(text('Preset-Kopie gespeichert', 'Preset copy saved'));
-            }}
+      <div ref={page} className="settings-content">
+        {activeState && (
+          <div className="settings-active-context">
+            <span>
+              {editingNext
+                ? text('Für die nächste Aufnahme', 'For the next recording')
+                : text(
+                    `Aktive Aufnahme (schreibgeschützt): ${activeState.values.preset}`,
+                    `Active recording (read-only): ${activeState.values.preset}`,
+                  )}
+            </span>
+            {controlsLocked && (
+              <Switch
+                label={text('Expertenmodus', 'Expert mode')}
+                checked={Boolean(values.expert)}
+                onChange={(value) => set('expert', value)}
+              />
+            )}
+            <Button onClick={() => setEditingNext(!editingNext)}>
+              {editingNext
+                ? text('Aktive Aufnahme anzeigen', 'Show active recording')
+                : text('Nächste Aufnahme bearbeiten', 'Edit next recording')}
+            </Button>
+          </div>
+        )}
+        {!controlsLocked && (
+          <Editable
+            id="settings.preset"
+            name="SettingsPresetBar"
+            source="app/quick/ExoSnap/Quick/SettingsPresetBar.qml"
+            layout="flex"
+            container
+            className="settings-preset"
           >
-            {text('Kopie speichern…', 'Save a copy…')}
-          </Button>
-          <Menu
-            label={text('Preset-Aktionen', 'Preset actions')}
-            items={[
-              {
-                label: text('Standard wiederherstellen', 'Restore default'),
-                icon: 'refresh',
-                onClick: () => set('preset', 'Default'),
-              },
-              {
-                label: text('Preset exportieren', 'Export preset'),
-                icon: 'send',
-                onClick: () => {
-                  const blob = new Blob([JSON.stringify(values, null, 2)], {
-                    type: 'application/json',
-                  });
-                  const a = document.createElement('a');
-                  a.href = URL.createObjectURL(blob);
-                  a.download = 'exosnap-settings.json';
-                  a.click();
-                  URL.revokeObjectURL(a.href);
-                },
-              },
-            ]}
-          />
-          <span className="exo-spacer" />
-          <Switch
-            label={text('Expertenmodus', 'Expert mode')}
-            checked={Boolean(values.expert)}
-            onChange={(v) => set('expert', v)}
-          />
-        </Editable>
+            <SettingsPresetControls
+              state={currentState}
+              onStateChange={update}
+              onNotice={setNotice}
+            />
+          </Editable>
+        )}
         {notice && <Notice title={notice} tone="success" onClose={() => setNotice('')} />}
         <Editable
           id="settings.columns"
@@ -168,7 +217,7 @@ export function Settings({
             >
               <Card
                 title={t('recordingFormat')}
-                subtitle={`${values.container} · ${values.videoCodec} · ${values.audioCodec} · ${values.framerate} · CFR`}
+                subtitle={`${values.container} · ${values.videoCodec} · ${values.audioCodec} · ${values.framerate} · ${values.timing === 'Variable' ? 'VFR' : 'CFR'}`}
               >
                 <SettingRow
                   label={t('container')}
@@ -177,96 +226,60 @@ export function Settings({
                     'MKV recommended · MP4 most compatible',
                   )}
                 >
-                  {select('container', t('container'), ['MKV', 'MP4', 'MOV'])}
+                  {select('container', t('container'), ['MKV', 'MP4', 'WebM'])}
                 </SettingRow>
                 <SettingRow label={t('videoCodec')}>
                   {select('videoCodec', t('videoCodec'), ['AV1', 'H.264', 'HEVC'])}
                 </SettingRow>
                 <SettingRow label={t('audioCodec')}>
-                  {select('audioCodec', t('audioCodec'), ['Opus', 'AAC', 'FLAC'])}
+                  {select('audioCodec', t('audioCodec'), ['Opus', 'AAC', 'FLAC', 'PCM'])}
                 </SettingRow>
+                <SettingsAdvancedFormat {...sectionProps} />
               </Card>
             </Editable>
             <Editable
               id="settings.audio"
-              name="AudioRoutingCard"
-              component="Card"
-              source="app/quick/ExoSnap/Quick/SettingsAudioSourcesSection.qml"
+              name="AudioRoutingPanel"
+              source="app/quick/ExoSnap/Quick/AudioRoutingPanel.qml"
               container
             >
-              <Card
-                title={t('audioTracks')}
-                action={
-                  <Button
-                    size="compact"
-                    icon="plus"
-                    onClick={() =>
-                      setTracks((v) => {
-                        let index = 1;
-                        while (v.includes(`Audio ${index}`)) index++;
-                        return [...v, `Audio ${index}`];
-                      })
-                    }
-                  >
-                    {text('Spur', 'Track')}
-                  </Button>
+              <AudioRoutingPanel
+                active={!!activeState}
+                readOnly={controlsLocked}
+                key={scenario}
+                idPrefix="settings.audio"
+                initialSourceOpen={
+                  scenario.startsWith('profile-audio-') && scenario.endsWith('expanded')
                 }
-              >
-                {tracks.map((name, i) => (
-                  <div className="settings-audio-track" key={name}>
-                    <span className="exo-mono exo-muted">{String(i + 1).padStart(2, '0')}</span>
-                    <div>
-                      <div className="exo-row">
-                        <strong>{name}</strong>
-                        <span className="exo-spacer" />
-                        <Menu
-                          label={`${name} options`}
-                          items={[
-                            {
-                              label: text('Entfernen', 'Remove'),
-                              icon: 'trash',
-                              onClick: () => setTracks((v) => v.filter((x) => x !== name)),
-                            },
-                          ]}
-                        />
-                      </div>
-                      <div className="exo-row">
-                        <Button
-                          icon={i === 0 ? 'speaker' : 'mic'}
-                          size="compact"
-                          onClick={() =>
-                            setTrackSources((old) => ({
-                              ...old,
-                              [name]: old[name] === 'Microphone' ? 'System' : 'Microphone',
-                            }))
-                          }
-                        >
-                          {trackSources[name] === 'Microphone'
-                            ? t('microphone')
-                            : (trackSources[name] ?? 'System')}
-                        </Button>
-                        <Button
-                          size="compact"
-                          quiet
-                          icon="plus"
-                          onClick={() =>
-                            setTrackSources((old) => ({
-                              ...old,
-                              [name]:
-                                old[name] === 'System + Microphone'
-                                  ? 'System'
-                                  : 'System + Microphone',
-                            }))
-                          }
-                        >
-                          {t('source')}
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </Card>
+                state={currentState.audioRouting}
+                onChange={(audioRouting) =>
+                  !controlsLocked &&
+                  update((old) => ({
+                    ...old,
+                    audioRouting,
+                    tracks: audioRouting.tracks.map((track) => track.name),
+                    trackSources: Object.fromEntries(
+                      audioRouting.tracks.map((track) => [
+                        track.name,
+                        audioRouting.sources.find(
+                          (source) => source.id === track.routes[0]?.sourceId,
+                        )?.name ?? '',
+                      ]),
+                    ),
+                  }))
+                }
+              />
             </Editable>
+            {values.legacyMicrophone && (
+              <Editable
+                id="settings.microphone"
+                name="SettingsMicrophoneSection"
+                source="app/quick/ExoSnap/Quick/SettingsMicrophoneSection.qml"
+                container
+              >
+                <SettingsMicrophoneSection {...sectionProps} />
+              </Editable>
+            )}
             <Editable
               id="settings.output"
               name="OutputCard"
@@ -277,8 +290,9 @@ export function Settings({
                 title={t('output')}
                 subtitle={text('Nativ · Einzelne Datei', 'Native · Single file')}
               >
-                <SettingRow label={text('Zielordner', 'Output folder')}>
+                <SettingRow label={text('Zielordner', 'Output folder')} controlWidth={320}>
                   <TextField
+                    disabled={controlsLocked}
                     label={text('Zielordner', 'Output folder')}
                     value={String(values.output)}
                     onChange={(v) => set('output', v)}
@@ -291,120 +305,57 @@ export function Settings({
                 </SettingRow>
                 <SettingRow label={text('Dateinamensmuster', 'Filename pattern')}>
                   <TextField
+                    disabled={controlsLocked}
                     label={text('Dateinamensmuster', 'Filename pattern')}
                     value={String(values.pattern)}
                     onChange={(v) => set('pattern', v)}
                   />
                 </SettingRow>
-                <SettingRow label={text('Wird gespeichert als', 'Saved as')}>
-                  <small className="exo-mono">/Videos/ExoSnap/session.mkv</small>
+                <SettingRow label={text('Wird gespeichert als', 'Saved as')} controlWidth={320}>
+                  <small className="exo-mono">
+                    {String(values.output)}\
+                    {String(values.pattern)
+                      .replaceAll('{datetime}', '2026-11-29_12-00-00')
+                      .replaceAll('{app}', 'example')
+                      .replaceAll('{title}', 'recording')}
+                    .{String(values.container).toLowerCase()}
+                  </small>
                 </SettingRow>
-              </Card>
-            </Editable>
-            <Editable id="settings.presence" name="PresenceCard" container>
-              <Card title={text('Verhalten', 'Behavior')}>
-                <SettingRow label={text('In den Infobereich minimieren', 'Minimize to tray')}>
-                  {toggle('tray', text('Infobereich', 'Tray'))}
-                </SettingRow>
-                <SettingRow label={text('Mit Windows starten', 'Start with Windows')}>
-                  {toggle('startup', text('Autostart', 'Launch at startup'))}
-                </SettingRow>
-                <SettingRow label={text('Status anzeigen', 'Show presence')}>
-                  {toggle('presence', text('Status anzeigen', 'Show presence'))}
-                </SettingRow>
-              </Card>
-            </Editable>
-            <Editable id="settings.hotkeys" name="HotkeysCard" container>
-              <Card title={t('hotkeys')}>
-                {(['start', 'pause', 'stop'] as const).map((key) => (
-                  <SettingRow key={key} label={t(key)}>
-                    <TextField
-                      label={t(key)}
-                      value={String(values[key])}
-                      onChange={(v) => set(key, v)}
-                    />
-                  </SettingRow>
-                ))}
+                <SettingsOutputControls {...sectionProps} />
               </Card>
             </Editable>
             <Editable
+              id="settings.presence"
+              name="SettingsPresenceSection"
+              source="app/quick/ExoSnap/Quick/SettingsPresenceSection.qml"
+              container
+            >
+              <SettingsPresenceSection {...runtimeProps} />
+            </Editable>
+            <Editable
+              id="settings.hotkeys"
+              name="SettingsHotkeysSection"
+              source="app/quick/ExoSnap/Quick/SettingsHotkeysSection.qml"
+              container
+            >
+              <SettingsHotkeysSection {...sectionProps} />
+            </Editable>
+            <Editable
               id="settings.appearance"
-              name="AppearanceCard"
+              name="SettingsAppearanceSection"
               source="app/quick/ExoSnap/Quick/SettingsAppearanceSection.qml"
               container
             >
-              <Card title={t('appearance')}>
-                <SettingRow label={t('theme')}>
-                  <Select
-                    label={t('theme')}
-                    value={globals.theme}
-                    options={[
-                      { value: 'dark', label: t('dark') },
-                      { value: 'light', label: t('light') },
-                    ]}
-                    onChange={(v) => onGlobalsChange?.({ theme: v as Theme })}
-                  />
-                </SettingRow>
-                <SettingRow label={t('accent')}>
-                  <Select
-                    label={t('accent')}
-                    value={globals.accent}
-                    options={['aqua', 'sky', 'violet', 'magenta']}
-                    onChange={(v) => onGlobalsChange?.({ accent: v as Accent })}
-                  />
-                </SettingRow>
-                <SettingRow label={t('language')}>
-                  <Select
-                    label={t('language')}
-                    value={globals.locale}
-                    options={[
-                      { value: 'de', label: 'Deutsch' },
-                      { value: 'en', label: 'English' },
-                    ]}
-                    onChange={(v) => onGlobalsChange?.({ locale: v as Locale })}
-                  />
-                </SettingRow>
-              </Card>
+              <SettingsAppearanceSection onGlobalsChange={onGlobalsChange} />
             </Editable>
-            {values.expert && (
-              <Card title={text('Entwickler & Support', 'Developer & support')}>
-                <Button
-                  icon="copy"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(
-                        JSON.stringify(
-                          { ...values, tracks, trackSources, synthetic: true },
-                          null,
-                          2,
-                        ),
-                      );
-                      setNotice(
-                        text(
-                          'Anonymisierte Konfiguration kopiert',
-                          'Sanitized configuration copied',
-                        ),
-                      );
-                    } catch {
-                      setNotice(
-                        text(
-                          'Zwischenablage nicht verfügbar. Nutze den JSON-Export.',
-                          'Clipboard unavailable. Use the JSON export.',
-                        ),
-                      );
-                    }
-                  }}
-                >
-                  {text('Konfiguration kopieren', 'Copy configuration')}
-                </Button>
-                <p className="exo-muted" style={{ marginTop: 12 }}>
-                  {text(
-                    'Simulation mit synthetischen Geräten.',
-                    'Simulation with synthetic devices.',
-                  )}
-                </p>
-              </Card>
-            )}
+            <Editable
+              id="settings.developer"
+              name="SettingsDeveloperSection"
+              source="app/quick/ExoSnap/Quick/SettingsDeveloperSection.qml"
+              container
+            >
+              <SettingsDeveloperSection {...runtimeProps} onOpenDiagnostics={onOpenDiagnostics} />
+            </Editable>
           </Editable>
           <Editable
             id="settings.right"
@@ -420,17 +371,62 @@ export function Settings({
               container
             >
               <Card title={t('videoQuality')}>
-                <SettingRow
-                  label={t('quality')}
-                  info={text(
-                    'Höhere Qualität erhöht die Dateigröße.',
-                    'Higher quality increases file size.',
-                  )}
-                >
-                  {select('quality', t('quality'), ['Balanced', 'High', 'Very high', 'Lossless'])}
-                </SettingRow>
+                {!values.expert &&
+                  (values.rateControl === 'CQ' ? (
+                    <SettingRow
+                      label={t('quality')}
+                      info={text(
+                        'Höhere Qualität erhöht die Dateigröße.',
+                        'Higher quality increases file size.',
+                      )}
+                    >
+                      {select('quality', t('quality'), [
+                        'Ultra',
+                        'High',
+                        'Balanced',
+                        'Low',
+                        'Draft',
+                      ])}
+                    </SettingRow>
+                  ) : (
+                    <SettingRow
+                      label={String(values.rateControl)}
+                      hint={text(
+                        'Qualität wird durch die Video-Bitrate bestimmt',
+                        'Quality is controlled by the video bitrate',
+                      )}
+                    >
+                      <Button onClick={() => set('expert', true)}>
+                        {text('Im Expertenmodus ändern', 'Change in Expert')}
+                      </Button>
+                    </SettingRow>
+                  ))}
+                <SettingsAdvancedQuality {...sectionProps} part="rate" />
                 <SettingRow label={t('framerate')}>
-                  {select('framerate', t('framerate'), ['30 fps', '60 fps', '120 fps', '144 fps'])}
+                  {values.expert ? (
+                    <NumberField
+                      disabled={controlsLocked}
+                      label={t('framerate')}
+                      value={parseInt(String(values.framerate))}
+                      min={1}
+                      max={240}
+                      suffix="fps"
+                      onChange={(v) => set('framerate', `${v} fps`)}
+                    />
+                  ) : (
+                    select('framerate', t('framerate'), [
+                      '24 fps',
+                      '30 fps',
+                      '48 fps',
+                      '50 fps',
+                      '60 fps',
+                      '90 fps',
+                      '120 fps',
+                      '144 fps',
+                      '165 fps',
+                      '240 fps',
+                    ])
+                  )}
                 </SettingRow>
                 <SettingRow
                   label="Frame-Timing"
@@ -441,45 +437,42 @@ export function Settings({
                 >
                   {select('timing', 'Frame-Timing', ['Constant', 'Variable'])}
                 </SettingRow>
+                <SettingsAdvancedQuality {...sectionProps} part="timing" />
                 <SettingRow
-                  label={text('Grafikkarte', 'Graphics card')}
+                  label={text('Grafikkarte', 'Encoding on')}
                   hint={text('Vom Capture-Gerät vorgegeben', 'Provided by capture device')}
                 >
-                  {select('gpu', text('Grafikkarte', 'Graphics card'), [
-                    'GPU 0 · Hardware',
-                    'Software encoder',
-                  ])}
+                  {select('gpu', text('Grafikkarte', 'Encoding on'), ['GPU 0 · Hardware'])}
                 </SettingRow>
                 <SettingRow label={text('Mauszeiger aufnehmen', 'Capture cursor')}>
                   {toggle('cursor', text('Mauszeiger', 'Cursor'))}
                 </SettingRow>
-                {values.expert && (
-                  <Slider
-                    label="Constant quality"
-                    value={Number(values.cq)}
-                    onChange={(v) => set('cq', v)}
-                    min={0}
-                    max={51}
-                  />
-                )}
               </Card>
             </Editable>
-            <Editable id="settings.encoding" name="AudioEncodingCard" container>
+            <Editable
+              id="settings.encoding"
+              name="AudioEncodingCard"
+              source="app/quick/ExoSnap/Quick/SettingsAudioEncodingSection.qml"
+              container
+            >
               <Card
                 title={t('audioEncoding')}
-                subtitle={`${values.audioCodec} · ${values.bitrate} kbps · ${values.channels}`}
+                subtitle={`${values.audioCodec} · ${['FLAC', 'PCM'].includes(String(values.audioCodec)) ? values.audioBitDepth : `${values.bitrate} kbps`} · ${values.channels}`}
               >
-                <SettingRow label={text('Audio-Bitrate', 'Audio bitrate')}>
-                  <NumberField
-                    label={text('Audio-Bitrate', 'Audio bitrate')}
-                    value={Number(values.bitrate)}
-                    onChange={(v) => set('bitrate', v)}
-                    min={32}
-                    max={512}
-                    step={16}
-                    suffix="kbps"
-                  />
-                </SettingRow>
+                {!['FLAC', 'PCM'].includes(String(values.audioCodec)) && (
+                  <SettingRow label={text('Audio-Bitrate', 'Audio bitrate')}>
+                    <NumberField
+                      disabled={controlsLocked}
+                      label={text('Audio-Bitrate', 'Audio bitrate')}
+                      value={Number(values.bitrate)}
+                      onChange={(v) => set('bitrate', v)}
+                      min={values.audioCodec === 'AAC' ? 64 : 32}
+                      max={values.audioCodec === 'AAC' ? 320 : 510}
+                      step={8}
+                      suffix="kbps"
+                    />
+                  </SettingRow>
+                )}
                 <SettingRow
                   label={text('Kanäle', 'Channels')}
                   hint={text(
@@ -489,14 +482,18 @@ export function Settings({
                 >
                   {select('channels', text('Kanäle', 'Channels'), ['Stereo', 'Mono'])}
                 </SettingRow>
-                <SettingRow label="Brickwall-Limiter">
-                  {toggle('limiter', 'Brickwall-Limiter')}
-                </SettingRow>
+                <SettingsAdvancedAudio {...sectionProps} />
               </Card>
             </Editable>
-            <Editable id="settings.webcam" name="WebcamCard" container>
+            <Editable
+              id="settings.webcam"
+              name="WebcamCard"
+              source="app/quick/ExoSnap/Quick/SettingsWebcamSection.qml"
+              container
+            >
               <Card title={t('webcam')}>
-                <SettingRow label={text('Webcam aufnehmen', 'Capture webcam')}>
+                <SettingsWebcamPreview {...sectionProps} />
+                <SettingRow label={text('Webcam einbeziehen', 'Include webcam')}>
                   {toggle('webcam', t('webcam'))}
                 </SettingRow>
                 <SettingRow label={text('Gerät', 'Device')}>
@@ -506,60 +503,24 @@ export function Settings({
                     'Virtual Camera',
                   ])}
                 </SettingRow>
-                {values.webcam && (
-                  <Notice
-                    tone="neutral"
-                    title={text('Webcam-Overlay aktiv', 'Webcam overlay enabled')}
-                  >
-                    {text(
-                      'Position und Größe können in der Vorschau angepasst werden.',
-                      'Position and size can be adjusted in the preview.',
-                    )}
-                  </Notice>
-                )}
+                <SettingsWebcamControls {...sectionProps} />
               </Card>
             </Editable>
-            <Editable id="settings.overlays" name="OverlayCard" container>
-              <Card title="Overlays">
-                <SettingRow label={text('Tastatureingaben', 'Keystrokes')}>
-                  {toggle('keys', text('Tastatureingaben', 'Keystrokes'))}
-                </SettingRow>
-                <SettingRow label="Gamepad">{toggle('gamepad', 'Gamepad')}</SettingRow>
-                <Checkbox
-                  label={text('Nur während der Aufnahme anzeigen', 'Show only while recording')}
-                  checked={Boolean(values.presence)}
-                  onChange={(v) => set('presence', v)}
-                />
-              </Card>
+            <Editable
+              id="settings.overlays"
+              name="SettingsOverlaysSection"
+              source="app/quick/ExoSnap/Quick/SettingsOverlaysSection.qml"
+              container
+            >
+              <SettingsOverlaysSection {...runtimeProps} />
             </Editable>
-            <Editable id="settings.updates" name="UpdatesCard" container>
-              <Card title={t('updates')}>
-                <SettingRow label={text('Automatisch prüfen', 'Check automatically')}>
-                  {toggle('updates', text('Automatisch prüfen', 'Check automatically'))}
-                </SettingRow>
-                <SettingRow label={text('Update-Kanal', 'Update channel')}>
-                  {select('updateChannel', text('Update-Kanal', 'Update channel'), [
-                    'Stable',
-                    'Preview',
-                  ])}
-                </SettingRow>
-                <div className="exo-row" style={{ marginTop: 16 }}>
-                  <Badge tone="success">v0.11.0</Badge>
-                  <span className="exo-spacer" />
-                  <IconButton
-                    icon="refresh"
-                    label={text('Nach Updates suchen', 'Check for updates')}
-                    onClick={() =>
-                      setNotice(
-                        text(
-                          'Du verwendest die aktuelle Referenzversion.',
-                          'You are using the current reference version.',
-                        ),
-                      )
-                    }
-                  />
-                </div>
-              </Card>
+            <Editable
+              id="settings.updates"
+              name="SettingsUpdatesSection"
+              source="app/quick/ExoSnap/Quick/SettingsUpdatesSection.qml"
+              container
+            >
+              <SettingsUpdatesSection {...sectionProps} />
             </Editable>
           </Editable>
         </Editable>

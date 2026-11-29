@@ -23,12 +23,12 @@ test('Settings bitrate accepts a complete draft, rejects invalid edits and retai
   await input.press('Enter');
   await expect(input).toHaveValue('96');
   await input.press('ArrowUp');
-  await expect(input).toHaveValue('112');
-  await expect(encoding.getByText(/112 kbps/)).toBeVisible();
+  await expect(input).toHaveValue('104');
+  await expect(encoding.getByText(/104 kbps/)).toBeVisible();
   const navigation = page.locator('.app-titlebar .exo-tabs');
   await navigation.getByRole('button', { name: 'Edit', exact: true }).click();
   await navigation.getByRole('button', { name: 'Settings', exact: true }).click();
-  await expect(input).toHaveValue('112');
+  await expect(input).toHaveValue('104');
 });
 
 test('Editor commits a typed scale once before Undo and keeps fractional duration stepping', async ({

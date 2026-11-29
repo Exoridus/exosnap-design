@@ -1,0 +1,124 @@
+.settings-group {
+  min-width: 0;
+}
+.settings-group-content {
+  border-top: 1px solid var(--exo-line);
+  padding-top: 8px;
+}
+.settings-output-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 12px 0;
+}
+.settings-custom-resolution {
+  display: flex;
+  gap: 12px;
+}
+.settings-custom-resolution > .exo-setting-row {
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.settings-overlay-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 4px 0 16px;
+}
+.settings-chroma-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.settings-chroma-slider > .exo-slider {
+  flex: 1;
+  min-width: 0;
+}
+.settings-chroma-slider output {
+  flex-shrink: 0;
+  width: 48px;
+  text-align: right;
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  color: var(--exo-text-secondary);
+}
+.settings-accent-swatches {
+  display: flex;
+  gap: 8px;
+}
+.settings-accent-swatches > button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+.settings-accent-swatches > button[aria-checked='true'] {
+  border: 2px solid var(--exo-text);
+}
+.settings-accent-swatches i {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.settings-accent-swatches > button[aria-checked='true'] i {
+  width: 22px;
+  height: 22px;
+}
+.settings-camera-preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--exo-line);
+  background: var(--exo-surface-raised);
+  margin-bottom: 12px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+.settings-camera-preview > p {
+  padding: 16px;
+  color: var(--exo-text-secondary);
+  font-size: 12px;
+  text-align: center;
+}
+.settings-camera-preview > span {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  font-size: 10px;
+  color: var(--exo-text-muted);
+}
+.settings-camera-person {
+  width: 76px;
+  height: 65px;
+  border-radius: 40px 40px 10px 10px;
+  background: var(--exo-accent);
+  opacity: 0.45;
+  transform: translateY(27px);
+}
+.settings-camera-person::before {
+  content: '';
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--exo-accent);
+  top: -44px;
+  left: 17px;
+}
+.settings-camera-preview[data-mirrored='true'] .settings-camera-person {
+  transform: translateY(27px) scaleX(-1);
+}

@@ -1,6 +1,6 @@
 # Input inventory and import boundary
 
-Audit date: 2026-11-29. Product baseline: **ExoSnap 0.11.0**, native source revision `69a17774178de752f59305330ba05a3a8ec08a8a`.
+Archive audit date: 2026-11-29. Current product authority is released **ExoSnap 0.11.0** at `cee33654a26bb10e3ad020e62f75e2c4756d337b`. The imported package and native captures retain their original `69a17774178de752f59305330ba05a3a8ec08a8a` provenance. [Product baseline](../references/product-baseline.json) records the released-source reconciliation; the import checks below describe the supplied archives.
 
 The supplied archives are readable and internally consistent. The portable `exosnap-design/` subtree supplies source-backed tokens, QML inventories, component recipes, composition metadata and asset provenance. This project imports a small, reviewed subset. The original archives, source snapshots, raw logs, `.fig` documents and generated Figma importer code are not part of the public repository.
 
@@ -28,14 +28,14 @@ The native screenshot archive contains 1,496 PNGs, 1,094 logs, 15 HTML indexes a
 
 ## 2. Evidence checked against the actual files
 
-| Check                                                        |        Result |
-| ------------------------------------------------------------ | ------------: |
-| Pinned source-snapshot files matching source-manifest hashes |     173 / 173 |
-| Original asset files matching asset-manifest hashes          |     385 / 385 |
-| Extracted QML glyph SVGs matching icon-index hashes          |       59 / 59 |
-| Bundled native samples matching sample-manifest hashes       |       20 / 20 |
-| Native PNGs matching screenshot-index hashes                 | 1,496 / 1,496 |
-| Native PNGs fully decoded without pixel-decoding errors      | 1,496 / 1,496 |
+| Check                                                                   |        Result |
+| ----------------------------------------------------------------------- | ------------: |
+| Imported source-snapshot files matching the package's original manifest |     173 / 173 |
+| Original asset files matching asset-manifest hashes                     |     385 / 385 |
+| Extracted QML glyph SVGs matching icon-index hashes                     |       59 / 59 |
+| Bundled native samples matching sample-manifest hashes                  |       20 / 20 |
+| Native PNGs matching screenshot-index hashes                            | 1,496 / 1,496 |
+| Native PNGs fully decoded without pixel-decoding errors                 | 1,496 / 1,496 |
 
 The older package screenshot index has 1,527 records: the same 1,496 native captures plus 31 historical or feature references. The dedicated screenshot archive contains all 1,496 native hashes and none of those 31 historical records. The historical entries were not imported.
 
@@ -45,7 +45,7 @@ The native build manifest identifies a clean baseline and executable hash `b008a
 
 ## 3. Source authority and reusable structure
 
-Authority is pinned native QML/C++ source, then matched native captures, then source-backed definitions, original assets and supplementary exports. Source paths, hashes and immutable repository URLs are preserved in [source-manifest.json](../references/source-manifest.json). The native source snapshot itself is not redistributed.
+Authority is released native QML/C++ source, then matched native captures, then source-backed definitions, original assets and supplementary exports. The released checkout was compared with all 173 imported source files: 143 of 145 QML items are unchanged; AppShell.qml, DiagnosticsWorkspace.qml and QuickApplication.cpp differ. Current paths, hashes and immutable repository URLs are preserved in [source-manifest.json](../references/source-manifest.json); [product-baseline.json](../references/product-baseline.json) retains both revisions and the changed-file hashes. The native source snapshot itself is not redistributed.
 
 [source-inventory.json](../references/source-inventory.json) contains all **145** catalogued QML items: 47 controls, 87 surface components and 11 screens. Each item retains its source path and hash, properties, geometry rules, component dependencies, theme tokens and accessibility metadata. A presentation group is provided for a component browser; it does not replace the original role.
 
@@ -101,7 +101,7 @@ The native navigation is Record, Edit, Settings, Diagnostics and About. Logs bel
 
 ## 5. Public import and exclusions
 
-The public asset set contains **82 files**: six unchanged TTF font files, 59 unchanged QML-extracted glyph SVGs and 17 unchanged brand mark SVGs. Their combined size is 642,504 bytes, excluding notice texts. [assets.json](../references/assets.json) records their hashes, source paths, processing and licenses. SVGs were parsed and checked for script elements, foreign objects, event handlers and external resource references; none were found in the imported set.
+The original public asset import contains **82 files**: six unchanged TTF font files, 59 unchanged QML-extracted glyph SVGs and 17 unchanged brand mark SVGs, totaling 642,504 bytes excluding notice texts. The current manifest contains **83 assets** after adding the explicitly synthetic review-frame SVG derived from the native `PaintEditSourceFrame` recipe. [assets.json](../references/assets.json) records each asset's hash, source path, processing and license. SVGs were parsed and checked for script elements, foreign objects, event handlers and external resource references; none were found in the imported set.
 
 Fourteen native samples are copied byte for byte to `public/references/`, totaling **1,029,569 bytes**. Every included sample was visually inspected. They cover Record ready/recording in both appearances, Editor default/crossfade/selected-clip in both appearances, the live healthy Diagnostics view, About, Setup install and Updater download. Their status is original native evidence, not a web render. [public-samples.json](../references/public-samples.json) records each image's exact hash, dimensions, configuration and matching composition keys.
 
@@ -112,7 +112,7 @@ The following are also excluded from public imports:
 - All original ZIPs, nested export ZIPs, `.fig` files, Figma result ledgers, plugin code and old generated authoring batches.
 - All 1,094 raw native capture logs, capture command lines, environment paths and local checkout/extraction metadata.
 - The native source snapshot, compiled binaries and native build outputs.
-- Standalone preview and waveform content; the included Editor screenshots are unchanged evidence of native synthetic fixtures, not imported media assets.
+- Original standalone preview and waveform files. The included Editor screenshots remain unchanged native evidence; the browser review frame is a separately documented source-derived synthetic SVG, not imported recorded media.
 - Controller artwork. The archive has pinned product provenance but no separate controller-asset attribution or license record was found. This omission is recorded as an unresolved attribution question, not an assertion that the artwork is unlicensed.
 - Historical and feature screenshots, entire component-board exports and unused duplicate asset copies.
 
@@ -124,4 +124,4 @@ Native source and product artwork retain their supplied GPL version 3 license te
 
 The audit establishes file integrity, baseline traceability, a bounded public import and data completeness. It does not establish a passing React render, keyboard behavior, interaction behavior, native pixel fidelity or release qualification. Source-only Settings full-page references, approximation-sensitive Qt color/shadow rounding, font rasterization, animated brand phases, waveform bucketing, timeline thumbnail timing and unimplemented scenario behaviors require separate acceptance evidence.
 
-The native Updater fixture displays its original `0.9.0-rc4 → 0.9.0-rc5` version strings. The source baseline is still ExoSnap 0.11.0. About similarly retains the captured `0.11.0-dev` and unofficial-build indication. These strings are preserved as historical fixture evidence rather than rewritten to imply a release result.
+The historical native Updater captures retain their original `0.9.0-rc4 → 0.9.0-rc5` version strings. The historical About captures retain `0.11.0-dev` and the unofficial-build indication. Those images are preserved as capture evidence; Current's About surface follows the released source baseline and reports unavailable binary build facts explicitly.

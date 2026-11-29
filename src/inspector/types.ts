@@ -52,6 +52,22 @@ export interface AddedElement {
   component: 'Button' | 'Text' | 'Card' | 'Badge';
   text: string;
 }
+export interface DesignScene {
+  surface: string;
+  scenario: string;
+}
+export type DesignComposition = 'product' | 'workshop' | 'custom';
+export interface DocumentRestoreOptions {
+  /** Appearance-only undo keeps the current simulation; explicit restores reset it. */
+  resetRuntime?: boolean;
+}
+export interface DesignSource {
+  name: string;
+  source?: string;
+  parentId?: string;
+  component?: string;
+}
+export type WorkspaceMode = 'current' | 'lab' | 'targets';
 export interface DesignDocument {
   format: typeof DESIGN_FORMAT;
   version: typeof DESIGN_VERSION;
@@ -59,6 +75,11 @@ export interface DesignDocument {
   name: string;
   storyId: string;
   baseline: string;
+  /** Explicit origin retained only after the author chooses baseline migration. */
+  originBaseline?: string;
+  composition?: DesignComposition;
+  scene?: DesignScene;
+  sources?: Record<string, DesignSource>;
   overrides: Record<string, ElementOverride>;
   tokens: Record<string, string>;
   added: AddedElement[];

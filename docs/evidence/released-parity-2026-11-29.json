@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "exosnap-design.released-parity-evidence.v1",
+  "dateUTC": "2026-11-29",
+  "releasedSourceRevision": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "historicalNativeCaptureRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "candidateBaseCommit": "f4aea0dd5efb9355398b43854b765854feec1307",
+  "candidateWorktree": "implementation changes following candidateBaseCommit; exact deployed revision comes from build-info.json",
+  "nativeWindowsExecution": false,
+  "visualQualification": "not-qualified",
+  "browserEngine": "Chromium 158.0.8127.0",
+  "comparisons": [
+    {
+      "schemaVersion": "exosnap-design.capture-comparison.v1",
+      "captures": {
+        "native": {
+          "file": "default_dark-aqua_1280x800.png",
+          "sha256": "420631fb7b4a8b48a07421593f4fa008d2a8ad609931b715b5a44078361a5051"
+        },
+        "browser": {
+          "file": "ready-dark-de-1280x800.png",
+          "sha256": "c0463a2deecbdc3395fa98af68618c89ebefb03ca0d24042a09ab12d51c05275"
+        }
+      },
+      "measurements": {
+        "dimensions": [1280, 800],
+        "region": [0, 0, 1280, 800],
+        "pixels": 1024000,
+        "meanAbsoluteRgbError": 2.4066119791666667,
+        "rootMeanSquareRgbError": 17.71848945281689,
+        "differentPixelFraction": 0.1339609375,
+        "fractionWithChannelErrorOver16": 0.0247822265625
+      },
+      "qualification": "not-qualified",
+      "note": "Raw RGB comparison of same-size real captures. Font rasterization, fixture content and historical native baseline differences contribute. No acceptance threshold or native equivalence is inferred.",
+      "scope": "Recorder ready \u2014 complete window",
+      "conditions": {
+        "theme": "dark",
+        "accent": "aqua",
+        "locale": "de",
+        "viewport": [1280, 800],
+        "deviceScaleFactor": 1,
+        "browserScenario": "ready",
+        "nativeCapture": "application/record/default_dark-aqua_1280x800.png"
+      },
+      "limitations": [
+        "Native routed audio second source is represented by a deterministic microphone fixture.",
+        "Browser and Qt font rasterization differs."
+      ]
+    },
+    {
+      "schemaVersion": "exosnap-design.capture-comparison.v1",
+      "captures": {
+        "native": {
+          "file": "default_dark-aqua_1280x800.png",
+          "sha256": "c1e746cb4bc6d77dcb21e8f2631f726c57171ada6484f79528f93191dcad8268"
+        },
+        "browser": {
+          "file": "settings-standard-dark-de-1280x800.png",
+          "sha256": "89b61b15fcd8ac1109fe98411ea2b4e821f294283a3eb427c95dafa54004f236"
+        }
+      },
+      "measurements": {
+        "dimensions": [1280, 800],
+        "region": [52, 146, 571, 222],
+        "pixels": 126762,
+        "meanAbsoluteRgbError": 4.444520702839442,
+        "rootMeanSquareRgbError": 23.718733635261007,
+        "differentPixelFraction": 0.08307694735015225,
+        "fractionWithChannelErrorOver16": 0.049454883955759615
+      },
+      "qualification": "not-qualified",
+      "note": "Raw RGB comparison of same-size real captures. Font rasterization, fixture content and historical native baseline differences contribute. No acceptance threshold or native equivalence is inferred.",
+      "scope": "Settings standard \u2014 format card only",
+      "conditions": {
+        "theme": "dark",
+        "accent": "aqua",
+        "locale": "de",
+        "viewport": [1280, 800],
+        "deviceScaleFactor": 1,
+        "browserScenario": "settings-standard",
+        "nativeCapture": "accents/settings/default_dark-aqua_1280x800.png"
+      },
+      "limitations": [
+        "Only crop x52 y146 width571 height222 was measured.",
+        "Private machine paths and hardware names outside this region are deliberately replaced by synthetic values."
+      ]
+    },
+    {
+      "schemaVersion": "exosnap-design.capture-comparison.v1",
+      "captures": {
+        "native": {
+          "file": "default_dark-aqua_1280x800.png",
+          "sha256": "4451866d961be52adafcdf9c8e9ff1a2ac0a75f65e1a25cc6aeb7dad19d7086e"
+        },
+        "browser": {
+          "file": "default-dark-de-1280x800.png",
+          "sha256": "e26ee91f8924250841f31941134a0bcf96b23ddd2b22f935e912ceffc0001b48"
+        }
+      },
+      "measurements": {
+        "dimensions": [1280, 800],
+        "region": [0, 0, 1280, 800],
+        "pixels": 1024000,
+        "meanAbsoluteRgbError": 2.7790960286458333,
+        "rootMeanSquareRgbError": 17.49257719251047,
+        "differentPixelFraction": 0.0788173828125,
+        "fractionWithChannelErrorOver16": 0.0261953125
+      },
+      "qualification": "not-qualified",
+      "note": "Raw RGB comparison of same-size real captures. Font rasterization, fixture content and historical native baseline differences contribute. No acceptance threshold or native equivalence is inferred.",
+      "scope": "About \u2014 full window, differing build metadata",
+      "conditions": {
+        "theme": "dark",
+        "accent": "aqua",
+        "locale": "de",
+        "viewport": [1280, 800],
+        "deviceScaleFactor": 1,
+        "browserScenario": "default",
+        "nativeCapture": "application/about/default_dark-aqua_1280x800.png"
+      },
+      "limitations": [
+        "Browser uses release commit and unknown native build date; native screenshot displays development commit/date and unofficial badge.",
+        "Badge-driven card height and metadata-row alignment differ; this pair is not an equivalent-state qualification."
+      ]
+    }
+  ],
+  "rootCaptureChecks": [
+    {
+      "surface": "record",
+      "scenario": "ready",
+      "theme": "dark",
+      "locale": "de",
+      "width": 1280,
+      "height": 800,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": []
+      }
+    },
+    {
+      "surface": "record",
+      "scenario": "ready",
+      "theme": "light",
+      "locale": "en",
+      "width": 860,
+      "height": 700,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": []
+      }
+    },
+    {
+      "surface": "record",
+      "scenario": "paused",
+      "theme": "dark",
+      "locale": "de",
+      "width": 860,
+      "height": 700,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": []
+      }
+    },
+    {
+      "surface": "edit",
+      "scenario": "populated",
+      "theme": "dark",
+      "locale": "de",
+      "width": 1280,
+      "height": 800,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": []
+      }
+    },
+    {
+      "surface": "settings",
+      "scenario": "settings-standard",
+      "theme": "dark",
+      "locale": "de",
+      "width": 1280,
+      "height": 800,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": [
+          {
+            "class": "settings-content",
+            "width": 1160,
+            "scroll": 1160
+          }
+        ]
+      }
+    },
+    {
+      "surface": "settings",
+      "scenario": "settings-standard",
+      "theme": "light",
+      "locale": "en",
+      "width": 860,
+      "height": 700,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": [
+          {
+            "class": "settings-content",
+            "width": 796,
+            "scroll": 796
+          }
+        ]
+      }
+    },
+    {
+      "surface": "settings",
+      "scenario": "settings-expert",
+      "theme": "light",
+      "locale": "de",
+      "width": 1280,
+      "height": 800,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": [
+          {
+            "class": "settings-content",
+            "width": 1160,
+            "scroll": 1160
+          }
+        ]
+      }
+    },
+    {
+      "surface": "settings",
+      "scenario": "profile-webcam-expert-expanded",
+      "theme": "dark",
+      "locale": "de",
+      "width": 860,
+      "height": 700,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": [
+          {
+            "class": "settings-content",
+            "width": 796,
+            "scroll": 796
+          }
+        ]
+      }
+    },
+    {
+      "surface": "settings",
+      "scenario": "profile-audio-expanded",
+      "theme": "light",
+      "locale": "en",
+      "width": 1280,
+      "height": 800,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": [
+          {
+            "class": "settings-content",
+            "width": 1160,
+            "scroll": 1160
+          }
+        ]
+      }
+    },
+    {
+      "surface": "about",
+      "scenario": "default",
+      "theme": "dark",
+      "locale": "de",
+      "width": 1280,
+      "height": 800,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": [
+          {
+            "class": "about-native-card",
+            "width": 518,
+            "scroll": 518
+          }
+        ]
+      }
+    },
+    {
+      "surface": "about",
+      "scenario": "about-debug",
+      "theme": "light",
+      "locale": "en",
+      "width": 860,
+      "height": 700,
+      "errors": [],
+      "overflow": {
+        "body": false,
+        "content": [
+          {
+            "class": "about-native-card",
+            "width": 518,
+            "scroll": 518
+          }
+        ]
+      }
+    }
+  ],
+  "privacy": "Only hashes, measurements and synthetic browser conditions are committed. No additional private native screenshot pixels are published.",
+  "verification": "Final integrated commands and publication result are recorded in CONTINUATION.md; comparisons are not functional-test or native-acceptance substitutes."
+}

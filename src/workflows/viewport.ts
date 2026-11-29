@@ -23,7 +23,7 @@ export function normalizeWorkbenchGlobals(
     if (Number.isFinite(value) && value > 0)
       result[key] = Math.max(
         key === 'width' ? minimum[0] : minimum[1],
-        Math.min(key === 'width' ? 2560 : 1800, Math.round(value)),
+        Math.min(4096, Math.round(value)),
       );
   }
   if (['fit', '50', '75', '100', '125'].includes(String(input.scale)))

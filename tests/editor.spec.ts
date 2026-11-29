@@ -6,8 +6,10 @@ async function openEditor(page: import('@playwright/test').Page, story = 'worksp
   const preview = page
     .getByTestId('studio-editor')
     .getByRole('button', { name: 'Preview', exact: true });
-  if (await preview.count()) await preview.click();
-  await expect(page.getByText('LIVE APPLICATION', { exact: true })).toBeVisible();
+  if (await preview.count()) {
+    await preview.click();
+    await expect(preview).toHaveAttribute('aria-pressed', 'true');
+  }
 }
 
 test('editor splits linked clips and restores them with undo/redo', async ({ page }) => {

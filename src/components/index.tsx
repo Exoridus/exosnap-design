@@ -438,12 +438,14 @@ export function SettingRow({
   children,
   info,
   disabled,
+  controlWidth,
 }: {
   label: string;
   hint?: string;
   children: ReactNode;
   info?: string;
   disabled?: boolean;
+  controlWidth?: number;
 }) {
   return (
     <div className="exo-setting-row" data-disabled={disabled}>
@@ -458,7 +460,12 @@ export function SettingRow({
         )}
         {hint && <small>{hint}</small>}
       </div>
-      <div className="exo-setting-control">{children}</div>
+      <div
+        className="exo-setting-control"
+        style={controlWidth ? { width: controlWidth } : undefined}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -1656,3 +1663,39 @@ export {
   LevelMeterScale as ExoLevelMeterScale,
   PipelineFlow as ExoPipelineFlow,
 };
+
+// Product controls shared by application simulations and standalone compositions.
+export { AudioRoutingPanel, AudioTrackCard, AudioSourceDetailsPopup } from './AudioRouting';
+export { HotkeyCaptureField } from './HotkeyCaptureField';
+export { NativeOverlayCard } from './NativeOverlayCard';
+export { RecordingReview } from './RecordingReview';
+export { RecordSourcePicker } from './RecordSourcePicker';
+export { VisualSettingsForm } from './VisualSettingsForm';
+export type { VisualSettingsRow, VisualSettingContext } from './VisualSettingsForm';
+export { RecordSplitButton } from './RecordSplitButton';
+export type { RecordSplitButtonProps, CountdownDelay } from './RecordSplitButton';
+export { RecordSourceToggle } from './RecordSourceToggle';
+export type { RecordSourceToggleProps } from './RecordSourceToggle';
+export { RecordActionButton } from './RecordActionButton';
+export type { RecordActionButtonProps } from './RecordActionButton';
+export { RecordControlFrame } from './RecordControlFrame';
+export { NativePopup } from './NativePopup';
+export { PreviewMetricsOverlay } from './PreviewMetricsOverlay';
+export type { PreviewMetricsOverlayProps } from './PreviewMetricsOverlay';
+export { RecordPreviewChrome } from './RecordPreviewChrome';
+export type { RecordPreviewChromeProps } from './RecordPreviewChrome';
+export { RecordSceneOverlay, moveSceneRect } from './RecordSceneOverlay';
+export type { RecordSceneOverlayProps, SceneRect, SceneCorner } from './RecordSceneOverlay';
+export { SceneItemContextMenu, sameSceneItemTarget } from './SceneItemContextMenu';
+export type {
+  SceneItemContextMenuProps,
+  SceneItemIdentity,
+  SceneItemMenuTarget,
+  SceneItemMenuEntry,
+  SceneItemCommand,
+} from './SceneItemContextMenu';
+export { GamepadOverlayControls, GamepadOverlaySettingsPanel } from './GamepadOverlayControls';
+export type {
+  GamepadOverlayControlsProps,
+  GamepadOverlaySettingsPanelProps,
+} from './GamepadOverlayControls';

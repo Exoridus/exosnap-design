@@ -9,12 +9,13 @@ import { Recorder } from './Recorder';
 import { Editor } from './Editor';
 import { Settings } from './Settings';
 import { About, Diagnostics, Logs } from './Auxiliary';
+import { diagnosticsFixture } from './diagnostics/fixtures';
 import { useCompactBrand } from './useCompactBrand';
 import './shell.css';
 import { createRecorder, recorderReducer, type RecorderAction } from '../mocks/recorder';
 import { createEditorState, editorReducer } from '../mocks/editor';
-import { createSettingsState } from '../mocks/settings';
-import { createLedgerSession, ledgerSessionReducer } from '../mocks/ledger';
+import { createSettingsState, type SettingsState } from '../mocks/settings';
+import { createLedgerSession, isLedgerScenario, ledgerSessionReducer } from '../mocks/ledger';
 import {
   createNotifications,
   notificationActionLabels,
@@ -29,8 +30,8 @@ function shellNotifications(scenario: string) {
   };
 }
 export function AppShell({
-  surface: initialSurface = 'record',
-  scenario = 'ready',
+  surface: suppliedSurface = 'record',
+  scenario: suppliedScenario = 'ready',
 }: {
   surface?: Surface;
   scenario?: string;
@@ -38,6 +39,15 @@ export function AppShell({
   const t = useT(),
     text = useText(),
     environment = useEnvironment();
+  const restoredScene = environment.scene;
+  const restoreRevision = restoredScene?.revision;
+  const initialSurface = (
+    restoredScene &&
+    ['record', 'edit', 'settings', 'diagnostics', 'logs', 'about'].includes(restoredScene.surface)
+      ? restoredScene.surface
+      : suppliedSurface
+  ) as Surface;
+  const scenario = restoredScene?.scenario ?? suppliedScenario;
   const [surface, setSurface] = useState<Surface>(initialSurface);
   const [minimized, setMinimized] = useState(false);
   const [closed, setClosed] = useState(false);
@@ -54,11 +64,12 @@ export function AppShell({
   const completedRecordings = useRef(0);
   const [maximized, setMaximized] = useState(false);
   const [ledger, dispatchLedger] = useReducer(ledgerSessionReducer, scenario, createLedgerSession);
+  const diagnosticHeader = initialSurface === 'diagnostics' ? diagnosticsFixture(scenario) : null;
   const contentRef = useRef<HTMLDivElement>(null);
   const destinationFocus = useRef<'audio' | 'playhead' | null>(null);
   useEffect(() => {
     dispatchLedger({ type: 'reset', scenario });
-  }, [initialSurface, scenario]);
+  }, [initialSurface, scenario, restoreRevision]);
   useEffect(() => {
     const selector =
       destinationFocus.current === 'audio' && surface === 'settings'
@@ -74,9 +85,15 @@ export function AppShell({
     destinationFocus.current = null;
   }, [surface, minimized]);
   const [settings, setSettings] = useState(() => createSettingsState(scenario));
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const activeSettings = useRef<SettingsState | null>(null);
   useEffect(() => {
-    setSettings(createSettingsState(scenario));
-  }, [initialSurface, scenario]);
+    const seed = createSettingsState(scenario);
+    settingsRef.current = seed;
+    activeSettings.current = null;
+    setSettings(seed);
+  }, [initialSurface, scenario, restoreRevision]);
   const [recording, reduceRecording] = useReducer(
     recorderReducer,
     initialSurface === 'record' ? scenario : 'ready',
@@ -84,11 +101,27 @@ export function AppShell({
   );
   const currentRecording = useRef(recording);
   currentRecording.current = recording;
+  const headerStatus =
+    diagnosticHeader && (diagnosticHeader.recording || isLedgerScenario(scenario))
+      ? isLedgerScenario(scenario) && ledger.phase === 'stopped'
+        ? 'ready'
+        : diagnosticHeader.paused
+          ? 'paused'
+          : 'recording'
+      : recording.status;
+  const [recordingClock, setRecordingClock] = useState(false);
   const dispatchRecording = useCallback((action: RecorderAction) => {
     const before = currentRecording.current;
     const after = recorderReducer(before, action);
+    const active = ['countdown', 'preparing', 'recording', 'paused', 'finalizing'];
+    if (!active.includes(after.status)) activeSettings.current = null;
+    else if (!activeSettings.current || !active.includes(before.status) || action.type === 'load')
+      activeSettings.current = structuredClone(settingsRef.current);
     currentRecording.current = after;
     reduceRecording(action);
+    if (action.type === 'load' || action.type === 'reset') setRecordingClock(false);
+    if (['start', 'resume', 'countdown'].includes(action.type) && after !== before)
+      setRecordingClock(true);
     // A real simulation transition produces the event. Loading a completed preset
     // or navigating between surfaces must never manufacture another saved result.
     if (action.type === 'stop' && before.status !== 'completed' && after.status === 'completed') {
@@ -117,7 +150,7 @@ export function AppShell({
       type: 'LOAD',
       scenario: initialSurface === 'edit' ? scenario : 'edit-default',
     });
-  }, [initialSurface, scenario]);
+  }, [initialSurface, scenario, restoreRevision]);
   useEffect(() => {
     if (!editorState.playing) return;
     const timer = window.setInterval(() => dispatchEditor({ type: 'TICK', delta: 0.1 }), 100);
@@ -130,7 +163,7 @@ export function AppShell({
   }, [editorState.exportJob.status]);
   useEffect(() => {
     dispatchRecording({ type: 'load', scenario: initialSurface === 'record' ? scenario : 'ready' });
-  }, [initialSurface, scenario]);
+  }, [initialSurface, scenario, restoreRevision]);
   useEffect(() => {
     completedRecordings.current = 0;
     dispatchNotifications({
@@ -139,30 +172,50 @@ export function AppShell({
       open: scenario === 'notification-hub' || scenario === 'notification-hub-many',
     });
     setNotificationDetail(null);
-  }, [initialSurface, scenario]);
+  }, [initialSurface, scenario, restoreRevision]);
   useEffect(() => {
-    if (recording.status !== 'recording' && recording.status !== 'countdown') return;
+    if (!recordingClock || (recording.status !== 'recording' && recording.status !== 'countdown'))
+      return;
     const timer = window.setInterval(
       () => dispatchRecording({ type: 'tick', milliseconds: 250 }),
       250,
     );
     return () => window.clearInterval(timer);
-  }, [recording.status]);
+  }, [recording.status, recordingClock]);
   useEffect(() => {
     setSurface(initialSurface);
-  }, [initialSurface]);
+  }, [initialSurface, restoreRevision]);
   useEffect(() => {
+    const recorderScenario =
+      initialSurface === 'record' && recording.status === createRecorder(scenario).status
+        ? scenario
+        : recording.status === 'failed'
+          ? recording.failure === 'output'
+            ? 'output-unwritable'
+            : recording.failure === 'audio'
+              ? 'audio-unavailable'
+              : 'encoder-unavailable'
+          : recording.status;
     environment.setReference(
       surface,
-      initialSurface === surface
-        ? scenario
-        : surface === 'edit'
-          ? 'edit-default'
-          : surface === 'about'
-            ? 'default'
-            : 'ready',
+      surface === 'record'
+        ? recorderScenario
+        : initialSurface === surface
+          ? scenario
+          : surface === 'edit'
+            ? 'edit-default'
+            : surface === 'about'
+              ? 'default'
+              : 'ready',
     );
-  }, [surface, scenario, initialSurface, environment.setReference]);
+  }, [
+    surface,
+    scenario,
+    initialSurface,
+    recording.status,
+    recording.failure,
+    environment.setReference,
+  ]);
   const routeNotification = (request: NotificationActionRequest) => {
     if (request.action === 'Edit') {
       setSurface('edit');
@@ -222,14 +275,17 @@ export function AppShell({
             <Brand
               spanRef={brandRef}
               state={
-                recording.status === 'recording' || recording.status === 'countdown'
+                headerStatus === 'recording' || headerStatus === 'countdown'
                   ? 'recording'
-                  : recording.status === 'paused' || recording.status === 'recovery'
+                  : headerStatus === 'paused' || headerStatus === 'recovery'
                     ? 'paused'
-                    : recording.status === 'failed'
+                    : headerStatus === 'failed'
                       ? 'error'
-                      : 'idle'
+                      : headerStatus === 'preparing' || headerStatus === 'finalizing'
+                        ? 'processing'
+                        : 'idle'
               }
+              animate={recordingClock}
             />
           </span>
         </Editable>
@@ -252,15 +308,19 @@ export function AppShell({
           >
             <SourceConfidence indicators={recorderConfidenceIndicators(recording, text)} />
           </Editable>
-          <span className="app-ready" data-status={recording.status}>
+          <span className="app-ready" data-status={headerStatus}>
             <i />
-            {recording.status === 'recording'
+            {headerStatus === 'recording'
               ? t('recording')
-              : recording.status === 'paused'
+              : headerStatus === 'paused'
                 ? t('paused')
-                : recording.status === 'failed'
+                : headerStatus === 'failed'
                   ? text('Fehler', 'Error')
-                  : t('ready')}
+                  : headerStatus === 'preparing'
+                    ? text('Vorbereitung', 'Preparing')
+                    : headerStatus === 'finalizing'
+                      ? text('Abschluss', 'Finalizing')
+                      : t('ready')}
           </span>
         </div>
         <NotificationCenter
@@ -335,8 +395,19 @@ export function AppShell({
             <Recorder
               scenario={initialSurface === surface ? scenario : 'ready'}
               onEdit={() => setSurface('edit')}
+              onOpenLogs={() => setSurface('logs')}
               state={recording}
               dispatch={dispatchRecording}
+              audioRouting={activeSettings.current?.audioRouting ?? settings.audioRouting}
+              onAudioRoutingChange={(audioRouting) => {
+                if (
+                  ['countdown', 'preparing', 'recording', 'paused', 'finalizing'].includes(
+                    currentRecording.current.status,
+                  )
+                )
+                  return;
+                setSettings((previous) => ({ ...previous, audioRouting }));
+              }}
             />
           ) : surface === 'edit' ? (
             <Editor
@@ -350,7 +421,9 @@ export function AppShell({
               scenario={scenario}
               onGlobalsChange={environment.setGlobals}
               state={settings}
+              activeState={activeSettings.current ?? undefined}
               onStateChange={setSettings}
+              onOpenDiagnostics={() => setSurface('diagnostics')}
             />
           ) : surface === 'diagnostics' ? (
             <Diagnostics
@@ -377,7 +450,7 @@ export function AppShell({
               <Logs />
             </div>
           ) : (
-            <About />
+            <About scenario={scenario} />
           )}
         </div>
       )}

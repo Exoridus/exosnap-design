@@ -25,8 +25,21 @@ export type LedgerSessionAction =
   | { type: 'stop' }
   | { type: 'reset'; scenario: string };
 
+const currentLedgerScenarios = new Set([
+  'diagnostics-ledger',
+  'diagnostics-degraded',
+  'diagnostics-degraded-expanded',
+  'diagnostics-live-degraded-collapsed',
+  'diagnostics-live-degraded-expanded',
+]);
+const stoppedLedgerScenarios = new Set([
+  'diagnostics-ledger-stopped',
+  'diagnostics-after-stop',
+  'diagnostics-live-after-stop-collapsed',
+  'diagnostics-live-after-stop-expanded',
+]);
 export const isLedgerScenario = (scenario: string) =>
-  scenario === 'diagnostics-ledger' || scenario === 'diagnostics-ledger-stopped';
+  currentLedgerScenarios.has(scenario) || stoppedLedgerScenarios.has(scenario);
 
 function displayOrder(state: LedgerSessionState) {
   if (state.phase === 'current') return state.entries;
@@ -86,7 +99,7 @@ export function createLedgerSession(scenario: string): LedgerSessionState {
     },
   ];
   state.expanded = { 'rec.audio.degraded': true, 'rec.gpu.contention': false };
-  return scenario === 'diagnostics-ledger-stopped'
+  return stoppedLedgerScenarios.has(scenario)
     ? ledgerSessionReducer(state, { type: 'stop' })
     : state;
 }

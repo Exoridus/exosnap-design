@@ -57,10 +57,10 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
     await page.getByLabel('Studio locale').selectOption('en');
     const microphone = page
       .locator('[data-editable-id="recorder.sources"]')
-      .getByRole('button', { name: 'Microphone', exact: true });
-    const before = await microphone.getAttribute('aria-pressed');
+      .getByRole('checkbox', { name: 'Microphone', exact: true });
+    const before = await microphone.getAttribute('aria-checked');
     await microphone.click();
-    await expect(microphone).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true');
+    await expect(microphone).toHaveAttribute('aria-checked', before === 'true' ? 'false' : 'true');
     await expect(page.getByRole('complementary', { name: 'Design inspector' })).toHaveCount(0);
   });
   await test.step('02 Configure orthogonal appearance and a 50 percent canvas scale', async () => {
@@ -82,10 +82,10 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
     await edit(page);
     const microphone = page
       .locator('[data-editable-id="recorder.sources"]')
-      .getByRole('button', { name: 'Microphone', exact: true });
-    const before = await microphone.getAttribute('aria-pressed');
+      .getByRole('checkbox', { name: 'Microphone', exact: true });
+    const before = await microphone.getAttribute('aria-checked');
     await microphone.click();
-    await expect(microphone).toHaveAttribute('aria-pressed', before!);
+    await expect(microphone).toHaveAttribute('aria-checked', before!);
     await expect(layer(page, 'RecordSourceToggles')).toHaveAttribute('aria-selected', 'true');
   });
   await test.step('04 Select a registered layer and check its overlay and QML source', async () => {
@@ -204,8 +204,13 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
   });
   await test.step('12 Reload the production page and reopen its named IndexedDB experiment', async () => {
     await page.reload();
-    await expect(page.locator(`[data-editable-id="${addedId}"]`)).toHaveText('Capture review 🎬');
+    await expect(page.locator('[data-testid="studio-editor"]')).toHaveAttribute(
+      'data-workspace',
+      'current',
+    );
+    await expect(page.locator(`[data-editable-id="${addedId}"]`)).toHaveCount(0);
     await edit(page);
+    await expect(page.locator(`[data-editable-id="${addedId}"]`)).toHaveText('Capture review 🎬');
     await page
       .getByLabel('Open saved experiment')
       .selectOption({ label: 'Capture review browser proof' });
@@ -229,7 +234,9 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     await page.getByLabel('Experiment JSON').fill(JSON.stringify(bad));
     await page.getByRole('button', { name: 'Apply import', exact: true }).click();
-    await expect(page.getByRole('status')).toContainText('Unsupported or unsafe style');
+    await expect(page.getByRole('status', { name: 'Studio status' })).toContainText(
+      'Unsupported or unsafe style',
+    );
     expect(await exportJSON(page)).toEqual(exported);
     await page.getByRole('button', { name: 'Import', exact: true }).click();
   });
@@ -243,10 +250,10 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
     await edit(page, false);
     const microphone = page
       .locator('[data-editable-id="recorder.sources"]')
-      .getByRole('button', { name: 'Microphone', exact: true });
-    const before = await microphone.getAttribute('aria-pressed');
+      .getByRole('checkbox', { name: 'Microphone', exact: true });
+    const before = await microphone.getAttribute('aria-checked');
     await microphone.click();
-    await expect(microphone).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true');
+    await expect(microphone).toHaveAttribute('aria-checked', before === 'true' ? 'false' : 'true');
     await expect(page.getByRole('complementary', { name: 'Design inspector' })).toHaveCount(0);
   });
 });
@@ -326,9 +333,15 @@ test('typed native and added component props survive save, reload and import, th
   });
   await expect.poll(() => draftJSON(page)).toEqual(exported);
   await page.reload();
+  await expect(page.locator('[data-testid="studio-editor"]')).toHaveAttribute(
+    'data-workspace',
+    'current',
+  );
+  await expect(native).toBeEnabled();
+  await expect(native).not.toHaveText('Capture proof');
+  await edit(page);
   await expect(native).toBeDisabled();
   await expect(native).toHaveText('Capture proof');
-  await edit(page);
   await page
     .getByLabel('Open saved experiment')
     .selectOption({ label: 'Typed props browser proof' });
@@ -345,7 +358,7 @@ test('typed native and added component props survive save, reload and import, th
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await page.getByLabel('Experiment JSON').fill(JSON.stringify(bad));
   await page.getByRole('button', { name: 'Apply import', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.getByRole('status', { name: 'Studio status' })).toContainText(
     'Unsupported or invalid Button property: tone',
   );
   expect(await exportJSON(page)).toEqual(exported);
@@ -364,6 +377,7 @@ test('typed native and added component props survive save, reload and import, th
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const containerField = page.locator('[data-editable-id="settings.field.container"]');
   const containerSelect = containerField.getByRole('combobox');
+  await page.getByRole('button', { name: 'Edit next recording', exact: true }).click();
   await containerSelect.selectOption('MP4');
   await edit(page);
   await containerField.click();
@@ -377,10 +391,11 @@ test('typed native and added component props survive save, reload and import, th
   await expect(containerSelect).toBeEnabled();
   await expect(containerSelect).toHaveAccessibleName('Container');
   await edit(page, false);
-  await containerSelect.selectOption('MOV');
+  await containerSelect.selectOption('MKV');
   await page.getByRole('button', { name: 'Record', exact: true }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await expect(containerSelect).toHaveValue('MOV');
+  await page.getByRole('button', { name: 'Edit next recording', exact: true }).click();
+  await expect(containerSelect).toHaveValue('MKV');
 });
 
 test('visual styles and resizing affect the actual native Button and round-trip with explicit targets', async ({

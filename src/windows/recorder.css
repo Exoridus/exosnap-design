@@ -22,6 +22,7 @@
   min-height: 280px;
 }
 .record-media {
+  position: relative;
   height: 100%;
   aspect-ratio: 16/9;
   max-width: 100%;
@@ -61,6 +62,8 @@
   padding: 8px 12px;
 }
 .record-transport {
+  height: 68px;
+  flex-shrink: 0;
   min-height: 68px;
   border: 1px solid var(--exo-line);
   background: var(--exo-surface);
@@ -68,7 +71,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
+  padding: 11px 16px;
   position: relative;
   gap: 12px;
 }
@@ -76,20 +79,65 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  flex: 1;
+  flex: 0;
 }
 .record-action-group {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  flex: 1;
+  flex: 0;
+  margin-left: auto;
 }
 .record-timer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 112px;
   font-size: 22px;
   font-weight: 500;
   text-align: center;
   flex-shrink: 0;
+}
+.record-timer [data-phase='recording'] {
+  color: var(--exo-error);
+}
+.record-timer [data-phase='paused'] {
+  color: var(--exo-paused);
+}
+.record-timer [data-phase='countdown'] {
+  font-size: 28px;
+}
+.record-transport.is-compact {
+  height: 60px;
+  min-height: 60px;
+}
+.record-transport.is-compact .record-action-group,
+.record-transport.is-compact .record-source-toggles {
+  gap: 8px;
+}
+.record-webcam-fixture,
+.record-gamepad-fixture {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.record-webcam-fixture {
+  background: #242428;
+  color: #9bd9d2;
+  font-size: 12px;
+}
+.record-gamepad-fixture {
+  color: #d2d5d6;
+}
+.record-gamepad-fixture .exo-icon {
+  max-width: 90%;
+  max-height: 90%;
 }
 .record-timer small {
   display: block;
@@ -144,6 +192,23 @@
   place-content: center;
   gap: 24px;
   text-align: center;
+}
+.record-countdown .aux-capture-stage {
+  width: 160px;
+  height: 160px;
+}
+.recorder-root > .aux-modal-stage {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  z-index: 45;
+  background: transparent;
+}
+.recorder-region-editor {
+  position: absolute;
+  inset: 0;
+  z-index: 46;
 }
 .record-countdown strong {
   font:

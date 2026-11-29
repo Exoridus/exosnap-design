@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { DesignContext, type RegisteredElement } from './context';
 import {
+  BASELINE,
   createDocument,
   cssSuggestions,
   decodeShare,
@@ -20,15 +21,36 @@ import {
   validStyleValue,
 } from './format';
 import { History } from './history';
+import { canRestoreDocument, withComposition } from './composition';
 import { resizeBox, snapValue } from './snapping';
 import {
+  discardDraft,
   listExperiments,
   loadDraft,
   saveDraft,
   saveExperiment,
   type SavedExperiment,
 } from './persistence';
-import type { AddedElement, DesignDocument, EditableMetadata, ElementOverride } from './types';
+import type {
+  AddedElement,
+  DesignDocument,
+  DesignComposition,
+  DocumentRestoreOptions,
+  DesignScene,
+  EditableMetadata,
+  ElementOverride,
+  WorkspaceMode,
+} from './types';
+import {
+  canMoveAdded,
+  duplicateAdded,
+  migrateDocument,
+  moveAdded,
+  portableDocument,
+} from './document';
+import { capturePNG, downloadBlob } from './capture';
+import { tsxSuggestions } from './tsx';
+import { deleteTarget, listTargets, saveTarget, type SavedTarget } from '../targets/persistence';
 import './inspector.css';
 import { PropertyInput } from './PropertyInput';
 import {
@@ -51,6 +73,12 @@ export interface StudioEditorProps {
   onGlobalsChange?: (globals: DesignDocument['globals']) => void;
   enabled?: boolean;
   onEnabledChange?: (enabled: boolean) => void;
+  workspace?: WorkspaceMode;
+  onWorkspaceChange?: (workspace: WorkspaceMode) => void;
+  scene?: DesignScene;
+  composition?: DesignComposition;
+  onRestoreDocument?: (document: DesignDocument, options?: DocumentRestoreOptions) => void;
+  onSceneChange?: (scene: DesignScene) => void;
 }
 const groups: Record<string, string[]> = {
   Size: ['width', 'height', 'minWidth', 'minHeight', 'maxWidth', 'maxHeight'],
@@ -95,6 +123,10 @@ const groups: Record<string, string[]> = {
     'letterSpacing',
     'textAlign',
     'textTransform',
+    'whiteSpace',
+    'overflowWrap',
+    'wordBreak',
+    'textOverflow',
   ],
   Appearance: [
     'color',
@@ -125,6 +157,10 @@ const choices: Record<string, string[]> = {
   justifySelf: ['auto', 'start', 'center', 'end', 'stretch'],
   textAlign: ['left', 'center', 'right'],
   textTransform: ['none', 'uppercase', 'lowercase', 'capitalize'],
+  whiteSpace: ['normal', 'nowrap', 'pre', 'pre-wrap', 'pre-line', 'break-spaces'],
+  overflowWrap: ['normal', 'break-word', 'anywhere'],
+  wordBreak: ['normal', 'break-all', 'keep-all'],
+  textOverflow: ['clip', 'ellipsis'],
   borderStyle: ['none', 'solid', 'dashed', 'dotted'],
   overflow: ['visible', 'hidden', 'auto', 'scroll'],
 };
@@ -132,12 +168,7 @@ const label = (key: string) =>
   key.replace(/([A-Z])/g, ' $1').replace(/^./, (char) => char.toUpperCase());
 const numeric = (value: string) => (/^-?\d+(\.\d+)?$/.test(value.trim()) ? Number(value) : value);
 function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(new Blob([text], { type }), name);
 }
 
 export function StudioEditor({
@@ -147,9 +178,17 @@ export function StudioEditor({
   onGlobalsChange,
   enabled: controlled,
   onEnabledChange,
+  workspace,
+  onWorkspaceChange,
+  scene,
+  composition,
+  onRestoreDocument,
+  onSceneChange,
 }: StudioEditorProps) {
   const [localEnabled, setLocalEnabled] = useState(false);
-  const enabled = controlled ?? localEnabled;
+  const mode = workspace ?? 'lab';
+  const previousMode = useRef(mode);
+  const enabled = mode === 'lab' && (controlled ?? localEnabled);
   const [document, setDocument] = useState(() => createDocument(storyId, globals));
   const history = useRef(new History(document));
   const [selected, select] = useState<string | null>(null);
@@ -159,6 +198,17 @@ export function StudioEditor({
   const [status, setStatus] = useState('Draft');
   const [savedJSON, setSavedJSON] = useState('');
   const [experiments, setExperiments] = useState<SavedExperiment[]>([]);
+  const [targets, setTargets] = useState<SavedTarget[]>([]);
+  const [targetId, setTargetId] = useState('');
+  const targetDocument = targets.find((item) => item.id === targetId)?.document;
+  const [hasDraft, setHasDraft] = useState(false);
+  const [pendingLegacy, setPendingLegacy] = useState<DesignDocument | null>(null);
+  const [capturing, setCapturing] = useState(false);
+  const [cssText, setCSSText] = useState('');
+  const autosaveSuppressed = useRef(false);
+  const appliedForTransition = useRef(false);
+  const draftLoadRevision = useRef(0);
+  const sourceCache = useRef(new Map<string, EditableMetadata>());
   const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');
   const [showImport, setShowImport] = useState(false);
@@ -173,11 +223,30 @@ export function StudioEditor({
   current.current = document;
   const globalsCallback = useRef(onGlobalsChange);
   globalsCallback.current = onGlobalsChange;
+  const sceneCallback = useRef(onSceneChange);
+  sceneCallback.current = onSceneChange;
+  const restoreCallback = useRef(onRestoreDocument);
+  restoreCallback.current = onRestoreDocument;
+  const compositionRef = useRef(composition);
+  compositionRef.current = composition;
+  const restore = useCallback((next: DesignDocument, options?: DocumentRestoreOptions) => {
+    if (restoreCallback.current) restoreCallback.current(next, options);
+    else {
+      globalsCallback.current?.(next.globals);
+      if (next.scene) sceneCallback.current?.(next.scene);
+    }
+  }, []);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const sceneRef = useRef(scene);
+  sceneRef.current = scene;
   const setEnabled = (value: boolean) => {
+    if (value && mode !== 'lab') onWorkspaceChange?.('lab');
     setLocalEnabled(value);
     onEnabledChange?.(value);
   };
   const register = useCallback((metadata: EditableMetadata, element: HTMLElement) => {
+    sourceCache.current.set(metadata.id, metadata);
     setRegistry((old) => {
       const next = new Map(old);
       next.set(metadata.id, { ...metadata, element });
@@ -192,6 +261,8 @@ export function StudioEditor({
       });
   }, []);
   const change = useCallback((update: (doc: DesignDocument) => DesignDocument) => {
+    draftLoadRevision.current++;
+    autosaveSuppressed.current = false;
     const next = update(current.current);
     history.current.set(next);
     current.current = next;
@@ -221,18 +292,34 @@ export function StudioEditor({
       })),
     [change, registry],
   );
-  const apply = useCallback((next: DesignDocument) => {
-    history.current = new History(next);
-    current.current = next;
-    setDocument(next);
-    select(null);
-    globalsCallback.current?.(next.globals);
-  }, []);
+  const apply = useCallback(
+    (input: DesignDocument, restoreView = true) => {
+      const next = withComposition(input);
+      if (next.baseline !== BASELINE) {
+        autosaveSuppressed.current = true;
+        setPendingLegacy(next);
+        setMessage(
+          'This saved design uses the earlier native baseline. Review and migrate it explicitly before applying its overrides.',
+        );
+        return;
+      }
+      autosaveSuppressed.current = false;
+      if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
+      history.current = new History(next);
+      current.current = next;
+      setDocument(next);
+      select(null);
+      if (restoreView) restore(next);
+    },
+    [restore],
+  );
   useEffect(() => {
     let canceled = false;
     setReady(false);
     select(null);
     const initial = createDocument(storyId, globals);
+    const loadRevision = ++draftLoadRevision.current;
+    setHasDraft(false);
     history.current = new History(initial);
     current.current = initial;
     setDocument(initial);
@@ -240,20 +327,37 @@ export function StudioEditor({
     if (shared) {
       try {
         const doc = decodeShare(shared);
-        if (doc.storyId === storyId) {
+        if (canRestoreDocument(doc, storyId)) {
           apply(doc);
+          onWorkspaceChange?.('lab');
+          setHasDraft(true);
           setMessage('Shared experiment opened. Save a named copy to keep it.');
         }
       } catch (error) {
         setMessage(String(error));
       }
     }
-    Promise.all([loadDraft(storyId), listExperiments()])
-      .then(([draft, all]) => {
+    Promise.allSettled([loadDraft(storyId), listExperiments(), listTargets()])
+      .then(([draftResult, experimentsResult, targetsResult]) => {
         if (canceled) return;
-        setExperiments(all);
-        if (draft && !shared && JSON.stringify(current.current) === JSON.stringify(initial))
-          apply(draft);
+        if (experimentsResult.status === 'fulfilled') setExperiments(experimentsResult.value);
+        if (targetsResult.status === 'fulfilled') setTargets(targetsResult.value);
+        const draft = draftResult.status === 'fulfilled' ? draftResult.value : undefined;
+        if (
+          [draftResult, experimentsResult, targetsResult].some(
+            (result) => result.status === 'rejected',
+          )
+        )
+          setStatus('Some local work is unavailable');
+        if (
+          draft &&
+          !shared &&
+          loadRevision === draftLoadRevision.current &&
+          JSON.stringify(current.current) === JSON.stringify(initial)
+        ) {
+          setHasDraft(true);
+          apply(draft, modeRef.current === 'lab');
+        }
       })
       .catch(() => {
         if (!canceled) setStatus('Storage unavailable');
@@ -267,10 +371,14 @@ export function StudioEditor({
     // Story identity owns hydration; changing theme must not discard edits.
   }, [storyId, apply]);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || mode !== 'lab' || previousMode.current !== mode) return;
     const incoming = createDocument(storyId, globals).globals;
-    if (JSON.stringify(incoming) !== JSON.stringify(current.current.globals)) {
-      const next = { ...current.current, globals: incoming };
+    if (
+      JSON.stringify(incoming) !== JSON.stringify(current.current.globals) ||
+      (scene && JSON.stringify(scene) !== JSON.stringify(current.current.scene)) ||
+      (composition && composition !== current.current.composition)
+    ) {
+      const next = withComposition({ ...current.current, globals: incoming }, scene, composition);
       current.current = next;
       history.current.current = next;
       setDocument(next);
@@ -283,19 +391,111 @@ export function StudioEditor({
     globals.height,
     ready,
     storyId,
+    mode,
+    scene,
+    composition,
   ]);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || mode !== 'lab' || autosaveSuppressed.current) return;
+    if (!document.name.trim()) {
+      setStatus('Enter an experiment name');
+      return;
+    }
     setStatus('Saving draft…');
     const timer = setTimeout(
       () =>
-        saveDraft(document)
-          .then(() => setStatus('Draft autosaved'))
+        Promise.resolve()
+          .then(() =>
+            saveDraft(
+              portableDocument(
+                document,
+                sourceCache.current.values(),
+                sceneRef.current,
+                compositionRef.current,
+              ),
+              storyId,
+            ),
+          )
+          .then(() => {
+            setStatus('Draft autosaved');
+            setHasDraft(true);
+          })
           .catch(() => setStatus('Storage unavailable')),
       450,
     );
     return () => clearTimeout(timer);
-  }, [document, ready]);
+  }, [document, ready, mode, scene]);
+  useEffect(() => {
+    if (previousMode.current === mode) return;
+    const before = previousMode.current;
+    previousMode.current = mode;
+    select(null);
+    setHovered(null);
+    if (mode === 'lab') {
+      if (appliedForTransition.current) appliedForTransition.current = false;
+      else if (before === 'targets' && targetDocument) apply(structuredClone(targetDocument));
+      else if (hasDraft) {
+        restore(current.current);
+      } else {
+        const next = withComposition(
+          createDocument(storyId, globals),
+          sceneRef.current,
+          compositionRef.current,
+        );
+        apply(next, false);
+      }
+    } else if (mode === 'targets' && targetDocument) {
+      restore(targetDocument);
+    }
+  }, [mode, apply, restore, hasDraft, targetDocument, storyId, globals]);
+  const baselineDocument = withComposition(createDocument(storyId, globals), scene, composition);
+  const activeDocument =
+    mode === 'current'
+      ? baselineDocument
+      : mode === 'targets'
+        ? (targetDocument ?? baselineDocument)
+        : document;
+  const exportDocument = () =>
+    portableDocument(
+      activeDocument,
+      mode === 'current' ? registry.values() : sourceCache.current.values(),
+      sceneRef.current,
+      compositionRef.current,
+    );
+  const exportPNG = async (selection = false, copy = false) => {
+    const element =
+      selection && selected
+        ? registry.get(selected)?.element
+        : (surface.current?.querySelector<HTMLElement>('[data-testid="desktop-viewport"]') ??
+          surface.current?.firstElementChild);
+    if (!(element instanceof HTMLElement)) {
+      setMessage('Choose a visible component before exporting.');
+      return;
+    }
+    setCapturing(true);
+    setMessage('Rendering PNG at logical dimensions…');
+    try {
+      const result = await capturePNG(element);
+      const name = `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}${selection ? '-component' : '-application'}.png`;
+      if (copy && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': result.blob })]);
+          setMessage(`PNG copied · ${result.width} × ${result.height} px.`);
+          return;
+        } catch {
+          /* Permission may be unavailable; the completed PNG is still downloadable. */
+        }
+      }
+      downloadBlob(result.blob, name);
+      setMessage(
+        `${copy ? 'Clipboard unavailable. PNG downloaded' : 'PNG exported'} · ${result.width} × ${result.height} px.`,
+      );
+    } catch (error) {
+      setMessage(`PNG export failed: ${error instanceof Error ? error.message : 'unknown error'}`);
+    } finally {
+      setCapturing(false);
+    }
+  };
   const node = selected ? registry.get(selected) : undefined;
   const override = selected ? document.overrides[selected] : undefined;
   const added = document.added.find((item) => item.id === selected);
@@ -370,14 +570,26 @@ export function StudioEditor({
     }
   };
   const undo = () => {
+    const previous = current.current;
     const next = history.current.undo();
     current.current = next;
     setDocument(next);
+    const sceneChanged =
+      JSON.stringify(next.scene) !== JSON.stringify(previous.scene) ||
+      next.composition !== previous.composition;
+    if (sceneChanged || JSON.stringify(next.globals) !== JSON.stringify(previous.globals))
+      restore(next, { resetRuntime: sceneChanged });
   };
   const redo = () => {
+    const previous = current.current;
     const next = history.current.redo();
     current.current = next;
     setDocument(next);
+    const sceneChanged =
+      JSON.stringify(next.scene) !== JSON.stringify(previous.scene) ||
+      next.composition !== previous.composition;
+    if (sceneChanged || JSON.stringify(next.globals) !== JSON.stringify(previous.globals))
+      restore(next, { resetRuntime: sceneChanged });
   };
   const reorder = (id: string, targetId: string, after = false) => {
     const source = registry.get(id),
@@ -561,8 +773,8 @@ export function StudioEditor({
       height: rect.height / sy,
     };
   };
-  const bridgeState = useRef({ enabled, selected, storyId, registry, document });
-  bridgeState.current = { enabled, selected, storyId, registry, document };
+  const bridgeState = useRef({ enabled, selected, storyId, registry, document: activeDocument });
+  bridgeState.current = { enabled, selected, storyId, registry, document: activeDocument };
   const bridgeActions = useRef({ setEnabled, undo, redo });
   bridgeActions.current = { setEnabled, undo, redo };
   useEffect(() => {
@@ -579,8 +791,10 @@ export function StudioEditor({
           else if (action.type === 'select' && bridgeState.current.registry.has(action.id)) {
             select(action.id);
             bridgeActions.current.setEnabled(true);
-          } else if (action.type === 'undo') bridgeActions.current.undo();
-          else if (action.type === 'redo') bridgeActions.current.redo();
+          } else if (action.type === 'undo' && modeRef.current === 'lab')
+            bridgeActions.current.undo();
+          else if (action.type === 'redo' && modeRef.current === 'lab')
+            bridgeActions.current.redo();
         };
         clean = connectInspector(receive, () => {
           const state = bridgeState.current;
@@ -624,8 +838,17 @@ export function StudioEditor({
   };
   visit();
   const context = useMemo(
-    () => ({ document, enabled, selected, registry, register, select, change, patch }),
-    [document, enabled, selected, registry, register, change, patch],
+    () => ({
+      document: activeDocument,
+      enabled,
+      selected,
+      registry,
+      register,
+      select,
+      change,
+      patch,
+    }),
+    [activeDocument, enabled, selected, registry, register, change, patch],
   );
   const crumbs: RegisteredElement[] = [];
   let ancestor = node;
@@ -662,7 +885,7 @@ export function StudioEditor({
   const importDocument = (text: string) => {
     try {
       const next = parseDocument(text);
-      if (next.storyId !== storyId)
+      if (!canRestoreDocument(next, storyId))
         throw new Error(`This experiment belongs to “${next.storyId}”. Open that story first.`);
       for (const [id, item] of Object.entries(next.overrides)) {
         const instance = registry.get(id);
@@ -671,15 +894,21 @@ export function StudioEditor({
           throw new Error(`Component descriptor does not match layer “${id}”.`);
         validateComponentProps(item.component, { ...instance.componentProps, ...item.props });
       }
+      onWorkspaceChange?.('lab');
       apply(next);
-      setMessage('Experiment imported.');
+      setHasDraft(true);
+      setMessage(
+        next.baseline === BASELINE
+          ? 'Experiment imported.'
+          : 'Legacy design loaded for explicit baseline migration.',
+      );
       setShowImport(false);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Import failed.');
     }
   };
   const tokens = Object.fromEntries(
-    Object.entries(document.tokens).map(([key, value]) => [
+    Object.entries(activeDocument.tokens).map(([key, value]) => [
       `--exo-${key.replace(/^--exo-/, '')}`,
       value,
     ]),
@@ -692,27 +921,192 @@ export function StudioEditor({
         onKeyDown={handleKeys}
         tabIndex={-1}
         data-testid="studio-editor"
+        data-workspace={mode}
       >
-        <div className="studio-editor-toolbar" role="group" aria-label="Authoring toolbar">
-          <div className="studio-mode">
-            <button type="button" aria-pressed={!enabled} onClick={() => setEnabled(false)}>
-              Preview
+        {workspace !== undefined && (
+          <div className="studio-workspaces" role="group" aria-label="Design workspace">
+            {(['current', 'lab', 'targets'] as const).map((value) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={mode === value}
+                onClick={() => onWorkspaceChange?.(value)}
+              >
+                {value === 'current' ? 'Current' : value === 'lab' ? 'Lab' : 'Targets'}
+              </button>
+            ))}
+            <span>
+              {mode === 'current'
+                ? 'Released product · interactive reference'
+                : mode === 'lab'
+                  ? 'Temporary design · autosaved on this device'
+                  : 'Saved design destinations · independent of Current'}
+            </span>
+            {mode === 'current' && (
+              <button
+                type="button"
+                className="studio-primary"
+                onClick={() => {
+                  onWorkspaceChange?.('lab');
+                  setEnabled(true);
+                }}
+              >
+                {hasDraft ? 'Reopen Lab draft' : 'Open in Lab'}
+              </button>
+            )}
+            {mode === 'current' && hasDraft && (
+              <button
+                type="button"
+                onClick={() => {
+                  change(() =>
+                    portableDocument(
+                      createDocument(storyId, globals),
+                      registry.values(),
+                      sceneRef.current,
+                      compositionRef.current,
+                    ),
+                  );
+                  setSavedJSON('');
+                  setEnabled(true);
+                  setMessage(
+                    'New draft started from Current. Undo restores the previous temporary draft.',
+                  );
+                }}
+              >
+                New from Current
+              </button>
+            )}
+          </div>
+        )}
+        {pendingLegacy && (
+          <div
+            className="studio-notice studio-migration"
+            role="status"
+            aria-label="Baseline migration"
+          >
+            <span>
+              “{pendingLegacy.name}” originated at {pendingLegacy.baseline.slice(0, 8)}. Migration
+              preserves that origin and applies its changes to {BASELINE.slice(0, 8)}; review the
+              result in Lab.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const next = migrateDocument(pendingLegacy);
+                setPendingLegacy(null);
+                onWorkspaceChange?.('lab');
+                apply(next);
+                setHasDraft(true);
+                setMessage(
+                  'Legacy design migrated. Original baseline is retained in the portable document.',
+                );
+              }}
+            >
+              Migrate to current baseline
             </button>
-            <button type="button" aria-pressed={enabled} onClick={() => setEnabled(true)}>
-              Edit design
+            <button type="button" onClick={() => setPendingLegacy(null)}>
+              Cancel migration
             </button>
           </div>
-          <span className="studio-draft-status">{dirty ? status : 'Named experiment saved'}</span>
+        )}
+        {mode === 'targets' && (
+          <section className="studio-targets" aria-label="Saved targets">
+            <h2>Targets</h2>
+            <p>
+              A saved destination keeps its own design, surface, scenario and appearance. Open a
+              copy in Lab to edit it.
+            </p>
+            <select
+              aria-label="Open saved target"
+              value={targetId}
+              onChange={(event) => {
+                const next = targets.find((item) => item.id === event.target.value);
+                if (!next) return;
+                if (next.document.baseline !== BASELINE) {
+                  setPendingLegacy(next.document);
+                  return;
+                }
+                setTargetId(next.id);
+                restore(next.document);
+              }}
+            >
+              <option value="">Choose a saved target…</option>
+              {targets
+                .filter((item) => canRestoreDocument(item.document, storyId))
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.document.name} · {item.document.scene?.surface ?? item.document.storyId}
+                  </option>
+                ))}
+            </select>
+            {!targets.length && (
+              <span>
+                No targets yet. Open Current in Lab, make a change and choose Save as Target.
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={!targetDocument}
+              onClick={() => {
+                onWorkspaceChange?.('lab');
+                setEnabled(true);
+              }}
+            >
+              Open target in Lab
+            </button>
+            <button
+              type="button"
+              disabled={!targetDocument}
+              onClick={async () => {
+                try {
+                  setTargets(await deleteTarget(targetId));
+                  setTargetId('');
+                  setMessage('Target removed. Its Lab draft and Current remain available.');
+                } catch {
+                  setMessage('Target could not be removed: storage unavailable.');
+                }
+              }}
+            >
+              Delete target
+            </button>
+          </section>
+        )}
+        <div className="studio-editor-toolbar" role="group" aria-label="Authoring toolbar">
+          {mode !== 'targets' && (
+            <div className="studio-mode">
+              <button type="button" aria-pressed={!enabled} onClick={() => setEnabled(false)}>
+                Preview
+              </button>
+              <button type="button" aria-pressed={enabled} onClick={() => setEnabled(true)}>
+                Edit design
+              </button>
+            </div>
+          )}
+          <span className="studio-draft-status">
+            {mode === 'lab'
+              ? dirty
+                ? status
+                : 'Named experiment saved'
+              : mode === 'current'
+                ? `Baseline ${BASELINE.slice(0, 8)}`
+                : targetDocument
+                  ? targetDocument.name
+                  : 'Choose a target'}
+          </span>
           <div className="studio-toolbar-actions">
             <button
               type="button"
               onClick={undo}
-              disabled={!history.current.canUndo}
+              disabled={mode !== 'lab' || !history.current.canUndo}
               title="Undo (⌘/Ctrl Z)"
             >
               ↶ Undo
             </button>
-            <button type="button" onClick={redo} disabled={!history.current.canRedo}>
+            <button
+              type="button"
+              onClick={redo}
+              disabled={mode !== 'lab' || !history.current.canRedo}
+            >
               ↷ Redo
             </button>
             <button
@@ -720,13 +1114,14 @@ export function StudioEditor({
               onClick={() => {
                 try {
                   const url = new URL(window.location.href);
-                  url.hash = encodeShare(document);
+                  url.hash = encodeShare(exportDocument());
                   historyReplace(url);
-                  navigator.clipboard
-                    ?.writeText(url.href)
-                    .then(() => setMessage('Share link copied.'))
-                    .catch(() => setMessage(`Share link: ${url.href}`));
-                  if (!navigator.clipboard) setMessage(`Share link: ${url.href}`);
+                  if (navigator.clipboard?.writeText) {
+                    navigator.clipboard
+                      .writeText(url.href)
+                      .then(() => setMessage('Share link copied.'))
+                      .catch(() => setMessage(`Share link: ${url.href}`));
+                  } else setMessage(`Share link: ${url.href}`);
                 } catch (error) {
                   setMessage(String(error));
                 }
@@ -737,14 +1132,52 @@ export function StudioEditor({
             <button
               type="button"
               onClick={() => {
-                download(
-                  `${document.name.replace(/[^a-z0-9-]/gi, '-')}.json`,
-                  JSON.stringify(document, null, 2),
-                  'application/json',
-                );
+                try {
+                  download(
+                    `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}.json`,
+                    JSON.stringify(exportDocument(), null, 2),
+                    'application/json',
+                  );
+                } catch (error) {
+                  setMessage(
+                    `JSON export failed: ${error instanceof Error ? error.message : 'unknown error'}`,
+                  );
+                }
               }}
             >
               Export JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  download(
+                    `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}.tsx`,
+                    tsxSuggestions(exportDocument()),
+                    'text/typescript',
+                  );
+                  setMessage(
+                    'TSX exported. Place it in src/targets/ to replay the shared composition with this configuration.',
+                  );
+                } catch (error) {
+                  setMessage(String(error));
+                }
+              }}
+            >
+              Export TSX
+            </button>
+            <button type="button" disabled={capturing} onClick={() => void exportPNG()}>
+              Export PNG
+            </button>
+            <button
+              type="button"
+              disabled={capturing || !selected}
+              onClick={() => void exportPNG(true)}
+            >
+              Component PNG
+            </button>
+            <button type="button" disabled={capturing} onClick={() => void exportPNG(false, true)}>
+              Copy PNG
             </button>
             <button type="button" onClick={() => setShowImport(!showImport)}>
               Import
@@ -752,7 +1185,7 @@ export function StudioEditor({
           </div>
         </div>
         {message && (
-          <div className="studio-notice" role="status">
+          <div className="studio-notice" role="status" aria-label="Studio status">
             {message}
             <button type="button" aria-label="Dismiss notification" onClick={() => setMessage('')}>
               ×
@@ -780,7 +1213,13 @@ export function StudioEditor({
                   setMessage('File is too large (500 KB limit).');
                   return;
                 }
-                importDocument(await file.text());
+                try {
+                  importDocument(await file.text());
+                } catch (error) {
+                  setMessage(
+                    `File could not be read: ${error instanceof Error ? error.message : 'unknown error'}`,
+                  );
+                }
               }}
             />
             <button type="button" onClick={() => importDocument(importText)}>
@@ -794,7 +1233,9 @@ export function StudioEditor({
               <div className="studio-panel-heading">
                 LAYERS <span>{registry.size}</span>
               </div>
-              <p className="studio-panel-hint">Select on canvas. Drag siblings to reorder.</p>
+              <p className="studio-panel-hint">
+                Select on canvas. Drag siblings to reorder; drop additions on a container to move.
+              </p>
               <div role="tree" aria-label="Editable layers">
                 {layers.map((item) => {
                   let depth = 0,
@@ -821,7 +1262,10 @@ export function StudioEditor({
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={(e) => {
                         e.preventDefault();
-                        reorder(dragLayer.current ?? e.dataTransfer.getData('text/plain'), item.id);
+                        const id = dragLayer.current ?? e.dataTransfer.getData('text/plain');
+                        if (canMoveAdded(current.current, id, item.id, registry.values()))
+                          change((doc) => moveAdded(doc, id, item.id, registry.values()));
+                        else reorder(id, item.id);
                         dragLayer.current = null;
                       }}
                       onClick={() => {
@@ -850,9 +1294,10 @@ export function StudioEditor({
                 <button
                   type="button"
                   className="studio-primary"
+                  disabled={!ready}
                   onClick={async () => {
                     try {
-                      const all = await saveExperiment(document);
+                      const all = await saveExperiment(exportDocument());
                       setExperiments(all);
                       setSavedJSON(JSON.stringify(document));
                       setMessage('Named experiment saved on this device.');
@@ -864,6 +1309,72 @@ export function StudioEditor({
                   }}
                 >
                   Save experiment
+                </button>
+                <button
+                  type="button"
+                  disabled={!ready}
+                  onClick={async () => {
+                    try {
+                      const snapshot = exportDocument();
+                      const all = await saveTarget(snapshot);
+                      setTargets(all);
+                      setTargetId(`${snapshot.storyId}:${snapshot.name}`);
+                      setMessage(
+                        'Target saved on this device. View it in Targets; Current keeps its released design.',
+                      );
+                    } catch (error) {
+                      setMessage(
+                        `Target save failed: ${error instanceof Error ? error.message : 'storage unavailable'}`,
+                      );
+                    }
+                  }}
+                >
+                  Save as Target
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      const next = {
+                        ...exportDocument(),
+                        name: `${document.name.slice(0, 95)} copy`,
+                      };
+                      apply(next);
+                      setSavedJSON('');
+                      setMessage('Draft duplicated. Give this copy a name and save it when ready.');
+                    } catch (error) {
+                      setMessage(
+                        `Duplicate failed: ${error instanceof Error ? error.message : 'invalid document'}`,
+                      );
+                    }
+                  }}
+                >
+                  Duplicate draft
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    autosaveSuppressed.current = true;
+                    draftLoadRevision.current++;
+                    try {
+                      await discardDraft(storyId);
+                      const next = createDocument(storyId, globals);
+                      history.current = new History(next);
+                      current.current = next;
+                      setDocument(next);
+                      setHasDraft(false);
+                      setSavedJSON('');
+                      select(null);
+                      onWorkspaceChange?.('current');
+                      setMessage(
+                        'Temporary draft discarded. Named experiments and Targets are kept.',
+                      );
+                    } catch {
+                      setMessage('Draft could not be discarded: storage unavailable.');
+                    }
+                  }}
+                >
+                  Discard draft
                 </button>
                 <select
                   aria-label="Open saved experiment"
@@ -881,7 +1392,11 @@ export function StudioEditor({
                     Open a saved experiment…
                   </option>
                   {experiments
-                    .filter((item) => item.storyId === storyId)
+                    .filter(
+                      (item) =>
+                        item.storyId === storyId ||
+                        (storyId === 'windows-application--live' && item.document.scene),
+                    )
                     .map((item) => (
                       <option value={item.id} key={item.id}>
                         {item.name}
@@ -1079,13 +1594,13 @@ export function StudioEditor({
                       <button
                         type="button"
                         onClick={() => {
-                          const id = `${added.parentId}.added-${crypto.randomUUID().slice(0, 8)}`;
-                          change((doc) => ({
-                            ...doc,
-                            added: [...doc.added, { ...added, id }],
-                            overrides: { ...doc.overrides, [id]: { ...doc.overrides[added.id] } },
-                          }));
-                          select(id);
+                          try {
+                            const copy = duplicateAdded(current.current, added.id);
+                            change(() => copy.document);
+                            select(copy.id);
+                          } catch (error) {
+                            setMessage(String(error));
+                          }
                         }}
                       >
                         Duplicate
@@ -1116,6 +1631,35 @@ export function StudioEditor({
                         Remove
                       </button>
                     </div>
+                  )}
+                  {added && (
+                    <label className="studio-text-editor">
+                      Move to container
+                      <select
+                        aria-label="Move to container"
+                        value=""
+                        onChange={(event) =>
+                          change((doc) =>
+                            moveAdded(doc, added.id, event.target.value, registry.values()),
+                          )
+                        }
+                      >
+                        <option value="">Choose a destination…</option>
+                        {[...registry.values()]
+                          .filter((item) =>
+                            canMoveAdded(document, added.id, item.id, registry.values()),
+                          )
+                          .map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                            </option>
+                          ))}
+                      </select>
+                      <small>
+                        Added branches keep their stable IDs. Native application layers keep their
+                        application-owned parents.
+                      </small>
+                    </label>
                   )}
                   {node.container && (
                     <div className="studio-add-elements">
@@ -1221,6 +1765,52 @@ export function StudioEditor({
                       </button>
                     </details>
                   )}
+                  <details className="studio-property-group">
+                    <summary>Paste CSS declarations</summary>
+                    <label className="studio-css-input">
+                      Allowed design properties only
+                      <textarea
+                        aria-label="CSS declarations"
+                        value={cssText}
+                        onChange={(event) => setCSSText(event.target.value)}
+                        placeholder="padding: 16px; gap: 12px; white-space: normal;"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          if (/url\s*\(|javascript|expression|@|[{}<>\\]|\/\*/i.test(cssText))
+                            throw new Error('CSS contains an unsupported statement or resource.');
+                          const style: Record<string, string | number> = {};
+                          for (const declaration of cssText
+                            .split(';')
+                            .filter((value) => value.trim())) {
+                            const separator = declaration.indexOf(':');
+                            if (separator < 1)
+                              throw new Error('Use CSS property: value declarations.');
+                            const key = declaration
+                              .slice(0, separator)
+                              .trim()
+                              .replace(/-([a-z])/g, (_, char: string) => char.toUpperCase());
+                            const value = numeric(declaration.slice(separator + 1).trim());
+                            if (!validStyleValue(key, value))
+                              throw new Error(`Unsupported or unsafe style: ${key}.`);
+                            style[key] = value;
+                          }
+                          if (!Object.keys(style).length)
+                            throw new Error('Enter one or more CSS declarations.');
+                          patch(node.id, { style });
+                          setCSSText('');
+                          setMessage('CSS declarations applied as one undoable design edit.');
+                        } catch (error) {
+                          setMessage(error instanceof Error ? error.message : 'Invalid CSS.');
+                        }
+                      }}
+                    >
+                      Apply CSS
+                    </button>
+                  </details>
                   {Object.entries(groups).map(([title, fields]) => (
                     <details
                       className="studio-property-group"
@@ -1356,13 +1946,19 @@ export function StudioEditor({
               <div className="studio-footer-actions">
                 <button
                   type="button"
-                  onClick={() =>
-                    download(
-                      'exosnap-design-suggestions.css',
-                      cssSuggestions(document, [...registry.values()]),
-                      'text/css',
-                    )
-                  }
+                  onClick={() => {
+                    try {
+                      download(
+                        'exosnap-design-suggestions.css',
+                        cssSuggestions(exportDocument(), [...registry.values()]),
+                        'text/css',
+                      );
+                    } catch (error) {
+                      setMessage(
+                        `CSS export failed: ${error instanceof Error ? error.message : 'invalid document'}`,
+                      );
+                    }
+                  }}
                 >
                   Export CSS + source notes
                 </button>

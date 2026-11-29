@@ -1,0 +1,161 @@
+.native-overlay-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--exo-overlay-scrim);
+}
+.native-overlay-card {
+  width: min(620px, calc(100% - 48px));
+  max-height: calc(100% - 48px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--exo-line-strong);
+  border-radius: 14px;
+  background: var(--exo-surface-raised);
+  overflow: hidden;
+  outline: none;
+}
+.native-overlay-heading {
+  display: flex;
+  gap: 16px;
+  padding: 24px 24px 0;
+  flex-shrink: 0;
+}
+.native-overlay-heading > div:last-child {
+  min-width: 0;
+}
+.native-overlay-card .native-overlay-heading h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 4px 0;
+}
+.native-overlay-eyebrow {
+  font:
+    10px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.6px;
+  color: var(--exo-text-dim);
+}
+.native-overlay-hint {
+  color: var(--exo-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.native-overlay-hero {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--exo-accent);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+.native-overlay-card[data-severity='warning'] .native-overlay-hero {
+  color: var(--exo-warning);
+  background: var(--exo-warning-surface);
+}
+.native-overlay-card[data-severity='error'] .native-overlay-hero {
+  color: var(--exo-error);
+  background: var(--exo-error-surface);
+}
+.native-overlay-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 0 2px;
+  margin: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-gutter: stable;
+}
+.native-overlay-body > * {
+  flex-shrink: 0;
+}
+.native-overlay-body:focus-visible {
+  outline: 1px solid var(--exo-accent);
+  outline-offset: 3px;
+}
+.native-overlay-persistent {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 24px 16px;
+  border-bottom: 1px solid var(--exo-line);
+  margin-bottom: 16px;
+}
+.native-overlay-persistent > p {
+  color: var(--exo-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.native-overlay-actions {
+  padding: 0 24px 16px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.native-overlay-actions .exo-button {
+  white-space: nowrap;
+}
+
+.exo-theme .native-overlay-card:focus-visible {
+  outline: none;
+}
+.native-overlay-card .exo-key-values {
+  border: 1px solid var(--exo-line-strong);
+  border-radius: 10px;
+  background: var(--exo-surface);
+  padding: 0 8px;
+}
+.native-overlay-card .exo-key-values > div {
+  padding: 8px 0;
+}
+.native-overlay-card .exo-key-values > div:last-child {
+  border-bottom: none;
+}
+.native-overlay-card .exo-key-values dt {
+  width: 104px;
+  flex-shrink: 0;
+  color: var(--exo-text-secondary);
+}
+.native-overlay-card .exo-key-values dd {
+  font:
+    12px/1.45 'IBM Plex Mono',
+    monospace;
+  overflow-wrap: anywhere;
+}
+.native-overlay-card .exo-disclosure {
+  border-bottom: 0;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.native-overlay-card .exo-disclosure summary {
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 500;
+}
+.native-overlay-card .exo-disclosure summary > .exo-chevron {
+  order: -1;
+  transform: rotate(-45deg);
+}
+.native-overlay-card .exo-disclosure[open] summary > .exo-chevron {
+  transform: rotate(45deg);
+}
+
+.native-shell-modal-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  background: var(--exo-overlay-scrim);
+}
+.native-overlay-scrim[data-shell-host] {
+  background: transparent;
+}
