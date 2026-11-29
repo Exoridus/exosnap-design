@@ -13,7 +13,10 @@ import { createPortal } from 'react-dom';
 import { useText } from '../locales';
 import { ThemeProvider, useTheme } from '../tokens/theme';
 import { Brand } from './Brand';
+import { NumberField } from './NumberField';
 export { Brand };
+export { NumberField };
+export type { NumberFieldProps } from './NumberField';
 export type { BrandState } from './Brand';
 
 export function assetUrl(path: string) {
@@ -171,51 +174,6 @@ export function SearchField(props: Parameters<typeof TextField>[0]) {
     </div>
   );
 }
-export function NumberField({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step = 1,
-  disabled,
-  suffix,
-  style,
-}: {
-  label?: string;
-  value: number;
-  onChange: (v: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  disabled?: boolean;
-  suffix?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <label className="exo-field exo-number-field">
-      {label && <span>{label}</span>}
-      <div>
-        <input
-          aria-label={label || 'Value'}
-          style={style}
-          type="number"
-          value={value}
-          min={min}
-          max={max}
-          step={step}
-          disabled={disabled}
-          onChange={(e) => {
-            const n = Number(e.target.value);
-            if (Number.isFinite(n))
-              onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n)));
-          }}
-        />
-        {suffix && <span className="exo-muted">{suffix}</span>}
-      </div>
-    </label>
-  );
-}
 export function Select({
   label,
   value,
@@ -262,19 +220,22 @@ export function Checkbox({
   onChange,
   disabled,
   indeterminate = false,
+  state,
 }: {
   label: string;
   checked: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
   indeterminate?: boolean;
+  state?: 'default' | 'hover' | 'focused';
 }) {
+  const { theme } = useTheme();
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = indeterminate;
   }, [indeterminate]);
   return (
-    <label className="exo-check" data-disabled={disabled}>
+    <label className="exo-check" data-disabled={disabled} data-theme={theme} data-state={state}>
       <input
         ref={ref}
         type="checkbox"
@@ -282,7 +243,21 @@ export function Checkbox({
         onChange={(e) => onChange(e.target.checked)}
         disabled={disabled}
       />
-      <span>{label}</span>
+      <span className="exo-check-indicator" aria-hidden="true">
+        <svg className="exo-check-mark" width="12" height="12" viewBox="0 0 18 18">
+          <path
+            d="M3.8 9.4L7.4 13L14.2 5.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <span className="exo-check-mixed" />
+      </span>
+      {label && <span className="exo-check-label">{label}</span>}
     </label>
   );
 }
@@ -327,6 +302,7 @@ export function Slider({
   step = 1,
   disabled,
   style,
+  state,
 }: {
   label: string;
   value: number;
@@ -336,16 +312,22 @@ export function Slider({
   step?: number;
   disabled?: boolean;
   style?: CSSProperties;
+  state?: 'default' | 'hover' | 'pressed' | 'focused';
 }) {
+  const { theme } = useTheme();
+  const position =
+    Number.isFinite(value) && Number.isFinite(min) && Number.isFinite(max) && max > min
+      ? Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100))
+      : 0;
   return (
-    <label className="exo-slider">
+    <label className="exo-slider" data-theme={theme} data-state={state}>
       <span>
         {label}
         <output>{value}</output>
       </span>
       <input
         type="range"
-        style={style}
+        style={{ '--exo-slider-position': `${position}%`, ...style } as CSSProperties}
         aria-label={label}
         min={min}
         max={max}

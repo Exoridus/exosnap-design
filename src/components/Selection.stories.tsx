@@ -64,6 +64,7 @@ export const Check: StoryObj<CheckboxArgs> = {
     checked: false,
     indeterminate: true,
     disabled: false,
+    state: 'default',
     onChange: fn<CheckboxArgs['onChange']>(),
   },
   argTypes: {
@@ -71,11 +72,17 @@ export const Check: StoryObj<CheckboxArgs> = {
     checked: { control: 'boolean' },
     indeterminate: { control: 'boolean' },
     disabled: { control: 'boolean' },
+    state: {
+      control: 'inline-radio',
+      options: ['default', 'hover', 'focused'],
+      description:
+        'Presentation only; does not focus or toggle the input. Disabled takes precedence.',
+    },
     onChange: eventArg,
   },
   parameters: sourceParameters(
     ['ExoCheckBox.qml'],
-    'Semantic browser checkbox. This fixture clears indeterminate after a user selection; Controls can reapply the mixed state. Native indicator dimensions and focus drawing remain different.',
+    'Native 18 px indicator inside a minimum 24 px label target, 4 px indicator radius and whole-label focus border. The original check path uses a 12 px box and 2 px stroke. Native disabled and hover colors follow live tokens. The separate mixed dash is a web extension; this fixture clears indeterminate after a user selection. Qt font metrics and rasterization remain visually unqualified.',
   ),
   render: function Render(args) {
     const [, updateArgs] = useArgs<CheckboxArgs>();
@@ -84,6 +91,7 @@ export const Check: StoryObj<CheckboxArgs> = {
         title="Checkbox"
         description="Explore checked, mixed and disabled states. Selecting the live checkbox clears mixed state and updates both args."
         sources={['ExoCheckBox.qml']}
+        notes="The native QML specifies checked and unchecked drawing. The mixed dash preserves this web component's existing indeterminate API."
         states={[
           {
             label: 'Unchecked',
@@ -98,8 +106,28 @@ export const Check: StoryObj<CheckboxArgs> = {
             content: <Checkbox {...args} checked={false} indeterminate disabled={false} />,
           },
           {
-            label: 'Disabled',
+            label: 'Disabled on',
             content: <Checkbox {...args} checked indeterminate={false} disabled />,
+          },
+          {
+            label: 'Disabled off',
+            content: <Checkbox {...args} checked={false} indeterminate={false} disabled />,
+          },
+          {
+            label: 'Disabled mixed',
+            content: <Checkbox {...args} checked={false} indeterminate disabled />,
+          },
+          {
+            label: 'Hover',
+            content: (
+              <Checkbox {...args} checked indeterminate={false} disabled={false} state="hover" />
+            ),
+          },
+          {
+            label: 'Focused',
+            content: (
+              <Checkbox {...args} checked indeterminate={false} disabled={false} state="focused" />
+            ),
           },
         ]}
       >
@@ -125,6 +153,7 @@ export const Range: StoryObj<SliderArgs> = {
     max: 100,
     step: 1,
     disabled: false,
+    state: 'default',
     onChange: fn<SliderArgs['onChange']>(),
   },
   argTypes: {
@@ -134,11 +163,17 @@ export const Range: StoryObj<SliderArgs> = {
     max: { control: 'number' },
     step: { control: { type: 'number', min: 0.1 } },
     disabled: { control: 'boolean' },
+    state: {
+      control: 'inline-radio',
+      options: ['default', 'hover', 'pressed', 'focused'],
+      description:
+        'Presentation only; does not focus or move the input. Disabled takes precedence.',
+    },
     onChange: eventArg,
   },
   parameters: sourceParameters(
     ['ExoSlider.qml'],
-    'Native HTML range behavior: arrows step, Home/End select bounds. Keep min ≤ value ≤ max and step positive. Native Qt track/thumb painting and commit semantics are not reproduced.',
+    'Real HTML range input with source-backed 30 px height, inherited 6 px inset, 4 px track and 16 px thumb. Native hover, pressed, focus and disabled colors follow live tokens. Arrows step and Home/End select bounds. Keep min ≤ value ≤ max and step positive. Browser event timing, font metrics and rasterization remain different from Qt.',
   ),
   render: function Render(args) {
     const [, updateArgs] = useArgs<SliderArgs>();
@@ -147,7 +182,7 @@ export const Range: StoryObj<SliderArgs> = {
         title="Slider"
         description="Change a bounded value with Controls, pointer dragging or native range keys."
         sources={['ExoSlider.qml']}
-        notes="Keep min ≤ value ≤ max and step positive. Browser range rendering and Qt painting differ."
+        notes="Keep min ≤ value ≤ max and step positive. Track and thumb drawing follow ExoSlider; the labeled value readout is a web composition. The browser retains pointer, keyboard and change-event semantics."
         states={[
           {
             label: 'Minimum',
@@ -159,6 +194,9 @@ export const Range: StoryObj<SliderArgs> = {
             content: <Slider {...args} value={args.max ?? 100} disabled={false} />,
           },
           { label: 'Disabled', content: <Slider {...args} disabled /> },
+          { label: 'Hover', content: <Slider {...args} disabled={false} state="hover" /> },
+          { label: 'Pressed', content: <Slider {...args} disabled={false} state="pressed" /> },
+          { label: 'Focused', content: <Slider {...args} disabled={false} state="focused" /> },
         ]}
       >
         <Slider

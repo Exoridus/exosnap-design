@@ -49,6 +49,8 @@ Styles use an explicit property allowlist. URL values, JavaScript/expression syn
 
 Token references use `var(--exo-accent)` and the declared ExoSnap token names. Data URLs and remote resources cannot be imported through style overrides. Imported text renders as text, never as HTML.
 
+The emitted derived appearance roles are also authorable: `success-ink`, `warning-ink`, `warning-surface`, `error-surface`, `overlay-scrim` and `paused`. They use the same validated token-reference and export rules as the primary palette. Both appearances are covered by a renderer-to-document contract check, so every color emitted by the theme can survive JSON, share-link and CSS handoff. Older clients that do not recognize a newer token reject it explicitly; the importer never silently drops an unknown override.
+
 ## Gestures and history
 
 Selection geometry comes from the registered element's current bounding rectangle. Handles correct pointer deltas for the element's displayed scale. Dimensions snap to an 8 px grid; nearby sibling edges and centers produce alignment guides. Alt disables snapping. Resize and movement gestures are coalesced into a single undo entry. Movement adjusts layout margins; absolute coordinates are restricted to explicit free-layout containers. Arrow keys nudge by 1 px and Shift-arrow by 8 px. Escape clears selection.

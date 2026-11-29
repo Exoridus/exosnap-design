@@ -290,23 +290,6 @@ code {
   top: 14px;
   pointer-events: none;
 }
-.exo-number-field > div {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--exo-line-strong);
-  border-radius: 8px;
-  background: var(--exo-surface-raised);
-  overflow: hidden;
-}
-.exo-number-field input {
-  border: 0;
-  background: transparent;
-  padding-right: 4px;
-}
-.exo-number-field > div > span {
-  padding-right: 10px;
-  font-size: 12px;
-}
 .exo-search {
   position: relative;
 }
@@ -348,21 +331,121 @@ code {
   color: var(--exo-text-dim);
 }
 .exo-check {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
+  width: fit-content;
+  min-width: 24px;
+  min-height: 24px;
+  max-width: 100%;
+  padding: 3px 0;
+  border-radius: 6px;
+  color: var(--exo-text-secondary);
+  font-size: 13px;
+  line-height: 18px;
   cursor: pointer;
 }
-.exo-check input {
-  width: 16px;
-  height: 16px;
+.exo-check > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  accent-color: var(--exo-accent);
+  opacity: 0;
+  cursor: inherit;
+}
+.exo-theme .exo-check > input:focus-visible {
+  outline: none;
+}
+.exo-check:is(:has(> input:focus-visible), [data-state='focused']):not([data-disabled='true']) {
+  box-shadow: inset 0 0 0 1px var(--exo-text);
+}
+.exo-check-indicator {
+  --exo-native-hover-base: var(--exo-surface-hover);
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--exo-line-strong);
+  border-radius: 4px;
+  background: var(--exo-native-hover-base);
+  color: var(--exo-accent-ink);
+  pointer-events: none;
+}
+.exo-check-label {
+  min-width: 0;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+.exo-check-mark,
+.exo-check-mixed {
+  display: none;
+}
+.exo-check-mixed {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.exo-check > input:is(:checked, :indeterminate) + .exo-check-indicator {
+  --exo-native-hover-base: var(--exo-accent);
+  border-color: var(--exo-accent);
+}
+.exo-check > input:checked:not(:indeterminate) + .exo-check-indicator > .exo-check-mark,
+.exo-check > input:indeterminate + .exo-check-indicator > .exo-check-mixed {
+  display: block;
+}
+.exo-check:is(:hover, [data-state='hover']) > input:not(:disabled) + .exo-check-indicator {
+  background: var(--exo-native-hover-color);
 }
 .exo-check[data-disabled='true'] {
-  opacity: 0.4;
+  color: var(--exo-text-dim);
   cursor: default;
+}
+.exo-check > input:disabled + .exo-check-indicator {
+  background: var(--exo-surface);
+  color: var(--exo-text-dim);
+}
+
+/* ExoTheme.hoverTint uses QColor HSV value scaling, including desaturation on
+   overflow. Relative RGB keeps this derived from live authoring tokens. */
+.exo-check,
+.exo-slider {
+  --exo-native-hover-factor: 1.14;
+}
+.exo-check[data-theme='light'],
+.exo-slider[data-theme='light'] {
+  --exo-native-hover-factor: calc(1 / 1.05);
+}
+.exo-check-indicator,
+.exo-slider > input {
+  --exo-native-hover-color: var(--exo-native-hover-base);
+}
+@supports (color: rgb(from white r g b)) {
+  .exo-check-indicator,
+  .exo-slider > input {
+    --exo-hover-max: max(r, g, b);
+    --exo-hover-min: min(r, g, b);
+    --exo-hover-target: min(255, calc(var(--exo-native-hover-factor) * var(--exo-hover-max)));
+    --exo-hover-scale: max(
+      0,
+      calc(
+        var(--exo-hover-target) / max(0.00001, var(--exo-hover-max)) -
+          max(0, calc(var(--exo-native-hover-factor) * var(--exo-hover-max) - 255)) /
+          max(0.00001, calc(var(--exo-hover-max) - var(--exo-hover-min)))
+      )
+    );
+    --exo-hover-offset: calc(
+      var(--exo-hover-target) - var(--exo-hover-scale) * var(--exo-hover-max)
+    );
+    --exo-native-hover-color: rgb(
+      from var(--exo-native-hover-base) calc(r * var(--exo-hover-scale) + var(--exo-hover-offset))
+        calc(g * var(--exo-hover-scale) + var(--exo-hover-offset))
+        calc(b * var(--exo-hover-scale) + var(--exo-hover-offset)) / alpha
+    );
+  }
 }
 .exo-switch-row {
   display: inline-flex;
@@ -428,12 +511,83 @@ code {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
 }
-.exo-slider input {
+.exo-slider > input {
+  --exo-slider-fill: var(--exo-accent);
+  --exo-slider-thumb: var(--exo-text);
+  --exo-slider-thumb-border: var(--exo-line-strong);
+  --exo-native-hover-base: var(--exo-text);
+  appearance: none;
   width: 100%;
-  margin: 6px 0;
+  height: 30px;
+  padding: 6px;
+  margin: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
-  accent-color: var(--exo-accent);
-  height: 12px;
+}
+.exo-theme .exo-slider > input:enabled:focus-visible,
+.exo-slider[data-state='focused'] > input:enabled {
+  --exo-slider-thumb-border: var(--exo-accent);
+  outline: none;
+}
+.exo-slider > input:enabled:hover,
+.exo-slider[data-state='hover'] > input:enabled {
+  --exo-slider-thumb: var(--exo-native-hover-color);
+}
+.exo-slider > input:enabled:active,
+.exo-slider[data-state='pressed'] > input:enabled {
+  --exo-slider-thumb: var(--exo-surface-hover);
+}
+.exo-slider > input:disabled {
+  --exo-slider-fill: var(--exo-text-dim);
+  --exo-slider-thumb: var(--exo-text-dim);
+  cursor: default;
+}
+.exo-slider > input::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--exo-slider-fill) 0 var(--exo-slider-position),
+    var(--exo-surface-hover) var(--exo-slider-position) 100%
+  );
+}
+.exo-slider > input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 1px solid var(--exo-slider-thumb-border);
+  border-radius: 50%;
+  background: var(--exo-slider-thumb);
+}
+.exo-slider > input::-moz-range-track {
+  box-sizing: border-box;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--exo-slider-fill) 0 var(--exo-slider-position),
+    var(--exo-surface-hover) var(--exo-slider-position) 100%
+  );
+}
+.exo-slider > input::-moz-range-progress {
+  height: 4px;
+  background: transparent;
+}
+.exo-slider > input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--exo-slider-thumb-border);
+  border-radius: 50%;
+  background: var(--exo-slider-thumb);
 }
 .exo-segmented {
   display: inline-flex;

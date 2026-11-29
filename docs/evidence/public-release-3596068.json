@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "3596068f4a62a06f941479adac32ff77b0ff8a67",
+  "sourceTree": "a2e907f143cced1f060bb368103e4319e8427d31",
+  "sourceDirty": false,
+  "publicUrl": "https://exoridus.github.io/exosnap-design/",
+  "workflowRun": "https://github.com/Exoridus/exosnap-design/actions/runs/46237617083",
+  "jobs": {
+    "qualify": 141267025079,
+    "deploy": 141267601541,
+    "verifyPublic": 141267660418
+  },
+  "results": {
+    "unitTests": 151,
+    "unitFiles": 20,
+    "referenceChecks": 5849,
+    "hostedChromiumTests": 42,
+    "hostedDuration": "1.2 minutes",
+    "publicChromiumTests": 42,
+    "publicSeconds": 58.6,
+    "publicRevisionVerified": true,
+    "typecheck": "passed",
+    "eslint": "passed",
+    "prettier": "passed",
+    "storybookBuild": "passed",
+    "standaloneBuild": "passed",
+    "deployment": "success"
+  },
+  "artifact": {
+    "id": 15300288200,
+    "name": "production-browser-evidence",
+    "sha256": "a751d49ec644ec78cb7675d9ed250119688388c1e22d3c2b2033ff2e4b97f497",
+    "bytes": 1638707,
+    "integrity": "Downloaded archive digest matched GitHub; ZIP integrity check passed.",
+    "scope": "Independent post-deployment test job against the real public Pages origin. Canonical test filenames containing candidate do not change this captured origin."
+  },
+  "captures": [
+    {
+      "file": "docs/evidence/public-editor-light-3596068.png",
+      "archiveEntry": "test-results/application-visual-recorder-and-editor-light-chromium/editor-light.png",
+      "sha256": "2375f52e70b09eb83117bb9a131f0d3b9cae7e91ce7bbe08020f14ad6839bd5b",
+      "dimensions": [1280, 800]
+    },
+    {
+      "file": "docs/evidence/public-notifications-dark-3596068.png",
+      "archiveEntry": "test-results/notifications-native-notif-f6f50-missal-and-both-appearances-chromium/notification-many-dark-1280x800.png",
+      "sha256": "b2cad19afa8880397a471d0f8a4c6c53c4382980659dc9140aae218ab9e4f854",
+      "dimensions": [1280, 800]
+    },
+    {
+      "file": "docs/evidence/public-inspector-3596068.png",
+      "archiveEntry": "test-results/inspector-visual-styles-an-c165c--trip-with-explicit-targets-chromium/inspector-component-surface.png",
+      "sha256": "4460d9a16bb9571e4fd99ff5f1408a892ecb95c3707c8cbc656f853c7f70e9b8",
+      "dimensions": [1600, 1100]
+    },
+    {
+      "file": "docs/evidence/public-titlebar-minimum-3596068.png",
+      "archiveEntry": "test-results/navigation-native-titlebar-233ad-igation-and-window-controls-chromium/titlebar-minimum-de.png",
+      "sha256": "6f0c6f8ff0f14e3b144a9c3b28249dbce0fe220b53cdf11d2e7121012b92cded",
+      "dimensions": [860, 700]
+    }
+  ],
+  "limitations": [
+    "No claim of pixel-perfect native equivalence.",
+    "These unchanged PNGs document the exact clean release; later edits require separate qualification.",
+    "Editor media and diagnostic measurements are deterministic synthetic fixtures.",
+    "The Inspector screenshot shows a temporary design experiment applied through the actual control style target."
+  ]
+}

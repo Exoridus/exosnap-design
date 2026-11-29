@@ -6,7 +6,7 @@
   "counts": {
     "families": 219,
     "compositions": 614,
-    "localPresets": 51,
+    "localPresets": 53,
     "familiesWithLocalPreset": 53,
     "referenceOnlyFamilies": 166,
     "presetsLinkedByFamilies": 44
@@ -536,6 +536,26 @@
       "storyId": "windows-editor--source-relink-review",
       "implementationFile": "src/mocks/editor.ts",
       "behavior": "A 620-pixel review dialog for Commentary.mkv and two two-second audio clips. Local identity, duration and overlapping-stream gates precede Apply; undo/redo restores source identity. A sample selector and Combined mix are synthetic, and no media I/O or audio routing occurs.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "diagnostics-ledger",
+      "label": "Synthetic ledger · current session",
+      "surface": "diagnostics",
+      "scenario": "diagnostics-ledger",
+      "storyId": "windows-diagnostics-ledger--current",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Retained synthetic audio/GPU warning evidence; occurrence actions seek the local Editor, logs filter fixture entries and assisted action opens Audio settings without settling the warning. Explicit fixture controls settle or stop.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "diagnostics-ledger-stopped",
+      "label": "Synthetic ledger · stopped session",
+      "surface": "diagnostics",
+      "scenario": "diagnostics-ledger-stopped",
+      "storyId": "windows-diagnostics-ledger--after-stop",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "A stopped synthetic session retains all entries, sorts by worst/budget with unbudgeted evidence last, expands the first entry and hides current-session compensation/fixes. This is not the complete native after-stop family.",
       "visualQualification": "not-qualified"
     }
   ],

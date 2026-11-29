@@ -11,9 +11,9 @@
   },
   "counts": {
     "composed": 12,
-    "partial": 92,
-    "notimplemented": 28,
-    "implemented": 13
+    "partial": 91,
+    "notimplemented": 27,
+    "implemented": 15
   },
   "components": [
     {
@@ -198,9 +198,9 @@
       "reactExport": "Diagnostics",
       "implementationFile": "src/windows/Auxiliary.tsx",
       "qualification": "not-qualified",
-      "scope": "Healthy/degraded local state, status tiles, pipeline, session and environment details are interactive. Full capture-state matrix, live probes and native diagnostic layout are not reproduced.",
+      "scope": "Healthy/degraded local state, status tiles, pipeline and environment details are interactive. An explicit synthetic ledger retains current/stopped history and routes occurrence, log and assisted Audio-settings actions. Full capture-state matrix, live probes and native diagnostic layout are not reproduced.",
       "fidelityNotes": [
-        "Healthy/degraded local state, status tiles, pipeline, session and environment details are interactive. Full capture-state matrix, live probes and native diagnostic layout are not reproduced."
+        "The two ledger stories are bounded synthetic sessions. They do not automatically qualify any native after-stop, issues or in-depth screenshot family."
       ],
       "storyId": "windows-settings-and-diagnostics--diagnostics"
     },
@@ -599,15 +599,15 @@
       "nativeName": "ExoCheckBox",
       "sourcePath": "app/quick/ExoSnap/Quick/ExoCheckBox.qml",
       "sourceSha256": "981adea41ec51e1d7130986d64c7e6c9f3f5e6a16c0c2c3a0a2c934e171e5477",
-      "status": "partial",
+      "status": "implemented",
       "reactExport": "Checkbox",
       "implementationFile": "src/components/index.tsx",
       "qualification": "not-qualified",
-      "scope": "Semantic browser checkbox is 16 px; native draws an 18 px indicator with its own minimum hit area, disabled and focus rules.",
+      "scope": "A semantic checkbox uses a source-backed 18 px indicator, 24 px minimum label target, native color roles, full-label keyboard focus and explicit default/hover/focused states. Mixed state is a documented browser extension.",
       "fidelityNotes": [
-        "Semantic browser checkbox is 16 px; native draws an 18 px indicator with its own minimum hit area, disabled and focus rules."
+        "Native indicator metrics and live hover/disabled/focus drawing are represented. Qt font/rasterization, non-hover-enabled device behavior and exact native pixel equivalence remain unqualified; mixed-state semantics are not claimed as a native port."
       ],
-      "storyId": "components-controls--selection"
+      "storyId": "components-selection--check"
     },
     {
       "id": "exochevron",
@@ -749,14 +749,15 @@
       "nativeName": "ExoLedgerCard",
       "sourcePath": "app/quick/ExoSnap/Quick/ExoLedgerCard.qml",
       "sourceSha256": "95a3f337a3cc8d7aa5a9025ccf576bb291a8e77f5a7a0c06c5e64b0a7779c448",
-      "status": "notimplemented",
-      "reactExport": null,
-      "implementationFile": null,
+      "status": "implemented",
+      "reactExport": "LedgerCard",
+      "implementationFile": "src/components/LedgerCard.tsx",
       "qualification": "not-qualified",
-      "scope": "Source catalogued; no dedicated reusable counterpart or complete native behavior is claimed by the current React implementation.",
+      "scope": "Reusable 44 px warning ledger with caller-formatted evidence, controlled/uncontrolled expansion, retained active/settled presentation, occurrence/log/assisted-fix callbacks and independent log disclosure. Native live probes and every diagnostic scenario are not implied.",
       "fidelityNotes": [
-        "No qualifying implementation was found in the current shared controls, window compositions or pattern stories. Generic visual similarity is not treated as coverage."
-      ]
+        "The principal reusable ledger contract is represented in the component and bounded shell fixtures. Native text rasterization, animations, pointer behavior and full diagnostic integration remain visually unqualified."
+      ],
+      "storyId": "components-ledger-card--live"
     },
     {
       "id": "exolevelmeter",
@@ -885,13 +886,13 @@
       "sourceSha256": "190d210fe08af38aeb999ee2670b50fef39a5a39c9072ea1448672eaa2161bf1",
       "status": "partial",
       "reactExport": "NumberField",
-      "implementationFile": "src/components/index.tsx",
+      "implementationFile": "src/components/NumberField.tsx",
       "qualification": "not-qualified",
-      "scope": "Bounded browser number input updates immediately. Native draft/commit signals, custom stepper, reset action and empty-draft semantics are absent.",
+      "scope": "A focused text draft commits on Enter or blur, cancels on Escape, restores the latest canonical value on invalid input and survives external updates. A 30 px stacked stepper, 36 px field, error/suffix roles and bounded fractional keyboard/pointer changes are provided; Editor draft commits form one undo entry.",
       "fidelityNotes": [
-        "Bounded browser number input updates immediately. Native draft/commit signals, custom stepper, reset action and empty-draft semantics are absent."
+        "Qt locale-specific parsing/formatting, decimals validation, reset menu, automatic step-repeat, exact native hover interpolation and native tooltip timing remain incomplete."
       ],
-      "storyId": "components-controls--fields"
+      "storyId": "components-fields--number"
     },
     {
       "id": "exooverlaycard",
@@ -1112,11 +1113,11 @@
       "reactExport": "Slider",
       "implementationFile": "src/components/index.tsx",
       "qualification": "not-qualified",
-      "scope": "Browser range input provides bounded keyboard and pointer changes. Native 4 px track/16 px thumb, focus drawing and commit behavior differ.",
+      "scope": "A semantic range input provides a 30 px target, 6 px Basic-style padding, 4 px track, 16 px thumb, current-position fill and native color/focus roles. Keyboard/pointer changes and inspectable default/hover/pressed/focused states share one component.",
       "fidelityNotes": [
-        "Browser range input provides bounded keyboard and pointer changes. Native 4 px track/16 px thumb, focus drawing and commit behavior differ."
+        "Continuous native stepSize=0 and pressed/release/Escape gesture commit/cancel semantics are not represented by the current immediate onChange/positive-step API. Browser range mechanics and cross-engine rasterization remain visually unqualified."
       ],
-      "storyId": "components-controls--selection"
+      "storyId": "components-selection--range"
     },
     {
       "id": "exosparkline",
@@ -2170,10 +2171,9 @@
   ],
   "byRole": {
     "control": {
-      "partial": 23,
-      "implemented": 13,
-      "composed": 10,
-      "notimplemented": 1
+      "partial": 22,
+      "implemented": 15,
+      "composed": 10
     },
     "screen": {
       "partial": 11

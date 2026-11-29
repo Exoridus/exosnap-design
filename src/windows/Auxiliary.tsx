@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type Dispatch,
+} from 'react';
 import {
   AudioMeter,
   Badge,
@@ -25,8 +33,26 @@ import { useT, useText } from '../locales';
 import './auxiliary.css';
 import { useEnvironment } from '../workflows/environment';
 import { RegionSelection } from './RegionSelection';
+import { LedgerCard } from '../components/LedgerCard';
+import { useTheme } from '../tokens/theme';
+import {
+  createLedgerSession,
+  isLedgerScenario,
+  ledgerLogs,
+  ledgerRows,
+  ledgerSessionReducer,
+  type LedgerSessionAction,
+  type LedgerSessionState,
+} from '../mocks/ledger';
 
-const logRecords = [
+interface LogRecord {
+  time: string;
+  level: string;
+  area: string;
+  message: string;
+  entryId?: string;
+}
+const logRecords: LogRecord[] = [
   {
     time: '12:00:00.000',
     level: 'info',
@@ -83,22 +109,35 @@ const logRecords = [
     message: 'Recording stopped · 750 frames · no lost audio packets',
   },
 ];
-export function Logs() {
+export function Logs({
+  records = logRecords,
+  initialQuery = '',
+}: {
+  records?: readonly LogRecord[];
+  initialQuery?: string;
+} = {}) {
   const t = useT(),
     text = useText();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [level, setLevel] = useState('all');
   const [area, setArea] = useState('all');
   const [copied, setCopied] = useState(false);
+  const controls = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setQuery(initialQuery);
+    setLevel('all');
+    setArea('all');
+    if (initialQuery) controls.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [initialQuery]);
   const rows = useMemo(
     () =>
-      logRecords.filter(
+      records.filter(
         (r) =>
           (level === 'all' || r.level === level) &&
           (area === 'all' || r.area === area) &&
-          `${r.message} ${r.area}`.toLowerCase().includes(query.toLowerCase()),
+          `${r.message} ${r.area} ${r.entryId ?? ''}`.toLowerCase().includes(query.toLowerCase()),
       ),
-    [query, level, area],
+    [query, level, area, records],
   );
   return (
     <Editable
@@ -109,7 +148,7 @@ export function Logs() {
       container
       className="logs-view"
     >
-      <div className="log-controls">
+      <div ref={controls} className="log-controls">
         <SearchField placeholder={t('search')} value={query} onChange={setQuery} />
         <Select
           label={text('Schweregrad', 'Severity')}
@@ -150,7 +189,11 @@ export function Logs() {
       </div>
       <div className="log-table exo-scroll" role="log" aria-label={t('logs')}>
         {rows.map((r) => (
-          <div className="log-line" key={r.time}>
+          <div
+            className="log-line"
+            key={`${r.entryId ?? r.area}-${r.time}`}
+            data-log-entry-id={r.entryId}
+          >
             <time>{r.time}</time>
             <Badge
               tone={r.level === 'error' ? 'error' : r.level === 'warning' ? 'warning' : 'neutral'}
@@ -168,14 +211,54 @@ export function Logs() {
     </Editable>
   );
 }
-export function Diagnostics({ scenario = 'diagnostics-healthy' }: { scenario?: string }) {
+export function Diagnostics({
+  scenario = 'diagnostics-healthy',
+  ledgerState,
+  dispatchLedger: externalDispatch,
+  onOpenAt,
+  onAssistedFix,
+}: {
+  scenario?: string;
+  ledgerState?: LedgerSessionState;
+  dispatchLedger?: Dispatch<LedgerSessionAction>;
+  onOpenAt?: (startMs: number) => void;
+  onAssistedFix?: (fixId: string) => void;
+}) {
   const text = useText(),
-    t = useT();
+    t = useT(),
+    { locale } = useTheme();
   const [tab, setTab] = useState(scenario.includes('logs') ? 'logs' : 'overview');
-  const [degraded, setDegraded] = useState(
+  const [localDegraded, setDegraded] = useState(
     scenario.includes('degraded') || scenario.includes('issue'),
   );
   const [refreshed, setRefreshed] = useState(false);
+  const [internalLedger, reduceLedger] = useReducer(
+    ledgerSessionReducer,
+    scenario,
+    createLedgerSession,
+  );
+  const ledger = ledgerState ?? internalLedger;
+  const dispatchLedger = externalDispatch ?? reduceLedger;
+  const hasLedger = isLedgerScenario(scenario);
+  const entries = ledgerRows(ledger, locale);
+  const degraded = hasLedger
+    ? ledger.entries.some((entry) => entry.entryId === 'rec.audio.degraded' && entry.active)
+    : localDegraded;
+  const [logFilter, setLogFilter] = useState('');
+  const ledgerControls = useRef<HTMLDivElement>(null);
+  const restoreFixtureFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!restoreFixtureFocus.current) return;
+    restoreFixtureFocus.current = false;
+    ledgerControls.current?.querySelector<HTMLButtonElement>('[data-ledger-reset]')?.focus();
+  }, [ledger.phase]);
+  const sessionLogs = useMemo(
+    () => (hasLedger ? [...logRecords, ...ledgerLogs(ledger)] : logRecords),
+    [ledger, hasLedger],
+  );
+  useEffect(() => {
+    if (!ledgerState) reduceLedger({ type: 'reset', scenario });
+  }, [scenario, ledgerState]);
   return (
     <Editable
       id="diagnostics.root"
@@ -196,7 +279,13 @@ export function Diagnostics({ scenario = 'diagnostics-healthy' }: { scenario?: s
           <Button selected={tab === 'overview'} onClick={() => setTab('overview')}>
             {text('Übersicht', 'Overview')}
           </Button>
-          <Button selected={tab === 'logs'} onClick={() => setTab('logs')}>
+          <Button
+            selected={tab === 'logs'}
+            onClick={() => {
+              setLogFilter('');
+              setTab('logs');
+            }}
+          >
             {t('logs')}
           </Button>
           <IconButton
@@ -214,7 +303,7 @@ export function Diagnostics({ scenario = 'diagnostics-healthy' }: { scenario?: s
         />
       )}
       {tab === 'logs' ? (
-        <Logs />
+        <Logs records={sessionLogs} initialQuery={logFilter} />
       ) : (
         <div className="diagnostics-scroll exo-scroll">
           <Editable
@@ -257,7 +346,7 @@ export function Diagnostics({ scenario = 'diagnostics-healthy' }: { scenario?: s
               </Editable>
             ))}
           </Editable>
-          {degraded && (
+          {degraded && !hasLedger && (
             <Notice title={t('deviceUnavailable')} tone="warning">
               {text(
                 'Ein Audiogerät wurde getrennt. Wähle ein verfügbares Ersatzgerät.',
@@ -267,6 +356,100 @@ export function Diagnostics({ scenario = 'diagnostics-healthy' }: { scenario?: s
                 {text('Standardgerät verwenden', 'Use default device')}
               </Button>
             </Notice>
+          )}
+          {hasLedger && (
+            <Editable
+              id="diagnostics.ledger"
+              name="SessionLedger"
+              source="app/quick/ExoSnap/Quick/DiagnosticsPage.qml"
+              container
+              layout="flex"
+            >
+              <section
+                className="diagnostics-ledger"
+                aria-label={text('Synthetisches Sitzungsprotokoll', 'Synthetic session ledger')}
+              >
+                <header className="diagnostics-ledger-heading">
+                  <h2>
+                    {ledger.phase === 'current'
+                      ? text('In dieser Session beobachtet', 'Observed in this session')
+                      : text('Letzte Sitzung', 'Last session')}
+                  </h2>
+                  <p>
+                    {ledger.phase === 'current'
+                      ? text(
+                          'bleibt bis Stopp · Reihenfolge = zuerst gesehen',
+                          'stays until Stop · order = first seen',
+                        )
+                      : text(
+                          'Eingefrorene Belege · nach Budgetüberschreitung',
+                          'Frozen evidence · ordered by budget overrun',
+                        )}
+                  </p>
+                </header>
+                <p className="diagnostics-ledger-fixture-note">
+                  {text(
+                    'Synthetisches Sitzungsbeispiel · keine Live-Messungen. Die Aktionen öffnen lokale Protokolle, Editor und Audioeinstellungen.',
+                    'Synthetic session example · no live measurements. Actions open local logs, the Editor and Audio settings.',
+                  )}
+                </p>
+                {entries.map((entry) => (
+                  <Editable
+                    key={entry.entryId}
+                    id={`diagnostics.ledger.${entry.entryId}`}
+                    name="ExoLedgerCard"
+                    source="app/quick/ExoSnap/Quick/ExoLedgerCard.qml"
+                  >
+                    <LedgerCard
+                      {...entry}
+                      onExpandedChange={(expanded) =>
+                        dispatchLedger({ type: 'expand', entryId: entry.entryId, expanded })
+                      }
+                      onShowInLog={(entryId) => {
+                        setLogFilter(entryId);
+                        setTab('logs');
+                      }}
+                      onOpenAt={onOpenAt}
+                      onAssistedFix={onAssistedFix}
+                    />
+                  </Editable>
+                ))}
+                <div ref={ledgerControls} className="diagnostics-ledger-controls">
+                  {ledger.phase === 'current' && (
+                    <>
+                      <Button
+                        size="compact"
+                        disabled={!degraded}
+                        onClick={() =>
+                          dispatchLedger({ type: 'settle', entryId: 'rec.audio.degraded' })
+                        }
+                      >
+                        {text('Beruhigung simulieren', 'Simulate condition settling')}
+                      </Button>
+                      <Button
+                        size="compact"
+                        onClick={() => {
+                          restoreFixtureFocus.current = true;
+                          dispatchLedger({ type: 'stop' });
+                        }}
+                      >
+                        {text('Beispielsitzung stoppen', 'Stop fixture session')}
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    data-ledger-reset
+                    size="compact"
+                    quiet
+                    onClick={() =>
+                      dispatchLedger({ type: 'reset', scenario: 'diagnostics-ledger' })
+                    }
+                  >
+                    {text('Beispiel zurücksetzen', 'Reset fixture')}
+                  </Button>
+                </div>
+              </section>
+            </Editable>
           )}
           <Editable id="diagnostics.pipeline" name="ExoPipelineFlow" container>
             <Card title={text('Aufnahme-Pipeline', 'Recording pipeline')}>
@@ -328,13 +511,15 @@ export function Diagnostics({ scenario = 'diagnostics-healthy' }: { scenario?: s
                 ]}
               />
             </Disclosure>
-            <Disclosure title={text('Fehler simulieren', 'Simulate a failure')}>
-              <Switch
-                label={text('Audiogerät nicht verfügbar', 'Audio device unavailable')}
-                checked={degraded}
-                onChange={setDegraded}
-              />
-            </Disclosure>
+            {!hasLedger && (
+              <Disclosure title={text('Fehler simulieren', 'Simulate a failure')}>
+                <Switch
+                  label={text('Audiogerät nicht verfügbar', 'Audio device unavailable')}
+                  checked={degraded}
+                  onChange={setDegraded}
+                />
+              </Disclosure>
+            )}
           </Card>
         </div>
       )}

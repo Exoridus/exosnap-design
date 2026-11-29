@@ -3,6 +3,7 @@ import references from '../references/scenarios.json';
 import supportData from '../references/scenario-support.json';
 import { createEditorState } from '../src/mocks/editor';
 import { createRecorder } from '../src/mocks/recorder';
+import { createLedgerSession } from '../src/mocks/ledger';
 import {
   getScenarioSupport,
   getScenarioTarget,
@@ -16,6 +17,18 @@ function argsFor(item: { area: string; scenario: string }) {
 }
 
 describe('truthful native-scenario routing', () => {
+  it('keeps synthetic current/stopped ledger presets distinct from the unported native after-stop family', () => {
+    const current = supportData.presets.find((preset) => preset.id === 'diagnostics-ledger')!;
+    const stopped = supportData.presets.find(
+      (preset) => preset.id === 'diagnostics-ledger-stopped',
+    )!;
+    expect(createLedgerSession(current.scenario).phase).toBe('current');
+    expect(createLedgerSession(stopped.scenario).phase).toBe('stopped');
+    expect(current.storyId).not.toBe(stopped.storyId);
+    const native = { area: 'Diagnostics', scenario: 'live-after-stop-expanded' };
+    expect(getScenarioSupport(native).support).toBe('reference-only');
+    expect(getScenarioTarget(native)?.scenario).toBe('diagnostics-healthy');
+  });
   it('keeps an unsupported native state reference-only and opens a named baseline', () => {
     const item = { area: 'Record', scenario: 'preparing' };
     expect(getScenarioSupport(item).support).toBe('reference-only');

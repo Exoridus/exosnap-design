@@ -14,6 +14,7 @@ import './shell.css';
 import { createRecorder, recorderReducer, type RecorderAction } from '../mocks/recorder';
 import { createEditorState, editorReducer } from '../mocks/editor';
 import { createSettingsState } from '../mocks/settings';
+import { createLedgerSession, ledgerSessionReducer } from '../mocks/ledger';
 import {
   createNotifications,
   notificationActionLabels,
@@ -52,6 +53,26 @@ export function AppShell({
   );
   const completedRecordings = useRef(0);
   const [maximized, setMaximized] = useState(false);
+  const [ledger, dispatchLedger] = useReducer(ledgerSessionReducer, scenario, createLedgerSession);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const destinationFocus = useRef<'audio' | 'playhead' | null>(null);
+  useEffect(() => {
+    dispatchLedger({ type: 'reset', scenario });
+  }, [initialSurface, scenario]);
+  useEffect(() => {
+    const selector =
+      destinationFocus.current === 'audio' && surface === 'settings'
+        ? '[data-editable-id="settings.audio"] button'
+        : destinationFocus.current === 'playhead' && surface === 'edit'
+          ? '.editor-time-field input'
+          : null;
+    if (!selector) return;
+    const target = contentRef.current?.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    target.scrollIntoView?.({ block: 'nearest' });
+    target.focus({ preventScroll: true });
+    destinationFocus.current = null;
+  }, [surface, minimized]);
   const [settings, setSettings] = useState(() => createSettingsState(scenario));
   useEffect(() => {
     setSettings(createSettingsState(scenario));
@@ -309,7 +330,7 @@ export function AppShell({
           </Button>
         </div>
       ) : (
-        <div className="app-content" key={`${surface}:${scenario}`}>
+        <div ref={contentRef} className="app-content" key={`${surface}:${scenario}`}>
           {surface === 'record' ? (
             <Recorder
               scenario={initialSurface === surface ? scenario : 'ready'}
@@ -332,7 +353,25 @@ export function AppShell({
               onStateChange={setSettings}
             />
           ) : surface === 'diagnostics' ? (
-            <Diagnostics scenario={scenario} />
+            <Diagnostics
+              scenario={scenario}
+              ledgerState={ledger}
+              dispatchLedger={dispatchLedger}
+              onOpenAt={(startMs) => {
+                if (!Number.isFinite(startMs)) return;
+                dispatchEditor({ type: 'STOP' });
+                dispatchEditor({ type: 'SEEK', time: Math.max(0, startMs) / 1000 });
+                destinationFocus.current = 'playhead';
+                setMinimized(false);
+                setSurface('edit');
+              }}
+              onAssistedFix={(fixId) => {
+                if (fixId !== 'fix.audio.check_devices') return;
+                destinationFocus.current = 'audio';
+                setMinimized(false);
+                setSurface('settings');
+              }}
+            />
           ) : surface === 'logs' ? (
             <div className="logs-page">
               <Logs />

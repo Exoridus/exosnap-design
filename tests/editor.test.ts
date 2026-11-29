@@ -460,7 +460,7 @@ describe('editor controls', () => {
     expect(screen.queryByRole('spinbutton', { name: 'Scale' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Linked selection' }));
     fireEvent.click(screen.getByRole('button', { name: /Summit Loop.mkv, V1/ }));
-    expect(screen.getByRole('spinbutton', { name: 'Scale' })).toHaveValue(100);
+    expect(screen.getByRole('spinbutton', { name: 'Scale' })).toHaveDisplayValue('100');
   });
 
   it('commits a crossfade duration draft once and restores it with undo', () => {

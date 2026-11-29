@@ -7,6 +7,7 @@
 - One implementation per component. Theme, accent, locale, viewport and scenario are orthogonal configuration.
 - Every editable instance needs a stable semantic ID and explicit source metadata. Never persist DOM indices.
 - Keep simulation state separate from design overrides. Browser persistence must validate versioned imports.
+- Preserve NumberField's draft/commit lifecycle and one Editor undo transaction per completed edit. An unchanged focused field must not overwrite a newer canonical value. Diagnostic/notification history lives in the shell, independently of visual drafts.
 - No secrets, personal logs, machine paths, unlicensed media, original input archives or Figma document dumps in public commits.
 - Use native product visual identity, Hanken Grotesk/IBM Plex Mono, original QML glyphs. Preserve licensing notices.
 - Test meaningful state machines, schema/undo invariants and complete browser workflows; do not claim visual acceptance from compilation.

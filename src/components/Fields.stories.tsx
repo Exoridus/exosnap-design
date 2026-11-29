@@ -130,6 +130,7 @@ export const Number: StoryObj<NumberArgs> = {
     step: 16,
     suffix: 'kbps',
     disabled: false,
+    errorText: '',
     onChange: fn<NumberArgs['onChange']>(),
   },
   argTypes: {
@@ -137,26 +138,34 @@ export const Number: StoryObj<NumberArgs> = {
     value: { control: 'number' },
     min: { control: 'number' },
     max: { control: 'number' },
-    step: { control: { type: 'number', min: 1 } },
+    step: { control: { type: 'number', min: 0.001 } },
     suffix: { control: 'text' },
     disabled: { control: 'boolean' },
+    errorText: { control: 'text' },
     onChange: eventArg,
+    onDraftChange: { control: false, table: { disable: true } },
   },
   parameters: sourceParameters(
     ['ExoNumberField.qml'],
-    'HTML number input clamps user edits to min/max and uses native stepping. Direct external args are the canonical value; choose a coherent min ≤ value ≤ max range. Native draft formatting and commit signals differ.',
+    'A focused numeric draft commits once on Enter or blur. Invalid or out-of-range edits restore the latest canonical value; Escape cancels. Stacked 30 px steppers and Up/Down apply bounded fractional steps, while Home/End select finite bounds. External Controls remain canonical without erasing an active draft.',
   ),
   render: function Render(args) {
     const [, updateArgs] = useArgs<NumberArgs>();
     return (
       <Playground
         title="Number field"
-        description="Change numeric bounds, step, suffix and disabled state. Keyboard stepping updates the same value shown in Controls."
+        description="Edit bounds, fractional step, suffix, validation and disabled state. Typed drafts update Controls only when committed; pointer and keyboard stepping update the same canonical number."
         sources={['ExoNumberField.qml']}
-        notes="Keep min ≤ value ≤ max and step positive. Native numeric drafts and reset behavior remain partial."
+        notes="Keep min ≤ value ≤ max and step positive. Standard decimal notation uses a dot and accepts the Unicode minus sign. Native locale grouping/decimal formatting, configured decimal-place limits, reset menus and press-and-hold repetition remain outside this adapter."
         states={[
           { label: 'Enabled', content: <NumberField {...args} disabled={false} /> },
           { label: 'Disabled', content: <NumberField {...args} disabled /> },
+          {
+            label: 'Validation',
+            content: (
+              <NumberField {...args} disabled={false} errorText="Choose a supported bitrate." />
+            ),
+          },
         ]}
       >
         <NumberField

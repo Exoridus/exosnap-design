@@ -567,6 +567,7 @@ function EditorSession({
   const [timingOpen, setTimingOpen] = useState(false);
   const [mediaSearch, setMediaSearch] = useState('');
   const [projectName, setProjectName] = useState('Ridge Run');
+  const [numericDraftPending, setNumericDraftPending] = useState(false);
   const end = timelineEnd(state.document);
   const duration = Math.max(30, end + Math.max(2, end / 50));
   const headerWidth = timelineWidth < 1000 ? 96 : 168;
@@ -1051,6 +1052,7 @@ function EditorSession({
                   >
                     <NumberField
                       label={label}
+                      onDraftChange={setNumericDraftPending}
                       value={selectedClip[field]}
                       min={min}
                       max={max}
@@ -1065,6 +1067,7 @@ function EditorSession({
           )}
           {selectedAudio.length > 0 && (
             <NumberField
+              onDraftChange={setNumericDraftPending}
               label={
                 selected.length > 1
                   ? text(
@@ -1114,6 +1117,7 @@ function EditorSession({
                 <div className="editor-timing-fields">
                   <NumberField
                     label={text('Start (s)', 'Start (s)')}
+                    onDraftChange={setNumericDraftPending}
                     value={Math.round(selectedClip.start * 1000) / 1000}
                     min={0}
                     step={FRAME}
@@ -1124,6 +1128,7 @@ function EditorSession({
                   />
                   <NumberField
                     label={text('Dauer (s)', 'Duration (s)')}
+                    onDraftChange={setNumericDraftPending}
                     value={Math.round(selectedClip.duration * 1000) / 1000}
                     min={FRAME}
                     step={FRAME}
@@ -1651,7 +1656,7 @@ function EditorSession({
               <IconButton
                 icon="undo"
                 label={`${t('undo')} (Ctrl+Z)`}
-                disabled={!state.past.length}
+                disabled={!state.past.length && !numericDraftPending}
                 onClick={() => dispatch({ type: 'UNDO' })}
               />
               <IconButton

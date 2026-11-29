@@ -9,9 +9,9 @@ The baseline is **ExoSnap 0.11.0**, native revision `69a17774178de752f59305330ba
 ## Use the workspace
 
 - **Foundations:** native semantic colors, both themes, four accents, licensed fonts, spacing, motion, icons, branding and source mapping.
-- **Components and Patterns:** shared interactive controls, state matrices, native diagnostic patterns and composition examples. The Fields, Selection, Feedback, Compositions and Media families provide 17 individually configurable Playgrounds with Storybook Controls and Actions.
+- **Components and Patterns:** shared interactive controls, state matrices, native diagnostic patterns and composition examples. The Fields, Selection, Feedback, Compositions and Media families provide 17 individually configurable Playgrounds with Storybook Controls and Actions. Source-backed LedgerCard, notification and source-confidence stories expose additional typed contracts.
 - **Windows:** Recorder, Editor, Settings, Diagnostics, Logs and About in the application shell. Source confidence and retained notifications share that session. Auxiliary stories cover setup, updater, region, HUD, countdown, notice samples, recovery and a synthetic controller.
-- **Workflows:** record/pause/resume/review, edit/export, reviewed source replacement, missing audio and recovery scenarios. Region stories support drawing, moving, corner resizing, physical-pixel minimums and native keyboard rules.
+- **Workflows:** record/pause/resume/review, edit/export, reviewed source replacement, missing audio and recovery scenarios. Region stories support drawing, moving, corner resizing, physical-pixel minimums and native keyboard rules. Synthetic Diagnostics ledger sessions retain warning history and connect occurrence times, filtered logs and assisted Audio-settings navigation.
 - **Design Lab:** independent experiments using the same components, plus a composition workshop with editable text and responsive containers.
 - **Reference:** search scenario and screenshot metadata, inspect reviewed native captures and compare the current React composition.
 
@@ -60,6 +60,8 @@ Before browser tests run `npm run build` and `npx playwright install --with-deps
 - [Authoring format](docs/authoring-format.md): validated `exosnap.design-experiment` JSON, source summaries and persistence.
 - [Native mapping](docs/native-mapping.md): version-aligned QML correspondence and CSS/Qt differences.
 - [Notifications](docs/notifications.md): source-backed bell/history rules, accessible actions, retained local state and simulation boundaries.
+- [Number fields](docs/number-field.md): draft/commit behavior, bounded steppers, accessibility and one-transaction Editor undo.
+- [Diagnostic ledger](docs/ledger-card.md): source-backed evidence cards, retained sessions and bounded action routing.
 - [Coverage](docs/coverage.md), [input inventory](docs/input-inventory.md), and `references/`: implementation and provenance manifests.
 - [Continuation](CONTINUATION.md): actual verification, publication state and remaining work. [AGENTS.md](AGENTS.md): coding-agent contract.
 

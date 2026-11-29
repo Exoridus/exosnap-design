@@ -16,6 +16,10 @@ The application shell owns Recorder and Editor reducers and the Settings session
 
 The shell also owns a pure notification reducer. Native replacement keys and explicit read/dismiss transitions retain history across surface navigation. A completed recording adds one local Saved event; its offered action routes to the existing Editor session. Source-confidence readouts derive from the Recorder's actual fixture state without inventing device-specific telemetry. Notification history is session state, separate from persisted design experiments. See [notifications.md](notifications.md) for the event contract and browser/native boundaries.
 
+An explicit diagnostic-ledger reducer retains synthetic warning evidence and expansion across navigation. Current/stopped ordering and active/settled transitions stay in the model; reusable `LedgerCard` consumes caller-formatted fragments and emits entry/fix/time identities. The shell routes these to the existing Logs, Audio settings and Editor sessions. Assisted navigation never silently marks an issue repaired. See [ledger-card.md](ledger-card.md).
+
+`NumberField` owns only its focused text draft. The caller owns the committed number and receives one `onChange` per completed valid edit. Its nonportable pending-draft signal lets the Editor enable Undo before blur commits that edit; pointer/keyboard stepping still produces bounded numeric changes. Keep this lifecycle separate from the immediate controlled `TextField` contract and from persisted design overrides. See [number-field.md](number-field.md).
+
 `Editable.component` opts a single shared React child into an allowlisted property contract. The inspector clones that existing child with validated presentation props, retaining its controlled value/checked state, event handlers and ref. Stable instance IDs and source metadata travel with exported changes. Original component defaults remain in the source implementation.
 
 - `src/tokens`, `src/foundations`, `src/locales`: shared appearance and language.
