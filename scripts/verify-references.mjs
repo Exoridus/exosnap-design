@@ -4,7 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const revision = '69a17774178de752f59305330ba05a3a8ec08a8a';
+const revision = 'cee33654a26bb10e3ad020e62f75e2c4756d337b';
+const captureRevision = '69a17774178de752f59305330ba05a3a8ec08a8a';
 let checks = 0;
 const assert = (condition, message) => {
   if (!condition) throw new Error(message);
@@ -42,18 +43,28 @@ const [assets, samples, images, sources, components, scenarios, coverage, tokens
     json('references/scenario-support.json'),
   ]);
 for (const [name, document] of Object.entries({
-  assets,
-  samples,
-  images,
   sources,
   components,
-  scenarios,
   coverage,
-  tokens,
   support,
 })) {
   assert(document.sourceRevision === revision, `Baseline mismatch in ${name}`);
 }
+for (const [name, document] of Object.entries({ assets, samples, images, scenarios, tokens }))
+  assert(document.sourceRevision === captureRevision, `Historical provenance changed in ${name}`);
+const baseline = await json('references/product-baseline.json');
+assert(baseline.sourceRevision === revision, 'Current release baseline mismatch');
+assert(baseline.referenceCaptureRevision === captureRevision, 'Capture baseline mismatch');
+assert(
+  sources.nativeCaptureSourceRevision === captureRevision,
+  'Capture binary provenance mismatch',
+);
+for (const changed of baseline.changedSourceFiles)
+  assert(
+    sources.sourceFiles.find((source) => source.path === changed.path)?.sha256 ===
+      changed.releaseSourceSha256,
+    `Release reconciliation hash mismatch: ${changed.path}`,
+  );
 assert(assets.assets.length === 82, 'Expected 82 imported assets');
 for (const asset of assets.assets) {
   const bytes = await readFile(safePath(asset.path));
@@ -174,7 +185,7 @@ assert(
 );
 for (const composition of scenarios.compositions) {
   assert(
-    composition.sourceRevision === revision && composition.sourcePaths.length > 0,
+    composition.sourceRevision === captureRevision && composition.sourcePaths.length > 0,
     `Unmapped composition: ${composition.key}`,
   );
   assert(

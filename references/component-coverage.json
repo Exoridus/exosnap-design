@@ -1,6 +1,6 @@
 {
   "schemaVersion": "exosnap-design.component-coverage.v1",
-  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "sourceRevision": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
   "snapshotDate": "2026-11-29",
   "scope": "Source-by-source audit of shared controls, seven reusable pattern stories and current React window simulations; every item remains visually unqualified.",
   "statusDefinitions": {
@@ -50,7 +50,7 @@
       "id": "appshell",
       "nativeName": "AppShell",
       "sourcePath": "app/quick/ExoSnap/Quick/AppShell.qml",
-      "sourceSha256": "3d6559af339287b88c320c33bbec2b811647c700a7089b033c33ccc9f1c8973f",
+      "sourceSha256": "048e844726db750acb26ca47017af3db628fcd6f2c0b90f0146213e32dda0157",
       "status": "partial",
       "reactExport": "AppShell",
       "implementationFile": "src/windows/AppShell.tsx",
@@ -253,7 +253,7 @@
       "id": "diagnosticsworkspace",
       "nativeName": "DiagnosticsWorkspace",
       "sourcePath": "app/quick/ExoSnap/Quick/DiagnosticsWorkspace.qml",
-      "sourceSha256": "b3195de735770d6d82076271f63392553451439d6983420c07813b8c10771345",
+      "sourceSha256": "fa03084b4c017c68d11b91cbb355853da6f06129a694101bec40e0693963eeb3",
       "status": "partial",
       "reactExport": "Diagnostics",
       "implementationFile": "src/windows/Auxiliary.tsx",

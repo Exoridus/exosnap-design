@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "exosnap-design.product-baseline.v1",
+  "product": "ExoSnap",
+  "version": "0.11.0",
+  "sourceRevision": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "sourceUrl": "https://github.com/Exoridus/exosnap/tree/cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "referenceCaptureRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "referenceCaptureStatus": "historical-native-evidence",
+  "sourceFilesCompared": 173,
+  "qmlItemsCompared": 145,
+  "qmlItemsUnchanged": 143,
+  "changedSourceFiles": [
+    {
+      "path": "app/quick/ExoSnap/Quick/AppShell.qml",
+      "captureSourceSha256": "3d6559af339287b88c320c33bbec2b811647c700a7089b033c33ccc9f1c8973f",
+      "releaseSourceSha256": "048e844726db750acb26ca47017af3db628fcd6f2c0b90f0146213e32dda0157"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsWorkspace.qml",
+      "captureSourceSha256": "b3195de735770d6d82076271f63392553451439d6983420c07813b8c10771345",
+      "releaseSourceSha256": "fa03084b4c017c68d11b91cbb355853da6f06129a694101bec40e0693963eeb3"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/QuickApplication.cpp",
+      "captureSourceSha256": "43bcba55f79a8bf14bc943012c129ba32b6e618c8d69598420d1d6b6e954f1cf",
+      "releaseSourceSha256": "0ebf7ce0ee764ab7faf3bef1073eb4795cdfef5310359047fedb6310fc3c0ceb"
+    }
+  ],
+  "releaseNativeExecution": "not-performed-in-browser-environment",
+  "note": "Current follows released source. Historical native captures and source-derived assets retain their original revision and hashes. All hardware, filesystem, install and encode workflows in React use deterministic fixtures."
+}

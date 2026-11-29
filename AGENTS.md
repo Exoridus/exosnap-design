@@ -2,7 +2,7 @@
 
 - Read README.md, CONTINUATION.md and docs/architecture.md before substantial edits.
 - Product authority: pinned QML source → native captures → source-backed definitions → original assets → supplementary Figma exports.
-- Baseline: ExoSnap 0.11.0 / 69a17774178de752f59305330ba05a3a8ec08a8a. Never silently mix with next.
+- Baseline: released ExoSnap 0.11.0 / cee33654a26bb10e3ad020e62f75e2c4756d337b. Historical captures remain 69a17774178de752f59305330ba05a3a8ec08a8a; see references/product-baseline.json. Never silently mix with next.
 - Keep native production repositories untouched. This is an independent React design product.
 - One implementation per component. Theme, accent, locale, viewport and scenario are orthogonal configuration.
 - Every editable instance needs a stable semantic ID and explicit source metadata. Never persist DOM indices.

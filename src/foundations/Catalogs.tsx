@@ -20,7 +20,7 @@ import { brandFrameCount } from '../components/Brand';
 import { ThemeProvider, tokens, useTheme, type Accent, type Theme } from '../tokens/theme';
 import './catalogs.css';
 
-const baseline = '69a17774178de752f59305330ba05a3a8ec08a8a';
+const baseline = 'cee33654a26bb10e3ad020e62f75e2c4756d337b';
 const qmlBase = `https://github.com/Exoridus/exosnap/blob/${baseline}/app/quick/ExoSnap/Quick/`;
 export function SourceNote({ files, children }: { files: string[]; children?: ReactNode }) {
   return (

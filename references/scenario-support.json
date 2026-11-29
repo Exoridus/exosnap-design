@@ -1,6 +1,6 @@
 {
   "schemaVersion": "exosnap-design.scenario-support.v1",
-  "sourceRevision": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "sourceRevision": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
   "snapshotDate": "2026-11-29",
   "scope": "Audited local initialization presets and explicit reference-only routes. Local presets are partial prototypes; no native visual equivalence is claimed.",
   "counts": {
