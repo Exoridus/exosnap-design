@@ -71,7 +71,15 @@ test('native notification hub geometry, urgency, keyboard dismissal and both app
   ).toBeFocused();
   await page.getByLabel('Window width', { exact: true }).fill('860');
   await page.getByLabel('Window height', { exact: true }).fill('700');
+  const viewport = page.getByTestId('desktop-viewport');
+  await expect(viewport).toHaveCSS('width', '860px');
+  await expect(viewport).toHaveCSS('height', '700px');
   await page.getByLabel('Preview scale').selectOption('50');
+  // ScaledStage applies the footprint's new size through a ResizeObserver.
+  await expect(page.locator('.reference-stage-native')).toHaveCSS(
+    'transform',
+    'matrix(0.5, 0, 0, 0.5, 0, 0)',
+  );
   h = (await hub.boundingBox())!;
   b = (await bell.boundingBox())!;
   expect(h.width).toBeCloseTo(190, 0);

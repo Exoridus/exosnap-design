@@ -113,7 +113,15 @@ test('Diagnostics ledger retains evidence, filters logs, seeks Editor and routes
   ).toHaveCount(0);
   await page.getByLabel('Window width', { exact: true }).fill('860');
   await page.getByLabel('Window height', { exact: true }).fill('700');
+  const viewport = page.getByTestId('desktop-viewport');
+  await expect(viewport).toHaveCSS('width', '860px');
+  await expect(viewport).toHaveCSS('height', '700px');
   await page.getByLabel('Preview scale').selectOption('50');
+  // ScaledStage applies the footprint's new size through a ResizeObserver.
+  await expect(page.locator('.reference-stage-native')).toHaveCSS(
+    'transform',
+    'matrix(0.5, 0, 0, 0.5, 0, 0)',
+  );
   const logicalWidth = await gpu.evaluate((element) => element.clientWidth + 2);
   expect((await gpu.boundingBox())!.width / logicalWidth).toBeCloseTo(0.5, 2);
   expect(await ledger.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
