@@ -196,6 +196,7 @@ describe('component property authoring', () => {
     render(<Fixture />);
     const imported = createDocument('component-props');
     imported.overrides['native.button'] = { component: 'Badge', props: { tone: 'warning' } };
+    fireEvent.click(screen.getByRole('button', { name: 'Export options' }));
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
     fireEvent.change(screen.getByLabelText('Experiment JSON'), {
       target: { value: JSON.stringify(imported) },

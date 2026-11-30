@@ -248,6 +248,7 @@ describe('Current, Lab and Targets', () => {
           <AppShell />
         </Workbench>,
       );
+      fireEvent.click(screen.getByRole('button', { name: 'Export options' }));
       fireEvent.click(screen.getByRole('button', { name: 'Import' }));
       fireEvent.change(screen.getByLabelText('Experiment JSON'), {
         target: { value: JSON.stringify(saved) },
@@ -287,6 +288,7 @@ describe('Current, Lab and Targets', () => {
       name: 'Imported document',
       overrides: { capture: { text: 'Imported label' } },
     };
+    fireEvent.click(screen.getByRole('button', { name: 'Export options' }));
     fireEvent.click(screen.getByRole('button', { name: 'Import' }));
     fireEvent.change(screen.getByLabelText('Experiment JSON'), {
       target: { value: JSON.stringify(imported) },
@@ -303,6 +305,7 @@ describe('Current, Lab and Targets', () => {
     render(<Fixture />);
     fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
     fireEvent.change(await screen.findByLabelText('Experiment name'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Export options' }));
     fireEvent.click(screen.getByRole('button', { name: 'Export JSON' }));
     expect(screen.getByRole('status', { name: 'Studio status' })).toHaveTextContent(
       'JSON export failed: Experiment name must contain 1–100 characters.',

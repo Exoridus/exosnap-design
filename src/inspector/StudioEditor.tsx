@@ -1031,8 +1031,13 @@ export function StudioEditor({
               {dirty ? status : 'Named experiment saved'}
             </span>
           )}
-          {toolbarView && <ToolbarPopover label="View settings">{toolbarView}</ToolbarPopover>}
-          <ToolbarPopover label="Export options" closeOnAction>
+          {toolbarView && (
+            <ToolbarPopover label="View settings" caption="View">
+              {mode === 'targets' && toolbarNavigation}
+              {toolbarView}
+            </ToolbarPopover>
+          )}
+          <ToolbarPopover label="Export options" caption="Export" closeOnAction>
             <div className="studio-export-actions">
               <button
                 type="button"
@@ -1103,7 +1108,11 @@ export function StudioEditor({
                   Component PNG
                 </button>
               )}
-              <button type="button" disabled={capturing} onClick={() => void exportPNG(false, true)}>
+              <button
+                type="button"
+                disabled={capturing}
+                onClick={() => void exportPNG(false, true)}
+              >
                 Copy PNG
               </button>
               <button type="button" onClick={() => setShowImport(!showImport)}>
@@ -1121,11 +1130,7 @@ export function StudioEditor({
               >
                 ↶ Undo
               </button>
-              <button
-                type="button"
-                onClick={redo}
-                disabled={!history.current.canRedo}
-              >
+              <button type="button" onClick={redo} disabled={!history.current.canRedo}>
                 ↷ Redo
               </button>
             </div>

@@ -2,6 +2,10 @@
 
 Session checkpoint: 2026-11-29. Target repository `Exoridus/exosnap-design`, branch `main`. Read README, this file, architecture and coverage before continuing.
 
+## Studio chrome follow-up — 2026-11-30
+
+The maintainer rejected the stacked toolbar layout. The shared StudioEditor now owns one contextual toolbar; Workbench supplies product navigation and a compact View disclosure. Current has no authoring controls or migration notices, Lab exposes the editing mode and history, and Targets replaces product navigation with its saved-target selector. View and Export disclosures preserve their existing actions, with import presented as a compact floating panel. The stage no longer repeats workspace/baseline captions. Browser test helpers exercise the visible disclosure controls, and a new regression covers the quiet Current toolbar, Escape dismissal and narrow layout. Qualification and public deployment are gated by the existing Pages workflow; no new native visual acceptance is claimed.
+
 ## Authority and protected history
 
 - Current native source: released ExoSnap v0.11.0, **`cee33654a26bb10e3ad020e62f75e2c4756d337b`**. The native repository was read only and remains at that clean commit.

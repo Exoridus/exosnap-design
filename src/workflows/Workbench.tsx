@@ -516,7 +516,9 @@ export function Workbench({
                   </select>
                 </label>
                 <div className="workbench-view-footer">
-                  <small>ExoSnap v0.11.0 · simulated</small>
+                  <small title="Native source: cee33654a26bb10e3ad020e62f75e2c4756d337b">
+                    ExoSnap v0.11.0 · simulated
+                  </small>
                   <IconButton
                     icon="refresh"
                     label="Restore default window size"

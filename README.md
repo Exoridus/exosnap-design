@@ -10,11 +10,11 @@ The supplied native screenshot suite was captured at the earlier `69a17774178de7
 
 ## Inspect and experiment
 
-1. Open **Current** and choose a product surface and scenario. Operate the simulation normally. Theme, accent, English/German locale and logical window dimensions are independent controls.
+1. Open **Current** and choose a product surface and scenario in the single studio toolbar. Operate the simulation normally. The **View** menu contains theme, accent, locale, logical window size, zoom and reference comparison.
 2. Choose **Open in Lab** to experiment with that composition. Select a canvas layer or named layer-tree item. Edit supported text, component properties, semantic variants, tokens and CSS presentation. Padding, gap, sizing, alignment, wrapping, flex/grid layout, sibling order and eligible resize handles remain layout-aware.
 3. Add shared components to registered containers, duplicate branches or move added components between compatible containers. Use Undo/Redo, Reset or Discard freely. Current's underlying component defaults are unchanged.
 4. **Save experiment** keeps an optional named local copy. **Save as Target** selects a reproducible intended change. Targets remain separate from Current. Temporary Lab work is locally autosaved.
-5. Export one portable **JSON design document**, a **PNG** of the visible application/selected component, or a readable repository-native **TSX** replay. Copy PNG uses a download fallback when the clipboard is unavailable.
+5. Use **Export** to download a portable JSON design document, a PNG of the visible application/selected component, or a readable repository-native TSX replay. The same menu contains import and sharing. Copy PNG uses a download fallback when the clipboard is unavailable.
 
 The [Current / Lab / Targets guide](docs/current-lab-targets.md) explains restoration, migration and limits. No account, database, server or repository credential is required. Local browser storage belongs to its browser and origin; use JSON to transfer a design elsewhere.
 

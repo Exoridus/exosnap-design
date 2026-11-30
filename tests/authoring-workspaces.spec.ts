@@ -397,3 +397,44 @@ test('a Workshop JSON and Target restore the actual composition across standalon
     'Portable Workshop composition',
   );
 });
+
+test('studio chrome is one compact toolbar and keeps secondary controls out of Current', async ({
+  page,
+}) => {
+  await page.goto(studio);
+  const toolbar = page.getByRole('group', { name: 'Authoring toolbar', exact: true });
+  await expect(toolbar).toHaveCount(1);
+  await expect(page.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'current');
+  await expect(toolbar.getByRole('button', { name: 'Preview', exact: true })).toHaveCount(0);
+  await expect(toolbar.getByRole('button', { name: '↶ Undo', exact: true })).toHaveCount(0);
+  await expect(toolbar.getByRole('button', { name: 'Export JSON', exact: true })).toHaveCount(0);
+  await expect(toolbar.getByRole('combobox', { name: 'Studio theme' })).toHaveCount(0);
+  expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(64);
+
+  const view = toolbar.getByRole('button', { name: 'View settings', exact: true });
+  await view.click();
+  await expect(view).toHaveAttribute('aria-expanded', 'true');
+  await expect(toolbar.getByRole('combobox', { name: 'Studio theme' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(view).toHaveAttribute('aria-expanded', 'false');
+  await expect(view).toBeFocused();
+
+  const exports = toolbar.getByRole('button', { name: 'Export options', exact: true });
+  await exports.click();
+  await expect(toolbar.getByRole('button', { name: 'Export JSON', exact: true })).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: 'Component PNG', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(exports).toHaveAttribute('aria-expanded', 'false');
+
+  await toolbar.getByRole('button', { name: 'Open in Lab', exact: true }).click();
+  await expect(toolbar.getByRole('button', { name: 'Preview', exact: true })).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: '↶ Undo', exact: true })).toBeVisible();
+  await modes(page).getByRole('button', { name: 'Current', exact: true }).click();
+  await expect(toolbar.getByRole('button', { name: '↶ Undo', exact: true })).toHaveCount(0);
+
+  await page.setViewportSize({ width: 860, height: 720 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(860);
+  await expect(page.getByTestId('desktop-viewport')).toBeVisible();
+});

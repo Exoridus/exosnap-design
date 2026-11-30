@@ -3,10 +3,12 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 /** A compact disclosure, shared by the standalone studio and Storybook. */
 export function ToolbarPopover({
   label,
+  caption = label,
   children,
   closeOnAction = false,
 }: {
   label: string;
+  caption?: string;
   children: ReactNode;
   closeOnAction?: boolean;
 }) {
@@ -26,6 +28,10 @@ export function ToolbarPopover({
     <div
       className="studio-toolbar-popover"
       ref={root}
+      onBlur={(event) => {
+        if (event.relatedTarget instanceof Node && !root.current?.contains(event.relatedTarget))
+          setOpen(false);
+      }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           event.stopPropagation();
@@ -38,11 +44,12 @@ export function ToolbarPopover({
         type="button"
         ref={trigger}
         className="studio-popover-trigger"
+        aria-label={label}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
       >
-        {label} <span aria-hidden="true">⌄</span>
+        {caption} <span aria-hidden="true">⌄</span>
       </button>
       <div
         id={id}
