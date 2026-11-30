@@ -51,6 +51,7 @@ import {
 import { capturePNG, downloadBlob } from './capture';
 import { tsxSuggestions } from './tsx';
 import { deleteTarget, listTargets, saveTarget, type SavedTarget } from '../targets/persistence';
+import { ToolbarPopover } from './ToolbarPopover';
 import './inspector.css';
 import { PropertyInput } from './PropertyInput';
 import {
@@ -79,6 +80,9 @@ export interface StudioEditorProps {
   composition?: DesignComposition;
   onRestoreDocument?: (document: DesignDocument, options?: DocumentRestoreOptions) => void;
   onSceneChange?: (scene: DesignScene) => void;
+  toolbarBrand?: ReactNode;
+  toolbarNavigation?: ReactNode;
+  toolbarView?: ReactNode;
 }
 const groups: Record<string, string[]> = {
   Size: ['width', 'height', 'minWidth', 'minHeight', 'maxWidth', 'maxHeight'],
@@ -184,6 +188,9 @@ export function StudioEditor({
   composition,
   onRestoreDocument,
   onSceneChange,
+  toolbarBrand,
+  toolbarNavigation,
+  toolbarView,
 }: StudioEditorProps) {
   const [localEnabled, setLocalEnabled] = useState(false);
   const mode = workspace ?? 'lab';
@@ -947,52 +954,219 @@ export function StudioEditor({
         data-testid="studio-editor"
         data-workspace={mode}
       >
-        {workspace !== undefined && (
-          <div className="studio-workspaces" role="group" aria-label="Design workspace">
-            {(['current', 'lab', 'targets'] as const).map((value) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={mode === value}
-                onClick={() => onWorkspaceChange?.(value)}
+        <header className="studio-editor-toolbar" role="group" aria-label="Authoring toolbar">
+          {toolbarBrand}
+          {workspace !== undefined && (
+            <div className="studio-workspaces" role="group" aria-label="Design workspace">
+              {(['current', 'lab', 'targets'] as const).map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={mode === value}
+                  onClick={() => onWorkspaceChange?.(value)}
+                >
+                  {value === 'current' ? 'Current' : value === 'lab' ? 'Lab' : 'Targets'}
+                </button>
+              ))}
+            </div>
+          )}
+          {mode === 'targets' ? (
+            <div className="studio-targets" role="group" aria-label="Saved targets">
+              <select
+                aria-label="Open saved target"
+                value={targetId}
+                onChange={(event) => {
+                  const next = targets.find((item) => item.id === event.target.value);
+                  if (!next) return;
+                  if (next.document.baseline !== BASELINE) {
+                    setPendingLegacy(next.document);
+                    return;
+                  }
+                  setPendingLegacy(null);
+                  setTargetId(next.id);
+                  restore(next.document);
+                }}
               >
-                {value === 'current' ? 'Current' : value === 'lab' ? 'Lab' : 'Targets'}
-              </button>
-            ))}
-            <span aria-hidden="true" />
-            {mode === 'current' && (
+                <option value="">Choose a saved target…</option>
+                {targets
+                  .filter((item) => canRestoreDocument(item.document, storyId))
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.document.name} · {item.document.scene?.surface ?? item.document.storyId}
+                    </option>
+                  ))}
+              </select>
               <button
                 type="button"
-                className="studio-primary"
+                disabled={!targetDocument}
                 onClick={() => {
                   onWorkspaceChange?.('lab');
                   setEnabled(true);
                 }}
               >
-                {hasDraft ? 'Reopen Lab draft' : 'Open in Lab'}
+                Open target in Lab
               </button>
-            )}
-            {mode === 'current' && hasDraft && (
+              <button
+                type="button"
+                disabled={!targetDocument}
+                onClick={async () => {
+                  try {
+                    setTargets(await deleteTarget(targetId));
+                    setTargetId('');
+                    setMessage('Target removed. Its Lab draft and Current remain available.');
+                  } catch {
+                    setMessage('Target could not be removed: storage unavailable.');
+                  }
+                }}
+              >
+                Delete target
+              </button>
+            </div>
+          ) : (
+            toolbarNavigation
+          )}
+          <div className="studio-toolbar-spacer" />
+          {mode === 'lab' && (
+            <span className="studio-draft-status" title="Local draft status">
+              {dirty ? status : 'Named experiment saved'}
+            </span>
+          )}
+          {toolbarView && <ToolbarPopover label="View settings">{toolbarView}</ToolbarPopover>}
+          <ToolbarPopover label="Export options" closeOnAction>
+            <div className="studio-export-actions">
               <button
                 type="button"
                 onClick={() => {
-                  change(() =>
-                    portableDocument(
-                      createDocument(storyId, globals),
-                      registry.values(),
-                      sceneRef.current,
-                      compositionRef.current,
-                    ),
-                  );
-                  setSavedJSON('');
-                  setEnabled(true);
+                  try {
+                    const url = new URL(window.location.href);
+                    url.hash = encodeShare(exportDocument());
+                    historyReplace(url);
+                    if (navigator.clipboard?.writeText) {
+                      navigator.clipboard
+                        .writeText(url.href)
+                        .then(() => setMessage('Share link copied.'))
+                        .catch(() => setMessage(`Share link: ${url.href}`));
+                    } else setMessage(`Share link: ${url.href}`);
+                  } catch (error) {
+                    setMessage(String(error));
+                  }
                 }}
               >
-                New from Current
+                Share
               </button>
-            )}
-          </div>
-        )}
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    download(
+                      `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}.json`,
+                      JSON.stringify(exportDocument(), null, 2),
+                      'application/json',
+                    );
+                  } catch (error) {
+                    setMessage(
+                      `JSON export failed: ${error instanceof Error ? error.message : 'unknown error'}`,
+                    );
+                  }
+                }}
+              >
+                Export JSON
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    download(
+                      `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}.tsx`,
+                      tsxSuggestions(exportDocument()),
+                      'text/typescript',
+                    );
+                    setMessage(
+                      'TSX exported. Place it in src/targets/ to replay the shared composition with this configuration.',
+                    );
+                  } catch (error) {
+                    setMessage(String(error));
+                  }
+                }}
+              >
+                Export TSX
+              </button>
+              <button type="button" disabled={capturing} onClick={() => void exportPNG()}>
+                Export PNG
+              </button>
+              {mode === 'lab' && (
+                <button
+                  type="button"
+                  disabled={capturing || !selected}
+                  onClick={() => void exportPNG(true)}
+                >
+                  Component PNG
+                </button>
+              )}
+              <button type="button" disabled={capturing} onClick={() => void exportPNG(false, true)}>
+                Copy PNG
+              </button>
+              <button type="button" onClick={() => setShowImport(!showImport)}>
+                Import
+              </button>
+            </div>
+          </ToolbarPopover>
+          {mode === 'lab' && (
+            <div className="studio-history" role="group" aria-label="Design history">
+              <button
+                type="button"
+                onClick={undo}
+                disabled={!history.current.canUndo}
+                title="Undo (⌘/Ctrl Z)"
+              >
+                ↶ Undo
+              </button>
+              <button
+                type="button"
+                onClick={redo}
+                disabled={!history.current.canRedo}
+              >
+                ↷ Redo
+              </button>
+            </div>
+          )}
+          {mode === 'lab' && (
+            <div className="studio-mode">
+              <button type="button" aria-pressed={!enabled} onClick={() => setEnabled(false)}>
+                Preview
+              </button>
+              <button type="button" aria-pressed={enabled} onClick={() => setEnabled(true)}>
+                Edit design
+              </button>
+            </div>
+          )}
+          {mode === 'current' && (
+            <div className="studio-current-actions">
+              <button type="button" className="studio-primary" onClick={() => setEnabled(true)}>
+                {hasDraft ? 'Reopen Lab draft' : 'Open in Lab'}
+              </button>
+              {hasDraft && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    change(() =>
+                      portableDocument(
+                        createDocument(storyId, globals),
+                        registry.values(),
+                        sceneRef.current,
+                        compositionRef.current,
+                      ),
+                    );
+                    setSavedJSON('');
+                    setEnabled(true);
+                  }}
+                >
+                  New from Current
+                </button>
+              )}
+            </div>
+          )}
+        </header>
         {mode !== 'current' && pendingLegacy && (
           <div
             className="studio-notice studio-migration"
@@ -1024,182 +1198,6 @@ export function StudioEditor({
             </button>
           </div>
         )}
-        {mode === 'targets' && (
-          <section className="studio-targets" aria-label="Saved targets">
-            <h2>Targets</h2>
-            <p>
-              A saved destination keeps its own design, surface, scenario and appearance. Open a
-              copy in Lab to edit it.
-            </p>
-            <select
-              aria-label="Open saved target"
-              value={targetId}
-              onChange={(event) => {
-                const next = targets.find((item) => item.id === event.target.value);
-                if (!next) return;
-                if (next.document.baseline !== BASELINE) {
-                  setPendingLegacy(next.document);
-                  return;
-                }
-                setPendingLegacy(null);
-                setTargetId(next.id);
-                restore(next.document);
-              }}
-            >
-              <option value="">Choose a saved target…</option>
-              {targets
-                .filter((item) => canRestoreDocument(item.document, storyId))
-                .map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.document.name} · {item.document.scene?.surface ?? item.document.storyId}
-                  </option>
-                ))}
-            </select>
-            {!targets.length && (
-              <span>
-                No targets yet. Open Current in Lab, make a change and choose Save as Target.
-              </span>
-            )}
-            <button
-              type="button"
-              disabled={!targetDocument}
-              onClick={() => {
-                onWorkspaceChange?.('lab');
-                setEnabled(true);
-              }}
-            >
-              Open target in Lab
-            </button>
-            <button
-              type="button"
-              disabled={!targetDocument}
-              onClick={async () => {
-                try {
-                  setTargets(await deleteTarget(targetId));
-                  setTargetId('');
-                  setMessage('Target removed. Its Lab draft and Current remain available.');
-                } catch {
-                  setMessage('Target could not be removed: storage unavailable.');
-                }
-              }}
-            >
-              Delete target
-            </button>
-          </section>
-        )}
-        <div className="studio-editor-toolbar" role="group" aria-label="Authoring toolbar">
-          {mode !== 'targets' && (
-            <div className="studio-mode">
-              <button type="button" aria-pressed={!enabled} onClick={() => setEnabled(false)}>
-                Preview
-              </button>
-              <button type="button" aria-pressed={enabled} onClick={() => setEnabled(true)}>
-                Edit design
-              </button>
-            </div>
-          )}
-          <span className="studio-draft-status">
-            {mode === 'lab'
-              ? dirty
-                ? status
-                : 'Named experiment saved'
-              : mode === 'current'
-                ? `Baseline ${BASELINE.slice(0, 8)}`
-                : targetDocument
-                  ? targetDocument.name
-                  : 'Choose a target'}
-          </span>
-          <div className="studio-toolbar-actions">
-            <button
-              type="button"
-              onClick={undo}
-              disabled={mode !== 'lab' || !history.current.canUndo}
-              title="Undo (⌘/Ctrl Z)"
-            >
-              ↶ Undo
-            </button>
-            <button
-              type="button"
-              onClick={redo}
-              disabled={mode !== 'lab' || !history.current.canRedo}
-            >
-              ↷ Redo
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                try {
-                  const url = new URL(window.location.href);
-                  url.hash = encodeShare(exportDocument());
-                  historyReplace(url);
-                  if (navigator.clipboard?.writeText) {
-                    navigator.clipboard
-                      .writeText(url.href)
-                      .then(() => setMessage('Share link copied.'))
-                      .catch(() => setMessage(`Share link: ${url.href}`));
-                  } else setMessage(`Share link: ${url.href}`);
-                } catch (error) {
-                  setMessage(String(error));
-                }
-              }}
-            >
-              Share
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                try {
-                  download(
-                    `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}.json`,
-                    JSON.stringify(exportDocument(), null, 2),
-                    'application/json',
-                  );
-                } catch (error) {
-                  setMessage(
-                    `JSON export failed: ${error instanceof Error ? error.message : 'unknown error'}`,
-                  );
-                }
-              }}
-            >
-              Export JSON
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                try {
-                  download(
-                    `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}.tsx`,
-                    tsxSuggestions(exportDocument()),
-                    'text/typescript',
-                  );
-                  setMessage(
-                    'TSX exported. Place it in src/targets/ to replay the shared composition with this configuration.',
-                  );
-                } catch (error) {
-                  setMessage(String(error));
-                }
-              }}
-            >
-              Export TSX
-            </button>
-            <button type="button" disabled={capturing} onClick={() => void exportPNG()}>
-              Export PNG
-            </button>
-            <button
-              type="button"
-              disabled={capturing || !selected}
-              onClick={() => void exportPNG(true)}
-            >
-              Component PNG
-            </button>
-            <button type="button" disabled={capturing} onClick={() => void exportPNG(false, true)}>
-              Copy PNG
-            </button>
-            <button type="button" onClick={() => setShowImport(!showImport)}>
-              Import
-            </button>
-          </div>
-        </div>
         {message && (
           <div className="studio-notice studio-feedback" role="status" aria-label="Studio status">
             {message}
@@ -1209,7 +1207,7 @@ export function StudioEditor({
           </div>
         )}
         {showImport && (
-          <div className="studio-import">
+          <div className="studio-import" role="group" aria-label="Import design">
             <label>
               Paste an experiment JSON
               <textarea
@@ -1240,6 +1238,9 @@ export function StudioEditor({
             />
             <button type="button" onClick={() => importDocument(importText)}>
               Apply import
+            </button>
+            <button type="button" onClick={() => setShowImport(false)}>
+              Cancel
             </button>
           </div>
         )}

@@ -277,8 +277,8 @@ export function Workbench({
     const measure = () => {
       const bounds = element.getBoundingClientRect();
       const next = {
-        width: Math.max(100, element.clientWidth - 48),
-        height: Math.max(80, window.innerHeight - bounds.top - 110),
+        width: Math.max(100, element.clientWidth - 32),
+        height: Math.max(80, window.innerHeight - bounds.top - 32),
       };
       setAvailable((old) => (old.width === next.width && old.height === next.height ? old : next));
     };
@@ -295,7 +295,6 @@ export function Workbench({
     local.scale === 'fit'
       ? fitScale(local.width, local.height, available.width, available.height)
       : Number(local.scale) / 100;
-  const dimensions = [local.width, local.height];
   const onResize = (event: React.PointerEvent) => {
     event.preventDefault();
     const start = { x: event.clientX, y: event.clientY, width: local.width, height: local.height };
@@ -332,15 +331,16 @@ export function Workbench({
       >
         <main className="workbench">
           <h1 className="workbench-title">ExoSnap Design Studio</h1>
-          <header className="workbench-toolbar">
-            <div className="workbench-brand">
-              <Brand />
-              <span>Design</span>
-              <small>0.11.0 · released</small>
-            </div>
-            <div className="workbench-config">
-              {navigation && (
-                <>
+          <StudioEditor
+            toolbarBrand={
+              <div className="workbench-brand" title="ExoSnap Design · v0.11.0">
+                <Brand />
+                <span>Design</span>
+              </div>
+            }
+            toolbarNavigation={
+              navigation && (
+                <div className="workbench-config" role="group" aria-label="Product reference">
                   <select
                     aria-label="Product surface"
                     value={reference.surface}
@@ -398,125 +398,141 @@ export function Workbench({
                         </option>
                       ))}
                   </select>
-                  <span className="workbench-divider" />
-                </>
-              )}
-              <label title="Theme">
-                <Icon name="swatch" size={14} />
-                <select
-                  aria-label="Studio theme"
-                  value={local.theme}
-                  onChange={(e) => set({ theme: e.target.value as Theme })}
-                >
-                  <option value="dark">Dark</option>
-                  <option value="light">Light</option>
-                </select>
-              </label>
-              <label title="Accent">
-                <i style={{ background: 'var(--exo-accent)' }} />
-                <select
-                  aria-label="Studio accent"
-                  value={local.accent}
-                  onChange={(e) => set({ accent: e.target.value as Accent })}
-                >
-                  {['aqua', 'sky', 'violet', 'magenta'].map((a) => (
-                    <option key={a}>{a}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <select
-                  aria-label="Studio locale"
-                  value={local.locale}
-                  onChange={(e) => set({ locale: e.target.value as Locale })}
-                >
-                  <option value="de">DE</option>
-                  <option value="en">EN</option>
-                </select>
-              </label>
-              <span className="workbench-divider" />
-              <label>
-                <input
-                  aria-label="Window width"
-                  type="number"
-                  min={minimum[0]}
-                  max={4096}
-                  value={local.width}
-                  onChange={(e) =>
-                    set({
-                      width: Math.max(minimum[0], Math.min(4096, Number(e.target.value) || 860)),
-                    })
-                  }
-                />
-                <span>×</span>
-                <input
-                  aria-label="Window height"
-                  type="number"
-                  min={minimum[1]}
-                  max={4096}
-                  value={local.height}
-                  onChange={(e) =>
-                    set({
-                      height: Math.max(minimum[1], Math.min(4096, Number(e.target.value) || 700)),
-                    })
-                  }
-                />
-              </label>
-              <select
-                aria-label="Window preset"
-                value=""
-                onChange={(e) => {
-                  const [width, height] = e.target.value.split('×').map(Number);
-                  if (width && height) set({ width, height });
-                }}
-              >
-                <option value="" disabled>
-                  Presets
-                </option>
-                {['860×700', '1000×720', '1280×800', '1440×900', '1920×1080'].map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-              <span className="workbench-divider" />
-              <select
-                aria-label="Preview scale"
-                value={local.scale}
-                onChange={(e) => set({ scale: e.target.value })}
-              >
-                <option value="fit">Fit</option>
-                {['50', '75', '100', '125'].map((s) => (
-                  <option key={s} value={s}>
-                    {s}%
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Reference comparison"
-                value={local.compare}
-                onChange={(event) =>
-                  set({ compare: event.target.value as WorkbenchGlobals['compare'] })
-                }
-              >
-                <option value="off">Reference off</option>
-                <option value="side-by-side">Side by side</option>
-                <option value="overlay">Overlay</option>
-                <option value="difference">Difference</option>
-              </select>
-              <button
-                type="button"
-                className="workbench-edit"
-                aria-pressed={local.edit}
-                onClick={() => {
-                  if (workspace !== 'lab') setWorkspace('lab');
-                  set({ edit: !local.edit });
-                }}
-              >
-                <Icon name={local.edit ? 'pointer' : 'eye'} size={14} />
-                {local.edit ? 'Edit design' : 'Preview'}
-              </button>
-            </div>
-          </header>
-          <StudioEditor
+                </div>
+              )
+            }
+            toolbarView={
+              <div className="workbench-view">
+                <div className="workbench-view-heading">Appearance</div>
+                <label>
+                  <span>Theme</span>
+                  <select
+                    aria-label="Studio theme"
+                    value={local.theme}
+                    onChange={(e) => set({ theme: e.target.value as Theme })}
+                  >
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Accent</span>
+                  <select
+                    aria-label="Studio accent"
+                    value={local.accent}
+                    onChange={(e) => set({ accent: e.target.value as Accent })}
+                  >
+                    {['aqua', 'sky', 'violet', 'magenta'].map((a) => (
+                      <option key={a}>{a}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span>Language</span>
+                  <select
+                    aria-label="Studio locale"
+                    value={local.locale}
+                    onChange={(e) => set({ locale: e.target.value as Locale })}
+                  >
+                    <option value="de">DE</option>
+                    <option value="en">EN</option>
+                  </select>
+                </label>
+                <div className="workbench-view-heading">Window</div>
+                <label className="workbench-size">
+                  <span>Size</span>
+                  <input
+                    aria-label="Window width"
+                    type="number"
+                    min={minimum[0]}
+                    max={4096}
+                    value={local.width}
+                    onChange={(e) =>
+                      set({
+                        width: Math.max(minimum[0], Math.min(4096, Number(e.target.value) || 860)),
+                      })
+                    }
+                  />
+                  <span>×</span>
+                  <input
+                    aria-label="Window height"
+                    type="number"
+                    min={minimum[1]}
+                    max={4096}
+                    value={local.height}
+                    onChange={(e) =>
+                      set({
+                        height: Math.max(minimum[1], Math.min(4096, Number(e.target.value) || 700)),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  <span>Presets</span>
+                  <select
+                    aria-label="Window preset"
+                    value=""
+                    onChange={(e) => {
+                      const [width, height] = e.target.value.split('×').map(Number);
+                      if (width && height) set({ width, height });
+                    }}
+                  >
+                    <option value="" disabled>
+                      Presets
+                    </option>
+                    {['860×700', '1000×720', '1280×800', '1440×900', '1920×1080'].map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span>Zoom</span>
+                  <select
+                    aria-label="Preview scale"
+                    value={local.scale}
+                    onChange={(e) => set({ scale: e.target.value })}
+                  >
+                    <option value="fit">Fit</option>
+                    {['50', '75', '100', '125'].map((s) => (
+                      <option key={s} value={s}>
+                        {s}%
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span>Reference</span>
+                  <select
+                    aria-label="Reference comparison"
+                    value={local.compare}
+                    onChange={(event) =>
+                      set({ compare: event.target.value as WorkbenchGlobals['compare'] })
+                    }
+                  >
+                    <option value="off">Reference off</option>
+                    <option value="side-by-side">Side by side</option>
+                    <option value="overlay">Overlay</option>
+                    <option value="difference">Difference</option>
+                  </select>
+                </label>
+                <div className="workbench-view-footer">
+                  <small>ExoSnap v0.11.0 · simulated</small>
+                  <IconButton
+                    icon="refresh"
+                    label="Restore default window size"
+                    size="compact"
+                    quiet
+                    onClick={() =>
+                      set({
+                        width: windowSize?.[0] ?? 1280,
+                        height: windowSize?.[1] ?? 800,
+                        scale: 'fit',
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            }
             storyId={storyId}
             workspace={workspace}
             onWorkspaceChange={setWorkspace}
@@ -535,18 +551,6 @@ export function Workbench({
             onEnabledChange={(edit) => set({ edit })}
           >
             <div className="workbench-stage" ref={host}>
-              <div className="viewport-label">
-                <span>
-                  {workspace === 'current'
-                    ? 'CURRENT · RELEASED PRODUCT'
-                    : workspace === 'targets'
-                      ? 'SAVED TARGET'
-                      : 'DESIGN LAB'}
-                </span>
-                <span>
-                  {dimensions.join(' × ')} px · {Math.round(scale * 100)}%
-                </span>
-              </div>
               <div
                 className={local.compare === 'off' ? 'viewport-footprint' : 'viewport-comparison'}
                 style={
@@ -619,28 +623,6 @@ export function Workbench({
                     )}
                   </div>
                 </ReferenceCompare>
-              </div>
-              <div className="viewport-caption">
-                <span>
-                  {workspace === 'current'
-                    ? 'Released product baseline · interactive simulation · Open in Lab to explore a design.'
-                    : local.edit
-                      ? 'Select a layer to adjust its design. Preview restores application interaction.'
-                      : 'Interactive simulation · native QML baseline · synthetic media'}
-                </span>
-                <IconButton
-                  icon="refresh"
-                  label="Restore default window size"
-                  size="compact"
-                  quiet
-                  onClick={() =>
-                    set({
-                      width: windowSize?.[0] ?? 1280,
-                      height: windowSize?.[1] ?? 800,
-                      scale: 'fit',
-                    })
-                  }
-                />
               </div>
             </div>
           </StudioEditor>
