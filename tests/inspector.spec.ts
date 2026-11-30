@@ -1,14 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
+import { editMode, setView, studioAction } from './studio-toolbar';
 import { readFile } from 'node:fs/promises';
 import type { DesignDocument } from '../src/inspector/types';
 
 const route = 'iframe.html?id=windows-application--live&viewMode=story';
 const layer = (page: Page, name: string) => page.getByRole('treeitem', { name: new RegExp(name) });
 async function edit(page: Page, active = true) {
-  await page
-    .locator('.studio-mode')
-    .getByRole('button', { name: active ? 'Edit design' : 'Preview', exact: true })
-    .click();
+  await editMode(page, active);
 }
 async function field(page: Page, name: string, value: string) {
   const input = page.getByRole('textbox', { name, exact: true });
@@ -17,7 +15,7 @@ async function field(page: Page, name: string, value: string) {
 }
 async function exportJSON(page: Page) {
   const next = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export JSON', exact: true }).click();
+  await studioAction(page, 'Export JSON');
   const path = await (await next).path();
   if (!path) throw new Error('Export download was not available.');
   return JSON.parse(await readFile(path, 'utf8')) as DesignDocument;
@@ -54,7 +52,7 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
   await test.step('01 Open the production application and operate a normal preview control', async () => {
     await page.goto(route);
     await expect(page.locator('[data-editable-id="recorder.root"]')).toBeVisible();
-    await page.getByLabel('Studio locale').selectOption('en');
+    await setView(page, 'Studio locale', 'en');
     const microphone = page
       .locator('[data-editable-id="recorder.sources"]')
       .getByRole('checkbox', { name: 'Microphone', exact: true });
@@ -64,9 +62,9 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
     await expect(page.getByRole('complementary', { name: 'Design inspector' })).toHaveCount(0);
   });
   await test.step('02 Configure orthogonal appearance and a 50 percent canvas scale', async () => {
-    await page.getByLabel('Studio theme').selectOption('light');
-    await page.getByLabel('Studio accent').selectOption('violet');
-    await page.getByLabel('Preview scale').selectOption('50');
+    await setView(page, 'Studio theme', 'light');
+    await setView(page, 'Studio accent', 'violet');
+    await setView(page, 'Preview scale', '50');
     await expect
       .poll(() =>
         page
@@ -220,7 +218,7 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
   await test.step('13 Reset then import the exported document with identical overrides and additions', async () => {
     await page.getByRole('button', { name: 'Reset all design changes', exact: true }).click();
     await expect(page.locator(`[data-editable-id="${addedId}"]`)).toHaveCount(0);
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await studioAction(page, 'Import');
     await page.getByLabel('Experiment JSON').fill(JSON.stringify(exported));
     await page.getByRole('button', { name: 'Apply import', exact: true }).click();
     await expect(page.locator(`[data-editable-id="${addedId}"]`)).toHaveText('Capture review 🎬');
@@ -231,17 +229,17 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
     bad.overrides['recorder.transport'] = {
       style: { background: 'url(https://invalid.example/pixel)' },
     };
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await studioAction(page, 'Import');
     await page.getByLabel('Experiment JSON').fill(JSON.stringify(bad));
     await page.getByRole('button', { name: 'Apply import', exact: true }).click();
     await expect(page.getByRole('status', { name: 'Studio status' })).toContainText(
       'Unsupported or unsafe style',
     );
     expect(await exportJSON(page)).toEqual(exported);
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await studioAction(page, 'Import');
   });
   await test.step('15 Share the complete appearance/story state, then restore native preview interaction', async () => {
-    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    await studioAction(page, 'Share');
     await expect(page).toHaveURL(/#design=/);
     await page.reload();
     await expect(page.locator(`[data-editable-id="${addedId}"]`)).toHaveText('Capture review 🎬');
@@ -295,7 +293,7 @@ test('typed native and added component props survive save, reload and import, th
 }) => {
   test.setTimeout(120_000);
   await page.goto(route);
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   const native = page.locator('[data-editable-id="recorder.record-button"] button');
   await expect(native).toBeEnabled();
   await edit(page);
@@ -348,21 +346,21 @@ test('typed native and added component props survive save, reload and import, th
   expect(await exportJSON(page)).toEqual(exported);
   await page.getByRole('button', { name: 'Reset all design changes', exact: true }).click();
   await expect(native).toBeEnabled();
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await studioAction(page, 'Import');
   await page.getByLabel('Experiment JSON').fill(JSON.stringify(exported));
   await page.getByRole('button', { name: 'Apply import', exact: true }).click();
   await expect(native).toBeDisabled();
   expect(await exportJSON(page)).toEqual(exported);
   const bad = structuredClone(exported);
   bad.overrides['recorder.record-button'].props = { tone: 'unsupported-tone' };
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await studioAction(page, 'Import');
   await page.getByLabel('Experiment JSON').fill(JSON.stringify(bad));
   await page.getByRole('button', { name: 'Apply import', exact: true }).click();
   await expect(page.getByRole('status', { name: 'Studio status' })).toContainText(
     'Unsupported or invalid Button property: tone',
   );
   expect(await exportJSON(page)).toEqual(exported);
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await studioAction(page, 'Import');
   await layer(page, 'RecordButton').click();
   await page.getByRole('button', { name: 'Reset component properties', exact: true }).click();
   await expect(native).toBeEnabled();
@@ -402,8 +400,8 @@ test('visual styles and resizing affect the actual native Button and round-trip 
   page,
 }, info) => {
   await page.goto(route);
-  await page.getByLabel('Studio locale').selectOption('en');
-  await page.getByLabel('Preview scale').selectOption('50');
+  await setView(page, 'Studio locale', 'en');
+  await setView(page, 'Preview scale', '50');
   await edit(page);
   await layer(page, 'RecordButton').click();
   await expect(page.getByLabel('Style target', { exact: true })).toHaveValue('component');
@@ -443,14 +441,14 @@ test('visual styles and resizing affect the actual native Button and round-trip 
     component: 'Button',
     styleTarget: 'component',
   });
-  await page.getByLabel('Preview scale').selectOption('75');
+  await setView(page, 'Preview scale', '75');
   await expect(page.locator('.studio-draft-status')).toHaveText('Draft autosaved');
   await page.getByRole('complementary', { name: 'Design inspector' }).evaluate((panel) => {
     panel.scrollTop = 0;
   });
   await page.screenshot({ path: info.outputPath('inspector-component-surface.png') });
   await page.getByRole('button', { name: 'Reset all design changes', exact: true }).click();
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await studioAction(page, 'Import');
   await page.getByLabel('Experiment JSON').fill(JSON.stringify(exported));
   await page.getByRole('button', { name: 'Apply import', exact: true }).click();
   await expect(button).toHaveCSS('width', `${width}px`);

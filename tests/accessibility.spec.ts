@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setView } from './studio-toolbar';
 import axe from 'axe-core';
 
 const surfaces = [
@@ -18,9 +19,9 @@ for (const theme of ['dark', 'light']) {
         `iframe.html?id=${surface.id}&viewMode=story&globals=theme:${theme};accent:aqua;locale:en;scale:100`,
       );
       await expect(page.locator(surface.selector)).toBeVisible();
-      await page.getByLabel('Studio theme', { exact: true }).selectOption(theme);
-      await page.getByLabel('Studio accent', { exact: true }).selectOption('aqua');
-      await page.getByLabel('Studio locale', { exact: true }).selectOption('en');
+      await setView(page, 'Studio theme', theme);
+      await setView(page, 'Studio accent', 'aqua');
+      await setView(page, 'Studio locale', 'en');
       const renderedAppearance = await page.locator('.app-shell').evaluate((element) => ({
         theme: element.closest('.exo-theme')?.getAttribute('data-theme'),
         accent: element.closest('.exo-theme')?.getAttribute('data-accent'),

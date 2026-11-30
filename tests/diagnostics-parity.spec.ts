@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { setView } from './studio-toolbar';
 
 async function openDiagnostics(
   page: Page,
@@ -14,7 +15,7 @@ async function openDiagnostics(
       : `iframe.html?id=windows-diagnostics--${story}&globals=locale:en;theme:${theme}`,
   );
   if (!preview && width !== 1280)
-    await page.getByLabel('Window width', { exact: true }).fill(String(width));
+    await setView(page, 'Window width', String(width), 'fill');
   await expect(page.locator('.diag-workspace')).toBeVisible();
 }
 

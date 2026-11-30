@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { editMode, setView, studioAction } from './studio-toolbar';
 import { readFile } from 'node:fs/promises';
 import type { DesignDocument } from '../src/inspector/types';
 
@@ -6,7 +7,7 @@ const studio = 'studio/';
 const modes = (page: Page) => page.getByRole('group', { name: 'Design workspace', exact: true });
 async function download(page: Page, action: string) {
   const pending = page.waitForEvent('download');
-  await page.getByRole('button', { name: action, exact: true }).click();
+  await studioAction(page, action);
   const path = await (await pending).path();
   if (!path) throw new Error('The exported file is unavailable.');
   return readFile(path);
@@ -20,7 +21,7 @@ test('PNG preserves a real library mask silhouette and reports an HTML resource 
 }) => {
   test.setTimeout(60_000);
   await page.goto(studio);
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   const glyph = page.getByLabel('System audio', { exact: true }).locator('.exo-icon');
   const mask = await glyph.evaluate((element) => {
     (element as HTMLElement).style.backgroundColor = '#ff00aa';
@@ -100,7 +101,7 @@ test('PNG preserves a real library mask silhouette and reports an HTML resource 
     probe.style.cssText = `position:absolute;left:12px;top:12px;width:16px;height:16px;background:#abc123;mask-image:url("${resource}");`;
     element.append(probe);
   }, resource);
-  await page.getByRole('button', { name: 'Export PNG', exact: true }).click();
+  await studioAction(page, 'Export PNG');
   await expect(page.getByRole('status', { name: 'Studio status' })).toContainText(
     'A PNG capture resource returned an HTML page instead of an image or font.',
   );
@@ -113,13 +114,13 @@ test('Current stays clean while Lab autosaves and independent Targets restore th
   page,
 }) => {
   await page.goto(studio);
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   await page.getByRole('button', { name: 'Open in Lab', exact: true }).click();
   await page.getByLabel('Product surface').selectOption('edit');
   await page.getByLabel('Product scenario').selectOption('edit-media');
-  await page.getByLabel('Studio theme').selectOption('light');
-  await page.getByLabel('Window width', { exact: true }).fill('1000');
-  await page.getByLabel('Window height', { exact: true }).fill('720');
+  await setView(page, 'Studio theme', 'light');
+  await setView(page, 'Window width', '1000', 'fill');
+  await setView(page, 'Window height', '720', 'fill');
   await page.getByRole('treeitem', { name: 'Timeline toolbar', exact: false }).click();
   await page.getByRole('textbox', { name: 'Gap', exact: true }).fill('24');
   await page.getByRole('textbox', { name: 'Gap', exact: true }).press('Tab');
@@ -177,11 +178,11 @@ test('PNG exports actual application and selected component at logical size with
     });
   });
   await page.goto(studio);
-  await page.getByLabel('Studio locale').selectOption('en');
-  await page.getByLabel('Studio theme').selectOption('light');
-  await page.getByLabel('Window width', { exact: true }).fill('1000');
-  await page.getByLabel('Window height', { exact: true }).fill('720');
-  await page.getByLabel('Preview scale').selectOption('50');
+  await setView(page, 'Studio locale', 'en');
+  await setView(page, 'Studio theme', 'light');
+  await setView(page, 'Window width', '1000', 'fill');
+  await setView(page, 'Window height', '720', 'fill');
+  await setView(page, 'Preview scale', '50');
   await page.getByRole('button', { name: 'Open in Lab', exact: true }).click();
   await page.getByRole('treeitem', { name: /RecordButton/ }).click();
   await page.getByLabel('Layer text', { exact: true }).fill('Rendered PNG');
@@ -293,7 +294,7 @@ test('a live paused Recorder becomes a portable paused scenario when saved as a 
   page,
 }) => {
   await page.goto(studio);
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   await page.locator('[data-editable-id="recorder.record-button"] button').click();
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
@@ -316,7 +317,7 @@ for (const route of [studio, 'iframe.html?id=windows-application--live&viewMode=
     page,
   }) => {
     await page.goto(route);
-    await page.getByLabel('Studio locale').selectOption('en');
+    await setView(page, 'Studio locale', 'en');
     await page.getByRole('button', { name: 'Open in Lab', exact: true }).click();
     await page
       .locator('.studio-mode')
@@ -339,16 +340,13 @@ for (const route of [studio, 'iframe.html?id=windows-application--live&viewMode=
     target.scene = { surface: 'countdown', scenario: 'countdown' };
     target.globals.width = 860;
     target.globals.height = 500;
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await studioAction(page, 'Import');
     await page.getByLabel('Experiment JSON').fill(JSON.stringify(target));
     await page.getByRole('button', { name: 'Apply import', exact: true }).click();
     await expect(page.getByTestId('desktop-viewport')).toHaveCSS('height', '500px');
     await expect(page.getByTestId('desktop-viewport')).toHaveCSS('width', '860px');
     await expect(page.locator('[data-editable-id="countdown.root"]')).toBeVisible();
-    await page
-      .locator('.studio-mode')
-      .getByRole('button', { name: 'Edit design', exact: true })
-      .click();
+    await editMode(page);
     await page.getByRole('button', { name: 'Save as Target', exact: true }).click();
     await expect(page.getByRole('status', { name: 'Studio status' })).toContainText('Target saved');
     await modes(page).getByRole('button', { name: 'Current', exact: true }).click();
@@ -368,11 +366,8 @@ test('a Workshop JSON and Target restore the actual composition across standalon
   page,
 }) => {
   await page.goto('iframe.html?id=design-lab-compositions--workshop&viewMode=story');
-  await page.getByLabel('Studio locale').selectOption('en');
-  await page
-    .locator('.studio-mode')
-    .getByRole('button', { name: 'Edit design', exact: true })
-    .click();
+  await setView(page, 'Studio locale', 'en');
+  await editMode(page);
   await page.getByRole('treeitem', { name: /Editable heading/ }).click();
   await page.getByLabel('Layer text', { exact: true }).fill('Portable Workshop composition');
   await page.getByLabel('Layer text', { exact: true }).press('Tab');
@@ -382,17 +377,14 @@ test('a Workshop JSON and Target restore the actual composition across standalon
   expect(document.composition).toBe('workshop');
   expect(document.scene).toEqual({ surface: 'workshop', scenario: 'default' });
   await page.goto(studio);
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  await studioAction(page, 'Import');
   await page.getByLabel('Experiment JSON').fill(JSON.stringify(document));
   await page.getByRole('button', { name: 'Apply import', exact: true }).click();
   await expect(page.locator('[data-editable-id="lab.title"]')).toHaveText(
     'Portable Workshop composition',
   );
   await expect(page.locator('[data-editable-id="recorder.root"]')).toHaveCount(0);
-  await page
-    .locator('.studio-mode')
-    .getByRole('button', { name: 'Edit design', exact: true })
-    .click();
+  await editMode(page);
   await page.getByRole('button', { name: 'Save as Target', exact: true }).click();
   await expect(page.getByRole('status', { name: 'Studio status' })).toContainText('Target saved');
   await page.reload();

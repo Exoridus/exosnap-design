@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { setView } from './studio-toolbar';
 
 test('Settings expert mode follows codec visibility and source assignment at native minimum width', async ({
   page,
 }) => {
   await page.goto('iframe.html?id=windows-settings-sections--expert&globals=locale:en;theme:light');
-  await page.getByLabel('Window preset').selectOption('860×700');
+  await setView(page, 'Window preset', '860×700');
   await expect(page.getByRole('spinbutton', { name: 'Frame rate', exact: true })).toHaveValue('60');
   await expect(page.getByRole('combobox', { name: 'Quality', exact: true })).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Audio codec', exact: true }).selectOption('FLAC');
@@ -31,7 +32,7 @@ test('Settings hotkey conflict, preset save and reset remain interactive through
   await page.goto(
     'iframe.html?id=windows-settings-sections--standard&globals=locale:de;theme:dark',
   );
-  await page.getByLabel('Window preset').selectOption('860×700');
+  await setView(page, 'Window preset', '860×700');
   const start = page.getByRole('textbox', { name: 'Start Tastenkürzel' });
   await start.click();
   await start.press('Control+R');

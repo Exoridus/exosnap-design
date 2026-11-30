@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { setView, studioAction } from './studio-toolbar';
 test('recorder source, pause, resume, review and application navigation', async ({ page }) => {
   await page.goto('iframe.html?id=windows-application--live&viewMode=story');
   const mark = page.locator('.app-brand .exo-brand');
@@ -24,11 +25,11 @@ test('recorder source, pause, resume, review and application navigation', async 
 });
 test('theme, accent, locale and native minimum dimensions are orthogonal', async ({ page }) => {
   await page.goto('iframe.html?id=windows-application--live&viewMode=story');
-  await page.getByLabel('Studio theme').selectOption('light');
-  await page.getByLabel('Studio accent').selectOption('violet');
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio theme', 'light');
+  await setView(page, 'Studio accent', 'violet');
+  await setView(page, 'Studio locale', 'en');
   await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
-  await page.getByLabel('Window preset').selectOption('860×700');
+  await setView(page, 'Window preset', '860×700');
   await expect(page.getByTestId('desktop-viewport')).toHaveCSS('width', '860px');
   await expect(page.getByTestId('desktop-viewport')).toHaveCSS('height', '700px');
   await expect(page.locator('.exo-theme').first()).toHaveAttribute('data-theme', 'light');
@@ -70,7 +71,7 @@ for (const theme of ['dark', 'light'])
       `iframe.html?id=windows-application--live&viewMode=story&globals=theme:${theme};locale:de`,
     );
     await expect(page.locator('.record-preview')).toBeVisible();
-    await page.getByLabel('Preview scale').selectOption('100');
+    await setView(page, 'Preview scale', '100');
     await page.evaluate(() => document.fonts.ready);
     await page
       .getByTestId('desktop-viewport')
@@ -86,9 +87,7 @@ test('serialized edit:false keeps the application in interactive Preview', async
   await page.goto(
     'iframe.html?id=windows-application--live&viewMode=story&globals=edit:false;locale:en',
   );
-  await expect(
-    page.locator('.studio-mode').getByRole('button', { name: 'Preview', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'current');
   await expect(page.getByRole('complementary', { name: 'Design inspector' })).toHaveCount(0);
   const microphone = page
     .locator('[data-editable-id="recorder.sources"]')
@@ -106,8 +105,11 @@ test('compact updater uses its 480 by 176 native size and saves a valid share do
   await expect(page.getByTestId('desktop-viewport')).toHaveCSS('height', '176px');
   await expect(page.getByLabel('Window width')).toHaveValue('480');
   await expect(page.getByLabel('Window height')).toHaveValue('176');
-  await expect(page.locator('.studio-draft-status')).toHaveText('Baseline cee33654');
-  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(page.locator('.workbench-view-footer small')).toHaveAttribute(
+    'title',
+    'Native source: cee33654a26bb10e3ad020e62f75e2c4756d337b',
+  );
+  await studioAction(page, 'Share');
   await expect(page).toHaveURL(/#design=/);
   await page.reload();
   await expect(page.getByTestId('desktop-viewport')).toHaveCSS('width', '480px');
@@ -122,7 +124,7 @@ test('reference comparison preserves paused recorder state and normal navigation
   await page.getByRole('button', { name: 'Pausieren', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Fortsetzen', exact: true })).toBeVisible();
   for (const mode of ['side-by-side', 'overlay', 'difference', 'off']) {
-    await page.getByLabel('Reference comparison', { exact: true }).selectOption(mode);
+    await setView(page, 'Reference comparison', mode);
     await expect(page.getByRole('button', { name: 'Fortsetzen', exact: true })).toBeVisible();
     if (mode !== 'off')
       await expect(
@@ -149,7 +151,7 @@ test('standalone studio loads project assets and retains settings across navigat
       failures.push(response.url());
   });
   await page.goto('studio/');
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   await expect(
     page.getByRole('heading', { level: 1, name: 'ExoSnap Design Studio' }),
   ).toBeAttached();

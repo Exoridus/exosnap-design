@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setView } from './studio-toolbar';
 
 const empty =
   'iframe.html?id=windows-notifications--empty&viewMode=story&globals=locale:de;theme:dark;scale:100';
@@ -23,7 +24,7 @@ test('native notification hub geometry, urgency, keyboard dismissal and both app
   expect(h.x + h.width).toBeCloseTo(b.x + b.width, 0);
   expect(h.y - (b.y + b.height)).toBeCloseTo(4, 0);
   await page.evaluate(() => document.fonts.ready);
-  await page.getByLabel('Studio locale').focus();
+  await page.getByRole('button', { name: 'View settings', exact: true }).focus();
   await page
     .getByTestId('desktop-viewport')
     .screenshot({ path: info.outputPath('notification-empty-dark-1280x800.png') });
@@ -48,15 +49,15 @@ test('native notification hub geometry, urgency, keyboard dismissal and both app
   await expect(hub).toHaveCSS('height', '460px');
   await expect(hub.getByRole('listitem')).toHaveCount(7);
   await page.evaluate(() => document.fonts.ready);
-  await page.getByLabel('Studio locale').focus();
+  await page.getByRole('button', { name: 'View settings', exact: true }).focus();
   await page
     .getByTestId('desktop-viewport')
     .screenshot({ path: info.outputPath('notification-many-dark-1280x800.png') });
-  await page.getByLabel('Studio theme').selectOption('light');
+  await setView(page, 'Studio theme', 'light');
   await page
     .getByTestId('desktop-viewport')
     .screenshot({ path: info.outputPath('notification-many-light-1280x800.png') });
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   await hub.getByRole('button', { name: 'Mark all read', exact: true }).click();
   await expect(bell).toHaveAccessibleName('Notifications');
   await expect(bell.locator('[data-notification-dot]')).toHaveCount(0);
@@ -69,12 +70,12 @@ test('native notification hub geometry, urgency, keyboard dismissal and both app
   await expect(
     hub.getByRole('listitem').first().getByRole('button', { name: 'Dismiss', exact: true }),
   ).toBeFocused();
-  await page.getByLabel('Window width', { exact: true }).fill('860');
-  await page.getByLabel('Window height', { exact: true }).fill('700');
+  await setView(page, 'Window width', '860', 'fill');
+  await setView(page, 'Window height', '700', 'fill');
   const viewport = page.getByTestId('desktop-viewport');
   await expect(viewport).toHaveCSS('width', '860px');
   await expect(viewport).toHaveCSS('height', '700px');
-  await page.getByLabel('Preview scale').selectOption('50');
+  await setView(page, 'Preview scale', '50');
   // ScaledStage applies the footprint's new size through a ResizeObserver.
   await expect(page.locator('.reference-stage-native')).toHaveCSS(
     'transform',

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { setView } from './studio-toolbar';
 
 async function openFixture(page: Page, kind: 'recorder' | 'auxiliary', story: string) {
   await page.goto(`iframe.html?id=windows-${kind}--${story}&globals=locale:en;theme:dark`);
@@ -9,8 +10,8 @@ test('native source picker retains capture until confirmation and preserves wind
   page,
 }) => {
   await openFixture(page, 'recorder', 'source-windows-many');
-  await page.getByRole('spinbutton', { name: 'Window width', exact: true }).fill('860');
-  await page.getByRole('spinbutton', { name: 'Window height', exact: true }).fill('700');
+  await setView(page, 'Window width', '860', 'fill');
+  await setView(page, 'Window height', '700', 'fill');
   const picker = page.getByRole('dialog', { name: 'Choose capture source' });
   const shellSettings = page.locator('.app-titlebar').getByRole('button', {
     name: 'Settings',
@@ -88,8 +89,8 @@ test('native crash consent keeps its decision strip visible and commits only an 
   page,
 }) => {
   await openFixture(page, 'recorder', 'crash-report-expanded');
-  await page.getByRole('spinbutton', { name: 'Window width', exact: true }).fill('860');
-  await page.getByRole('spinbutton', { name: 'Window height', exact: true }).fill('700');
+  await setView(page, 'Window width', '860', 'fill');
+  await setView(page, 'Window height', '700', 'fill');
   const dialog = page.getByRole('dialog', {
     name: 'The previous session did not shut down normally',
   });

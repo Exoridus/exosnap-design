@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { editMode, setView } from './studio-toolbar';
 
 async function openEditor(page: import('@playwright/test').Page, story = 'workspace') {
   await page.goto(`iframe.html?id=windows-editor--${story}&globals=locale:en;theme:dark`);
@@ -87,8 +88,8 @@ test('editor export supports configuration, progress and cancellation', async ({
 
 test('editor narrow timeline keeps compact labels and full track controls', async ({ page }) => {
   await openEditor(page);
-  await page.getByRole('spinbutton', { name: 'Window width', exact: true }).fill('860');
-  await page.getByRole('combobox', { name: 'Preview scale', exact: true }).selectOption('100');
+  await setView(page, 'Window width', '860', 'fill');
+  await setView(page, 'Preview scale', '100');
   await expect
     .poll(async () => (await page.locator('.editor-track-header').first().boundingBox())!.width)
     .toBe(96);
@@ -103,8 +104,8 @@ test('editor narrow timeline keeps compact labels and full track controls', asyn
   const viewportHeight = () =>
     page.locator('.editor-timeline-scroll').evaluate((element) => element.clientHeight);
   await expect.poll(async () => (await contentHeight()) - (await viewportHeight())).toBe(0);
-  await page.getByRole('spinbutton', { name: 'Window width', exact: true }).fill('1920');
-  await page.getByRole('spinbutton', { name: 'Window height', exact: true }).fill('1080');
+  await setView(page, 'Window width', '1920', 'fill');
+  await setView(page, 'Window height', '1080', 'fill');
   await expect
     .poll(async () => (await page.locator('.editor-track-header').first().boundingBox())!.width)
     .toBe(168);
@@ -271,7 +272,7 @@ test('editor clip colors follow native theme, accent and design-token changes', 
   page,
 }, info) => {
   await openEditor(page);
-  await page.getByRole('combobox', { name: 'Preview scale', exact: true }).selectOption('100');
+  await setView(page, 'Preview scale', '100');
   expect(
     await page.evaluate(() =>
       CSS.supports('color', 'hsl(from #9bd9d2 max(0, h) min(s, 25) clamp(0, l, 65) / 1)'),
@@ -330,7 +331,7 @@ test('editor clip colors follow native theme, accent and design-token changes', 
     .getByTestId('desktop-viewport')
     .screenshot({ path: info.outputPath('editor-palette-dark-candidate.png') });
 
-  await page.getByRole('combobox', { name: 'Studio theme', exact: true }).selectOption('light');
+  await setView(page, 'Studio theme', 'light');
   await check({
     body: [226, 232, 233],
     header: [178, 196, 195],
@@ -341,13 +342,10 @@ test('editor clip colors follow native theme, accent and design-token changes', 
   await page.getByTestId('desktop-viewport').screenshot({
     path: info.outputPath('editor-palette-light-candidate.png'),
   });
-  await page.getByRole('combobox', { name: 'Studio accent', exact: true }).selectOption('magenta');
+  await setView(page, 'Studio accent', 'magenta');
   await check({ body: [236, 229, 234], header: [208, 185, 200] });
 
-  await page
-    .locator('.studio-mode')
-    .getByRole('button', { name: 'Edit design', exact: true })
-    .click();
+  await editMode(page);
   await page.locator('.studio-property-group').getByText('Theme tokens', { exact: true }).click();
   const accent = page.getByRole('textbox', {
     name: 'Token accent',
@@ -362,10 +360,7 @@ test('editor clip colors follow native theme, accent and design-token changes', 
   await expect(clip.locator('.editor-clip-content')).toHaveAttribute('aria-pressed', 'true');
   await check({ body: [227, 231, 235], header: [182, 192, 203] });
 
-  await page
-    .locator('.studio-mode')
-    .getByRole('button', { name: 'Edit design', exact: true })
-    .click();
+  await editMode(page);
   await clip.locator('.editor-clip-title').click();
   await page.locator('.studio-property-group').getByText('Appearance', { exact: true }).click();
   const background = page.getByRole('combobox', {

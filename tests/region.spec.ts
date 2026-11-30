@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { setView } from './studio-toolbar';
 
 const emptyRoute = 'iframe.html?id=windows-auxiliary--region-selection-empty&viewMode=story';
 const drawnRoute = 'iframe.html?id=windows-auxiliary--region-selection&viewMode=story';
@@ -47,10 +48,10 @@ test('region selection draws, moves, resizes every corner and preserves physical
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(emptyRoute);
-  await page.getByLabel('Studio locale').selectOption('en');
-  await page.getByLabel('Window width', { exact: true }).fill('960');
-  await page.getByLabel('Window height', { exact: true }).fill('600');
-  await page.getByLabel('Preview scale').selectOption('50');
+  await setView(page, 'Studio locale', 'en');
+  await setView(page, 'Window width', '960', 'fill');
+  await setView(page, 'Window height', '600', 'fill');
+  await setView(page, 'Preview scale', '50');
   await expect(
     page.getByRole('button', { name: 'Use selected region', exact: true }),
   ).toBeDisabled();
@@ -163,22 +164,22 @@ test('region native presets render both themes, Apply locks, and Escape dismisse
   page,
 }) => {
   await page.goto(drawnRoute);
-  await page.getByLabel('Preview scale').selectOption('100');
+  await setView(page, 'Preview scale', '100');
   await expect(page.locator('.region-dimensions')).toHaveText('768 × 480 px');
   await page.evaluate(() => document.fonts.ready);
   await page
     .locator('.region-window')
     .screenshot({ path: test.info().outputPath('region-drawn-dark.png') });
-  await page.getByLabel('Studio theme').selectOption('light');
+  await setView(page, 'Studio theme', 'light');
   await page
     .locator('.region-window')
     .screenshot({ path: test.info().outputPath('region-drawn-light.png') });
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   await page.getByRole('button', { name: 'Use selected region', exact: true }).click();
   await expect(page.locator('.region-selector')).toHaveAttribute('data-phase', 'locked');
 
   await page.goto(emptyRoute);
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   await page
     .locator('.region-window')
     .screenshot({ path: test.info().outputPath('region-empty.png') });
@@ -187,7 +188,7 @@ test('region native presets render both themes, Apply locks, and Escape dismisse
   await expect(page.getByRole('status')).toHaveText('Region selection cancelled');
 
   await page.goto(lockedRoute);
-  await page.getByLabel('Studio locale').selectOption('en');
+  await setView(page, 'Studio locale', 'en');
   const selector = page.getByRole('group', { name: 'Capture region selector', exact: true });
   await expect(selector).toHaveAttribute('data-phase', 'locked');
   await expect(

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { setView } from './studio-toolbar';
 
 async function openEditor(page: Page, story: string, scenario: string) {
   const preview = process.env.EDITOR_PREVIEW_ORIGIN;
@@ -90,8 +91,8 @@ test('editor parity export failure can retry and cancel at the native minimum si
   await page.setViewportSize({ width: 1100, height: 850 });
   await openEditor(page, 'export-failed', 'edit-export-failed');
   if (!process.env.EDITOR_PREVIEW_ORIGIN) {
-    await page.getByRole('spinbutton', { name: 'Window width', exact: true }).fill('860');
-    await page.getByRole('spinbutton', { name: 'Window height', exact: true }).fill('700');
+    await setView(page, 'Window width', '860', 'fill');
+    await setView(page, 'Window height', '700', 'fill');
   }
   await expect(page.getByText('Export failed', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Try again', exact: true }).click();

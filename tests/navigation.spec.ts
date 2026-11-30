@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { setView } from './studio-toolbar';
 
 test('native titlebar compacts measured branding while preserving navigation and window controls', async ({
   page,
@@ -6,8 +7,8 @@ test('native titlebar compacts measured branding while preserving navigation and
   await page.goto('iframe.html?id=windows-application--live&viewMode=story&globals=locale:en');
   await expect(page.locator('.record-preview')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  await page.getByLabel('Preview scale').selectOption('100');
-  await page.getByLabel('Window preset').selectOption('1280×800');
+  await setView(page, 'Preview scale', '100');
+  await setView(page, 'Window preset', '1280×800');
   const brand = page.locator('.app-brand');
   await expect(brand).not.toHaveClass(/app-brand-compact/);
   await expect(brand.locator('.exo-brand-wordmark')).toBeVisible();
@@ -15,7 +16,7 @@ test('native titlebar compacts measured branding while preserving navigation and
   const nav = page.locator('.app-titlebar .exo-tabs');
   const buttons = nav.getByRole('button');
   await expect(buttons).toHaveCount(5);
-  await page.getByLabel('Window preset').selectOption('1000×720');
+  await setView(page, 'Window preset', '1000×720');
   await expect(buttons.first()).toHaveCSS('padding-left', '16px');
   const widths = () =>
     buttons.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
@@ -30,7 +31,7 @@ test('native titlebar compacts measured branding while preserving navigation and
   await expect(page.locator('.editor-root')).toBeVisible();
   expect(await widths()).toEqual(englishWidths);
 
-  await page.getByLabel('Studio locale').selectOption('de');
+  await setView(page, 'Studio locale', 'de');
   await expect(buttons.nth(2)).toHaveAccessibleName('Einstellungen');
   const germanWidths = await widths();
   await buttons.nth(2).click();
@@ -43,7 +44,7 @@ test('native titlebar compacts measured branding while preserving navigation and
     .click();
   await expect(page.locator('.app-ready')).toHaveText('Aufnahme läuft');
   for (const preset of ['860×700', '1000×720']) {
-    await page.getByLabel('Window preset').selectOption(preset);
+    await setView(page, 'Window preset', preset);
     await expect(brand).toHaveClass(/app-brand-compact/);
     await expect(brand.locator('.exo-brand-wordmark')).toBeHidden();
     await expect(brand.locator('.exo-brand-mark')).toBeVisible();
@@ -75,13 +76,13 @@ test('native titlebar compacts measured branding while preserving navigation and
   await page.getByRole('menuitem', { name: 'Pausieren', exact: true }).click();
   await expect(page.locator('.app-ready')).toHaveAttribute('data-status', 'paused');
   await expect(page.locator('.app-ready i')).toHaveCSS('background-color', 'rgb(230, 197, 124)');
-  await page.getByLabel('Studio theme').selectOption('light');
+  await setView(page, 'Studio theme', 'light');
   await expect(page.locator('.app-ready i')).toHaveCSS('background-color', 'rgb(167, 118, 26)');
-  await page.getByLabel('Window preset').selectOption('860×700');
+  await setView(page, 'Window preset', '860×700');
   await page
     .getByTestId('desktop-viewport')
     .screenshot({ path: info.outputPath('titlebar-minimum-de.png') });
-  await page.getByLabel('Window preset').selectOption('1280×800');
+  await setView(page, 'Window preset', '1280×800');
   await expect(brand).not.toHaveClass(/app-brand-compact/);
   await expect(brand.locator('.exo-brand-wordmark')).toBeVisible();
 });
