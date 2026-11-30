@@ -8,9 +8,9 @@ export async function setView(
 ) {
   const trigger = page.getByRole('button', { name: 'View settings', exact: true });
   if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
-  const control = page.getByRole('group', { name: 'View settings', exact: true }).getByLabel(name, {
-    exact: true,
-  });
+  const control = page
+    .getByRole('group', { name: 'View settings', exact: true })
+    .getByLabel(name, { exact: true });
   if (action === 'fill') await control.fill(value);
   else await control.selectOption(value);
   await trigger.click();

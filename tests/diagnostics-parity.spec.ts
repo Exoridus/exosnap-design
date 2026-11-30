@@ -14,8 +14,7 @@ async function openDiagnostics(
       ? `${preview}/diagnostics-review.html?scenario=${scenario}&width=${width}&theme=${theme}`
       : `iframe.html?id=windows-diagnostics--${story}&globals=locale:en;theme:${theme}`,
   );
-  if (!preview && width !== 1280)
-    await setView(page, 'Window width', String(width), 'fill');
+  if (!preview && width !== 1280) await setView(page, 'Window width', String(width), 'fill');
   await expect(page.locator('.diag-workspace')).toBeVisible();
 }
 
