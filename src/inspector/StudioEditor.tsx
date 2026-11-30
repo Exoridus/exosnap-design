@@ -188,7 +188,6 @@ export function StudioEditor({
   const [localEnabled, setLocalEnabled] = useState(false);
   const mode = workspace ?? 'lab';
   const previousMode = useRef(mode);
-  const enabled = mode === 'lab' && (controlled ?? localEnabled);
   const [document, setDocument] = useState(() => createDocument(storyId, globals));
   const history = useRef(new History(document));
   const [selected, select] = useState<string | null>(null);
@@ -203,6 +202,8 @@ export function StudioEditor({
   const targetDocument = targets.find((item) => item.id === targetId)?.document;
   const [hasDraft, setHasDraft] = useState(false);
   const [pendingLegacy, setPendingLegacy] = useState<DesignDocument | null>(null);
+  const legacyDraft = useRef<DesignDocument | null>(null);
+  const enabled = mode === 'lab' && !pendingLegacy && (controlled ?? localEnabled);
   const [capturing, setCapturing] = useState(false);
   const [cssText, setCSSText] = useState('');
   const autosaveSuppressed = useRef(false);
@@ -210,6 +211,16 @@ export function StudioEditor({
   const draftLoadRevision = useRef(0);
   const sourceCache = useRef(new Map<string, EditableMetadata>());
   const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (
+      !/^(?:PNG copied|PNG exported|Clipboard unavailable\. PNG downloaded|Share link copied\.|Named experiment saved|Target saved|Target removed|TSX exported|Draft duplicated|CSS declarations applied)/.test(
+        message,
+      )
+    )
+      return;
+    const timer = setTimeout(() => setMessage(''), 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
   const [importText, setImportText] = useState('');
   const [showImport, setShowImport] = useState(false);
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
@@ -263,6 +274,8 @@ export function StudioEditor({
   const change = useCallback((update: (doc: DesignDocument) => DesignDocument) => {
     draftLoadRevision.current++;
     autosaveSuppressed.current = false;
+    legacyDraft.current = null;
+    setPendingLegacy(null);
     const next = update(current.current);
     history.current.set(next);
     current.current = next;
@@ -297,12 +310,13 @@ export function StudioEditor({
       const next = withComposition(input);
       if (next.baseline !== BASELINE) {
         autosaveSuppressed.current = true;
+        if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
         setPendingLegacy(next);
-        setMessage(
-          'This saved design uses the earlier native baseline. Review and migrate it explicitly before applying its overrides.',
-        );
+        setMessage('');
         return;
       }
+      legacyDraft.current = null;
+      setPendingLegacy(null);
       autosaveSuppressed.current = false;
       if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
       history.current = new History(next);
@@ -317,6 +331,11 @@ export function StudioEditor({
     let canceled = false;
     setReady(false);
     select(null);
+    legacyDraft.current = null;
+    setPendingLegacy(null);
+    setMessage('');
+    autosaveSuppressed.current = false;
+    appliedForTransition.current = false;
     const initial = createDocument(storyId, globals);
     const loadRevision = ++draftLoadRevision.current;
     setHasDraft(false);
@@ -330,8 +349,7 @@ export function StudioEditor({
         if (canRestoreDocument(doc, storyId)) {
           apply(doc);
           onWorkspaceChange?.('lab');
-          setHasDraft(true);
-          setMessage('Shared experiment opened. Save a named copy to keep it.');
+          if (doc.baseline === BASELINE) setHasDraft(true);
         }
       } catch (error) {
         setMessage(String(error));
@@ -356,7 +374,14 @@ export function StudioEditor({
           JSON.stringify(current.current) === JSON.stringify(initial)
         ) {
           setHasDraft(true);
-          apply(draft, modeRef.current === 'lab');
+          if (draft.baseline !== BASELINE) {
+            // Merely visiting Current must neither open nor migrate a saved Lab draft.
+            legacyDraft.current = draft;
+            autosaveSuppressed.current = true;
+            if (modeRef.current === 'lab') apply(draft);
+          } else {
+            apply(draft, modeRef.current === 'lab');
+          }
         }
       })
       .catch(() => {
@@ -396,7 +421,7 @@ export function StudioEditor({
     composition,
   ]);
   useEffect(() => {
-    if (!ready || mode !== 'lab' || autosaveSuppressed.current) return;
+    if (!ready || mode !== 'lab' || pendingLegacy || autosaveSuppressed.current) return;
     if (!document.name.trim()) {
       setStatus('Enter an experiment name');
       return;
@@ -424,17 +449,20 @@ export function StudioEditor({
       450,
     );
     return () => clearTimeout(timer);
-  }, [document, ready, mode, scene]);
+  }, [document, ready, mode, scene, pendingLegacy]);
   useEffect(() => {
     if (previousMode.current === mode) return;
     const before = previousMode.current;
     previousMode.current = mode;
     select(null);
     setHovered(null);
+    setMessage('');
     if (mode === 'lab') {
       if (appliedForTransition.current) appliedForTransition.current = false;
       else if (before === 'targets' && targetDocument) apply(structuredClone(targetDocument));
+      else if (legacyDraft.current) apply(legacyDraft.current);
       else if (hasDraft) {
+        setPendingLegacy(null);
         restore(current.current);
       } else {
         const next = withComposition(
@@ -444,8 +472,9 @@ export function StudioEditor({
         );
         apply(next, false);
       }
-    } else if (mode === 'targets' && targetDocument) {
-      restore(targetDocument);
+    } else {
+      setPendingLegacy(null);
+      if (mode === 'targets' && targetDocument) restore(targetDocument);
     }
   }, [mode, apply, restore, hasDraft, targetDocument, storyId, globals]);
   const baselineDocument = withComposition(createDocument(storyId, globals), scene, composition);
@@ -896,12 +925,7 @@ export function StudioEditor({
       }
       onWorkspaceChange?.('lab');
       apply(next);
-      setHasDraft(true);
-      setMessage(
-        next.baseline === BASELINE
-          ? 'Experiment imported.'
-          : 'Legacy design loaded for explicit baseline migration.',
-      );
+      if (next.baseline === BASELINE) setHasDraft(true);
       setShowImport(false);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Import failed.');
@@ -935,13 +959,7 @@ export function StudioEditor({
                 {value === 'current' ? 'Current' : value === 'lab' ? 'Lab' : 'Targets'}
               </button>
             ))}
-            <span>
-              {mode === 'current'
-                ? 'Released product · interactive reference'
-                : mode === 'lab'
-                  ? 'Temporary design · autosaved on this device'
-                  : 'Saved design destinations · independent of Current'}
-            </span>
+            <span aria-hidden="true" />
             {mode === 'current' && (
               <button
                 type="button"
@@ -968,9 +986,6 @@ export function StudioEditor({
                   );
                   setSavedJSON('');
                   setEnabled(true);
-                  setMessage(
-                    'New draft started from Current. Undo restores the previous temporary draft.',
-                  );
                 }}
               >
                 New from Current
@@ -978,17 +993,13 @@ export function StudioEditor({
             )}
           </div>
         )}
-        {pendingLegacy && (
+        {mode !== 'current' && pendingLegacy && (
           <div
             className="studio-notice studio-migration"
             role="status"
             aria-label="Baseline migration"
           >
-            <span>
-              “{pendingLegacy.name}” originated at {pendingLegacy.baseline.slice(0, 8)}. Migration
-              preserves that origin and applies its changes to {BASELINE.slice(0, 8)}; review the
-              result in Lab.
-            </span>
+            <span>“{pendingLegacy.name}” uses an older version. Update it to open it in Lab.</span>
             <button
               type="button"
               onClick={() => {
@@ -997,15 +1008,19 @@ export function StudioEditor({
                 onWorkspaceChange?.('lab');
                 apply(next);
                 setHasDraft(true);
-                setMessage(
-                  'Legacy design migrated. Original baseline is retained in the portable document.',
-                );
+                setEnabled(true);
               }}
             >
-              Migrate to current baseline
+              Update &amp; open
             </button>
-            <button type="button" onClick={() => setPendingLegacy(null)}>
-              Cancel migration
+            <button
+              type="button"
+              onClick={() => {
+                setPendingLegacy(null);
+                if (mode === 'lab') onWorkspaceChange?.('current');
+              }}
+            >
+              Cancel
             </button>
           </div>
         )}
@@ -1026,6 +1041,7 @@ export function StudioEditor({
                   setPendingLegacy(next.document);
                   return;
                 }
+                setPendingLegacy(null);
                 setTargetId(next.id);
                 restore(next.document);
               }}
@@ -1185,7 +1201,7 @@ export function StudioEditor({
           </div>
         </div>
         {message && (
-          <div className="studio-notice" role="status" aria-label="Studio status">
+          <div className="studio-notice studio-feedback" role="status" aria-label="Studio status">
             {message}
             <button type="button" aria-label="Dismiss notification" onClick={() => setMessage('')}>
               ×
@@ -1366,9 +1382,7 @@ export function StudioEditor({
                       setSavedJSON('');
                       select(null);
                       onWorkspaceChange?.('current');
-                      setMessage(
-                        'Temporary draft discarded. Named experiments and Targets are kept.',
-                      );
+                      setMessage('');
                     } catch {
                       setMessage('Draft could not be discarded: storage unavailable.');
                     }

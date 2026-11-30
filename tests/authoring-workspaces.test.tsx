@@ -321,9 +321,18 @@ describe('Current, Lab and Targets', () => {
     render(<Fixture />);
     await screen.findByRole('button', { name: 'Reopen Lab draft' });
     expect(screen.getByRole('button', { name: 'Capture' })).toBeEnabled();
+    expect(screen.queryByRole('status', { name: 'Baseline migration' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Studio status' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reopen Lab draft' }));
     expect(screen.getByRole('button', { name: 'Capture' })).toBeEnabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Migrate to current baseline' }));
+    const migration = screen.getByRole('status', { name: 'Baseline migration' });
+    expect(screen.queryByRole('status', { name: 'Studio status' })).not.toBeInTheDocument();
+    fireEvent.click(within(migration).getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'current');
+    expect(screen.queryByRole('status', { name: 'Baseline migration' })).not.toBeInTheDocument();
+    expect(storage.draft?.baseline).toBe(LEGACY_BASELINE);
+    fireEvent.click(screen.getByRole('button', { name: 'Reopen Lab draft' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update & open' }));
     expect(await screen.findByRole('button', { name: 'Legacy label' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Save as Target' }));
     await waitFor(() => expect(storage.targets).toHaveLength(1));
@@ -331,6 +340,21 @@ describe('Current, Lab and Targets', () => {
       baseline: BASELINE,
       originBaseline: LEGACY_BASELINE,
     });
+  });
+
+  it('starts a new draft without showing an unrelated legacy migration prompt', async () => {
+    storage.draft = {
+      ...createDocument('windows-application--live'),
+      baseline: LEGACY_BASELINE,
+      overrides: { capture: { text: 'Legacy label' } },
+    };
+    render(<Fixture />);
+    await screen.findByRole('button', { name: 'Reopen Lab draft' });
+    fireEvent.click(screen.getByRole('button', { name: 'New from Current' }));
+    expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'lab');
+    expect(screen.queryByRole('status', { name: 'Baseline migration' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Studio status' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Capture' })).toBeEnabled();
   });
 
   it('keeps a hydrated Lab draft and its theme out of interactive Current, then reopens and restores Current', async () => {
