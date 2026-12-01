@@ -12,6 +12,18 @@ const captureSource = ts.transpileModule(
   },
 ).outputText;
 
+// Canvas PNGs use grayscale text coverage. Match that mode in this fixture's
+// reference screenshot: Linux headless Chromium can otherwise use colored LCD
+// subpixel edges, even when the embedded font bytes and glyph geometry agree.
+const fontCaptureTest = test.extend({
+  launchOptions: async ({ launchOptions }, provide) => {
+    await provide({
+      ...launchOptions,
+      args: [...(launchOptions.args ?? []), '--disable-lcd-text'],
+    });
+  },
+});
+
 async function exportPNG(page: Page, selector: string, info: TestInfo, name: string) {
   const pending = page.waitForEvent('download');
   const dimensions = await page.evaluate(
@@ -290,28 +302,28 @@ test('PNG keeps the visible line of directly scrolled text', async ({ page }, in
   ]);
 });
 
-test('PNG embeds the original Hanken Grotesk, IBM Plex Mono and glyph asset with rendered pixels intact', async ({
-  page,
-}, info) => {
-  const assets = new Map(
-    [
-      'fonts/HankenGrotesk-Regular.ttf',
-      'fonts/IBMPlexMono-Regular.ttf',
-      'icons/exoglyph/speaker.svg',
-    ].map((asset) => [
-      `/assets/${asset}`,
-      readFileSync(new URL(`../public/assets/${asset}`, import.meta.url)),
-    ]),
-  );
-  await page.route('http://capture.exosnap.test/**', (route) => {
-    const path = new URL(route.request().url()).pathname;
-    const asset = assets.get(path);
-    return route.fulfill(
-      asset
-        ? { body: asset, contentType: path.endsWith('.ttf') ? 'font/ttf' : 'image/svg+xml' }
-        : {
-            contentType: 'text/html',
-            body: `<!doctype html><meta charset="utf-8"><style>
+fontCaptureTest(
+  'PNG embeds the original Hanken Grotesk, IBM Plex Mono and glyph asset with rendered pixels intact',
+  async ({ page }, info) => {
+    const assets = new Map(
+      [
+        'fonts/HankenGrotesk-Regular.ttf',
+        'fonts/IBMPlexMono-Regular.ttf',
+        'icons/exoglyph/speaker.svg',
+      ].map((asset) => [
+        `/assets/${asset}`,
+        readFileSync(new URL(`../public/assets/${asset}`, import.meta.url)),
+      ]),
+    );
+    await page.route('http://capture.exosnap.test/**', (route) => {
+      const path = new URL(route.request().url()).pathname;
+      const asset = assets.get(path);
+      return route.fulfill(
+        asset
+          ? { body: asset, contentType: path.endsWith('.ttf') ? 'font/ttf' : 'image/svg+xml' }
+          : {
+              contentType: 'text/html',
+              body: `<!doctype html><meta charset="utf-8"><style>
               @font-face { font-family:'Hanken Grotesk'; src:url('/assets/fonts/HankenGrotesk-Regular.ttf'); }
               @font-face { font-family:'IBM Plex Mono'; src:url('/assets/fonts/IBMPlexMono-Regular.ttf'); }
               body { margin:0; }
@@ -322,75 +334,79 @@ test('PNG embeds the original Hanken Grotesk, IBM Plex Mono and glyph asset with
               <div style="font:22px/32px 'IBM Plex Mono'">00:12:34 · WMWM</div>
               <span style="position:absolute;right:12px;bottom:12px;width:24px;height:24px;background:#ca238f;mask:url('/assets/icons/exoglyph/speaker.svg') center/contain no-repeat"></span>
             </div>`,
-          },
-    );
-  });
-  await page.goto('http://capture.exosnap.test/');
-  await page.evaluate(() => document.fonts.ready);
-  expect(
-    await page.evaluate(
-      () =>
-        document.fonts.check('26px "Hanken Grotesk"') &&
-        document.fonts.check('22px "IBM Plex Mono"'),
-    ),
-  ).toBe(true);
-  const renderedPath = info.outputPath('rendered-original-fonts.png');
-  const rendered = await page.locator('#selection').screenshot({ path: renderedPath });
-  await info.attach('rendered-original-fonts.png', {
-    path: renderedPath,
-    contentType: 'image/png',
-  });
-  const png = await exportPNG(page, '#selection', info, 'embedded-original-fonts');
-  const pixels = await page.evaluate(
-    async ({ rendered, exported }) => {
-      const readPixels = async (base64: string) => {
-        const image = new Image();
-        image.src = `data:image/png;base64,${base64}`;
-        await image.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = image.width;
-        canvas.height = image.height;
-        const context = canvas.getContext('2d')!;
-        context.drawImage(image, 0, 0);
-        return context.getImageData(0, 0, image.width, image.height).data;
-      };
-      const [reference, capture] = await Promise.all([readPixels(rendered), readPixels(exported)]);
-      let union = 0,
-        mismatch = 0,
-        referenceInk = 0,
-        captureInk = 0,
-        referenceGlyph = 0,
-        captureGlyph = 0;
-      for (let y = 12; y < 82; y++)
-        for (let x = 12; x < 340; x++) {
-          const offset = (y * 400 + x) * 4;
-          const first = reference[offset] < 128,
-            second = capture[offset] < 128;
-          if (first) referenceInk++;
-          if (second) captureInk++;
-          if (first || second) union++;
-          if (first !== second) mismatch++;
+            },
+      );
+    });
+    await page.goto('http://capture.exosnap.test/');
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(
+        () =>
+          document.fonts.check('26px "Hanken Grotesk"') &&
+          document.fonts.check('22px "IBM Plex Mono"'),
+      ),
+    ).toBe(true);
+    const renderedPath = info.outputPath('rendered-original-fonts.png');
+    const rendered = await page.locator('#selection').screenshot({ path: renderedPath });
+    await info.attach('rendered-original-fonts.png', {
+      path: renderedPath,
+      contentType: 'image/png',
+    });
+    const png = await exportPNG(page, '#selection', info, 'embedded-original-fonts');
+    const pixels = await page.evaluate(
+      async ({ rendered, exported }) => {
+        const readPixels = async (base64: string) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${base64}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        };
+        const [reference, capture] = await Promise.all([
+          readPixels(rendered),
+          readPixels(exported),
+        ]);
+        let union = 0,
+          mismatch = 0,
+          referenceInk = 0,
+          captureInk = 0,
+          referenceGlyph = 0,
+          captureGlyph = 0;
+        for (let y = 12; y < 82; y++)
+          for (let x = 12; x < 340; x++) {
+            const offset = (y * 400 + x) * 4;
+            const first = reference[offset] < 128,
+              second = capture[offset] < 128;
+            if (first) referenceInk++;
+            if (second) captureInk++;
+            if (first || second) union++;
+            if (first !== second) mismatch++;
+          }
+        for (let offset = 0; offset < capture.length; offset += 4) {
+          if (reference[offset] > 170 && reference[offset + 1] < 80 && reference[offset + 2] > 100)
+            referenceGlyph++;
+          if (capture[offset] > 170 && capture[offset + 1] < 80 && capture[offset + 2] > 100)
+            captureGlyph++;
         }
-      for (let offset = 0; offset < capture.length; offset += 4) {
-        if (reference[offset] > 170 && reference[offset + 1] < 80 && reference[offset + 2] > 100)
-          referenceGlyph++;
-        if (capture[offset] > 170 && capture[offset + 1] < 80 && capture[offset + 2] > 100)
-          captureGlyph++;
-      }
-      return { union, mismatch, referenceInk, captureInk, referenceGlyph, captureGlyph };
-    },
-    { rendered: rendered.toString('base64'), exported: png.toString('base64') },
-  );
-  expect(pixels.referenceInk).toBeGreaterThan(500);
-  expect(pixels.captureInk).toBeGreaterThan(500);
-  expect(pixels.mismatch / pixels.union).toBeLessThan(0.08);
-  expect(pixels.captureGlyph).toBeGreaterThan(8);
-  expect(pixels.captureGlyph).toBeLessThan(24 * 24 * 0.8);
-  expect(Math.abs(pixels.referenceGlyph - pixels.captureGlyph)).toBeLessThan(3);
-  const metrics = info.outputPath('font-and-glyph-comparison.json');
-  await writeFile(metrics, JSON.stringify(pixels, null, 2));
-  await info.attach('font-and-glyph-comparison.json', {
-    path: metrics,
-    contentType: 'application/json',
-  });
-});
+        return { union, mismatch, referenceInk, captureInk, referenceGlyph, captureGlyph };
+      },
+      { rendered: rendered.toString('base64'), exported: png.toString('base64') },
+    );
+    const metrics = info.outputPath('font-and-glyph-comparison.json');
+    await writeFile(metrics, JSON.stringify(pixels, null, 2));
+    await info.attach('font-and-glyph-comparison.json', {
+      path: metrics,
+      contentType: 'application/json',
+    });
+    expect(pixels.referenceInk).toBeGreaterThan(500);
+    expect(pixels.captureInk).toBeGreaterThan(500);
+    expect(pixels.mismatch / pixels.union).toBeLessThan(0.08);
+    expect(pixels.captureGlyph).toBeGreaterThan(8);
+    expect(pixels.captureGlyph).toBeLessThan(24 * 24 * 0.8);
+    expect(Math.abs(pixels.referenceGlyph - pixels.captureGlyph)).toBeLessThan(3);
+  },
+);

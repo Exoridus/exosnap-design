@@ -12,6 +12,16 @@ These are actual files produced by focused export tests on 2026-12-01. The hando
 
 All six browser cases passed locally in Chromium 158.0.8127.0. The comparison qualifies these fixtures' browser exports, not native Qt rendering or the entire product appearance matrix.
 
+### CI font-reference rasterization correction
+
+The first qualification CI run, `46605593147`, passed 105 of 106 browser cases. Both attempts of the original-font comparison failed at 497 differing binary-ink pixels out of a 2,562-pixel union (19.4%) in Chrome Headless Shell 159.0.8154.6. Inspection of the actual files established that the CI exported PNG was byte-identical to the existing local export and pixel-identical to the existing local reference. Only the CI reference screenshot differed: it used colored LCD/subpixel edges, while the Canvas export used grayscale coverage.
+
+`ci-font-rasterization/ci-rendered-original-fonts.png` retains the actual failing reference. `ci-font-rasterization/comparison.json` records CI provenance, image hashes, pixel counts and RGB-coverage measurements. The existing `embedded-original-fonts.png` also represents the byte-identical CI export; it is not duplicated. Across the text region, the CI reference contains 2,296 partial-coverage pixels whose RGB values deviate by more than eight levels from a common grayscale alpha. The exported and local reference images contain zero such pixels.
+
+The correction appends `--disable-lcd-text` to the inherited browser launch options for this font comparison fixture only, giving its reference screenshot the grayscale coverage used by Canvas PNGs. Production capture code, font files, glyphs, geometry checks, readiness checks and the **8% mismatch limit remain unchanged**. Comparison JSON is now attached before assertions so a future failure retains its measurements.
+
+The normalized fixture passed locally in Chromium 158 with zero differing binary-ink pixels. A separate diagnostic that removed only embedded font-face rules produced 2,966 mismatches out of 3,581 union pixels (82.8%), demonstrating that the same threshold still detects missing fonts. The diagnostic did not alter production source. Exact Chromium 159 verification belongs to the follow-up CI run; the first failed CI is retained as evidence.
+
 ### Sticky scrolling regression
 
 `sticky-before/` preserves the failing downloaded PNGs, live reference screenshots and comparison JSON recorded before the sticky fix. The Editor-shaped horizontal fixture lost 7,008 of 31,680 pixels when scrolled 120 pixels; the vertical fixture lost 4,320 of 18,000 pixels when scrolled 50 pixels. Unscrolled images already matched. Translating scrolled content moved sticky descendants away from their live pinned positions.

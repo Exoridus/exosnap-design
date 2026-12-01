@@ -25,7 +25,7 @@
       "vitest.config.ts"
     ],
     "files": 277,
-    "sha256": "f4e6f0abd896c6806bb9aee43fb22eee17d0e19b6b0c6509f413607d49342910"
+    "sha256": "629b7c2e6da8e6a5a2ae6eefdf52d440aedfbfcab87bf8579d6479f9d46dc825"
   },
   "runtime": {
     "node": "24.22.3",
@@ -273,6 +273,10 @@
       "dimensions": [400, 116],
       "sha256": "eb7bb2c145f72ee2c98c97625e103b85206dfa5ca26464f8157dc516d248d35b"
     },
+    "exports/ci-font-rasterization/ci-rendered-original-fonts.png": {
+      "dimensions": [400, 116],
+      "sha256": "c595599f21b6d386c3ec91999dcf0a6a6587b8b624032382606a7b4dfba8b2c4"
+    },
     "exports/scrolled-svg.png": {
       "dimensions": [180, 100],
       "sha256": "a1eb3de924ee1ed08c9bf19a615518bd3a5f5d7959df04118735a42fc3f47c80"
@@ -349,5 +353,38 @@
       "dimensions": [180, 100],
       "sha256": "65c9a580eb5aaee57542e35e3d602ee5ac2e68b3facd328323bb0b2cbfe820d3"
     }
-  }
+  },
+  "ciRuns": [
+    {
+      "runId": 46605593147,
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46605593147",
+      "head": "e1cc853e3e38d123d1bacdb61cd5697ea15ac9e7",
+      "checkedMerge": "74f0675aa19720892395d01998c52657aed2b529",
+      "chromium": "159.0.8154.6",
+      "checks": "TypeScript, ESLint, formatting, 408 unit tests, 7255 reference checks and both production builds passed.",
+      "browser": {
+        "total": 106,
+        "passed": 105,
+        "failed": 1,
+        "failedTest": "PNG embeds the original Hanken Grotesk, IBM Plex Mono and glyph asset with rendered pixels intact",
+        "mismatchRatio": 0.19398907103825136,
+        "assertionThreshold": 0.08,
+        "attempts": 2
+      },
+      "diagnosis": "The CI exported PNG is byte-identical to the local export. Only the CI reference screenshot uses colored LCD subpixel edges; the local screenshot and export have identical decoded RGBA pixels.",
+      "correction": "The original-font fixture alone adds --disable-lcd-text while preserving inherited launch options and every assertion. Production capture code is unchanged. Comparison metrics are attached before assertions.",
+      "exportSHA256": "fa5912370ad0a0111e26e8a05eae5a5252c5abfd716aa8398cf22109b7dcf7e8",
+      "finalResultLocation": "The Draft PR records the subsequent complete CI result, exact candidate head and checked merge revision.",
+      "evidence": "exports/ci-font-rasterization/comparison.json",
+      "localCorrectionVerification": {
+        "browser": "158.0.8127.0",
+        "fontCasePassed": 1,
+        "fontCaseFailed": 0,
+        "textInkMismatchRatio": 0,
+        "missingEmbeddedFontsDiagnosticMismatchRatio": 0.8282602624965093,
+        "thresholdUnchanged": 0.08,
+        "durationSeconds": 2.2
+      }
+    }
+  ]
 }
