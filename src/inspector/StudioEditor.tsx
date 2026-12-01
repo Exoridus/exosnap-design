@@ -1001,6 +1001,8 @@ export function StudioEditor({
   const handleKeys = (event: React.KeyboardEvent) => {
     if (
       !enabled ||
+      event.defaultPrevented ||
+      activeGesture.current ||
       (event.target instanceof HTMLElement &&
         event.target.closest('input,textarea,select,[contenteditable]'))
     )
@@ -1009,11 +1011,21 @@ export function StudioEditor({
       event.preventDefault();
       if (event.shiftKey) redo();
       else undo();
-    } else if (event.key.startsWith('Arrow') && selected) {
+    } else if (
+      event.key.startsWith('Arrow') &&
+      selected &&
+      event.target instanceof HTMLElement &&
+      event.target.closest('.studio-canvas,[role="tree"]')
+    ) {
       event.preventDefault();
       nudge(event.key, event.shiftKey ? 8 : 1);
     } else if (event.key === 'Escape') select(null);
-    else if ((event.key === 'Delete' || event.key === 'Backspace') && selected) {
+    else if (
+      (event.key === 'Delete' || event.key === 'Backspace') &&
+      selected &&
+      event.target instanceof HTMLElement &&
+      event.target.closest('.studio-canvas,[role="tree"]')
+    ) {
       event.preventDefault();
       patch(selected, { hidden: true });
     }
@@ -2291,6 +2303,29 @@ export function StudioEditor({
                 event.stopPropagation();
                 select(target.dataset.editableId ?? null);
                 surface.current?.focus({ preventScroll: true });
+              }
+            }}
+            onKeyDownCapture={(event) => {
+              if (
+                !enabled ||
+                event.key === 'Tab' ||
+                event.target === event.currentTarget ||
+                (event.target as HTMLElement).closest(
+                  '.studio-selection-box,[data-capture-exclude]',
+                )
+              )
+                return;
+              handleKeys(event);
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            onBeforeInputCapture={(event) => {
+              if (enabled) event.preventDefault();
+            }}
+            onPasteCapture={(event) => {
+              if (enabled) {
+                event.preventDefault();
+                event.stopPropagation();
               }
             }}
             onClickCapture={(event) => {

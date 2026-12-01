@@ -51,6 +51,31 @@ describe('portable inspector documents', () => {
     expect(() => parseDocument(JSON.stringify(document))).toThrow(/parent|cycle/i);
     expect(() => parseDocument(' '.repeat(600_000))).toThrow(/large|size/i);
   });
+  it.each(['theme', 'accent', 'locale'] as const)(
+    'rejects an array masquerading as the %s scalar',
+    (key) => {
+      const document = createDocument('test');
+      expect(() =>
+        parseDocument(
+          JSON.stringify({
+            ...document,
+            globals: { ...document.globals, [key]: [document.globals[key]] },
+          }),
+        ),
+      ).toThrow(/theme|locale|accent/i);
+    },
+  );
+  it('rejects an array masquerading as an added component type', () => {
+    const document = createDocument('test');
+    expect(() =>
+      parseDocument(
+        JSON.stringify({
+          ...document,
+          added: [{ id: 'new-button', parentId: 'frame', component: ['Button'], text: 'Action' }],
+        }),
+      ),
+    ).toThrow(/component/i);
+  });
   it('exports source-oriented CSS without executable content', () => {
     const document = createDocument('recorder');
     document.overrides['record.button'] = {
