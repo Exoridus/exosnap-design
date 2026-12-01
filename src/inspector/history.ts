@@ -9,7 +9,11 @@ export class History<T> {
     this.current = initial;
   }
   get canUndo() {
-    return this.past.length > 0 || this.transaction !== undefined;
+    return (
+      this.past.length > 0 ||
+      (this.transaction !== undefined &&
+        JSON.stringify(this.transaction) !== JSON.stringify(this.current))
+    );
   }
   get canRedo() {
     return this.future.length > 0;

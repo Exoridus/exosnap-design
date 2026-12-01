@@ -91,11 +91,16 @@ function styleText(style: CSSStyleDeclaration) {
     .map((key) => `${key}:${style.getPropertyValue(key)};`)
     .join('');
 }
+interface StickyCapture {
+  original: HTMLElement;
+  clone: HTMLElement;
+}
 function cloneRendered(
   element: Element,
   extraCSS: CaptureCSS[],
   index: { value: number },
   location: CaptureLocation,
+  sticky: StickyCapture[],
 ): Element {
   if (element instanceof HTMLCanvasElement) {
     const image = document.createElement('img');
@@ -108,6 +113,12 @@ function cloneRendered(
   const clone = element.cloneNode(false) as Element;
   const computed = getComputedStyle(element);
   clone.setAttribute('style', styleText(computed));
+  if (
+    computed.position === 'sticky' &&
+    element instanceof HTMLElement &&
+    clone instanceof HTMLElement
+  )
+    sticky.push({ original: element, clone });
   if (clone instanceof HTMLElement) {
     // Frozen child dimensions already include the live scrollbar's layout effect.
     // A foreignObject can otherwise introduce its own scrollbars and clip the content again.
@@ -150,24 +161,76 @@ function cloneRendered(
     }
   }
   if (!(element instanceof HTMLTextAreaElement)) {
+    const scroll =
+      element instanceof HTMLElement && (element.scrollTop || element.scrollLeft)
+        ? { left: element.scrollLeft, top: element.scrollTop }
+        : undefined;
     for (const child of element.childNodes) {
       if (child instanceof Element) {
         if (!child.matches(excluded)) {
-          const clonedChild = cloneRendered(child, extraCSS, index, location);
-          if (
-            element instanceof HTMLElement &&
-            (element.scrollTop || element.scrollLeft) &&
-            clonedChild instanceof HTMLElement
-          ) {
+          const clonedChild = cloneRendered(child, extraCSS, index, location, sticky);
+          if (scroll && (clonedChild instanceof HTMLElement || clonedChild instanceof SVGElement)) {
             const transform = clonedChild.style.transform;
-            clonedChild.style.transform = `translate(${-element.scrollLeft}px, ${-element.scrollTop}px)${transform && transform !== 'none' ? ` ${transform}` : ''}`;
+            clonedChild.style.transform = `translate(${-scroll.left}px, ${-scroll.top}px)${transform && transform !== 'none' ? ` ${transform}` : ''}`;
           }
           clone.append(clonedChild);
         }
+      } else if (scroll && child.nodeType === Node.TEXT_NODE) {
+        // Relative positioning moves all text lines without changing their flow.
+        const text = document.createElement('span');
+        text.style.cssText = `position:relative;left:${-scroll.left}px;top:${-scroll.top}px;`;
+        text.append(child.cloneNode(true));
+        clone.append(text);
       } else clone.append(child.cloneNode(true));
     }
   }
   return clone;
+}
+
+function freezeStickyPositions(
+  original: HTMLElement,
+  clone: HTMLElement,
+  container: HTMLElement,
+  sticky: StickyCapture[],
+) {
+  if (!sticky.length) return;
+  const bounds = original.getBoundingClientRect();
+  const scaleX = bounds.width / original.offsetWidth || 1;
+  const scaleY = bounds.height / original.offsetHeight || 1;
+  for (const entry of sticky)
+    if (entry.clone !== clone)
+      Object.assign(entry.clone.style, {
+        position: 'relative',
+        inset: '0',
+        insetBlock: '0',
+        insetInline: '0',
+      });
+  const host = document.createElement('div');
+  host.style.cssText = 'all:initial;position:fixed;left:0;top:0;opacity:0;pointer-events:none;';
+  // Measure only the clone. The shadow root keeps capture-only styles out of the app.
+  host.attachShadow({ mode: 'closed' }).append(container);
+  document.body.append(host);
+  try {
+    const origin = clone.getBoundingClientRect();
+    for (const entry of sticky) {
+      if (entry.clone === clone) continue;
+      const source = entry.original.getBoundingClientRect();
+      const target = entry.clone.getBoundingClientRect();
+      const parent = entry.clone.parentElement!;
+      const parentBounds = parent.getBoundingClientRect();
+      const parentScaleX = parentBounds.width / parent.offsetWidth || 1;
+      const parentScaleY = parentBounds.height / parent.offsetHeight || 1;
+      const x = ((source.left - bounds.left) / scaleX - (target.left - origin.left)) / parentScaleX;
+      const y = ((source.top - bounds.top) / scaleY - (target.top - origin.top)) / parentScaleY;
+      // Scroll state cannot be serialized. Preserve the actual sticky pose, including
+      // its containing-block clamp, instead of assuming every header is fully pinned.
+      const transform = entry.clone.style.transform;
+      entry.clone.style.transform = `translate(${x}px, ${y}px)${transform && transform !== 'none' ? ` ${transform}` : ''}`;
+    }
+  } finally {
+    container.remove();
+    host.remove();
+  }
 }
 
 /** Follow explicit product ownership; workspace menus outside the subtree are not roots. */
@@ -289,12 +352,15 @@ export async function capturePNG(
   };
   const extraCSS = snapshotStyles(location);
   const index = { value: 0 };
-  const clone = cloneRendered(element, extraCSS, index, location) as HTMLElement;
+  const sticky: StickyCapture[] = [];
+  const clone = cloneRendered(element, extraCSS, index, location, sticky) as HTMLElement;
   captureBounds(clone, width, height);
   const container = document.createElement('div');
   container.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
   container.style.cssText = `position:relative;width:${width}px;height:${height}px;overflow:hidden;`;
   container.append(clone);
+  // Preserve sticky geometry before any resource wait can change the live scene.
+  freezeStickyPositions(element, clone, container, sticky);
   const bounds = element.getBoundingClientRect();
   const scaleX = bounds.width / width || 1,
     scaleY = bounds.height / height || 1;
@@ -304,7 +370,7 @@ export async function capturePNG(
     const rect = portal.getBoundingClientRect();
     const portalWidth = portal.offsetWidth,
       portalHeight = portal.offsetHeight;
-    const portalClone = cloneRendered(portal, extraCSS, index, location) as HTMLElement;
+    const portalClone = cloneRendered(portal, extraCSS, index, location, []) as HTMLElement;
     captureBounds(portalClone, portalWidth, portalHeight);
     Object.assign(portalClone.style, {
       position: 'absolute',
