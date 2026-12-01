@@ -279,7 +279,7 @@ describe('saved document lifecycle', () => {
       expect(screen.getByRole('button', { name: 'Save experiment' })).toBeEnabled(),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Export options' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Import', exact: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
     fireEvent.change(screen.getByLabelText('Experiment JSON'), {
       target: { value: serializeDocument(imported) },
     });
