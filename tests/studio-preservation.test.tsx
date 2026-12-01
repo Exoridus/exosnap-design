@@ -8,10 +8,13 @@ import { createDocument } from '../src/inspector/format';
 import { readDraftRecovery } from '../src/inspector/draftRecovery';
 import type { DesignDocument, WorkspaceMode } from '../src/inspector/types';
 import type { SavedExperiment } from '../src/inspector/persistence';
+import type { SavedTarget } from '../src/targets/persistence';
 
 const storage = vi.hoisted(() => ({
   drafts: new Map<string, DesignDocument>(),
   experiments: [] as SavedExperiment[],
+  targets: [] as SavedTarget[],
+  holdDraftSave: undefined as Promise<void> | undefined,
   holdNamedSave: undefined as Promise<void> | undefined,
   holdDiscard: undefined as Promise<void> | undefined,
   failDrafts: false,
@@ -21,8 +24,10 @@ vi.mock('../src/inspector/persistence', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/inspector/persistence')>()),
   loadDraft: vi.fn(async (storyId: string) => structuredClone(storage.drafts.get(storyId))),
   saveDraft: vi.fn(async (document: DesignDocument, workspaceStoryId = document.storyId) => {
+    const snapshot = structuredClone(document);
+    if (storage.holdDraftSave) await storage.holdDraftSave;
     if (storage.failDrafts) throw new Error('Storage temporarily denied');
-    storage.drafts.set(workspaceStoryId, structuredClone(document));
+    storage.drafts.set(workspaceStoryId, snapshot);
   }),
   discardDraft: vi.fn(async (storyId: string) => {
     if (storage.holdDiscard) await storage.holdDiscard;
@@ -49,7 +54,7 @@ vi.mock('../src/inspector/persistence', async (importOriginal) => ({
 
 vi.mock('../src/targets/persistence', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/targets/persistence')>()),
-  listTargets: vi.fn(async () => []),
+  listTargets: vi.fn(async () => structuredClone(storage.targets)),
 }));
 
 beforeAll(() => {
@@ -63,6 +68,8 @@ beforeAll(() => {
 beforeEach(() => {
   storage.drafts.clear();
   storage.experiments = [];
+  storage.targets = [];
+  storage.holdDraftSave = undefined;
   storage.holdNamedSave = undefined;
   storage.holdDiscard = undefined;
   storage.failDrafts = false;
@@ -76,6 +83,25 @@ function saved(document: DesignDocument): SavedExperiment {
     storyId: document.storyId,
     savedAt: '2026-11-29T22:00:00.000Z',
     document: structuredClone(document),
+  };
+}
+
+function savedTarget(): SavedTarget {
+  return {
+    id: 'first-story:Target B',
+    savedAt: '2026-12-01T10:00:00.000Z',
+    document: {
+      ...createDocument('first-story'),
+      composition: 'custom',
+      name: 'Target B',
+      overrides: { capture: { text: 'Target B content' } },
+      target: {
+        status: 'proposed',
+        originName: 'Target B',
+        intent: 'Review the alternative design',
+        acceptanceCriteria: [],
+      },
+    },
   };
 }
 
@@ -98,6 +124,147 @@ function Fixture({ storyId = 'first-story' }: { storyId?: string }) {
 }
 
 describe('Studio preserves work at draft boundaries', () => {
+  it('retains a fresh Lab edit and its recovery across Current when primary writes fail', async () => {
+    storage.failDrafts = true;
+    render(<Fixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+    fireEvent.click(await screen.findByRole('treeitem', { name: /Capture button/ }));
+    fireEvent.change(screen.getByLabelText('Layer text'), {
+      target: { value: 'Fresh work without a committed draft' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Current' }));
+    await act(async () => {});
+    expect(storage.drafts.has('first-story')).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lab' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Fresh work without a committed draft' }),
+    ).toBeInTheDocument();
+    expect(readDraftRecovery('first-story')?.overrides.capture?.text).toBe(
+      'Fresh work without a committed draft',
+    );
+  });
+
+  it('retains a fresh Lab edit when returning before its first primary save completes', async () => {
+    let releaseSave = () => {};
+    storage.holdDraftSave = new Promise<void>((resolve) => {
+      releaseSave = resolve;
+    });
+    render(<Fixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+    fireEvent.click(await screen.findByRole('treeitem', { name: /Capture button/ }));
+    fireEvent.change(screen.getByLabelText('Layer text'), {
+      target: { value: 'Fresh work while saving' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Current' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lab' }));
+
+    try {
+      expect(screen.getByRole('button', { name: 'Fresh work while saving' })).toBeInTheDocument();
+      expect(readDraftRecovery('first-story')?.overrides.capture?.text).toBe(
+        'Fresh work while saving',
+      );
+    } finally {
+      await act(async () => {
+        releaseSave();
+        await storage.holdDraftSave;
+      });
+    }
+    await waitFor(() =>
+      expect(storage.drafts.get('first-story')?.overrides.capture?.text).toBe(
+        'Fresh work while saving',
+      ),
+    );
+    expect(screen.getByRole('button', { name: 'Fresh work while saving' })).toBeInTheDocument();
+  });
+
+  it('returns from a viewed Target to the existing unnamed Lab document and its undo history', async () => {
+    const target = savedTarget();
+    storage.targets = [target];
+    render(<Fixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+    fireEvent.click(await screen.findByRole('treeitem', { name: /Capture button/ }));
+    fireEvent.change(screen.getByLabelText('Layer text'), {
+      target: { value: 'Original Lab A edit' },
+    });
+    fireEvent.change(screen.getByLabelText('Layer text'), {
+      target: { value: 'Later Lab A edit' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Targets' }));
+    fireEvent.change(screen.getByLabelText('Open saved target'), {
+      target: { value: target.id },
+    });
+    await screen.findByRole('button', { name: 'Target B content' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lab' }));
+
+    expect(screen.getByRole('button', { name: 'Later Lab A edit' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Experiment name')).toHaveValue('Untitled experiment');
+    fireEvent.click(screen.getByRole('button', { name: '↶ Undo' }));
+    expect(screen.getByRole('button', { name: 'Original Lab A edit' })).toBeInTheDocument();
+    expect(storage.targets).toEqual([target]);
+  });
+
+  it.each(['unsaved', 'changed named'] as const)(
+    'preserves the prior %s Lab document before explicitly opening a Target in Lab',
+    async (priorKind) => {
+      const target = savedTarget();
+      storage.targets = [target];
+      const earlierNamed: DesignDocument = {
+        ...createDocument('first-story'),
+        composition: 'custom',
+        name: 'Experiment A',
+        overrides: { capture: { text: 'Earlier named A' } },
+      };
+      if (priorKind === 'changed named') {
+        storage.experiments = [saved(earlierNamed)];
+        storage.drafts.set('first-story', structuredClone(earlierNamed));
+      }
+      render(<Fixture />);
+      fireEvent.click(
+        await screen.findByRole('button', {
+          name: priorKind === 'changed named' ? 'Reopen Lab draft' : 'Open in Lab',
+        }),
+      );
+      fireEvent.click(await screen.findByRole('treeitem', { name: /Capture button/ }));
+      fireEvent.change(screen.getByLabelText('Layer text'), {
+        target: { value: 'Work in Lab A to preserve' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Targets' }));
+      fireEvent.change(screen.getByLabelText('Open saved target'), {
+        target: { value: target.id },
+      });
+      await screen.findByRole('button', { name: 'Target B content' });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open target in Lab' }));
+
+      await waitFor(() =>
+        expect(
+          storage.experiments.find(
+            (item) => item.document.overrides.capture?.text === 'Work in Lab A to preserve',
+          ),
+        ).toBeDefined(),
+      );
+      const preserved = storage.experiments.find(
+        (item) => item.document.overrides.capture?.text === 'Work in Lab A to preserve',
+      )!;
+      expect(preserved.name).toBe(
+        priorKind === 'changed named' ? 'Experiment A copy' : 'Untitled experiment',
+      );
+      if (priorKind === 'changed named')
+        expect(storage.experiments.find((item) => item.name === 'Experiment A')?.document).toEqual(
+          earlierNamed,
+        );
+      await waitFor(() =>
+        expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'lab'),
+      );
+      expect(screen.getByRole('button', { name: 'Target B content' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Experiment name')).toHaveValue('Target B');
+      expect(storage.targets).toEqual([target]);
+    },
+  );
+
   it('preserves a destination story recovery instead of journaling the outgoing Lab document there', async () => {
     storage.drafts.set('first-story', {
       ...createDocument('first-story'),

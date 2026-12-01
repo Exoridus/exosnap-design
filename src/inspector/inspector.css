@@ -311,6 +311,12 @@
   border-radius: 5px;
   padding: 6px;
 }
+.studio-target-intent textarea[aria-invalid='true'] {
+  border-color: #ffb39e;
+}
+.studio-field-error {
+  color: #ffb39e;
+}
 .studio-recovery-help {
   display: block;
   max-width: 300px;

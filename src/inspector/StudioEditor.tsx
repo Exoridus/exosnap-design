@@ -236,6 +236,7 @@ export function StudioEditor({
   }));
   const [approvalOpen, setApprovalOpen] = useState(false);
   const [approvedBy, setApprovedBy] = useState('');
+  const [criteriaError, setCriteriaError] = useState('');
   const approvalPanel = useRef<HTMLDivElement>(null);
   const approvalReturn = useRef<HTMLElement | null>(null);
   const importPanel = useRef<HTMLDivElement>(null);
@@ -275,6 +276,10 @@ export function StudioEditor({
   const [targets, setTargets] = useState<SavedTarget[]>([]);
   const [targetId, setTargetId] = useState('');
   const targetDocument = targets.find((item) => item.id === targetId)?.document;
+  const targetIdRef = useRef(targetId);
+  targetIdRef.current = targetId;
+  const targetDocumentRef = useRef(targetDocument);
+  targetDocumentRef.current = targetDocument;
   const [hasDraft, setHasDraft] = useState(false);
   const [pendingLegacy, setPendingLegacy] = useState<DesignDocument | null>(null);
   const [pendingRecovery, setPendingRecovery] = useState<DesignDocument | null>(null);
@@ -465,6 +470,7 @@ export function StudioEditor({
   }, []);
   const change = useCallback((update: (doc: DesignDocument) => DesignDocument) => {
     draftLoadRevision.current++;
+    setHasDraft(true);
     autosaveSuppressed.current = draftReadFailed.current;
     legacyDraft.current = null;
     setPendingLegacy(null);
@@ -509,11 +515,13 @@ export function StudioEditor({
       }
       legacyDraft.current = null;
       setPendingLegacy(null);
+      setCriteriaError('');
       autosaveSuppressed.current = draftReadFailed.current;
       if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
       history.current = new History(next);
       current.current = next;
       setDocument(next);
+      setHasDraft(true);
       select(null);
       if (restoreView) restore(next);
     },
@@ -659,6 +667,7 @@ export function StudioEditor({
       current.current = next;
       history.current.current = next;
       setDocument(next);
+      setHasDraft(true);
     }
   }, [
     globals.theme,
@@ -721,14 +730,13 @@ export function StudioEditor({
   useEffect(() => {
     if (!ready || hydratedStory.current !== storyId) return;
     if (previousMode.current === mode) return;
-    const before = previousMode.current;
     previousMode.current = mode;
     select(null);
     setHovered(null);
+    setCriteriaError('');
     setMessage('');
     if (mode === 'lab') {
       if (appliedForTransition.current) appliedForTransition.current = false;
-      else if (before === 'targets' && targetDocument) apply(structuredClone(targetDocument));
       else if (legacyDraft.current) apply(legacyDraft.current);
       else if (hasDraft) {
         setPendingLegacy(null);
@@ -794,10 +802,27 @@ export function StudioEditor({
   const exportTargetBundle = async () => {
     if (!targetDocument) return;
     const snapshot = parseDocument(JSON.stringify(targetDocument));
+    const startingTargetId = targetId;
+    const startingTarget = targetDocument;
+    const startingEpoch = workspaceEpoch.current;
+    let expectedView = viewIdentityRef.current;
+    const validateSnapshot = () => {
+      if (
+        modeRef.current !== 'targets' ||
+        workspaceEpoch.current !== startingEpoch ||
+        targetIdRef.current !== startingTargetId ||
+        targetDocumentRef.current !== startingTarget ||
+        viewIdentityRef.current !== expectedView
+      )
+        throw new Error('The selected Target or view changed before its screenshot was captured');
+    };
     setCapturing(true);
     setMessage('Preparing Target files…');
     try {
+      await window.document.fonts?.ready;
+      validateSnapshot();
       flushSync(() => restore(snapshot));
+      expectedView = viewIdentityRef.current;
       await new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       );
@@ -806,7 +831,7 @@ export function StudioEditor({
       );
       if (!viewport)
         throw new Error('The saved Target is not visible. Reopen it in Targets and retry.');
-      const screenshot = await capturePNG(viewport);
+      const screenshot = await capturePNG(viewport, { validateSnapshot });
       const archive = await createArchive([
         { name: 'design.json', data: serializeDocument(snapshot) },
         { name: 'Design.tsx', data: tsxSuggestions(snapshot) },
@@ -897,6 +922,7 @@ export function StudioEditor({
     }
   };
   const undo = () => {
+    activeGesture.current?.();
     const previous = current.current;
     const next = history.current.undo();
     current.current = next;
@@ -908,6 +934,7 @@ export function StudioEditor({
       restore(next, { resetRuntime: sceneChanged });
   };
   const redo = () => {
+    activeGesture.current?.();
     const previous = current.current;
     const next = history.current.redo();
     current.current = next;
@@ -1334,10 +1361,56 @@ export function StudioEditor({
               </select>
               <button
                 type="button"
-                disabled={!targetDocument}
-                onClick={() => {
-                  onWorkspaceChange?.('lab');
-                  setEnabled(true);
+                disabled={!ready || !targetDocument || !!pendingRecovery || recoveryUnreadable}
+                onClick={async () => {
+                  if (!targetDocument) return;
+                  const revision = draftLoadRevision.current;
+                  const startingEpoch = workspaceEpoch.current;
+                  const startingDocument = current.current;
+                  const startingLegacy = legacyDraft.current;
+                  const startingTarget = targetDocument;
+                  const startingTargetId = targetId;
+                  const startingView = viewIdentityRef.current;
+                  try {
+                    const previous = legacyDraft.current ?? current.current;
+                    const named = experiments.find(
+                      (item) => item.name === previous.name && item.storyId === previous.storyId,
+                    );
+                    if (
+                      hasDraft &&
+                      (!named || authoredSignature(named.document) !== authoredSignature(previous))
+                    ) {
+                      const preserved = {
+                        ...previous,
+                        name: named
+                          ? uniqueExperimentName(
+                              previous.name,
+                              experiments.map((item) => item.name),
+                            )
+                          : previous.name,
+                      };
+                      setExperiments(await saveExperiment(preserved));
+                    }
+                    if (
+                      revision !== draftLoadRevision.current ||
+                      workspaceEpoch.current !== startingEpoch ||
+                      modeRef.current !== 'targets' ||
+                      current.current !== startingDocument ||
+                      legacyDraft.current !== startingLegacy ||
+                      targetIdRef.current !== startingTargetId ||
+                      targetDocumentRef.current !== startingTarget ||
+                      viewIdentityRef.current !== startingView
+                    )
+                      return;
+                    draftLoadRevision.current++;
+                    apply(structuredClone(startingTarget));
+                    setSavedJSON('');
+                    setEnabled(true);
+                  } catch (error) {
+                    setMessage(
+                      `Cannot open the Target in Lab: ${error instanceof Error ? error.message : 'saving failed'}. Export your current work first.`,
+                    );
+                  }
                 }}
               >
                 Open target in Lab
@@ -2041,28 +2114,50 @@ export function StudioEditor({
                     Acceptance criteria
                     <textarea
                       aria-label="Target acceptance criteria"
+                      aria-invalid={!!criteriaError}
+                      aria-describedby={criteriaError ? 'studio-criteria-error' : undefined}
                       placeholder="One criterion per line"
                       key={document.target?.acceptanceCriteria.join('\n') ?? ''}
                       defaultValue={document.target?.acceptanceCriteria.join('\n') ?? ''}
-                      onBlur={(event) =>
+                      onChange={() => setCriteriaError('')}
+                      onBlur={(event) => {
+                        const criteria = event.target.value
+                          .split('\n')
+                          .filter((line) => line.trim());
+                        if (criteria.length > 30) {
+                          setCriteriaError(
+                            'Use at most 30 acceptance criteria. Your text is retained; these changes have not been applied.',
+                          );
+                          return;
+                        }
+                        const longLine = criteria.findIndex((line) => line.length > 1000);
+                        if (longLine !== -1) {
+                          setCriteriaError(
+                            `Criterion ${longLine + 1} exceeds 1,000 characters. Shorten it to apply these changes; your text is retained.`,
+                          );
+                          return;
+                        }
+                        setCriteriaError('');
                         change((doc) => ({
                           ...doc,
                           target: {
                             ...(doc.target ?? createTargetSnapshot(doc).target!),
                             status: 'proposed',
-                            acceptanceCriteria: event.target.value
-                              .split('\n')
-                              .filter((line) => line.trim())
-                              .slice(0, 30),
+                            acceptanceCriteria: criteria,
                           },
-                        }))
-                      }
+                        }));
+                      }}
                     />
+                    {criteriaError && (
+                      <span id="studio-criteria-error" className="studio-field-error" role="alert">
+                        {criteriaError}
+                      </span>
+                    )}
                   </label>
                 </details>
                 <button
                   type="button"
-                  disabled={!ready}
+                  disabled={!ready || !!criteriaError}
                   onClick={async () => {
                     try {
                       const snapshot = createTargetSnapshot(exportDocument());
@@ -2202,6 +2297,7 @@ export function StudioEditor({
           <div
             className="studio-canvas"
             ref={surface}
+            inert={capturing}
             tabIndex={enabled ? 0 : -1}
             style={tokens}
             onPointerDownCapture={(event) => {

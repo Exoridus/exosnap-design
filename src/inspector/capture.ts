@@ -2,6 +2,15 @@
 const excluded =
   '[data-capture-exclude], .viewport-resize, .studio-selection-box, .studio-hover-box, .studio-guide';
 const resourceCache = new Map<string, Promise<string>>();
+interface CaptureLocation {
+  base: string;
+  origin: string;
+  pathname: string;
+}
+interface CaptureCSS {
+  text: string;
+  base: string;
+}
 
 function dataURL(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -11,10 +20,10 @@ function dataURL(blob: Blob): Promise<string> {
     reader.readAsDataURL(blob);
   });
 }
-async function inlineResource(source: string, base = document.baseURI) {
+async function inlineResource(source: string, location: CaptureLocation, base = location.base) {
   if (source.startsWith('data:')) return source;
   const url = new URL(source, base);
-  if (url.origin !== window.location.origin && url.protocol !== 'blob:')
+  if (url.origin !== location.origin && url.protocol !== 'blob:')
     throw new Error('PNG export cannot include an external resource without same-origin access.');
   if (!resourceCache.has(url.href))
     resourceCache.set(
@@ -39,27 +48,23 @@ async function inlineResource(source: string, base = document.baseURI) {
     );
   return resourceCache.get(url.href)!;
 }
-async function inlineURLs(css: string, base = document.baseURI) {
+async function inlineURLs(css: string, location: CaptureLocation, base = location.base) {
   const matches = [...css.matchAll(/url\((['"]?)(.*?)\1\)/g)];
   let result = css;
   for (const match of matches) {
     if (!match[2] || match[2].startsWith('#')) continue;
     const url = new URL(match[2], base);
-    if (
-      url.hash &&
-      url.origin === window.location.origin &&
-      url.pathname === window.location.pathname
-    ) {
+    if (url.hash && url.origin === location.origin && url.pathname === location.pathname) {
       result = result.replace(match[0], `url("${url.hash}")`);
       continue;
     }
-    result = result.replace(match[0], `url("${await inlineResource(match[2], base)}")`);
+    result = result.replace(match[0], `url("${await inlineResource(match[2], location, base)}")`);
   }
   return result;
 }
-async function embeddedStyles() {
-  const styles: string[] = [];
-  const visit = async (rules: CSSRuleList, base: string) => {
+function snapshotStyles(location: CaptureLocation) {
+  const styles: CaptureCSS[] = [];
+  const visit = (rules: CSSRuleList, base: string) => {
     for (const rule of rules) {
       if (
         rule.type === CSSRule.FONT_FACE_RULE ||
@@ -68,29 +73,30 @@ async function embeddedStyles() {
             rule.selectorText,
           ))
       )
-        styles.push(await inlineURLs(rule.cssText, base));
-      else if ('cssRules' in rule) await visit((rule as CSSGroupingRule).cssRules, base);
+        styles.push({ text: rule.cssText, base });
+      else if ('cssRules' in rule) visit((rule as CSSGroupingRule).cssRules, base);
     }
   };
   for (const sheet of document.styleSheets) {
     try {
-      await visit(sheet.cssRules, sheet.href ?? document.baseURI);
+      visit(sheet.cssRules, sheet.href ?? location.base);
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
     }
   }
-  return styles.join('\n');
+  return styles;
 }
 function styleText(style: CSSStyleDeclaration) {
   return Array.from(style)
     .map((key) => `${key}:${style.getPropertyValue(key)};`)
     .join('');
 }
-async function cloneRendered(
+function cloneRendered(
   element: Element,
-  extraCSS: string[],
+  extraCSS: CaptureCSS[],
   index: { value: number },
-): Promise<Element> {
+  location: CaptureLocation,
+): Element {
   if (element instanceof HTMLCanvasElement) {
     const image = document.createElement('img');
     image.src = element.toDataURL('image/png');
@@ -101,7 +107,7 @@ async function cloneRendered(
   }
   const clone = element.cloneNode(false) as Element;
   const computed = getComputedStyle(element);
-  clone.setAttribute('style', await inlineURLs(styleText(computed)));
+  clone.setAttribute('style', styleText(computed));
   if (clone instanceof HTMLElement) {
     // Frozen child dimensions already include the live scrollbar's layout effect.
     // A foreignObject can otherwise introduce its own scrollbars and clip the content again.
@@ -119,14 +125,14 @@ async function cloneRendered(
   }
   if (element instanceof HTMLTextAreaElement) clone.textContent = element.value;
   if (element instanceof HTMLImageElement) {
-    clone.setAttribute('src', await inlineResource(element.currentSrc || element.src));
+    clone.setAttribute('src', element.currentSrc || element.src);
     clone.removeAttribute('srcset');
     clone.removeAttribute('loading');
   }
   if (element instanceof SVGImageElement) {
     const href = element.getAttribute('href') || element.getAttribute('xlink:href');
     if (href) {
-      clone.setAttribute('href', await inlineResource(href));
+      clone.setAttribute('href', new URL(href, location.base).href);
       clone.removeAttribute('xlink:href');
     }
   }
@@ -136,9 +142,10 @@ async function cloneRendered(
     for (const pseudo of ['::before', '::after']) {
       const style = getComputedStyle(element, pseudo);
       if (!['none', 'normal'].includes(style.content)) {
-        extraCSS.push(
-          `[data-capture-node="${identity}"]${pseudo}{${await inlineURLs(styleText(style))}}`,
-        );
+        extraCSS.push({
+          text: `[data-capture-node="${identity}"]${pseudo}{${styleText(style)}}`,
+          base: location.base,
+        });
       }
     }
   }
@@ -146,7 +153,7 @@ async function cloneRendered(
     for (const child of element.childNodes) {
       if (child instanceof Element) {
         if (!child.matches(excluded)) {
-          const clonedChild = await cloneRendered(child, extraCSS, index);
+          const clonedChild = cloneRendered(child, extraCSS, index, location);
           if (
             element instanceof HTMLElement &&
             (element.scrollTop || element.scrollLeft) &&
@@ -162,20 +169,43 @@ async function cloneRendered(
   }
   return clone;
 }
-export interface CapturedPNG {
-  blob: Blob;
-  width: number;
-  height: number;
+
+/** Follow explicit product ownership; workspace menus outside the subtree are not roots. */
+function ownedExternalElements(root: HTMLElement): HTMLElement[] {
+  const owners: Element[] = [root];
+  const external = new Set<HTMLElement>();
+  for (const owner of owners) {
+    for (const element of [owner, ...owner.querySelectorAll('[aria-controls], [aria-owns]')]) {
+      const ids = `${element.getAttribute('aria-controls') ?? ''} ${element.getAttribute('aria-owns') ?? ''}`;
+      for (const id of ids.split(/\s+/).filter(Boolean)) {
+        const target = document.getElementById(id);
+        if (
+          !(target instanceof HTMLElement) ||
+          external.has(target) ||
+          root.contains(target) ||
+          target.contains(root) ||
+          target.closest(excluded)
+        )
+          continue;
+        const style = getComputedStyle(target);
+        if (
+          style.display === 'none' ||
+          style.visibility !== 'visible' ||
+          target.offsetWidth === 0 ||
+          target.offsetHeight === 0
+        )
+          continue;
+        external.add(target);
+        owners.push(target);
+      }
+    }
+  }
+  return [...external].filter(
+    (element) => ![...external].some((other) => other !== element && other.contains(element)),
+  );
 }
-export async function capturePNG(element: HTMLElement): Promise<CapturedPNG> {
-  await document.fonts?.ready;
-  const width = Math.ceil(element.offsetWidth),
-    height = Math.ceil(element.offsetHeight);
-  if (width < 1 || height < 1) throw new Error('The selected surface has no visible dimensions.');
-  if (width > 8192 || height > 8192)
-    throw new Error('PNG export supports surfaces up to 8192 pixels per side.');
-  const extraCSS: string[] = [await embeddedStyles()];
-  const clone = (await cloneRendered(element, extraCSS, { value: 0 })) as HTMLElement;
+
+function captureBounds(clone: HTMLElement, width: number, height: number) {
   // Computed logical insets survive physical left/top writes and can move a selected
   // free-layout frame outside its PNG. Its measured border box owns the export bounds.
   for (const property of Array.from(clone.style)) {
@@ -200,12 +230,98 @@ export async function capturePNG(element: HTMLElement): Promise<CapturedPNG> {
     boxSizing: 'border-box',
     transform: 'none',
   });
+}
+
+/** Only detached nodes and immutable strings are read once resource loading starts. */
+async function embedSnapshot(
+  container: HTMLElement,
+  extraCSS: CaptureCSS[],
+  location: CaptureLocation,
+): Promise<string> {
+  const pending: Promise<void>[] = [];
+  for (const element of [container, ...container.querySelectorAll('*')]) {
+    const style = element.getAttribute('style');
+    if (style?.includes('url('))
+      pending.push(
+        inlineURLs(style, location).then((value) => element.setAttribute('style', value)),
+      );
+    const attribute =
+      element instanceof HTMLImageElement
+        ? 'src'
+        : element instanceof SVGImageElement
+          ? 'href'
+          : undefined;
+    const source = attribute && element.getAttribute(attribute);
+    if (attribute && source && !source.startsWith('data:'))
+      pending.push(
+        inlineResource(source, location).then((value) => element.setAttribute(attribute, value)),
+      );
+  }
+  const styles = Promise.all(extraCSS.map(({ text, base }) => inlineURLs(text, location, base)));
+  const [resolvedStyles] = await Promise.all([styles, Promise.all(pending)]);
+  return resolvedStyles.join('\n');
+}
+
+export interface CapturedPNG {
+  blob: Blob;
+  width: number;
+  height: number;
+}
+export interface CaptureOptions {
+  /** Throw if the intended scene changed while waiting for fonts, before any DOM is copied. */
+  validateSnapshot?: () => void;
+}
+export async function capturePNG(
+  element: HTMLElement,
+  options: CaptureOptions = {},
+): Promise<CapturedPNG> {
+  await document.fonts?.ready;
+  options.validateSnapshot?.();
+  const width = Math.ceil(element.offsetWidth),
+    height = Math.ceil(element.offsetHeight);
+  if (width < 1 || height < 1) throw new Error('The selected surface has no visible dimensions.');
+  if (width > 8192 || height > 8192)
+    throw new Error('PNG export supports surfaces up to 8192 pixels per side.');
+  const location: CaptureLocation = {
+    base: document.baseURI,
+    origin: window.location.origin,
+    pathname: window.location.pathname,
+  };
+  const extraCSS = snapshotStyles(location);
+  const index = { value: 0 };
+  const clone = cloneRendered(element, extraCSS, index, location) as HTMLElement;
+  captureBounds(clone, width, height);
   const container = document.createElement('div');
   container.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-  container.style.cssText = `width:${width}px;height:${height}px;overflow:hidden;`;
+  container.style.cssText = `position:relative;width:${width}px;height:${height}px;overflow:hidden;`;
+  container.append(clone);
+  const bounds = element.getBoundingClientRect();
+  const scaleX = bounds.width / width || 1,
+    scaleY = bounds.height / height || 1;
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2147483647';
+  for (const portal of ownedExternalElements(element)) {
+    const rect = portal.getBoundingClientRect();
+    const portalWidth = portal.offsetWidth,
+      portalHeight = portal.offsetHeight;
+    const portalClone = cloneRendered(portal, extraCSS, index, location) as HTMLElement;
+    captureBounds(portalClone, portalWidth, portalHeight);
+    Object.assign(portalClone.style, {
+      position: 'absolute',
+      left: `${(rect.left - bounds.left) / scaleX}px`,
+      top: `${(rect.top - bounds.top) / scaleY}px`,
+      transform: `scale(${rect.width / portalWidth / scaleX}, ${rect.height / portalHeight / scaleY})`,
+      transformOrigin: 'top left',
+    });
+    overlay.append(portalClone);
+  }
+  if (overlay.childElementCount) container.append(overlay);
+
+  // Everything above is synchronous: later view changes cannot alter this snapshot.
+  const embedded = await embedSnapshot(container, extraCSS, location);
   const style = document.createElement('style');
-  style.textContent = `${extraCSS.join('\n')} *{animation:none!important;transition:none!important;caret-color:transparent!important;}`;
-  container.append(style, clone);
+  style.textContent = `${embedded} *{animation:none!important;transition:none!important;caret-color:transparent!important;}`;
+  container.prepend(style);
   const serialized = new XMLSerializer().serializeToString(container);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="100%" height="100%">${serialized}</foreignObject></svg>`;
   const image = new Image();

@@ -361,6 +361,54 @@ test('keyboard approval belongs to one Target snapshot and its downloaded bundle
   expect(current.target).toBeUndefined();
 });
 
+test('Target bundle cancels before capture if the workspace changes while fonts are pending', async ({
+  page,
+}) => {
+  await openStudio(page);
+  await editMode(page);
+  await layer(page, 'RecordButton').click();
+  await field(page, 'Layer text', 'Frozen Target capture');
+  await page.getByRole('button', { name: 'Save as Target', exact: true }).click();
+  await expect(page.getByRole('status', { name: 'Studio status', exact: true })).toContainText(
+    'Target saved',
+  );
+  await workspaces(page).getByRole('button', { name: 'Targets', exact: true }).click();
+  const saved = await exportDocument(page);
+  const downloads: string[] = [];
+  page.on('download', (item) => downloads.push(item.suggestedFilename()));
+  await page.evaluate(() => {
+    let release = () => {};
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => pending });
+    (window as unknown as { releaseExportFonts: () => void }).releaseExportFonts = () => {
+      Reflect.deleteProperty(document.fonts, 'ready');
+      release();
+    };
+  });
+  await studioAction(page, 'Export target bundle');
+  await expect(page.getByRole('status', { name: 'Studio status', exact: true })).toContainText(
+    'Preparing Target files',
+  );
+  await workspaces(page).getByRole('button', { name: 'Current', exact: true }).click();
+  await page.evaluate(() =>
+    (window as unknown as { releaseExportFonts: () => void }).releaseExportFonts(),
+  );
+  await expect(page.getByRole('status', { name: 'Studio status', exact: true })).toContainText(
+    'The selected Target or view changed before its screenshot was captured',
+  );
+  expect(downloads).toEqual([]);
+  await expect(page.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'current');
+  await expect(
+    page.getByRole('button', { name: 'Frozen Target capture', exact: true }),
+  ).toHaveCount(0);
+  await workspaces(page).getByRole('button', { name: 'Targets', exact: true }).click();
+  expect(await exportDocument(page)).toEqual(saved);
+  const files = bundleFiles(await download(page, 'Export target bundle'));
+  expect(JSON.parse(files.get('design.json')!.toString('utf8'))).toEqual(saved);
+});
+
 for (const width of [900, 390]) {
   test(`at ${width}px the editing panels stay usable and Import supports keyboard focus and Escape`, async ({
     page,
