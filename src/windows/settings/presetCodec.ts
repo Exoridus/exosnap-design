@@ -217,7 +217,12 @@ export function applyPresetValues(
   const routing = structuredClone(audioRouting);
   return {
     ...state,
-    values: { ...values },
+    values: {
+      ...values,
+      // A recording preset cannot change installation ownership or an observed check result.
+      updateManaged: state.values.updateManaged,
+      updateState: state.values.updateState,
+    },
     audioRouting: routing,
     tracks: routing.tracks.map((track) => track.name),
     trackSources: Object.fromEntries(

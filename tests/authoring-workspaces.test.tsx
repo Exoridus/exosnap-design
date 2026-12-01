@@ -5,6 +5,7 @@ import { Editable } from '../src/inspector/Editable';
 import { Button } from '../src/components';
 import { BASELINE, LEGACY_BASELINE, createDocument } from '../src/inspector/format';
 import type { DesignDocument } from '../src/inspector/types';
+import * as persistence from '../src/inspector/persistence';
 import { AppShell } from '../src/windows/AppShell';
 import { CompositionWorkshop } from '../src/experiments/CompositionWorkshop';
 import { ThemeProvider } from '../src/tokens/theme';
@@ -13,7 +14,8 @@ const storage = vi.hoisted(() => ({
   draft: undefined as DesignDocument | undefined,
   targets: [] as { id: string; savedAt: string; document: DesignDocument }[],
 }));
-vi.mock('../src/inspector/persistence', () => ({
+vi.mock('../src/inspector/persistence', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/inspector/persistence')>()),
   loadDraft: vi.fn(async () => storage.draft),
   saveDraft: vi.fn(async (document: DesignDocument) => {
     storage.draft = structuredClone(document);
@@ -51,6 +53,10 @@ beforeAll(() => {
 beforeEach(() => {
   storage.draft = undefined;
   storage.targets = [];
+  vi.mocked(persistence.loadDraft)
+    .mockReset()
+    .mockImplementation(async () => storage.draft);
+  vi.mocked(persistence.saveDraft).mockClear();
 });
 
 function Fixture({ action = vi.fn() }: { action?: () => void }) {
@@ -71,6 +77,69 @@ function Fixture({ action = vi.fn() }: { action?: () => void }) {
 }
 
 describe('Current, Lab and Targets', () => {
+  it('flushes the last completed edit when leaving Lab before autosave runs', async () => {
+    render(<Fixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save experiment' })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('treeitem', { name: /Capture button/ }));
+    fireEvent.change(screen.getByLabelText('Layer text'), {
+      target: { value: 'Preserved immediately' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Current' }));
+    await waitFor(() =>
+      expect(storage.draft?.overrides.capture?.text).toBe('Preserved immediately'),
+    );
+    expect(screen.getByRole('button', { name: 'Capture' })).toBeEnabled();
+  });
+
+  it('keeps an unreadable saved draft protected while the user exports a recoverable new edit', async () => {
+    vi.mocked(persistence.loadDraft).mockRejectedValue(new Error('Unsupported document version'));
+    render(<Fixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save experiment' })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole('treeitem', { name: /Capture button/ }));
+    fireEvent.change(screen.getByLabelText('Layer text'), {
+      target: { value: 'Recoverable work' },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(persistence.saveDraft).not.toHaveBeenCalled();
+    expect(screen.getByText(/Saved draft is protected/)).toBeInTheDocument();
+  });
+
+  it('navigates the layer tree by keyboard without changing document spacing', async () => {
+    render(<Fixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+    const frame = await screen.findByRole('treeitem', { name: /Frame/ });
+    fireEvent.click(frame);
+    fireEvent.keyDown(frame, { key: 'ArrowDown' });
+    expect(screen.getByRole('treeitem', { name: /Capture button/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(document.querySelector('[data-editable-id="frame"]')).not.toHaveStyle({
+      marginTop: '1px',
+    });
+  });
+
+  it('collapses either editing panel and preserves selection across Preview and Edit', async () => {
+    render(<Fixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+    fireEvent.click(await screen.findByRole('treeitem', { name: /Capture button/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide layers' }));
+    expect(screen.queryByRole('complementary', { name: 'Layers' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit design' }));
+    expect(screen.getByLabelText('Layer text')).toHaveValue('Capture');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide inspector' }));
+    expect(
+      screen.queryByRole('complementary', { name: 'Design inspector' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('keeps explicit Storybook scene controls connected after Lab returns to Current', () => {
     const fixture = (scenario: string) => (
       <Workbench initialScene={{ surface: 'record', scenario }} globals={{ locale: 'en' }}>
@@ -354,7 +423,9 @@ describe('Current, Lab and Targets', () => {
     render(<Fixture />);
     await screen.findByRole('button', { name: 'Reopen Lab draft' });
     fireEvent.click(screen.getByRole('button', { name: 'New from Current' }));
-    expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'lab');
+    await waitFor(() =>
+      expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'lab'),
+    );
     expect(screen.queryByRole('status', { name: 'Baseline migration' })).not.toBeInTheDocument();
     expect(screen.queryByRole('status', { name: 'Studio status' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Capture' })).toBeEnabled();
@@ -386,6 +457,9 @@ describe('Current, Lab and Targets', () => {
       '--exo-background': '#123456',
     });
     fireEvent.click(screen.getByRole('button', { name: 'New from Current' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'lab'),
+    );
     expect(screen.getByRole('button', { name: 'Capture' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: '↶ Undo' }));
     expect(await screen.findByRole('button', { name: 'Draft only' })).toBeDisabled();

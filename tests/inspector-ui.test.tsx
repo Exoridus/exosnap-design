@@ -32,6 +32,8 @@ describe('real editing workflow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Record 0' }));
     expect(screen.getByRole('button', { name: 'Record 1' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Edit design' }));
+    // Selection begins after asynchronous draft hydration makes Edit active.
+    await screen.findByRole('treeitem', { name: /Heading/ });
     fireEvent.pointerDown(screen.getByText('Capture'));
     const field = await screen.findByRole('textbox', { name: 'Layer text' });
     fireEvent.focus(field);

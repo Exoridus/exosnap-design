@@ -35,6 +35,9 @@ export const runtimeSettings = new Set([
   'adminPolicy',
   'updates',
   'updateChannel',
+  // Session/distribution facts stay independent of recording configuration.
+  'updateState',
+  'updateManaged',
   'recordingOverlayPreset',
   'diagnosticsOverlayPreset',
   'recordingOverlayCustom',
@@ -329,11 +332,9 @@ export function createSettingsState(scenario = 'settings-standard'): SettingsSta
       adminPolicy: 'Without administrator rights',
       logLevel: 'Info',
       crashPolicy: 'Ask every time',
-      updateState: scenario.includes('update-failed')
-        ? 'failed'
-        : scenario.includes('update-managed')
-          ? 'managed'
-          : 'current',
+      // SettingsAdapter keeps update status separate from distribution ownership.
+      updateState: scenario.includes('update-failed') ? 'failed' : 'unchecked',
+      updateManaged: scenario.includes('update-managed'),
       cq: canonicalQualityValues.High,
       startup: false,
       pause: 'Alt+Shift+P',

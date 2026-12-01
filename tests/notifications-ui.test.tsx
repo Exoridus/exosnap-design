@@ -10,6 +10,7 @@ import {
   type NotificationActionRequest,
 } from '../src/mocks/notifications';
 import { ThemeProvider } from '../src/tokens/theme';
+import { Workbench } from '../src/workflows/Workbench';
 
 beforeAll(() => {
   globalThis.ResizeObserver = class {
@@ -21,16 +22,25 @@ beforeAll(() => {
 function Fixture({
   scenario = 'empty',
   onAction = vi.fn(),
+  workspace = false,
 }: {
   scenario?: NotificationScenario;
   onAction?: (request: NotificationActionRequest) => void;
+  workspace?: boolean;
 }) {
   const [state, dispatch] = useReducer(notificationsReducer, scenario, createNotifications);
-  return (
-    <ThemeProvider locale="en">
+  const contents = (
+    <>
       <NotificationCenter state={state} dispatch={dispatch} onAction={onAction} />
       <button type="button">Outside control</button>
-    </ThemeProvider>
+    </>
+  );
+  return workspace ? (
+    <Workbench storyId="windows-notifications--workspace-boundary" globals={{ locale: 'en' }}>
+      {contents}
+    </Workbench>
+  ) : (
+    <ThemeProvider locale="en">{contents}</ThemeProvider>
   );
 }
 
@@ -118,6 +128,60 @@ describe('notification bell and nonmodal hub', () => {
     await user.click(screen.getByRole('button', { name: 'Outside control' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Outside control' })).toHaveFocus();
+  });
+
+  it('keeps notification state open through workspace appearance changes, then dismisses on a product outside press', async () => {
+    const user = userEvent.setup();
+    render(<Fixture scenario="many" workspace />);
+    await user.click(screen.getByRole('button', { name: 'Notifications, 6 unread' }));
+    const hub = screen.getByRole('dialog', { name: 'Notifications' });
+    const view = screen.getByRole('button', { name: 'View settings' });
+    await user.click(view);
+    expect(hub).toBeVisible();
+    await user.selectOptions(screen.getByLabelText('Studio theme'), 'light');
+    expect(hub).toBeVisible();
+    expect(hub.closest('.exo-theme')).toHaveAttribute('data-theme', 'light');
+    await user.selectOptions(screen.getByLabelText('Studio locale'), 'de');
+    expect(hub).toHaveAccessibleName('Benachrichtigungen');
+    expect(screen.getByRole('button', { name: 'Benachrichtigungen, 6 ungelesen' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(within(hub).getAllByRole('listitem')).toHaveLength(7);
+    await user.click(view);
+    expect(hub).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Outside control' }));
+    expect(hub).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Outside control' })).toHaveFocus();
+  });
+
+  it('lets workspace disclosures and import consume Escape before the hub, while closed View still dismisses it', async () => {
+    const user = userEvent.setup();
+    render(<Fixture scenario="many" workspace />);
+    const bell = screen.getByRole('button', { name: 'Notifications, 6 unread' });
+    await user.click(bell);
+    const view = screen.getByRole('button', { name: 'View settings' });
+    await user.click(view);
+    await user.keyboard('{Escape}');
+    expect(view).toHaveAttribute('aria-expanded', 'false');
+    expect(view).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Notifications' })).not.toBeInTheDocument();
+    expect(bell).toHaveFocus();
+
+    await user.click(bell);
+    const exportOptions = screen.getByRole('button', { name: 'Export options' });
+    await user.click(exportOptions);
+    await user.click(screen.getByRole('button', { name: 'Import' }));
+    expect(screen.getByLabelText('Experiment JSON')).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('group', { name: 'Import design' })).not.toBeInTheDocument();
+    expect(exportOptions).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Notifications' })).not.toBeInTheDocument();
+    expect(bell).toHaveFocus();
   });
 
   it('retains long history while bounding rendered rows and reaching its oldest entry', async () => {

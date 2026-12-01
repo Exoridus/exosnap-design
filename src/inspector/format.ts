@@ -217,6 +217,7 @@ export function parseDocument(json: string): DesignDocument {
     'composition',
     'scene',
     'sources',
+    'target',
     'overrides',
     'tokens',
     'added',
@@ -235,6 +236,40 @@ export function parseDocument(json: string): DesignDocument {
       d.baseline === BASELINE && d.originBaseline === LEGACY_BASELINE,
       'Unsupported baseline migration provenance.',
     );
+  if (d.target !== undefined) {
+    assert(safeObject(d.target), 'Invalid Target metadata.');
+    keys(d.target, ['status', 'originName', 'intent', 'acceptanceCriteria', 'approvedBy']);
+    assert(
+      ['proposed', 'approved'].includes(String(d.target.status)),
+      'Invalid Target approval state.',
+    );
+    assert(
+      typeof d.target.originName === 'string' &&
+        d.target.originName.trim().length > 0 &&
+        d.target.originName.length <= 100,
+      'Invalid Target origin name.',
+    );
+    assert(
+      typeof d.target.intent === 'string' && d.target.intent.length <= 2000,
+      'Invalid Target intent.',
+    );
+    assert(
+      Array.isArray(d.target.acceptanceCriteria) &&
+        d.target.acceptanceCriteria.length <= 30 &&
+        d.target.acceptanceCriteria.every(
+          (item) => typeof item === 'string' && item.trim().length > 0 && item.length <= 1000,
+        ),
+      'Invalid Target acceptance criteria.',
+    );
+    if (d.target.status === 'approved')
+      assert(
+        typeof d.target.approvedBy === 'string' &&
+          d.target.approvedBy.trim().length > 0 &&
+          d.target.approvedBy.length <= 100,
+        'Approved Target requires a maintainer name.',
+      );
+    else assert(d.target.approvedBy === undefined, 'Proposed Target cannot retain approval.');
+  }
   if (d.composition !== undefined)
     assert(
       typeof d.composition === 'string' &&

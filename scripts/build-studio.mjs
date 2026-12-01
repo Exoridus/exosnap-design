@@ -6,8 +6,7 @@ writeFileSync('storybook-static/.nojekyll', '');
 let sourceCommit = process.env.GITHUB_SHA || 'unversioned';
 let sourceDirty = false;
 try {
-  if (!process.env.GITHUB_SHA)
-    sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   sourceDirty =
     execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().length > 0;
 } catch {

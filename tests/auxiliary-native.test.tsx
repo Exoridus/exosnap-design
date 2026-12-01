@@ -86,6 +86,31 @@ describe('native auxiliary decisions', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent(detail);
   });
 
+  it.each([
+    ['updater', 'repair-failed', 'Approve the Windows prompt when you retry the installation.'],
+    [
+      'updater',
+      'unknown',
+      "Windows Installer finished, but ExoSnap couldn't verify the installed files.",
+    ],
+    ['setup', 'failure', 'Windows Installer stopped with error 1603.'],
+  ] as const)(
+    'keeps %s/%s log consistent with its failure cause',
+    async (surface, scenario, cause) => {
+      const user = userEvent.setup();
+      fixture(surface, scenario);
+      await user.click(screen.getByRole('button', { name: 'Details' }));
+      const details = screen.getByRole('dialog', { name: 'Details' });
+      expect(details).toHaveTextContent(cause);
+      await user.click(within(details).getByRole('button', { name: 'Close' }));
+      await user.click(screen.getByRole('button', { name: 'Open log' }));
+      const log = screen.getByRole('status');
+      expect(log).toHaveTextContent('Synthetic log:');
+      expect(log).toHaveTextContent(cause);
+      if (surface === 'updater') expect(log).not.toHaveTextContent('1603');
+    },
+  );
+
   it('requires two distinct Delete actions for a recovery candidate', async () => {
     const user = userEvent.setup();
     fixture('recovery', 'recovery-multi');

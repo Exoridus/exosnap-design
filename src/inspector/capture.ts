@@ -57,11 +57,18 @@ async function inlineURLs(css: string, base = document.baseURI) {
   }
   return result;
 }
-async function embeddedFonts() {
-  const fonts: string[] = [];
+async function embeddedStyles() {
+  const styles: string[] = [];
   const visit = async (rules: CSSRuleList, base: string) => {
     for (const rule of rules) {
-      if (rule.type === CSSRule.FONT_FACE_RULE) fonts.push(await inlineURLs(rule.cssText, base));
+      if (
+        rule.type === CSSRule.FONT_FACE_RULE ||
+        (rule instanceof CSSStyleRule &&
+          /::-(?:webkit-slider-(?:thumb|runnable-track)|moz-range-(?:thumb|track|progress))\b/.test(
+            rule.selectorText,
+          ))
+      )
+        styles.push(await inlineURLs(rule.cssText, base));
       else if ('cssRules' in rule) await visit((rule as CSSGroupingRule).cssRules, base);
     }
   };
@@ -72,7 +79,7 @@ async function embeddedFonts() {
       if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
     }
   }
-  return fonts.join('\n');
+  return styles.join('\n');
 }
 function styleText(style: CSSStyleDeclaration) {
   return Array.from(style)
@@ -95,6 +102,12 @@ async function cloneRendered(
   const clone = element.cloneNode(false) as Element;
   const computed = getComputedStyle(element);
   clone.setAttribute('style', await inlineURLs(styleText(computed)));
+  if (clone instanceof HTMLElement) {
+    // Frozen child dimensions already include the live scrollbar's layout effect.
+    // A foreignObject can otherwise introduce its own scrollbars and clip the content again.
+    if (['auto', 'scroll'].includes(computed.overflowX)) clone.style.overflowX = 'hidden';
+    if (['auto', 'scroll'].includes(computed.overflowY)) clone.style.overflowY = 'hidden';
+  }
   if (element instanceof HTMLInputElement) {
     clone.setAttribute('value', element.value);
     if (element.checked) clone.setAttribute('checked', '');
@@ -161,15 +174,30 @@ export async function capturePNG(element: HTMLElement): Promise<CapturedPNG> {
   if (width < 1 || height < 1) throw new Error('The selected surface has no visible dimensions.');
   if (width > 8192 || height > 8192)
     throw new Error('PNG export supports surfaces up to 8192 pixels per side.');
-  const extraCSS: string[] = [await embeddedFonts()];
+  const extraCSS: string[] = [await embeddedStyles()];
   const clone = (await cloneRendered(element, extraCSS, { value: 0 })) as HTMLElement;
+  // Computed logical insets survive physical left/top writes and can move a selected
+  // free-layout frame outside its PNG. Its measured border box owns the export bounds.
+  for (const property of Array.from(clone.style)) {
+    if (
+      /^(?:inset|margin)(?:-|$)/.test(property) ||
+      /^(?:min-|max-)?(?:inline|block)-size$/.test(property)
+    )
+      clone.style.removeProperty(property);
+  }
   Object.assign(clone.style, {
     margin: '0',
     position: 'relative',
+    inset: 'auto',
     left: '0',
     top: '0',
     width: `${width}px`,
     height: `${height}px`,
+    minWidth: '0',
+    minHeight: '0',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    boxSizing: 'border-box',
     transform: 'none',
   });
   const container = document.createElement('div');

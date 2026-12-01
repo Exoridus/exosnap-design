@@ -68,6 +68,17 @@ describe('portable inspector documents', () => {
 });
 
 describe('authoring history', () => {
+  it('cancels a gesture without consuming undo or an existing redo branch', () => {
+    const history = new History({ width: 100 });
+    history.set({ width: 120 });
+    history.undo();
+    history.begin();
+    history.set({ width: 148 });
+    expect(history.cancel()).toEqual({ width: 100 });
+    expect(history.canUndo).toBe(false);
+    expect(history.canRedo).toBe(true);
+    expect(history.redo()).toEqual({ width: 120 });
+  });
   it('coalesces a full drag into one undo operation and clears an abandoned redo branch', () => {
     const history = new History({ width: 100 });
     history.begin();

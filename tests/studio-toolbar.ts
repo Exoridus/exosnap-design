@@ -28,7 +28,8 @@ export async function studioAction(page: Page, name: string) {
 export async function editMode(page: Page, active = true) {
   const studio = page.getByTestId('studio-editor');
   if ((await studio.getAttribute('data-workspace')) === 'current') {
-    if (active) await studio.getByRole('button', { name: /^(Open in Lab|Reopen Lab draft)$/ }).click();
+    if (active)
+      await studio.getByRole('button', { name: /^(Open in Lab|Reopen Lab draft)$/ }).click();
     return;
   }
   await studio

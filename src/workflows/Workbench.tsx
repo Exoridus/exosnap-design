@@ -516,8 +516,16 @@ export function Workbench({
                   </select>
                 </label>
                 <div className="workbench-view-footer">
-                  <small title="Native source: cee33654a26bb10e3ad020e62f75e2c4756d337b">
-                    ExoSnap v0.11.0 · simulated
+                  <small>
+                    <a
+                      href="https://github.com/Exoridus/exosnap/tree/cee33654a26bb10e3ad020e62f75e2c4756d337b"
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Accepted native source: cee33654a26bb10e3ad020e62f75e2c4756d337b"
+                    >
+                      v0.11.0 · cee33654
+                    </a>{' '}
+                    · simulated
                   </small>
                   <IconButton
                     icon="refresh"

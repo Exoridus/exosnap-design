@@ -4,6 +4,7 @@ export class History<T> {
   private past: T[] = [];
   private future: T[] = [];
   private transaction: T | undefined;
+  private transactionFuture: T[] | undefined;
   constructor(initial: T) {
     this.current = initial;
   }
@@ -14,7 +15,10 @@ export class History<T> {
     return this.future.length > 0;
   }
   begin() {
-    if (this.transaction === undefined) this.transaction = this.current;
+    if (this.transaction === undefined) {
+      this.transaction = this.current;
+      this.transactionFuture = this.future;
+    }
   }
   set(value: T) {
     if (JSON.stringify(value) === JSON.stringify(this.current)) return this.current;
@@ -31,6 +35,16 @@ export class History<T> {
       this.past = [...this.past.slice(-99), this.transaction];
     }
     this.transaction = undefined;
+    this.transactionFuture = undefined;
+    return this.current;
+  }
+  cancel() {
+    if (this.transaction !== undefined) {
+      this.current = this.transaction;
+      this.future = this.transactionFuture ?? [];
+      this.transaction = undefined;
+      this.transactionFuture = undefined;
+    }
     return this.current;
   }
   undo() {

@@ -134,8 +134,14 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
   });
   await test.step('08 Nudge actual layout spacing without translating the element', async () => {
     await layer(page, 'RecordTransportDock').click();
-    await page.keyboard.press('Shift+ArrowRight');
     const transport = page.locator('[data-editable-id="recorder.transport"]');
+    const beforeTreeNavigation = await transport.boundingBox();
+    await page.keyboard.press('ArrowRight');
+    await expect(layer(page, 'RecordSourceToggles')).toHaveAttribute('aria-selected', 'true');
+    expect(await transport.boundingBox()).toEqual(beforeTreeNavigation);
+    await layer(page, 'RecordTransportDock').click();
+    await page.locator('.studio-canvas').focus();
+    await page.keyboard.press('Shift+ArrowRight');
     expect(
       await transport.evaluate((element) =>
         Number.parseFloat((element as HTMLElement).style.marginLeft),

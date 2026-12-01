@@ -1528,9 +1528,9 @@
       "reactExport": "RecordSceneOverlay",
       "implementationFile": "src/components/RecordSceneOverlay.tsx",
       "qualification": "not-qualified",
-      "scope": "Reusable normalized scene overlay supports selection, bounded drag/corner resize, keyboard moves, output visibility and context actions.",
+      "scope": "Reusable normalized scene overlay supports selection, bounded drag/corner resize with a local pointer draft, one commit on release, cancellation rollback, keyboard moves, output visibility and context actions.",
       "fidelityNotes": [
-        "Native pointer gestures hold a draft, commit on release and discard on cancellation; the generic browser callback commits each move and retains it on cancellation. Scene content is synthetic, and local overlay placement resets on product navigation."
+        "Pointer draft/commit/cancel behavior follows the released RecordWebcamOverlay.qml contract; scene content is synthetic, local overlay placement resets on product navigation, and native visual geometry remains unqualified."
       ],
       "storyId": "windows-recorder--live"
     },
@@ -1995,7 +1995,7 @@
       "reactExport": "SettingsUpdatesSection",
       "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Dedicated section presents channel/startup checks and deterministic checking/current/failed/managed states with retry.",
+      "scope": "Dedicated section presents channel/startup checks, unchecked/checking/current/failed results with retry, and package-manager ownership retained independently across checks and recording presets.",
       "fidelityNotes": [
         "Native update availability, download/staging/install lifecycle and package-manager policy integration are not fully represented."
       ],

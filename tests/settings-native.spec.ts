@@ -51,6 +51,27 @@ test('Settings hotkey conflict, preset save and reset remain interactive through
   );
 });
 
+test('Settings update checks retain package-manager ownership after completion and preset changes', async ({
+  page,
+}) => {
+  await page.goto(
+    'iframe.html?id=windows-settings-sections--managed-updates&globals=locale:en;theme:light',
+  );
+  const guidance = page.getByText(
+    'Package-managed installation. Update through your package manager.',
+  );
+  await expect(guidance).toBeVisible();
+  await expect(page.getByText('ExoSnap 0.11.0 is up to date')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Check for updates', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Checking…', exact: true })).toBeDisabled();
+  await expect(guidance).toBeVisible();
+  await expect(page.getByText('ExoSnap 0.11.0 is up to date')).toBeVisible();
+  await expect(guidance).toBeVisible();
+  await page.getByRole('combobox', { name: 'Preset', exact: true }).selectOption('Quality');
+  await expect(guidance).toBeVisible();
+  await expect(page.getByText('ExoSnap 0.11.0 is up to date')).toBeVisible();
+});
+
 test('About copies the actual released reference identity with an explicit fixture boundary', async ({
   page,
 }) => {

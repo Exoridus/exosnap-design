@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Badge,
   Button,
@@ -822,6 +822,13 @@ export function SettingsOverlaysSection(props: SettingsSectionProps) {
 export function SettingsUpdatesSection(props: SettingsSectionProps) {
   const { v, set, text, select, toggle } = useFields(props);
   const [checking, setChecking] = useState(false);
+  const checkTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (checkTimer.current !== null) window.clearTimeout(checkTimer.current);
+    },
+    [],
+  );
   return (
     <Card
       title={text('Updates', 'Updates')}
@@ -830,14 +837,14 @@ export function SettingsUpdatesSection(props: SettingsSectionProps) {
           ? text('Wird geprüft…', 'Checking…')
           : v.updateState === 'failed'
             ? text('Prüfung fehlgeschlagen', 'Check failed')
-            : v.updateState === 'managed'
-              ? text('Durch Paketmanager verwaltet', 'Managed by package manager')
-              : text('ExoSnap 0.11.0 ist aktuell', 'ExoSnap 0.11.0 is up to date')
+            : v.updateState === 'current'
+              ? text('ExoSnap 0.11.0 ist aktuell', 'ExoSnap 0.11.0 is up to date')
+              : undefined
       }
     >
       {select('updateChannel', text('Update-Kanal', 'Update channel'), ['Stable', 'Preview'])}
       {toggle('updates', text('Beim Start nach Updates suchen', 'Check for updates at startup'))}
-      {v.updateState === 'managed' && (
+      {v.updateManaged && (
         <p className="exo-muted">
           {text(
             'Installierte Paketmanager-Version. Aktualisiere über den Paketmanager.',
@@ -862,8 +869,10 @@ export function SettingsUpdatesSection(props: SettingsSectionProps) {
         <Button
           disabled={checking || props.controlsLocked}
           onClick={() => {
+            if (checkTimer.current !== null || props.controlsLocked) return;
             setChecking(true);
-            window.setTimeout(() => {
+            checkTimer.current = window.setTimeout(() => {
+              checkTimer.current = null;
               setChecking(false);
               set('updateState', 'current');
             }, 500);

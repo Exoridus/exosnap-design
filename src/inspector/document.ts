@@ -1,5 +1,11 @@
 import { BASELINE, LEGACY_BASELINE, parseDocument } from './format';
-import type { DesignComposition, DesignDocument, DesignScene, EditableMetadata } from './types';
+import type {
+  DesignComposition,
+  DesignDocument,
+  DesignScene,
+  DesignSource,
+  EditableMetadata,
+} from './types';
 import { withComposition } from './composition';
 
 /** Portable metadata comes from explicit registrations, never DOM positions. */
@@ -9,17 +15,34 @@ export function portableDocument(
   scene?: DesignScene,
   composition?: DesignComposition,
 ): DesignDocument {
-  const sources = { ...document.sources };
+  const known = new Map<string, DesignSource>(Object.entries(document.sources ?? {}));
+  const required = new Set([
+    ...Object.keys(document.overrides),
+    ...document.added.flatMap((item) => [item.id, item.parentId]),
+  ]);
   for (const item of metadata) {
-    sources[item.id] = {
+    required.add(item.id);
+    known.set(item.id, {
       name: item.name,
       ...(item.source ? { source: item.source } : {}),
       ...(item.parentId ? { parentId: item.parentId } : {}),
       ...(item.component ? { component: item.component } : {}),
-    };
+    });
+  }
+  const sources = new Map<string, DesignSource>();
+  // Set iteration visits newly added ancestors once, including cyclic imported metadata.
+  // Historical navigation mappings must not consume the portable document's source limit.
+  for (const id of required) {
+    const source = known.get(id);
+    if (!source) continue;
+    sources.set(id, source);
+    if (source.parentId) required.add(source.parentId);
   }
   return parseDocument(
-    JSON.stringify({ ...withComposition(document, scene, composition), sources }),
+    JSON.stringify({
+      ...withComposition(document, scene, composition),
+      sources: Object.fromEntries(sources),
+    }),
   );
 }
 

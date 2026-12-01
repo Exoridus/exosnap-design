@@ -1,9 +1,18 @@
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Button, Dialog, Menu } from '../src/components';
 import { ThemeProvider, tokens } from '../src/tokens/theme';
+import { Workbench } from '../src/workflows/Workbench';
+
+beforeAll(() => {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -190,5 +199,41 @@ describe('shared menu keyboard and overflow behavior', () => {
     await user.tab();
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next control' })).toHaveFocus();
+  });
+
+  it('retains a product menu through workspace review and export controls without changing ordinary dismissal', async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+    render(
+      <Workbench storyId="components-menu--workspace-boundary" globals={{ locale: 'en' }}>
+        <Menu label="Track actions" items={actions(onAction)} />
+        <Button>Outside product control</Button>
+      </Workbench>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Track actions' });
+    await user.click(trigger);
+    const menu = screen.getByRole('menu', { name: 'Track actions' });
+    await user.click(screen.getByRole('button', { name: 'View settings' }));
+    expect(menu).toBeVisible();
+    await user.selectOptions(screen.getByLabelText('Studio theme'), 'light');
+    expect(menu.closest('.exo-theme')).toHaveAttribute('data-theme', 'light');
+    await user.selectOptions(screen.getByLabelText('Studio locale'), 'de');
+    expect(menu.closest('.exo-theme')).toHaveAttribute('lang', 'de');
+    await user.keyboard('{Escape}');
+    expect(menu).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Export options' }));
+    expect(screen.getByRole('button', { name: 'Export PNG' })).toBeVisible();
+    expect(menu).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(menu).toBeVisible();
+
+    await user.click(screen.getByRole('menuitem', { name: 'Mute track' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(menu).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: 'Outside product control' }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Outside product control' })).toHaveFocus();
   });
 });
