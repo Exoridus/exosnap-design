@@ -1002,7 +1002,6 @@ export function StudioEditor({
     if (
       !enabled ||
       event.defaultPrevented ||
-      activeGesture.current ||
       (event.target instanceof HTMLElement &&
         event.target.closest('input,textarea,select,[contenteditable]'))
     )
@@ -1011,7 +1010,8 @@ export function StudioEditor({
       event.preventDefault();
       if (event.shiftKey) redo();
       else undo();
-    } else if (
+    } else if (activeGesture.current) return;
+    else if (
       event.key.startsWith('Arrow') &&
       selected &&
       event.target instanceof HTMLElement &&
