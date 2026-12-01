@@ -2,6 +2,10 @@
 
 Session checkpoint: 2026-12-01. Target repository `Exoridus/exosnap-design`, review branch `work/studio-workflow-qualification`, target `main`. The default branch and published site must remain unchanged pending maintainer acceptance. Read README, this file, architecture and coverage before continuing.
 
+## Studio consolidation candidate — 2026-12-01
+
+The integration candidate uses the independently qualified workspace implementation from PR #2 (`174ae2ff081cd88ce6cb9fc5ad66476b04acc512`) and ports the non-overlapping native-reference improvements from PR #1 (`3805dc3e67b1c6f44fbdea1627aa611d942b6c58`): explicit empty and long Logs scenarios, preset-name keyboard submission and recording-lock protection, capture-versus-source revision labeling, and their existing regression tests. The released source and historical capture baselines remain unchanged. The two parent candidates and their qualification reports remain preserved at their own revisions. The workspace persistence, capture, target and export implementations still require behavior-by-behavior reconciliation; this checkpoint is not a complete consolidation or an accepted design. Full combined CI and human visual review are required; neither is inferred from the parent results.
+
 ## Current Studio qualification — 2026-12-01
 
 The final review-branch runtime is **`232c62d474c188d496a20482769da6ffc1b7536f`**, tree `41a371b3923540d3f8514b1e70eebf26d7034e8a`, based on unchanged main `7249023849b053b51e8525f30b520d1ffcd8bfd0`. Its parent `e3fa612f460c56b4ea134eba05d6e790b2d29014` contains the eight independently reviewed behavior fixes. No native production repository, accepted native baseline, default branch or public deployment was changed. The [qualification report](docs/evidence/studio-qualification-2026-12-01/README.md) contains the acceptance journeys, review findings, comparable images, export evidence and explicit limits.
@@ -64,7 +68,7 @@ Settings now has reusable audio routing/track/source controls, hotkey capture, n
 
 - Native catalog: 145 QML items, 614 reference compositions, 219 families, 171 registered native scenarios and 1,496 capture metadata records.
 - Actual classification: **36 implemented principal contracts, 11 composed, 92 partial, 6 with no active released counterpart**. All 11 screens remain partial; none is silently declared a complete port.
-- Local initialization: **213 presets**, **174/219 families explicitly linked**, **45 reference-only**. Do not promote the remaining families simply because a related control can be opened manually.
+- Local initialization: **215 presets**, **176/219 families explicitly linked**, **43 reference-only**. Do not promote the remaining families simply because a related control can be opened manually.
 - All 145 component rows and all 614 reference compositions remain visually **not-qualified**.
 - Root inspected 11 actual window captures across dark/light, DE/EN, 860×700 and 1280×800. Additional focused Editor, Diagnostics, auxiliary and shared-control captures were inspected during implementation. These are representative checks, not a full appearance/state Cartesian product.
 - Recorded actual-capture comparison: full Recorder 1280 × 800 dark/DE RGB MAE 2.41/255, with 2.48% of pixels having any channel error >16; Settings format-card region MAE 4.44/255, with 4.95% above that threshold. About pair has deliberately differing build metadata and badge state. Raw metrics are not native-equivalence acceptance. See `docs/evidence/released-parity-2026-11-29.json`.
@@ -95,7 +99,7 @@ The existing Pages workflow performs qualification, official deployment and a se
 ## Concrete remaining work and boundaries
 
 1. Native Windows execution and released-build capture qualification remain unavailable here. Compare equivalent released fixtures before marking any component visually qualified.
-2. 45 native families remain reference-only: four transient Editor gesture states; selected Recorder/controller/popup/brand/recovery capture states; expanded HUD/toast/close/preset overlays; About copy states; Logs empty/long; full-page Settings captures. The support ledger identifies each exact family.
+2. 43 native families remain reference-only: four transient Editor gesture states; selected Recorder/controller/popup/brand/recovery capture states; expanded HUD/toast/close/preset overlays; About copy states; full-page Settings captures. The support ledger identifies each exact family.
 3. Real recording/encoding/install/device/filesystem work is simulated. Native failure/provider/autofix matrices and real media drawing remain partial. `RecordingClipPanel` is release-disabled; three Updater and two legacy Settings helper components are unused by released windows. Do not invent those as enabled features.
 4. Webcam/controller placement remains view-local. Pointer drafts now commit on release and discard on cancellation; native geometry remains visually unqualified. Popup placement, scrollbars, some report sizes, About metadata alignment and native text rasterization still differ.
 5. JSON/TSX reproduce deterministic composition plus design changes, not arbitrary live timeline/media session state. PNG targets same-origin DOM/SVG in Chromium; cross-origin media and OS popups are not captured. Reparenting is intentionally limited to added Lab components and declared compatible containers.

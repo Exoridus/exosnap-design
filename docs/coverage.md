@@ -13,11 +13,11 @@ Current follows released **ExoSnap v0.11.0 / `cee33654a26bb10e3ad020e62f75e2c475
 | Native PNG metadata                      | 1,496 | Supplied screenshot identities, hashes and dimensions                                      |
 | Public native PNGs                       |    14 | Reviewed, unchanged originals; private machine-bearing captures remain excluded            |
 | Reviewed assets                          |    83 | Six fonts, 59 glyphs, 17 brand SVGs and one source-derived recording-review fixture        |
-| Local deterministic presets              |   213 | Explicit browser initializers, including useful additional local fixture cases             |
-| Native families with a local preset      |   174 | Explicit family-to-initializer mapping, with bounded implementation notes                  |
-| Native families remaining reference-only |    45 | No corresponding native-state initialization is claimed                                    |
+| Local deterministic presets              |   215 | Explicit browser initializers, including useful additional local fixture cases             |
+| Native families with a local preset      |   176 | Explicit family-to-initializer mapping, with bounded implementation notes                  |
+| Native families remaining reference-only |    43 | No corresponding native-state initialization is claimed                                    |
 
-The 213 local presets include 170 unique presets linked by native families. Some families share one correct initializer; additional presets exercise browser-only fixtures. These relationships do not mean 174 native-equivalent states.
+The 215 local presets include 172 unique presets linked by native families. Some families share one correct initializer; additional presets exercise browser-only fixtures. These relationships do not mean 176 native-equivalent states.
 
 [Component coverage](../references/component-coverage.json) is the single detailed mapping. Its principal-contract classification changed from 15 implemented / 12 composed / 91 partial / 27 not implemented to:
 
@@ -67,7 +67,7 @@ No new screenshot was invented or represented as native. None of the supplied ar
 
 ## Explicit remaining coverage
 
-The 45 reference-only families are searchable in [scenario support](../references/scenario-support.json). They include four transient Editor preview states; expanded HUD/toast/close-guard/preset dialogs; some Recorder scene/controller menu and recovery/preparing/finalizing capture compositions; About copy-progress/copy-success; Logs empty/long; and full-page Settings capture families. A related control or fixture may now exist, but a family remains reference-only until its exact initializer and state are supported.
+The 43 reference-only families are searchable in [scenario support](../references/scenario-support.json). They include four transient Editor preview states; expanded HUD/toast/close-guard/preset dialogs; some Recorder scene/controller menu and recovery/preparing/finalizing capture compositions; About copy-progress/copy-success; and full-page Settings capture families. A related control or fixture may now exist, but a family remains reference-only until its exact initializer and state are supported.
 
 All 11 screens remain partial because native asynchronous services, filesystem/device behavior and the entire state matrix are not implemented. Local webcam/controller placement is currently view-local. Portable designs preserve deterministic scenes and authored modifications, not arbitrary live Editor documents or media sessions. PNG export targets same-origin DOM/SVG in Chromium; TSX exports repository-native replay, not arbitrary React decompilation. Reparenting is bounded to added Lab nodes and compatible registered containers.
 

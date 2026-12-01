@@ -1,4 +1,4 @@
-import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Button, Dialog, Menu, Select, Switch, TextField } from '../../components';
 import { useText } from '../../locales';
 import {
@@ -35,6 +35,10 @@ export function SettingsPresetNameDialog({
 }) {
   const text = useText();
   const { error } = validatePresetName(name, takenNames);
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (open) form.current?.querySelector('input')?.focus();
+  }, [open]);
   return (
     <Dialog
       open={open}
@@ -53,26 +57,35 @@ export function SettingsPresetNameDialog({
         </>
       }
     >
-      <TextField
-        label={text('Preset-Name', 'Preset name')}
-        value={name}
-        onChange={onNameChange}
-        error={
-          error === 'duplicate'
-            ? text('Dieser Name ist bereits vergeben.', 'This name is already in use.')
-            : error === 'length'
-              ? text('Verwende höchstens 80 Zeichen.', 'Use no more than 80 characters.')
-              : error === 'reserved'
-                ? text('Dieser Name ist nicht zulässig.', 'This name cannot be used.')
-                : undefined
-        }
-      />
-      <p className="exo-muted">
-        {text(
-          'Gib einen noch nicht verwendeten Namen ein.',
-          'Enter a name that is not already in use.',
-        )}
-      </p>
+      <form
+        ref={form}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!disabled && !error) onSave();
+        }}
+      >
+        <TextField
+          label={text('Preset-Name', 'Preset name')}
+          value={name}
+          disabled={disabled}
+          onChange={onNameChange}
+          error={
+            error === 'duplicate'
+              ? text('Dieser Name ist bereits vergeben.', 'This name is already in use.')
+              : error === 'length'
+                ? text('Verwende höchstens 80 Zeichen.', 'Use no more than 80 characters.')
+                : error === 'reserved'
+                  ? text('Dieser Name ist nicht zulässig.', 'This name cannot be used.')
+                  : undefined
+          }
+        />
+        <p className="exo-muted">
+          {text(
+            'Gib einen noch nicht verwendeten Namen ein.',
+            'Enter a name that is not already in use.',
+          )}
+        </p>
+      </form>
     </Dialog>
   );
 }

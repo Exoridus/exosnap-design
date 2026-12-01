@@ -177,6 +177,20 @@ describe('truthful native-scenario routing', () => {
     );
   });
 
+  it('routes native empty and long Logs families to their own explicit initializers', () => {
+    for (const [scenario, story] of [
+      ['empty', 'windows-settings-and-diagnostics--logs-empty'],
+      ['long-message', 'windows-settings-and-diagnostics--logs-long-message'],
+    ]) {
+      const family = { area: 'Logs', scenario };
+      expect(getScenarioSupport(family).support).toBe('local-preset');
+      expect(getScenarioSupport(family).visualQualification).toBe('not-qualified');
+      expect(getScenarioTarget(family)).toMatchObject({ surface: 'logs', scenario });
+      expect(argsFor(family).get('path')).toBe(`/story/${story}`);
+      expect(argsFor(family).get('args')).toBe(`surface:logs;scenario:${scenario}`);
+    }
+  });
+
   it('maps every reference family once while preserving all composition identities and unqualified status', () => {
     const expectedFamilies = new Set(
       references.compositions.map((item) => `${item.area}/${item.scenario}`),

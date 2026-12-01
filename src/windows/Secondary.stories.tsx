@@ -17,4 +17,6 @@ export const Degraded: Story = {
   args: { surface: 'diagnostics', scenario: 'diagnostics-degraded' },
 };
 export const Logs: Story = { args: { surface: 'logs' } };
+export const LogsEmpty: Story = { args: { surface: 'logs', scenario: 'empty' } };
+export const LogsLongMessage: Story = { args: { surface: 'logs', scenario: 'long-message' } };
 export const About: Story = { args: { surface: 'about' } };

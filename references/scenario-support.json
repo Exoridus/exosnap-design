@@ -1,15 +1,15 @@
 {
   "schemaVersion": "exosnap-design.scenario-support.v1",
   "sourceRevision": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
-  "snapshotDate": "2026-11-29",
+  "snapshotDate": "2026-12-01",
   "scope": "Released-source local initialization presets and explicit reference-only routes. Preset routing, tested behavior and native visual equivalence are separate; all visual qualifications remain unqualified.",
   "counts": {
     "families": 219,
     "compositions": 614,
-    "localPresets": 213,
-    "familiesWithLocalPreset": 174,
-    "referenceOnlyFamilies": 45,
-    "presetsLinkedByFamilies": 170
+    "localPresets": 215,
+    "familiesWithLocalPreset": 176,
+    "referenceOnlyFamilies": 43,
+    "presetsLinkedByFamilies": 172
   },
   "statusDefinitions": {
     "local-preset": "An explicit supported local preset is available. Its route uses a known canonical initialization case and remains a partial prototype.",
@@ -326,6 +326,26 @@
       "storyId": "windows-settings-and-diagnostics--logs",
       "implementationFile": "src/windows/Auxiliary.tsx",
       "behavior": "Search, filters and copy use the fixed synthetic log rows.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "logs-empty",
+      "label": "Logs empty",
+      "surface": "logs",
+      "scenario": "empty",
+      "storyId": "windows-settings-and-diagnostics--logs-empty",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Explicit released native empty-log initializer. Search and filters remain usable; Copy is disabled without visible rows. No live process logs are read.",
+      "visualQualification": "not-qualified"
+    },
+    {
+      "id": "logs-long-message",
+      "label": "Logs long warning",
+      "surface": "logs",
+      "scenario": "long-message",
+      "storyId": "windows-settings-and-diagnostics--logs-long-message",
+      "implementationFile": "src/windows/Auxiliary.tsx",
+      "behavior": "Explicit released QuickApplication long-message fixture retains its timestamp, warning category and safe placeholder path. Filtering and copying use the full synthetic message; native layout is unqualified.",
       "visualQualification": "not-qualified"
     },
     {
@@ -3410,10 +3430,10 @@
         "Logs / empty / Dark / DE / 1280×800",
         "Logs / empty / Light / DE / 1280×800"
       ],
-      "support": "reference-only",
-      "presetId": null,
-      "baselinePresetId": "logs-default",
-      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "support": "local-preset",
+      "presetId": "logs-empty",
+      "baselinePresetId": "logs-empty",
+      "explanation": "The released native log initializer is explicitly rendered and tested through the shared Logs surface. Native page geometry, selection, process logging and visual equivalence remain partial and unqualified.",
       "visualQualification": "not-qualified"
     },
     {
@@ -3427,10 +3447,10 @@
         "Logs / long-message / Light / DE / 1280×800",
         "Logs / long-message / Light / DE / 1600×1000"
       ],
-      "support": "reference-only",
-      "presetId": null,
-      "baselinePresetId": "logs-default",
-      "explanation": "This native state has no dedicated initial preset in the current simulator. The related fixture link opens a known baseline and does not reproduce this state.",
+      "support": "local-preset",
+      "presetId": "logs-long-message",
+      "baselinePresetId": "logs-long-message",
+      "explanation": "The released native log initializer is explicitly rendered and tested through the shared Logs surface. Native page geometry, selection, process logging and visual equivalence remain partial and unqualified.",
       "visualQualification": "not-qualified"
     },
     {
