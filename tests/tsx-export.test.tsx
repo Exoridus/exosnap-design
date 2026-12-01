@@ -88,6 +88,7 @@ describe('repository-native TSX exports', () => {
     ]);
   });
 
+  // Compiling the complete shared import graph needs a larger budget on cold CI workers.
   it('typechecks the actual emitted product, Workshop and custom exports with their real imports', () => {
     const workshop = workshopDocument();
     const product: DesignDocument = {
@@ -119,5 +120,5 @@ describe('repository-native TSX exports', () => {
         getNewLine: () => '\n',
       }),
     ).toBe('');
-  });
+  }, 20_000);
 });
