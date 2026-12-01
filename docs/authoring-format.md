@@ -97,3 +97,15 @@ The fourth canonical Inspector browser case verifies actual Button padding, back
 Portable v1 documents optionally include `composition: "product" | "workshop" | "custom"`. Product documents require a scene. Workshop documents resolve to the shared `CompositionWorkshop` and canonical `workshop/default` scene. Older Workshop records without the field retain their story-ID-based identity even if they carried the old default `record/ready` scene. The same composition resolver drives JSON/Target restore and TSX export. Custom stories require the original matching composition.
 
 Workbench restores a document's scene, composition and appearance as one operation, using the destination surface's dimension limits. An explicit restore or Current/Lab/Targets boundary remounts only the application simulation; unchanged scene names do not retain source, settings or editor mutations from the previous workspace. Ordinary application callbacks and Preview/Edit within Lab do not remount it. A known live Recorder status is captured as its deterministic scenario before the boundary. This preserves a paused scene while keeping runtime sessions out of the portable schema.
+
+## Consolidated authoring boundaries
+
+The consolidation keeps version 1 and stable semantic IDs. Theme, accent, locale and added-component type require actual strings; arrays are not accepted through string coercion. Target metadata retains explicit intent, acceptance criteria, origin name and named approval; editing an approved snapshot creates proposed work without transferring approval.
+
+An authored document includes the source mappings needed for edited instances and their ancestors. Initial source-free imports capture those mappings after restoring their own scene/composition/view. Runtime preview activity does not rewrite authored JSON, TSX, draft storage or named-save state. Explicit Studio appearance/size changes and the next meaningful edit capture their intended reproduction context and enter history.
+
+Layer and application-window gestures commit once on release and preserve the original document on cancellation. Undo/redo cancels active pointer work before changing completed history. An unchanged property transaction does not create an Undo action. Selection follows containing-layout and style/class transform changes, including Fit, responsive panels and zoom.
+
+PNG capture freezes its rendered clone synchronously before asynchronous resource embedding, including direct SVG/text scroll offsets and sticky positions. The saved Target bundle retains the exact authored JSON, repository-native TSX, actual PNG and handoff companion names. Native handoff links only inventoried source paths and preserves ordered CSS/token semantics.
+
+[The complete reconciliation record](studio-consolidation-2026-12-01.md) identifies source inputs, original regressions, observed CI outcomes and the historical evidence manifest. These browser contracts do not establish native visual equivalence.

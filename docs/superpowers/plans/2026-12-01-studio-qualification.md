@@ -1,5 +1,7 @@
 # ExoSnap Design Studio qualification plan
 
+This is the selected #2 candidate’s historical plan. The active consolidation decisions and remaining gates are in [the reconciliation record](../../studio-consolidation-2026-12-01.md). Exact copies of both original plans are preserved by [the evidence manifest](../../evidence/studio-qualification-2026-12-01/history-manifest.json).
+
 **Goal:** Inspect Current, preserve a small Lab experiment, create an independent Target and export a reliable implementation reference.
 
 **Authority:** The maintainer's 2026-12-01 assignment authorizes autonomous implementation and Draft PR publication. It requires preserving existing compact navigation and native identity, keeping implementation in this repository and leaving main/publication unchanged until visual acceptance.

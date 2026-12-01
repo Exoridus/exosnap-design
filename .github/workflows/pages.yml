@@ -24,6 +24,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run verify:references
+      - run: node scripts/verify-evidence-history.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser

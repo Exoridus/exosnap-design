@@ -1,0 +1,107 @@
+{
+  "ci": {
+    "runId": 46605593147,
+    "jobId": 142497437787,
+    "artifactId": 15465623460,
+    "browser": "Chrome Headless Shell 159.0.8154.6 (Playwright browser build v1255)",
+    "bothAttemptsByteIdentical": true
+  },
+  "files": {
+    "ciReference": {
+      "sha256": "c595599f21b6d386c3ec91999dcf0a6a6587b8b624032382606a7b4dfba8b2c4",
+      "dimensions": [400, 116],
+      "textInkPixels": 2333,
+      "partialCoveragePixels": 2381,
+      "pixelsWithRGBResidualOver8": 2296,
+      "maximumRGBResidual": 136.51569506726457
+    },
+    "ciExport": {
+      "sha256": "fa5912370ad0a0111e26e8a05eae5a5252c5abfd716aa8398cf22109b7dcf7e8",
+      "dimensions": [400, 116],
+      "textInkPixels": 2294,
+      "partialCoveragePixels": 2090,
+      "pixelsWithRGBResidualOver8": 0,
+      "maximumRGBResidual": 1.3363228699551541
+    },
+    "localReference": {
+      "sha256": "eb7bb2c145f72ee2c98c97625e103b85206dfa5ca26464f8157dc516d248d35b",
+      "dimensions": [400, 116],
+      "textInkPixels": 2294,
+      "partialCoveragePixels": 2090,
+      "pixelsWithRGBResidualOver8": 0,
+      "maximumRGBResidual": 1.3363228699551541
+    },
+    "localExport": {
+      "sha256": "fa5912370ad0a0111e26e8a05eae5a5252c5abfd716aa8398cf22109b7dcf7e8",
+      "dimensions": [400, 116],
+      "textInkPixels": 2294,
+      "partialCoveragePixels": 2090,
+      "pixelsWithRGBResidualOver8": 0,
+      "maximumRGBResidual": 1.3363228699551541
+    },
+    "normalizedReference": {
+      "sha256": "eb7bb2c145f72ee2c98c97625e103b85206dfa5ca26464f8157dc516d248d35b",
+      "dimensions": [400, 116],
+      "textInkPixels": 2294,
+      "partialCoveragePixels": 2090,
+      "pixelsWithRGBResidualOver8": 0,
+      "maximumRGBResidual": 1.3363228699551541
+    },
+    "normalizedExport": {
+      "sha256": "fa5912370ad0a0111e26e8a05eae5a5252c5abfd716aa8398cf22109b7dcf7e8",
+      "dimensions": [400, 116],
+      "textInkPixels": 2294,
+      "partialCoveragePixels": 2090,
+      "pixelsWithRGBResidualOver8": 0,
+      "maximumRGBResidual": 1.3363228699551541
+    }
+  },
+  "originalCIComparison": {
+    "union": 2562,
+    "mismatch": 497,
+    "mismatchRatio": 0.19398907103825136
+  },
+  "ciExportEqualsExistingLocalExportBytes": true,
+  "ciExportEqualsExistingLocalReferencePixels": true,
+  "normalizedExportEqualsCIExportBytes": true,
+  "coverageAnalysis": {
+    "region": [12, 12, 340, 82],
+    "foregroundRGB": [24, 33, 42],
+    "backgroundRGB": [247, 247, 249],
+    "method": "Infer alpha coverage from red; compare green and blue against the same coverage. Count partial-coverage pixels whose maximum channel residual exceeds 8 RGB levels."
+  },
+  "correction": "Only the original-font comparison fixture appends --disable-lcd-text to inherited launchOptions. Production capture.ts is unchanged. All assertions and the 0.08 mismatch limit are unchanged; metrics are now attached before assertions.",
+  "focusedVerification": {
+    "browser": "158.0.8127.0",
+    "fontCasePassed": 1,
+    "fontCaseFailed": 0,
+    "durationSeconds": 2.2,
+    "exactCIBrowserResult": "Pending follow-up CI"
+  },
+  "sensitivity": {
+    "browser": "158.0.8127.0",
+    "referenceRasterization": "--disable-lcd-text",
+    "unchangedMaximumMismatchRatio": 0.08,
+    "results": {
+      "normal": {
+        "referenceInk": 2294,
+        "captureInk": 2294,
+        "union": 2294,
+        "mismatch": 0,
+        "mismatchRatio": 0
+      },
+      "missing-embedded-fonts": {
+        "referenceInk": 2294,
+        "captureInk": 1902,
+        "union": 3581,
+        "mismatch": 2966,
+        "mismatchRatio": 0.8282602624965093
+      }
+    }
+  },
+  "artifactReuse": {
+    "ciExport": "../embedded-original-fonts.png",
+    "localReference": "../rendered-original-fonts.png",
+    "ciReference": "ci-rendered-original-fonts.png"
+  }
+}

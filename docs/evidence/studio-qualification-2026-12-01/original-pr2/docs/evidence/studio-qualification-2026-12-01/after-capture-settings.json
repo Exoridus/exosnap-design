@@ -1,0 +1,78 @@
+[
+  {
+    "name": "after-current",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "workspace": "current",
+    "logical": [1280, 800],
+    "horizontalOverflow": false,
+    "layersVisible": false,
+    "inspectorVisible": false
+  },
+  {
+    "name": "after-lab",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "workspace": "lab",
+    "logical": [1280, 800],
+    "horizontalOverflow": false,
+    "layersVisible": true,
+    "inspectorVisible": true
+  },
+  {
+    "name": "after-editor",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "workspace": "current",
+    "logical": [1280, 800],
+    "horizontalOverflow": false,
+    "layersVisible": false,
+    "inspectorVisible": false
+  },
+  {
+    "name": "after-narrow",
+    "viewport": {
+      "width": 900,
+      "height": 768
+    },
+    "workspace": "lab",
+    "logical": [1280, 800],
+    "horizontalOverflow": false,
+    "layersVisible": false,
+    "inspectorVisible": true
+  },
+  {
+    "name": "after-mobile-review",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "workspace": "current",
+    "logical": [1280, 800],
+    "horizontalOverflow": false,
+    "layersVisible": false,
+    "inspectorVisible": false
+  },
+  {
+    "name": "long-german-label",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "text": "Bildschirmaufnahme mit Mikrofon und Systemaudio starten",
+    "whiteSpace": "normal",
+    "width": 260,
+    "height": 78,
+    "scrollWidth": 260,
+    "clientWidth": 260,
+    "scrollHeight": 78,
+    "clientHeight": 78,
+    "textHeight": 43.232421875
+  }
+]

@@ -9,3 +9,8 @@ test-results
 playwright-report
 .cache
 .workspace
+
+# Immutable historical captures and reports are verified by Git blob identity.
+docs/evidence/studio-qualification-2026-12-01/original-pr1
+docs/evidence/studio-qualification-2026-12-01/original-pr2
+.superpowers

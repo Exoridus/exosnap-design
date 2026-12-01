@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 1,
+  "kind": "immutable-historical-evidence",
+  "qualification": "Historical evidence only; original capture runtime/provenance remains inside each preserved report. These files do not qualify the consolidation head.",
+  "sources": [
+    {
+      "pullRequest": 1,
+      "head": "3805dc3e67b1c6f44fbdea1627aa611d942b6c58",
+      "archivePrefix": "docs/evidence/studio-qualification-2026-12-01/original-pr1/",
+      "files": [
+        {
+          "sourcePath": "CONTINUATION.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/CONTINUATION.md",
+          "bytes": 14773,
+          "gitBlobSha1": "406e319a7fec7be5790d4448d44e1534325c7536"
+        },
+        {
+          "sourcePath": "README.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/README.md",
+          "bytes": 12380,
+          "gitBlobSha1": "442395fe027736b6ed3f5896223b780b3f99c1ad"
+        },
+        {
+          "sourcePath": "docs/authoring-format.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/authoring-format.md",
+          "bytes": 24765,
+          "gitBlobSha1": "0f597e6e26addc7c4be992541c4e84c003998a39"
+        },
+        {
+          "sourcePath": "docs/current-lab-targets.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/current-lab-targets.md",
+          "bytes": 15688,
+          "gitBlobSha1": "45a9f090da490703fb861f276ce4fb5ad55131eb"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/README.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/README.md",
+          "bytes": 13695,
+          "gitBlobSha1": "3282cf7a132d8e9e44e9ab839a417c6eab982b74"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/capture.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/capture.json",
+          "bytes": 2602,
+          "gitBlobSha1": "7b39a2b80936b9aa6a882d7a05ffbc3ef2fa816b"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/current-1366.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/current-1366.png",
+          "bytes": 58285,
+          "gitBlobSha1": "46ad0b7b5bfa819eafe7e25162067fa977bfa51c"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/current-1440.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/current-1440.png",
+          "bytes": 63628,
+          "gitBlobSha1": "c1d6c26995906ed4f160b4dd427d46c0307260a5"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/current-390.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/current-390.png",
+          "bytes": 22686,
+          "gitBlobSha1": "0a30955f03815a7b91e275f5cb10319ed027748f"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/editor-1440.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/editor-1440.png",
+          "bytes": 120478,
+          "gitBlobSha1": "03930a782fd447e33f745e8beab464c15a3f13fa"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/lab-1440.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/lab-1440.png",
+          "bytes": 122411,
+          "gitBlobSha1": "ed0e346942b2bf572679e3bd14f4a14121ebec1d"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/lab-980-collapsed.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/lab-980-collapsed.png",
+          "bytes": 44158,
+          "gitBlobSha1": "a46906dada1c8daea5d1e98bf2b2e25991e2efbb"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/lab-980.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/lab-980.png",
+          "bytes": 68875,
+          "gitBlobSha1": "a9ce8b1b37342a251b8be0d9504a86217afa8f02"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/lab-authored-1440.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/lab-authored-1440.png",
+          "bytes": 117524,
+          "gitBlobSha1": "e56d940ffe24ecfe3689052deca0149c444407a8"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after/target-proposed-1440.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/after/target-proposed-1440.png",
+          "bytes": 66283,
+          "gitBlobSha1": "e3376c14ad9da3d7f87d4db4aec7c94d9c4d6697"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/baseline-checks.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/baseline-checks.json",
+          "bytes": 1691,
+          "gitBlobSha1": "9184cdaa64732bb26ed9253b387634c210e8c2ba"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before/capture.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/before/capture.json",
+          "bytes": 884,
+          "gitBlobSha1": "495bbfe2760f9d40d57552ac781d5c040d590c08"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before/current-1440.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/before/current-1440.png",
+          "bytes": 63628,
+          "gitBlobSha1": "c1d6c26995906ed4f160b4dd427d46c0307260a5"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before/editor-1440.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/before/editor-1440.png",
+          "bytes": 120105,
+          "gitBlobSha1": "15c2e54dd8b38d8a07b56a3babfde4189b7187c4"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before/lab-1440.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/before/lab-1440.png",
+          "bytes": 126330,
+          "gitBlobSha1": "ecea62ea0307e63871fa2dd71c1a7b6ab5fcbf48"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before/lab-980.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/before/lab-980.png",
+          "bytes": 87889,
+          "gitBlobSha1": "b733ee2c56f7d5a05e4856c9fde2741060043cf8"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/Current-application.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/Current-application.png",
+          "bytes": 77869,
+          "gitBlobSha1": "67c4eff668e21d952b9e74f0c95f5bb91735352c"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/README.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/README.md",
+          "bytes": 8220,
+          "gitBlobSha1": "f5905a717cae047fb6bbd6ee66cd6df2b300182e"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/Recorder-Start-application.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/Recorder-Start-application.png",
+          "bytes": 78700,
+          "gitBlobSha1": "1f61005a2536c9b6ad11f1279a81f8b70308ddfd"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/Recorder-Start-handoff.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/Recorder-Start-handoff.md",
+          "bytes": 3327,
+          "gitBlobSha1": "97865a77cf5154c7cd11d136b1fb21923f9d1645"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/Recorder-Start.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/Recorder-Start.json",
+          "bytes": 2405,
+          "gitBlobSha1": "dd86a4fec79336f434e4e4f45a08e6821e9ff0c9"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/Recorder-Start.tsx",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/Recorder-Start.tsx",
+          "bytes": 3207,
+          "gitBlobSha1": "a144aa061e85fb140b914df7b08e086a7c349552"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/ci-font-rasterization/ci-rendered-original-fonts.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/ci-font-rasterization/ci-rendered-original-fonts.png",
+          "bytes": 9781,
+          "gitBlobSha1": "44d78f9c930a3509402b6c5dfb829552709f5b97"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/ci-font-rasterization/comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/ci-font-rasterization/comparison.json",
+          "bytes": 3769,
+          "gitBlobSha1": "f6c860c9da0a813906da0194419a2d366f7af906"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/embedded-original-fonts.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/embedded-original-fonts.png",
+          "bytes": 12099,
+          "gitBlobSha1": "5f3367f2a547c109b88baa740a28cf9dde1df174"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/font-and-glyph-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/font-and-glyph-comparison.json",
+          "bytes": 128,
+          "gitBlobSha1": "0b2555b450d1bd14a8f5a5f344d5eb8bd36bb667"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/generated-custom.tsx",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/generated-custom.tsx",
+          "bytes": 1249,
+          "gitBlobSha1": "23fb85bdd445e39e0b0aa3d3bc071eef21a76573"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/generated-product.tsx",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/generated-product.tsx",
+          "bytes": 1688,
+          "gitBlobSha1": "9f84f03db62094bb7997d04a9248c1e4ff91c816"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/generated-replay.tsx",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/generated-replay.tsx",
+          "bytes": 1688,
+          "gitBlobSha1": "9f84f03db62094bb7997d04a9248c1e4ff91c816"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/generated-workshop.tsx",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/generated-workshop.tsx",
+          "bytes": 1360,
+          "gitBlobSha1": "cb8c1c29a35978837fc2a19b74134c54197dd826"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/native-handoff.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/native-handoff.md",
+          "bytes": 4073,
+          "gitBlobSha1": "73d75444159b7186c22007756810fa0f708542bf"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/offscreen-content-box.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/offscreen-content-box.png",
+          "bytes": 779,
+          "gitBlobSha1": "71e2f7abc5e75e4b8d0d6aa593125a6dc6ac82fe"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/rendered-original-fonts.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/rendered-original-fonts.png",
+          "bytes": 9251,
+          "gitBlobSha1": "9d7e2a3d026c370435c891eb571a1e98c3a6ddb2"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/replay-verification.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/replay-verification.json",
+          "bytes": 502,
+          "gitBlobSha1": "fb0152d4dd3e6ff03a1b5ecb91e64a009cd12b2f"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/scrolled-svg.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/scrolled-svg.png",
+          "bytes": 842,
+          "gitBlobSha1": "d7d3115c49604de4e31386370c4cb0a01d64d40a"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/scrolled-text.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/scrolled-text.png",
+          "bytes": 441,
+          "gitBlobSha1": "6d93f2fb657cef49d84e610134cbb69d5a78d2b3"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/semantic-compilation.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/semantic-compilation.json",
+          "bytes": 592,
+          "gitBlobSha1": "3d1c7ed8932c62b3ba35ffc5f6a70d8aba7740e0"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-boundary-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-boundary-comparison.json",
+          "bytes": 150,
+          "gitBlobSha1": "e85cb2db5f5afa4286db731a83f7fa0460649f4d"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-boundary-rendered.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-boundary-rendered.png",
+          "bytes": 493,
+          "gitBlobSha1": "54fe6e04e73faa193b3fa33bcf108e4a2739751b"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-boundary.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-boundary.png",
+          "bytes": 1258,
+          "gitBlobSha1": "105125952a5609792d547328a5de69e95aae6081"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-normal-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-normal-comparison.json",
+          "bytes": 150,
+          "gitBlobSha1": "e85cb2db5f5afa4286db731a83f7fa0460649f4d"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-normal-rendered.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-normal-rendered.png",
+          "bytes": 498,
+          "gitBlobSha1": "49eca41641184eb320db152bf9c5f1ac38953492"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-normal.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-normal.png",
+          "bytes": 1265,
+          "gitBlobSha1": "8624275e560aba1369c4083f05c8d43eafc7254e"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-pinned-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-pinned-comparison.json",
+          "bytes": 150,
+          "gitBlobSha1": "e85cb2db5f5afa4286db731a83f7fa0460649f4d"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-pinned-rendered.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-pinned-rendered.png",
+          "bytes": 487,
+          "gitBlobSha1": "583a368ad3c1bfec0c96333921b3fdbb027c6db7"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-pinned.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-pinned.png",
+          "bytes": 1248,
+          "gitBlobSha1": "9e8eb33bd100d23994c882c822f033dd9546b0cf"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-scaled-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-scaled-comparison.json",
+          "bytes": 150,
+          "gitBlobSha1": "e85cb2db5f5afa4286db731a83f7fa0460649f4d"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-scaled.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-horizontal-scaled.png",
+          "bytes": 1248,
+          "gitBlobSha1": "9e8eb33bd100d23994c882c822f033dd9546b0cf"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-boundary-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-boundary-comparison.json",
+          "bytes": 150,
+          "gitBlobSha1": "454206b67c8e6f7b4a14389887d53d3d1db3b22c"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-boundary-rendered.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-boundary-rendered.png",
+          "bytes": 337,
+          "gitBlobSha1": "fb24421459532eefb7a7c25dcaeedfe6cd4403eb"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-boundary.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-boundary.png",
+          "bytes": 850,
+          "gitBlobSha1": "a640dd1f8cb4307460d8bac8d6bf150ce12a7f02"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-normal-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-normal-comparison.json",
+          "bytes": 150,
+          "gitBlobSha1": "454206b67c8e6f7b4a14389887d53d3d1db3b22c"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-normal-rendered.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-normal-rendered.png",
+          "bytes": 343,
+          "gitBlobSha1": "4e4de25690fcb05b9a61eab9f532a835913b6622"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-normal.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-normal.png",
+          "bytes": 852,
+          "gitBlobSha1": "19bddb944937541a404720afd4a1fa94bad50def"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-pinned-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-pinned-comparison.json",
+          "bytes": 150,
+          "gitBlobSha1": "454206b67c8e6f7b4a14389887d53d3d1db3b22c"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-pinned-rendered.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-pinned-rendered.png",
+          "bytes": 344,
+          "gitBlobSha1": "3334a49b918cd9159d8a94a7636275b4af8bd4b4"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-pinned.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-after/sticky-vertical-pinned.png",
+          "bytes": 861,
+          "gitBlobSha1": "aa1614fcc13dacb2db5625f5704a8d8f71c33ce5"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-horizontal-pinned-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-horizontal-pinned-comparison.json",
+          "bytes": 153,
+          "gitBlobSha1": "5507c23e146c6bc84bed82b034256914d78723ad"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-horizontal-pinned-rendered.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-horizontal-pinned-rendered.png",
+          "bytes": 487,
+          "gitBlobSha1": "583a368ad3c1bfec0c96333921b3fdbb027c6db7"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-horizontal-pinned.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-horizontal-pinned.png",
+          "bytes": 1234,
+          "gitBlobSha1": "f1c95390742ba4fe6ed7646b61d4aa16bc0bd826"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-vertical-pinned-comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-vertical-pinned-comparison.json",
+          "bytes": 153,
+          "gitBlobSha1": "ad627f3a92a5dca1f9b4dd490cf163b84ce38ce9"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-vertical-pinned-rendered.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-vertical-pinned-rendered.png",
+          "bytes": 344,
+          "gitBlobSha1": "3334a49b918cd9159d8a94a7636275b4af8bd4b4"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-vertical-pinned.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/exports/sticky-before/sticky-vertical-pinned.png",
+          "bytes": 854,
+          "gitBlobSha1": "3c3544beee45dc36f5aec2c12d95643c8fd80bcf"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/native-coverage.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/native-coverage.md",
+          "bytes": 11316,
+          "gitBlobSha1": "1f7aa102821b15636da4e9661a8dd97a2ef6debd"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/native/logs-long-after-de-light.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/native/logs-long-after-de-light.png",
+          "bytes": 46709,
+          "gitBlobSha1": "476cc99b32767e5adb885faf9b6992af18e0aff7"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/native/logs-long-after-en-dark.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/native/logs-long-after-en-dark.png",
+          "bytes": 46835,
+          "gitBlobSha1": "aa94d09a37638712f69a4a287aaf24bda7ce4c92"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/native/logs-long-before-de-light.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/native/logs-long-before-de-light.png",
+          "bytes": 46537,
+          "gitBlobSha1": "4c8081dcd61b964f3600a110b4023c7966511028"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/native/logs-long-before-en-dark.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/native/logs-long-before-en-dark.png",
+          "bytes": 46612,
+          "gitBlobSha1": "b74e58473e670844b7729bf9434f7d6b0c179e10"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/verification.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/evidence/studio-qualification-2026-12-01/verification.json",
+          "bytes": 17048,
+          "gitBlobSha1": "fb34d5dae81d95b2fb5115d0d73cd34975e8ce9d"
+        },
+        {
+          "sourcePath": "docs/preview-review.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/preview-review.md",
+          "bytes": 2007,
+          "gitBlobSha1": "9910c98af873d7d9bfabc17a9f5d804d739069c2"
+        },
+        {
+          "sourcePath": "docs/superpowers/plans/2026-12-01-studio-qualification.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr1/docs/superpowers/plans/2026-12-01-studio-qualification.md",
+          "bytes": 7726,
+          "gitBlobSha1": "e7f8618e34ae7c5e12d9295b01799c07f090afc1"
+        }
+      ]
+    },
+    {
+      "pullRequest": 2,
+      "head": "174ae2ff081cd88ce6cb9fc5ad66476b04acc512",
+      "archivePrefix": "docs/evidence/studio-qualification-2026-12-01/original-pr2/",
+      "files": [
+        {
+          "sourcePath": "CONTINUATION.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/CONTINUATION.md",
+          "bytes": 21332,
+          "gitBlobSha1": "d265e9845f43c6685e7f647ca7fd1da924269633"
+        },
+        {
+          "sourcePath": "README.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/README.md",
+          "bytes": 11927,
+          "gitBlobSha1": "029e446f7b4c1663aa91502702f85d5625292f54"
+        },
+        {
+          "sourcePath": "docs/authoring-format.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/authoring-format.md",
+          "bytes": 18599,
+          "gitBlobSha1": "f66260b2f9603038b20d46f3c7b7bf0c900fc0f3"
+        },
+        {
+          "sourcePath": "docs/current-lab-targets.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/current-lab-targets.md",
+          "bytes": 13922,
+          "gitBlobSha1": "9104913a7a5147e0783d54294fb7624a4a7724b2"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/README.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/README.md",
+          "bytes": 26491,
+          "gitBlobSha1": "f26f5723d2f9690619812148e30a04196784d6f3"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after-capture-settings.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/after-capture-settings.json",
+          "bytes": 1615,
+          "gitBlobSha1": "8f0e7a11e11212b5f7899936e356866998d07e42"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after-current.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/after-current.png",
+          "bytes": 62716,
+          "gitBlobSha1": "abfade859e9703f7fcbb8e95f024414eb1eea87c"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after-editor.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/after-editor.png",
+          "bytes": 116732,
+          "gitBlobSha1": "fa8428a1bf980dd54784c19ba5bdbd77def6fdae"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after-lab.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/after-lab.png",
+          "bytes": 122260,
+          "gitBlobSha1": "fbca164d1d62a036855f65ae6a16b44b504ba9e0"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after-mobile-review.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/after-mobile-review.png",
+          "bytes": 20681,
+          "gitBlobSha1": "c95b62fdb88e87b023433afa908e6d4b06529095"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after-narrow.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/after-narrow.png",
+          "bytes": 63247,
+          "gitBlobSha1": "340f7b005090112baa8ab952afb76983022e45f2"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/after-target.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/after-target.png",
+          "bytes": 65342,
+          "gitBlobSha1": "94d5d3221dc1b0b8fd0a9a1b5a1e6c790ad7deb0"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before-current.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/before-current.png",
+          "bytes": 62716,
+          "gitBlobSha1": "abfade859e9703f7fcbb8e95f024414eb1eea87c"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before-editor.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/before-editor.png",
+          "bytes": 116767,
+          "gitBlobSha1": "ddab394044209149c9acb28fab962d2a59886294"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before-lab.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/before-lab.png",
+          "bytes": 121115,
+          "gitBlobSha1": "00d988503a7ab27b952697247c32fc8ecb3c80e8"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/before-narrow.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/before-narrow.png",
+          "bytes": 82874,
+          "gitBlobSha1": "3870cfc83cb758bb1cc33a8a7c8c931e073d8e96"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/capture-provenance.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/capture-provenance.json",
+          "bytes": 3617,
+          "gitBlobSha1": "284a3f77ffec70079533f198987c38d58ec66b93"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/exports.md",
+          "bytes": 16778,
+          "gitBlobSha1": "9ae9cd07c9f0329dc61808d6826a7584eac18f97"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/comparison.json",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/exports/comparison.json",
+          "bytes": 312,
+          "gitBlobSha1": "cdb873738ae7d51dcf04c2a4b61ac4fc1cc7a645"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/long-german-label.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/exports/long-german-label.png",
+          "bytes": 6191,
+          "gitBlobSha1": "c79632196ab44fee11be729e931471d2bbc53e02"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/settings-after.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/exports/settings-after.png",
+          "bytes": 154528,
+          "gitBlobSha1": "756e2c1add403a3f847085c88fee9b7c43017f38"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/exports/settings-before.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/exports/settings-before.png",
+          "bytes": 152814,
+          "gitBlobSha1": "7e30c8b59b4ced2b08515150c7c367d9fcd89336"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/native-coverage.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/native-coverage.md",
+          "bytes": 19344,
+          "gitBlobSha1": "701afc224f1cd9fc8620e5bf202c018031248520"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/recorder-target-example.zip",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/recorder-target-example.zip",
+          "bytes": 87716,
+          "gitBlobSha1": "9b0c5886aee1cd6bc1e6f22430cb32deec43a37d"
+        },
+        {
+          "sourcePath": "docs/evidence/studio-qualification-2026-12-01/target-example.png",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/evidence/studio-qualification-2026-12-01/target-example.png",
+          "bytes": 78673,
+          "gitBlobSha1": "af3104a5982d4cd0e0f66294e4b7580180da00be"
+        },
+        {
+          "sourcePath": "docs/superpowers/plans/2026-12-01-studio-qualification.md",
+          "path": "docs/evidence/studio-qualification-2026-12-01/original-pr2/docs/superpowers/plans/2026-12-01-studio-qualification.md",
+          "bytes": 6168,
+          "gitBlobSha1": "41afb7f65b440367a736e279da455a9545b0671f"
+        }
+      ]
+    }
+  ]
+}

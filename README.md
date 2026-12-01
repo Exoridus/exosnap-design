@@ -8,6 +8,10 @@ Current follows released **ExoSnap v0.11.0**, commit **`cee33654a26bb10e3ad020e6
 
 The supplied native screenshot suite was captured at the earlier `69a17774178de752f59305330ba05a3a8ec08a8a` revision. [Product baseline](references/product-baseline.json) records that distinction and the released-source reconciliation. A source mapping or passing interaction test does not establish native visual equivalence. [Coverage](docs/coverage.md) lists implementation scope and remaining gaps.
 
+## Draft consolidation review
+
+The two Studio qualification candidates are being reconciled in [Draft PR #3](https://github.com/Exoridus/exosnap-design/pull/3). [Review the built candidate](docs/preview-review.md), inspect the [32-path reconciliation and qualification record](docs/studio-consolidation-2026-12-01.md), and consult the [preserved original evidence](docs/evidence/studio-qualification-2026-12-01/README.md). Each hosted run qualifies its exact source head. Maintainer visual acceptance and default-site publication remain separate gates.
+
 ## Inspect and experiment
 
 1. Open **Current** and choose a product surface and scenario in the single studio toolbar. Operate the simulation normally. The **View** menu contains theme, accent, locale, logical window size, zoom and reference comparison.

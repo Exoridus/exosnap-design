@@ -1,6 +1,6 @@
 # Native coverage and provenance — 2026-12-01
 
-This source review confirms three bounded product corrections: Recorder overlay gestures now commit on release and discard on cancellation; Settings separates update-check results from package-manager ownership; installer log fixtures now retain the failure cause shown in Details. The affected components remain **partial**, and all native visual qualification statuses remain unchanged. The integrated browser and workspace qualification belongs in this directory's [main report](README.md).
+The consolidation retains both candidates’ bounded product corrections: Recorder overlay transactions, Settings update ownership, installer failure details, preset-name keyboard submission, explicit Logs empty/long scenes and separate source/capture labels. The affected components remain **partial**, and all native visual qualification statuses remain unchanged. The [main evidence index](README.md) separates current-head review captures from both byte-preserved historical audits.
 
 ## Authority and evidence boundaries
 
@@ -12,7 +12,7 @@ This source review confirms three bounded product corrections: Recorder overlay 
 
 Native files were read with `git show` at the accepted revision. No authority was inferred from the native working tree or a moving branch, and no native repository files or refs were changed. The [baseline reconciliation](../../../references/product-baseline.json) records 173 compared source files, including 145 QML files. Of those QML files, 143 are unchanged between the capture and release revisions; `AppShell.qml`, `DiagnosticsWorkspace.qml` and `QuickApplication.cpp` are the three changed source files overall. Historical images are not released-build execution evidence.
 
-The [component ledger](../../../references/component-coverage.json) still contains **36 implemented principal contracts, 11 composed, 92 partial and 6 without an active counterpart**. All 11 screens remain partial; all 145 components and 614 reference compositions remain visually `not-qualified`. The [scenario ledger](../../../references/scenario-support.json) has 213 local presets, with 174 of 219 native families explicitly linked and 45 reference-only. These counts describe mappings and bounded behavior, not native-equivalent states.
+The [component ledger](../../../references/component-coverage.json) still contains **36 implemented principal contracts, 11 composed, 92 partial and 6 without an active counterpart**. All 11 screens remain partial; all 145 components and 614 reference compositions remain visually `not-qualified`. The [scenario ledger](../../../references/scenario-support.json) has 215 local presets, with 176 of 219 native families explicitly linked and 43 reference-only. These counts describe mappings and bounded behavior, not native-equivalent states.
 
 ### How to read the classifications
 
@@ -24,6 +24,16 @@ The [component ledger](../../../references/component-coverage.json) still contai
 | Missing active behavior   | A released, enabled behavior has no counterpart. This must be distinguished from source files that are disabled or unused in the release.                                                 |
 | Reference-only            | Evidence/configuration is catalogued without an exact local state initializer. A related control does not by itself satisfy that family.                                                  |
 | Visually unqualified      | Browser interaction, compilation and source inspection cannot establish native pixel parity. Equivalent released Windows captures and visual review remain necessary.                     |
+
+## Preserved source audits
+
+The [original #1 audit](original-pr1/docs/evidence/studio-qualification-2026-12-01/native-coverage.md) preserves the complete catalogued-file hash comparison, preset/Logs contracts, narrow-layout captures and remaining behavior gaps. The [original #2 audit](original-pr2/docs/evidence/studio-qualification-2026-12-01/native-coverage.md) preserves Recorder, update-ownership and installer findings. Their original runtime/test/capture declarations remain historical; the [consolidation record](../../studio-consolidation-2026-12-01.md) identifies current integrated verification.
+
+### Preset names and Logs retained from #1
+
+The existing preset-name dialog focuses its field, submits validated Enter input, retains invalid or duplicate names and respects the recording lock, following the released [SettingsPresetNameDialog.qml](https://github.com/Exoridus/exosnap/blob/cee33654a26bb10e3ad020e62f75e2c4756d337b/app/quick/ExoSnap/Quick/SettingsPresetNameDialog.qml). Existing shared controls and name validation remain.
+
+Logs empty and long-message scenes have explicit deterministic initializers. Category wrapping prevents the long category from crossing into the message column, and filtering/copying retain the whole fixture message. Copy is disabled without visible rows, matching the bounded released [LogsPage.qml](https://github.com/Exoridus/exosnap/blob/cee33654a26bb10e3ad020e62f75e2c4756d337b/app/quick/ExoSnap/Quick/LogsPage.qml) contract. The original source audit and screenshots preserve exact fixture authority and observed results. Live streaming/native services remain outside the browser simulation.
 
 ## Confirmed product corrections
 

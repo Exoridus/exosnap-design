@@ -1,0 +1,17 @@
+{
+  "generatedBy": "tsxSuggestions",
+  "compiledBy": "typescript.createProgram",
+  "configuration": "tsconfig.json",
+  "realRepositoryImports": true,
+  "modules": [
+    "generated-product.tsx",
+    "generated-workshop.tsx",
+    "generated-custom.tsx"
+  ],
+  "sourceSHA256": {
+    "generated-product.tsx": "727180c3c35cf4ae29f041b05daab8411bb0168d2c19b5cd602d762ed3acab62",
+    "generated-workshop.tsx": "80f5c34a79335dcda921f93fa8fe9275b106f5224865b71730e6e80ec1de91b8",
+    "generated-custom.tsx": "f211c45d4bb4203879d432d5d266df8556d35003470a2c3536dd5b611acff82f"
+  },
+  "diagnostics": []
+}
