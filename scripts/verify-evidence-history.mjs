@@ -29,10 +29,7 @@ for (const snapshot of manifest.sources) {
     paths.add(entry.path);
     const data = await readFile(entry.path);
     assert.equal(data.length, entry.bytes, `Historical byte count changed: ${entry.path}`);
-    const blob = createHash('sha1')
-      .update(`blob ${data.length}\0`)
-      .update(data)
-      .digest('hex');
+    const blob = createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex');
     assert.equal(blob, entry.gitBlobSha1, `Historical Git blob changed: ${entry.path}`);
     bytes += data.length;
   }
