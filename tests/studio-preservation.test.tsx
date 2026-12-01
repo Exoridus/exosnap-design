@@ -6,7 +6,12 @@ import { Editable } from '../src/inspector/Editable';
 import { StudioEditor } from '../src/inspector/StudioEditor';
 import { createDocument } from '../src/inspector/format';
 import { readDraftRecovery } from '../src/inspector/draftRecovery';
-import type { DesignDocument, WorkspaceMode } from '../src/inspector/types';
+import type {
+  DesignComposition,
+  DesignDocument,
+  DesignScene,
+  WorkspaceMode,
+} from '../src/inspector/types';
 import type { SavedExperiment } from '../src/inspector/persistence';
 import type { SavedTarget } from '../src/targets/persistence';
 
@@ -18,6 +23,22 @@ const storage = vi.hoisted(() => ({
   holdNamedSave: undefined as Promise<void> | undefined,
   holdDiscard: undefined as Promise<void> | undefined,
   failDrafts: false,
+  namedWrites: Promise.resolve(),
+}));
+
+vi.mock('idb-keyval', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('idb-keyval')>()),
+  update: vi.fn((key: string, transform: (value: unknown) => unknown) => {
+    const write = storage.namedWrites.then(async () => {
+      if (key !== 'exosnap-design:v1:experiments') throw new Error('Unexpected storage key');
+      if (storage.holdNamedSave) await storage.holdNamedSave;
+      storage.experiments = structuredClone(
+        transform(structuredClone(storage.experiments)),
+      ) as SavedExperiment[];
+    });
+    storage.namedWrites = write.catch(() => {});
+    return write;
+  }),
 }));
 
 vi.mock('../src/inspector/persistence', async (importOriginal) => ({
@@ -73,6 +94,7 @@ beforeEach(() => {
   storage.holdNamedSave = undefined;
   storage.holdDiscard = undefined;
   storage.failDrafts = false;
+  storage.namedWrites = Promise.resolve();
   localStorage.clear();
 });
 
@@ -123,7 +145,252 @@ function Fixture({ storyId = 'first-story' }: { storyId?: string }) {
   );
 }
 
+function SourcePreservationFixture() {
+  const [workspace, setWorkspace] = useState<WorkspaceMode>('current');
+  const [view, setView] = useState<{ scene: DesignScene; composition: DesignComposition }>({
+    scene: { surface: 'settings', scenario: 'settings-standard' },
+    composition: 'custom',
+  });
+  return (
+    <StudioEditor
+      storyId="first-story"
+      workspace={workspace}
+      onWorkspaceChange={(next) => {
+        setWorkspace(next);
+        if (next === 'current')
+          setView({
+            scene: { surface: 'settings', scenario: 'settings-standard' },
+            composition: 'custom',
+          });
+      }}
+      scene={view.scene}
+      composition={view.composition}
+      onRestoreDocument={(document) =>
+        setView((previous) => ({
+          scene: document.scene ?? previous.scene,
+          composition: document.composition ?? previous.composition,
+        }))
+      }
+      toolbarNavigation={
+        <>
+          <button
+            type="button"
+            onClick={() =>
+              setView({ scene: { surface: 'record', scenario: 'ready' }, composition: 'product' })
+            }
+          >
+            Show recorder scene
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setView({
+                scene: { surface: 'edit', scenario: 'edit-media' },
+                composition: 'product',
+              })
+            }
+          >
+            Show editor scene
+          </button>
+        </>
+      }
+    >
+      {view.scene.surface === 'record' ? (
+        <Editable
+          id="record.root"
+          name="Recorder root"
+          source="app/quick/ExoSnap/Quick/RecordPage.qml"
+          container
+          layout="flex"
+        >
+          <Editable
+            id="record.transport"
+            name="Recorder transport"
+            source="app/quick/ExoSnap/Quick/RecordTransportDock.qml"
+            container
+            layout="flex"
+          >
+            <Editable
+              id="record.primary"
+              name="Recorder action"
+              source="app/quick/ExoSnap/Quick/Button.qml"
+              component="Button"
+            >
+              <Button>Record</Button>
+            </Editable>
+          </Editable>
+        </Editable>
+      ) : view.scene.surface === 'edit' ? (
+        <Editable
+          id="editor.root"
+          name="Editor root"
+          source="app/quick/ExoSnap/Quick/EditPage.qml"
+          container
+          layout="flex"
+        >
+          <Editable
+            id="editor.primary"
+            name="Editor action"
+            source="app/quick/ExoSnap/Quick/Button.qml"
+            component="Button"
+          >
+            <Button>Export</Button>
+          </Editable>
+        </Editable>
+      ) : (
+        <Editable id="capture" name="Destination action" component="Button">
+          <Button>Destination view</Button>
+        </Editable>
+      )}
+    </StudioEditor>
+  );
+}
+
 describe('Studio preserves work at draft boundaries', () => {
+  it.each(['New from Current', 'Open target in Lab'] as const)(
+    'retains offscreen source mappings, ancestors and the original scene when %s preserves a draft',
+    async (action) => {
+      const target = savedTarget();
+      target.document = {
+        ...target.document,
+        composition: 'workshop',
+        scene: { surface: 'workshop', scenario: 'default' },
+      };
+      storage.targets = [target];
+      const mounted = render(<SourcePreservationFixture />);
+      fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+      await screen.findByRole('treeitem', { name: /Destination action/ });
+      fireEvent.change(screen.getByLabelText('Experiment name'), {
+        target: { value: 'Authored A' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Show recorder scene' }));
+      fireEvent.click(await screen.findByRole('treeitem', { name: /Recorder action/ }));
+      fireEvent.change(screen.getByLabelText('Layer text'), {
+        target: { value: 'Authored recorder action' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Show editor scene' }));
+      fireEvent.click(await screen.findByRole('treeitem', { name: /Editor action/ }));
+      fireEvent.change(screen.getByLabelText('Layer text'), {
+        target: { value: 'Authored editor action' },
+      });
+      expect(document.querySelector('[data-editable-id="record.root"]')).toBeNull();
+      fireEvent(window, new Event('pagehide'));
+      await waitFor(() =>
+        expect(storage.drafts.get('first-story')?.sources?.['record.primary'].source).toBe(
+          'app/quick/ExoSnap/Quick/Button.qml',
+        ),
+      );
+
+      if (action === 'New from Current') {
+        fireEvent.click(screen.getByRole('button', { name: 'Current' }));
+      } else {
+        fireEvent.click(screen.getByRole('button', { name: 'Targets' }));
+        fireEvent.change(screen.getByLabelText('Open saved target'), {
+          target: { value: target.id },
+        });
+        await screen.findByRole('button', { name: 'Target B content' });
+      }
+      expect(document.querySelector('[data-editable-id="record.root"]')).toBeNull();
+      expect(document.querySelector('[data-editable-id="editor.root"]')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: action }));
+
+      await waitFor(() =>
+        expect(storage.experiments.find((item) => item.name === 'Authored A')).toBeDefined(),
+      );
+      const preserved = storage.experiments.find((item) => item.name === 'Authored A')!;
+      expect(preserved.document).toMatchObject({
+        composition: 'product',
+        scene: { surface: 'edit', scenario: 'edit-media' },
+        overrides: {
+          'record.primary': { text: 'Authored recorder action' },
+          'editor.primary': { text: 'Authored editor action' },
+        },
+        sources: {
+          'record.primary': {
+            source: 'app/quick/ExoSnap/Quick/Button.qml',
+            parentId: 'record.transport',
+            component: 'Button',
+          },
+          'record.transport': {
+            source: 'app/quick/ExoSnap/Quick/RecordTransportDock.qml',
+            parentId: 'record.root',
+          },
+          'record.root': { source: 'app/quick/ExoSnap/Quick/RecordPage.qml' },
+          'editor.primary': {
+            source: 'app/quick/ExoSnap/Quick/Button.qml',
+            parentId: 'editor.root',
+          },
+          'editor.root': { source: 'app/quick/ExoSnap/Quick/EditPage.qml' },
+        },
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'lab'),
+      );
+
+      mounted.unmount();
+      storage.drafts.clear();
+      localStorage.clear();
+      render(<SourcePreservationFixture />);
+      fireEvent.click(screen.getByRole('button', { name: 'Open in Lab' }));
+      await screen.findByRole('treeitem', { name: /Destination action/ });
+      fireEvent.change(screen.getByLabelText('Open saved experiment'), {
+        target: { value: preserved.id },
+      });
+      expect(
+        await screen.findByRole('button', { name: 'Authored editor action' }),
+      ).toBeInTheDocument();
+      expect(document.querySelector('[data-editable-id="record.root"]')).toBeNull();
+      fireEvent(window, new Event('pagehide'));
+      await waitFor(() =>
+        expect(storage.drafts.get('first-story')?.sources?.['record.primary']).toMatchObject({
+          source: 'app/quick/ExoSnap/Quick/Button.qml',
+          parentId: 'record.transport',
+        }),
+      );
+    },
+  );
+
+  it.each(['New from Current', 'Open target in Lab'] as const)(
+    'preserves the draft when %s follows another tab replacing a cached matching experiment',
+    async (action) => {
+      const previous: DesignDocument = {
+        ...createDocument('first-story'),
+        composition: 'custom',
+        name: 'Authored A',
+        overrides: { capture: { text: 'Keep work in the current tab' } },
+      };
+      storage.experiments = [saved(previous)];
+      storage.drafts.set('first-story', previous);
+      const target = savedTarget();
+      storage.targets = [target];
+      render(<Fixture />);
+      await screen.findByRole('button', { name: 'Reopen Lab draft' });
+      const otherTab = saved({
+        ...previous,
+        overrides: { capture: { text: 'Keep work from the other tab' } },
+      });
+      storage.experiments = [otherTab];
+
+      if (action === 'Open target in Lab') {
+        fireEvent.click(screen.getByRole('button', { name: 'Targets' }));
+        fireEvent.change(screen.getByLabelText('Open saved target'), {
+          target: { value: target.id },
+        });
+      }
+      fireEvent.click(screen.getByRole('button', { name: action }));
+
+      await waitFor(() => expect(storage.experiments).toHaveLength(2));
+      expect(storage.experiments[0]).toEqual(otherTab);
+      expect(storage.experiments[1].document).toMatchObject({
+        name: 'Authored A copy',
+        overrides: previous.overrides,
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-workspace', 'lab'),
+      );
+    },
+  );
+
   it('retains a fresh Lab edit and its recovery across Current when primary writes fail', async () => {
     storage.failDrafts = true;
     render(<Fixture />);

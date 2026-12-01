@@ -29,6 +29,7 @@ import {
   discardDraft,
   listExperiments,
   loadDraft,
+  preserveExperiment,
   readOriginalDraft,
   saveDraft,
   saveExperiment,
@@ -1373,24 +1374,14 @@ export function StudioEditor({
                   const startingView = viewIdentityRef.current;
                   try {
                     const previous = legacyDraft.current ?? current.current;
-                    const named = experiments.find(
-                      (item) => item.name === previous.name && item.storyId === previous.storyId,
-                    );
-                    if (
-                      hasDraft &&
-                      (!named || authoredSignature(named.document) !== authoredSignature(previous))
-                    ) {
-                      const preserved = {
-                        ...previous,
-                        name: named
-                          ? uniqueExperimentName(
-                              previous.name,
-                              experiments.map((item) => item.name),
-                            )
-                          : previous.name,
-                      };
-                      setExperiments(await saveExperiment(preserved));
-                    }
+                    if (hasDraft)
+                      setExperiments(
+                        await preserveExperiment(
+                          previous.baseline === BASELINE
+                            ? portableSnapshot(previous, previous.scene, previous.composition)
+                            : previous,
+                        ),
+                      );
                     if (
                       revision !== draftLoadRevision.current ||
                       workspaceEpoch.current !== startingEpoch ||
@@ -1683,25 +1674,14 @@ export function StudioEditor({
                     const startingView = viewIdentityRef.current;
                     try {
                       const previous = legacyDraft.current ?? current.current;
-                      const named = experiments.find(
-                        (item) => item.name === previous.name && item.storyId === previous.storyId,
-                      );
-                      if (
-                        hasDraft &&
-                        (!named ||
-                          authoredSignature(named.document) !== authoredSignature(previous))
-                      ) {
-                        const preserved = {
-                          ...previous,
-                          name: named
-                            ? uniqueExperimentName(
-                                previous.name,
-                                experiments.map((item) => item.name),
-                              )
-                            : previous.name,
-                        };
-                        setExperiments(await saveExperiment(preserved));
-                      }
+                      if (hasDraft)
+                        setExperiments(
+                          await preserveExperiment(
+                            previous.baseline === BASELINE
+                              ? portableSnapshot(previous, previous.scene, previous.composition)
+                              : previous,
+                          ),
+                        );
                       if (
                         revision !== draftLoadRevision.current ||
                         modeRef.current !== startingMode ||

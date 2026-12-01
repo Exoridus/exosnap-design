@@ -4,6 +4,7 @@ import {
   discardDraft,
   listExperiments,
   loadDraft,
+  preserveExperiment,
   readOriginalDraft,
   saveDraft,
   saveExperiment,
@@ -13,12 +14,13 @@ import { listTargets, saveTarget } from '../src/targets/persistence';
 const storage = vi.hoisted(() => ({
   data: new Map<string, unknown>(),
   fail: false,
+  failReads: false,
   failCommit: false,
   writes: Promise.resolve(),
 }));
 vi.mock('idb-keyval', () => ({
   get: vi.fn(async (key: string) => {
-    if (storage.fail) throw new Error('Storage denied');
+    if (storage.fail || storage.failReads) throw new Error('Storage denied');
     return storage.data.get(key);
   }),
   set: vi.fn(async (key: string, value: unknown) => {
@@ -45,6 +47,7 @@ vi.mock('idb-keyval', () => ({
 beforeEach(() => {
   storage.data.clear();
   storage.fail = false;
+  storage.failReads = false;
   storage.failCommit = false;
   storage.writes = Promise.resolve();
 });
@@ -208,6 +211,289 @@ describe('saved authoring records', () => {
       'Earlier',
       'New design',
     ]);
+  });
+});
+
+describe('automatic draft preservation', () => {
+  it('preserves both versions after the experiment listing failed to load', async () => {
+    const original = savedExperiment('Design');
+    storage.data.set(experimentsKey, [original]);
+    storage.failReads = true;
+    await expect(listExperiments()).rejects.toThrow('Storage denied');
+    const unsaved = {
+      ...original.document,
+      overrides: { 'record.button': { text: 'Work from the current tab' } },
+    };
+
+    const records = await preserveExperiment(unsaved);
+
+    expect(records.map((record) => record.name)).toEqual(['Design', 'Design copy']);
+    expect(storage.data.get(experimentsKey)).toEqual([
+      original,
+      expect.objectContaining({
+        document: { ...unsaved, name: 'Design copy' },
+      }),
+    ]);
+  });
+
+  it('checks the actual saved content after another tab replaces a previously equal experiment', async () => {
+    const original = savedExperiment('Design');
+    storage.data.set(experimentsKey, [original]);
+    const [cached] = await listExperiments();
+    const replacement = {
+      ...original.document,
+      overrides: { 'record.button': { text: 'Saved by another tab' } },
+    };
+    await saveExperiment(replacement);
+
+    await preserveExperiment(cached.document);
+
+    expect((await listExperiments()).map((record) => record.document)).toEqual([
+      replacement,
+      { ...cached.document, name: 'Design copy' },
+    ]);
+  });
+
+  it('chooses a free copy name after another tab creates the copy absent from an earlier listing', async () => {
+    const original = savedExperiment('Design');
+    storage.data.set(experimentsKey, [original]);
+    await listExperiments();
+    const otherCopy = {
+      ...savedExperiment('Design copy'),
+      document: {
+        ...savedExperiment('Design copy').document,
+        overrides: { 'record.button': { text: 'Other tab copy' } },
+      },
+    };
+    storage.data.set(experimentsKey, [original, otherCopy]);
+    const unsaved = {
+      ...original.document,
+      overrides: { 'record.button': { text: 'Current tab copy' } },
+    };
+
+    await preserveExperiment(unsaved);
+
+    expect(storage.data.get(experimentsKey)).toEqual([
+      original,
+      otherCopy,
+      expect.objectContaining({ document: { ...unsaved, name: 'Design copy 2' } }),
+    ]);
+  });
+
+  it('retains both different documents when automatic preservation runs concurrently', async () => {
+    const document = savedExperiment('Design').document;
+    const first = { ...document, overrides: { 'record.button': { text: 'First tab' } } };
+    const second = { ...document, overrides: { 'record.button': { text: 'Second tab' } } };
+
+    await Promise.all([preserveExperiment(first), preserveExperiment(second)]);
+
+    expect((await listExperiments()).map((record) => record.document)).toEqual([
+      first,
+      { ...second, name: 'Design copy' },
+    ]);
+  });
+
+  it('reuses one copy when identical preservation requests overlap', async () => {
+    const original = savedExperiment('Design');
+    storage.data.set(experimentsKey, [original]);
+    const unsaved = {
+      ...original.document,
+      overrides: { 'record.button': { text: 'The same unsaved work' } },
+    };
+
+    await Promise.all([preserveExperiment(unsaved), preserveExperiment(unsaved)]);
+
+    expect((await listExperiments()).map((record) => record.document)).toEqual([
+      original.document,
+      { ...unsaved, name: 'Design copy' },
+    ]);
+  });
+
+  it('reuses a saved copy with a long truncated name without changing its wrapper or timestamp', async () => {
+    const name = 'x'.repeat(100);
+    const document = { ...savedExperiment(name).document, tokens: { accent: '#aabbcc' } };
+    const copyName = 'x'.repeat(93) + ' copy 2';
+    const copy = {
+      ...savedExperiment(copyName),
+      document: { ...document, name: copyName },
+      note: 'Metadata from another client',
+    };
+    storage.data.set(experimentsKey, [copy]);
+
+    const records = await preserveExperiment(document);
+
+    expect(records).toHaveLength(1);
+    expect(records[0].name).toBe(copyName);
+    expect(storage.data.get(experimentsKey)).toEqual([copy]);
+  });
+
+  it('keeps an unrelated experiment name distinct even when its authored content matches', async () => {
+    const unrelated = savedExperiment('A different experiment');
+    storage.data.set(experimentsKey, [unrelated]);
+
+    await preserveExperiment(savedExperiment('Design').document);
+
+    expect((await listExperiments()).map((record) => record.name)).toEqual([
+      'A different experiment',
+      'Design',
+    ]);
+  });
+
+  it('enriches an equivalent saved copy with missing offscreen mappings while keeping its original metadata', async () => {
+    const original = {
+      ...savedExperiment('Design copy'),
+      note: { owner: 'Existing local metadata' },
+      document: {
+        ...savedExperiment('Design copy').document,
+        overrides: { 'record.button': { text: 'Authored work' } },
+        sources: {
+          'record.button': { name: 'Original label', component: 'Button' },
+          'editor.root': {
+            name: 'Previously visited editor',
+            source: 'app/quick/ExoSnap/Quick/EditPage.qml',
+          },
+        },
+      },
+    };
+    const incoming = {
+      ...original.document,
+      name: 'Design',
+      sources: {
+        'record.button': {
+          name: 'Mounted label',
+          source: 'app/quick/ExoSnap/Quick/Button.qml',
+          parentId: 'record.root',
+        },
+        'record.root': {
+          name: 'Recorder',
+          source: 'app/quick/ExoSnap/Quick/RecordPage.qml',
+        },
+      },
+    };
+    storage.data.set(experimentsKey, [original]);
+
+    const records = await preserveExperiment(incoming);
+
+    const expected = {
+      ...original,
+      document: {
+        ...original.document,
+        sources: {
+          ...original.document.sources,
+          'record.button': {
+            ...incoming.sources['record.button'],
+            ...original.document.sources['record.button'],
+          },
+          'record.root': incoming.sources['record.root'],
+        },
+      },
+    };
+    expect(storage.data.get(experimentsKey)).toEqual([expected]);
+    expect(records).toEqual([
+      expect.objectContaining({ savedAt: original.savedAt, document: expected.document }),
+    ]);
+  });
+
+  it('does not equate designs whose CSS declaration order changes their appearance', async () => {
+    const original = {
+      ...savedExperiment('Design'),
+      document: {
+        ...savedExperiment('Design').document,
+        overrides: { 'record.button': { style: { padding: 10, paddingLeft: 20 } } },
+      },
+    };
+    const incoming = {
+      ...original.document,
+      overrides: { 'record.button': { style: { paddingLeft: 20, padding: 10 } } },
+    };
+    storage.data.set(experimentsKey, [original]);
+
+    await preserveExperiment(incoming);
+
+    expect((await listExperiments()).map((record) => record.document)).toEqual([
+      original.document,
+      { ...incoming, name: 'Design copy' },
+    ]);
+  });
+
+  it('keeps different native baselines separate during automatic preservation', async () => {
+    const original = savedExperiment('Design');
+    const legacy = { ...original.document, baseline: LEGACY_BASELINE };
+    storage.data.set(experimentsKey, [original]);
+
+    await preserveExperiment(legacy);
+
+    expect((await listExperiments()).map((record) => record.document)).toEqual([
+      original.document,
+      { ...legacy, name: 'Design copy' },
+    ]);
+  });
+
+  it('reserves names found in unreadable originals and preserves every raw value', async () => {
+    const original = savedExperiment('Design');
+    const unsupported = {
+      ...savedExperiment('Design copy'),
+      document: { ...savedExperiment('Design copy').document, version: 99 },
+    };
+    const unreadableWrapper = {
+      document: { ...savedExperiment('DESIGN COPY 2 ').document, version: 99 },
+      metadata: 'Keep this original exactly',
+    };
+    const unreadableDocument = { id: 'test-story:Design copy 3', storyId: 'test-story' };
+    const originals = [original, unsupported, unreadableWrapper, unreadableDocument, null];
+    storage.data.set(experimentsKey, originals);
+    const unsaved = {
+      ...original.document,
+      overrides: { 'record.button': { text: 'New work' } },
+    };
+
+    const records = await preserveExperiment(unsaved);
+
+    expect(records.map((record) => record.name)).toEqual(['Design', 'Design copy 4']);
+    expect(storage.data.get(experimentsKey)).toEqual([
+      ...originals,
+      expect.objectContaining({ document: { ...unsaved, name: 'Design copy 4' } }),
+    ]);
+  });
+
+  it('rejects preservation at capacity without overwriting an existing name but permits exact reuse', async () => {
+    const existing = Array.from({ length: 50 }, (_, index) => savedExperiment(`Design ${index}`));
+    storage.data.set(experimentsKey, existing);
+    const unsaved = {
+      ...existing[0].document,
+      overrides: { 'record.button': { text: 'Unsaved change must not replace Design 0' } },
+    };
+
+    await expect(preserveExperiment(unsaved)).rejects.toThrow(/50|limit/i);
+    expect(storage.data.get(experimentsKey)).toEqual(existing);
+    expect(await preserveExperiment(existing[0].document)).toHaveLength(50);
+    expect(storage.data.get(experimentsKey)).toEqual(existing);
+  });
+
+  it('admits only one of two concurrent new copies when one collection slot remains', async () => {
+    const existing = Array.from({ length: 49 }, (_, index) => savedExperiment(`Design ${index}`));
+    storage.data.set(experimentsKey, existing);
+    const results = await Promise.allSettled([
+      preserveExperiment(savedExperiment('First incoming').document),
+      preserveExperiment(savedExperiment('Second incoming').document),
+    ]);
+
+    expect(results.map((result) => result.status)).toEqual(['fulfilled', 'rejected']);
+    expect(storage.data.get(experimentsKey)).toEqual([
+      ...existing,
+      expect.objectContaining({ name: 'First incoming' }),
+    ]);
+  });
+
+  it('keeps the original collection unchanged when validation or the transaction commit fails', async () => {
+    const original = savedExperiment('Design');
+    storage.data.set(experimentsKey, [original]);
+    await expect(preserveExperiment({ ...original.document, name: '' })).rejects.toThrow(
+      'Experiment name',
+    );
+    storage.failCommit = true;
+    await expect(preserveExperiment(original.document)).rejects.toThrow('Storage denied');
+    expect(storage.data.get(experimentsKey)).toEqual([original]);
   });
 });
 
