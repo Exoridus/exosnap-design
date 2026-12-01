@@ -101,7 +101,7 @@ test('a constrained editor shows one useful panel at a time and keeps review nav
 for (const scale of ['50', '100']) {
   test(`move and resize at ${scale}% cancel cleanly, then undo and redo without drift`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto('studio/');
     await setView(page, 'Preview scale', scale);
     await editMode(page);
@@ -199,6 +199,7 @@ for (const scale of ['50', '100']) {
     await page.getByRole('button', { name: '↷ Redo', exact: true }).click();
     expect(await exportDocument(page)).toEqual(moved);
     await expect.poll(() => boxError(movedBox)).toBeLessThan(1);
+    await page.screenshot({ path: testInfo.outputPath(`review-lab-gesture-${scale}.png`) });
   });
 }
 

@@ -942,14 +942,30 @@ export function StudioEditor({
     });
   }, [selected, hovered, registry]);
   useLayoutEffect(() => {
+    if (!enabled) return;
     updateRects();
     const observer = new ResizeObserver(updateRects);
-    if (surface.current) observer.observe(surface.current);
-    for (const item of registry.values()) observer.observe(item.element);
+    const transforms = new MutationObserver(updateRects);
+    const observed = new Set<Element>();
+    if (surface.current) observed.add(surface.current);
+    // Zoom changes a viewport's footprint before its transformed descendants resize.
+    // Observe the containing layout as well so selection follows fit and panel changes.
+    for (const item of registry.values()) {
+      let element: HTMLElement | null = item.element;
+      while (element && surface.current?.contains(element)) {
+        observed.add(element);
+        element = element.parentElement;
+      }
+    }
+    for (const element of observed) {
+      observer.observe(element);
+      transforms.observe(element, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
     window.addEventListener('resize', updateRects);
     window.addEventListener('scroll', updateRects, true);
     return () => {
       observer.disconnect();
+      transforms.disconnect();
       window.removeEventListener('resize', updateRects);
       window.removeEventListener('scroll', updateRects, true);
     };

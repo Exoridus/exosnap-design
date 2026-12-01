@@ -27,13 +27,23 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+        id: browser
+      - name: Record current-source review images
+        if: always() && steps.browser.outcome != 'skipped'
+        env:
+          BROWSER_TEST_RESULT: ${{ steps.browser.outcome }}
+        run: node scripts/print-review-evidence.mjs
       - name: Archive the review build without deploying
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: exosnap-design-review-pr-${{ github.event.pull_request.number }}
-          path: storybook-static/
-          retention-days: 14
+          path: |
+            storybook-static/
+            scripts/serve.mjs
+            docs/preview-review.md
+            docs/evidence/studio-qualification-2026-12-01/
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:

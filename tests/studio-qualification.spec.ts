@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { DesignDocument } from '../src/inspector/types';
 import { editMode, setView, studioAction } from './studio-toolbar';
@@ -130,12 +130,13 @@ test('leaving Lab immediately preserves text and spacing through reload, and inv
   const notice = page.getByRole('status', { name: 'Studio status', exact: true });
   await expect(notice).toContainText('Unsupported document or component version.');
   await expect(page.getByRole('button', { name: 'Capture checkpoint', exact: true })).toBeVisible();
+  await notice.getByRole('button', { name: 'Dismiss notification', exact: true }).click();
+  await expect(notice).toHaveCount(0);
   await page
     .getByRole('group', { name: 'Import design', exact: true })
     .getByRole('button', { name: 'Cancel', exact: true })
     .click();
   expect(await exportDocument(page)).toEqual(retained);
-  await notice.getByRole('button', { name: 'Dismiss notification', exact: true }).click();
   await expect(notice).toHaveCount(0);
 });
 
@@ -257,7 +258,7 @@ test('Preview operates the product while Edit retains selection and keeps simula
 
 test('keyboard approval belongs to one Target snapshot and its downloaded bundle retains that approved design', async ({
   page,
-}) => {
+}, testInfo) => {
   test.setTimeout(90_000);
   await openStudio(page);
   await setView(page, 'Window width', '1000', 'fill');
@@ -355,6 +356,7 @@ test('keyboard approval belongs to one Target snapshot and its downloaded bundle
     return [image.naturalWidth, image.naturalHeight];
   }, files.get('screenshot.png')!.toString('base64'));
   expect(dimensions).toEqual([1000, 720]);
+  await writeFile(testInfo.outputPath('review-target-export.png'), files.get('screenshot.png')!);
   await workspaces(page).getByRole('button', { name: 'Current', exact: true }).click();
   const current = await exportDocument(page);
   expect(current.overrides).toEqual({});
