@@ -68,6 +68,7 @@ export interface DesignSource {
   component?: string;
 }
 export type WorkspaceMode = 'current' | 'lab' | 'targets';
+export type TargetStatus = 'proposed' | 'approved';
 export interface DesignDocument {
   format: typeof DESIGN_FORMAT;
   version: typeof DESIGN_VERSION;
@@ -80,6 +81,8 @@ export interface DesignDocument {
   composition?: DesignComposition;
   scene?: DesignScene;
   sources?: Record<string, DesignSource>;
+  /** Older snapshots without review metadata remain proposed. Approval is always explicit. */
+  target?: { status: TargetStatus };
   overrides: Record<string, ElementOverride>;
   tokens: Record<string, string>;
   added: AddedElement[];

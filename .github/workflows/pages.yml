@@ -23,6 +23,17 @@ jobs:
       - run: npm test
       - run: npm run verify:references
       - run: npm run build
+      - name: Save the pull request preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: exosnap-design-review
+          path: |
+            storybook-static/
+            scripts/serve.mjs
+            docs/preview-review.md
+            docs/evidence/studio-qualification-2026-12-01/
+          retention-days: 30
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4

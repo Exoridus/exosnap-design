@@ -79,10 +79,15 @@ function styleText(style: CSSStyleDeclaration) {
     .map((key) => `${key}:${style.getPropertyValue(key)};`)
     .join('');
 }
+interface StickyCapture {
+  original: HTMLElement;
+  clone: HTMLElement;
+}
 async function cloneRendered(
   element: Element,
   extraCSS: string[],
   index: { value: number },
+  sticky: StickyCapture[],
 ): Promise<Element> {
   if (element instanceof HTMLCanvasElement) {
     const image = document.createElement('img');
@@ -95,6 +100,12 @@ async function cloneRendered(
   const clone = element.cloneNode(false) as Element;
   const computed = getComputedStyle(element);
   clone.setAttribute('style', await inlineURLs(styleText(computed)));
+  if (
+    computed.position === 'sticky' &&
+    element instanceof HTMLElement &&
+    clone instanceof HTMLElement
+  )
+    sticky.push({ original: element, clone });
   if (element instanceof HTMLInputElement) {
     clone.setAttribute('value', element.value);
     if (element.checked) clone.setAttribute('checked', '');
@@ -130,24 +141,75 @@ async function cloneRendered(
     }
   }
   if (!(element instanceof HTMLTextAreaElement)) {
+    const scroll =
+      element instanceof HTMLElement && (element.scrollTop || element.scrollLeft)
+        ? { left: element.scrollLeft, top: element.scrollTop }
+        : undefined;
     for (const child of element.childNodes) {
       if (child instanceof Element) {
         if (!child.matches(excluded)) {
-          const clonedChild = await cloneRendered(child, extraCSS, index);
-          if (
-            element instanceof HTMLElement &&
-            (element.scrollTop || element.scrollLeft) &&
-            clonedChild instanceof HTMLElement
-          ) {
+          const clonedChild = await cloneRendered(child, extraCSS, index, sticky);
+          if (scroll && (clonedChild instanceof HTMLElement || clonedChild instanceof SVGElement)) {
             const transform = clonedChild.style.transform;
-            clonedChild.style.transform = `translate(${-element.scrollLeft}px, ${-element.scrollTop}px)${transform && transform !== 'none' ? ` ${transform}` : ''}`;
+            clonedChild.style.transform = `translate(${-scroll.left}px, ${-scroll.top}px)${transform && transform !== 'none' ? ` ${transform}` : ''}`;
           }
           clone.append(clonedChild);
         }
+      } else if (scroll && child.nodeType === Node.TEXT_NODE) {
+        // Relative positioning moves all text lines without changing their flow.
+        const text = document.createElement('span');
+        text.style.cssText = `position:relative;left:${-scroll.left}px;top:${-scroll.top}px;`;
+        text.append(child.cloneNode(true));
+        clone.append(text);
       } else clone.append(child.cloneNode(true));
     }
   }
   return clone;
+}
+function freezeStickyPositions(
+  original: HTMLElement,
+  clone: HTMLElement,
+  container: HTMLElement,
+  sticky: StickyCapture[],
+) {
+  if (!sticky.length) return;
+  const bounds = original.getBoundingClientRect();
+  const scaleX = bounds.width / original.offsetWidth || 1;
+  const scaleY = bounds.height / original.offsetHeight || 1;
+  for (const entry of sticky)
+    if (entry.clone !== clone)
+      Object.assign(entry.clone.style, {
+        position: 'relative',
+        inset: '0',
+        insetBlock: '0',
+        insetInline: '0',
+      });
+  const host = document.createElement('div');
+  host.style.cssText = 'all:initial;position:fixed;left:0;top:0;opacity:0;pointer-events:none;';
+  // Measure only the clone. The shadow root keeps capture-only styles out of the app.
+  host.attachShadow({ mode: 'closed' }).append(container);
+  document.body.append(host);
+  try {
+    const origin = clone.getBoundingClientRect();
+    for (const entry of sticky) {
+      if (entry.clone === clone) continue;
+      const source = entry.original.getBoundingClientRect();
+      const target = entry.clone.getBoundingClientRect();
+      const parent = entry.clone.parentElement!;
+      const parentBounds = parent.getBoundingClientRect();
+      const parentScaleX = parentBounds.width / parent.offsetWidth || 1;
+      const parentScaleY = parentBounds.height / parent.offsetHeight || 1;
+      const x = ((source.left - bounds.left) / scaleX - (target.left - origin.left)) / parentScaleX;
+      const y = ((source.top - bounds.top) / scaleY - (target.top - origin.top)) / parentScaleY;
+      // Scroll state cannot be serialized. Preserve the actual sticky pose, including
+      // its containing-block clamp, instead of assuming every header is fully pinned.
+      const transform = entry.clone.style.transform;
+      entry.clone.style.transform = `translate(${x}px, ${y}px)${transform && transform !== 'none' ? ` ${transform}` : ''}`;
+    }
+  } finally {
+    container.remove();
+    host.remove();
+  }
 }
 export interface CapturedPNG {
   blob: Blob;
@@ -162,12 +224,19 @@ export async function capturePNG(element: HTMLElement): Promise<CapturedPNG> {
   if (width > 8192 || height > 8192)
     throw new Error('PNG export supports surfaces up to 8192 pixels per side.');
   const extraCSS: string[] = [await embeddedFonts()];
-  const clone = (await cloneRendered(element, extraCSS, { value: 0 })) as HTMLElement;
+  const sticky: StickyCapture[] = [];
+  const clone = (await cloneRendered(element, extraCSS, { value: 0 }, sticky)) as HTMLElement;
+  // Logical aliases can override physical offsets in the computed style copy.
+  // offsetWidth/offsetHeight already include the original padding and border.
   Object.assign(clone.style, {
     margin: '0',
+    marginBlock: '0',
+    marginInline: '0',
     position: 'relative',
-    left: '0',
-    top: '0',
+    inset: '0',
+    insetBlock: '0',
+    insetInline: '0',
+    boxSizing: 'border-box',
     width: `${width}px`,
     height: `${height}px`,
     transform: 'none',
@@ -178,6 +247,7 @@ export async function capturePNG(element: HTMLElement): Promise<CapturedPNG> {
   const style = document.createElement('style');
   style.textContent = `${extraCSS.join('\n')} *{animation:none!important;transition:none!important;caret-color:transparent!important;}`;
   container.append(style, clone);
+  freezeStickyPositions(element, clone, container, sticky);
   const serialized = new XMLSerializer().serializeToString(container);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="100%" height="100%">${serialized}</foreignObject></svg>`;
   const image = new Image();

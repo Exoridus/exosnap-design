@@ -17,7 +17,48 @@ import { ScenarioComposition } from '../src/workflows/ScenarioComposition';
 import { CompositionWorkshop } from '../src/experiments/CompositionWorkshop';
 import { EnvironmentContext } from '../src/workflows/environment';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+
+function workshopDocument() {
+  return portableDocument(
+    {
+      ...createDocument('windows-application--live', { locale: 'en', width: 1280, height: 800 }),
+      composition: 'workshop',
+      scene: { surface: 'workshop', scenario: 'default' },
+      overrides: { 'lab.title': { text: 'Reconstructed Workshop' } },
+    },
+    [],
+  );
+}
+
+function replayDocument() {
+  const document = portableDocument(
+    createDocument('windows-application--live', {
+      locale: 'en',
+      theme: 'light',
+      width: 1280,
+      height: 800,
+    }),
+    [
+      {
+        id: 'recorder.record-button',
+        name: 'Record',
+        source: 'app/quick/ExoSnap/Quick/RecordSplitButton.qml',
+        component: 'Button',
+      },
+    ],
+    { surface: 'record', scenario: 'ready' },
+  );
+  document.name = 'Reconstructed capture';
+  document.overrides['recorder.record-button'] = {
+    component: 'Button',
+    styleTarget: 'component',
+    text: 'Capture from TSX',
+    style: { padding: 18, whiteSpace: 'nowrap' },
+  };
+  return document;
+}
 
 beforeAll(() => {
   globalThis.ResizeObserver = class {
@@ -27,6 +68,70 @@ beforeAll(() => {
   };
 });
 describe('portable design handoff', () => {
+  it('semantically compiles emitted product, Workshop and custom modules against the real repository imports', () => {
+    const configPath = ts.findConfigFile(process.cwd(), ts.sys.fileExists, 'tsconfig.json')!;
+    const config = ts.readConfigFile(configPath, ts.sys.readFile);
+    expect(config.error).toBeUndefined();
+    const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, dirname(configPath));
+    expect(parsed.errors).toEqual([]);
+    const product = replayDocument();
+    const fixtures: [string, typeof product][] = [
+      ['generated-product.tsx', product],
+      ['generated-workshop.tsx', workshopDocument()],
+      ['generated-custom.tsx', createDocument('custom-story')],
+    ];
+    const sources = new Map(
+      fixtures.map(([name, document]) => [resolve('src/targets', name), tsxSuggestions(document)]),
+    );
+    const host = ts.createCompilerHost(parsed.options);
+    const readSource = host.getSourceFile.bind(host);
+    const readFile = host.readFile.bind(host);
+    const fileExists = host.fileExists.bind(host);
+    host.fileExists = (file) => sources.has(resolve(file)) || fileExists(file);
+    host.readFile = (file) => sources.get(resolve(file)) ?? readFile(file);
+    host.getSourceFile = (file, languageVersion, onError, createNew) => {
+      const source = sources.get(resolve(file));
+      return source === undefined
+        ? readSource(file, languageVersion, onError, createNew)
+        : ts.createSourceFile(file, source, languageVersion, true, ts.ScriptKind.TSX);
+    };
+    const program = ts.createProgram([...sources.keys()], parsed.options, host);
+    const diagnostics = ts.getPreEmitDiagnostics(program);
+    expect(
+      ts.formatDiagnostics(diagnostics, {
+        getCurrentDirectory: () => process.cwd(),
+        getCanonicalFileName: (file) => file,
+        getNewLine: () => '\n',
+      }),
+    ).toBe('');
+    if (process.env.AUTHORING_REPLAY_EVIDENCE_DIR) {
+      mkdirSync(process.env.AUTHORING_REPLAY_EVIDENCE_DIR, { recursive: true });
+      for (const [file, source] of sources)
+        writeFileSync(join(process.env.AUTHORING_REPLAY_EVIDENCE_DIR, basename(file)), source);
+      writeFileSync(
+        join(process.env.AUTHORING_REPLAY_EVIDENCE_DIR, 'semantic-compilation.json'),
+        JSON.stringify(
+          {
+            generatedBy: 'tsxSuggestions',
+            compiledBy: 'typescript.createProgram',
+            configuration: 'tsconfig.json',
+            realRepositoryImports: true,
+            modules: ['generated-product.tsx', 'generated-workshop.tsx', 'generated-custom.tsx'],
+            sourceSHA256: Object.fromEntries(
+              [...sources].map(([file, source]) => [
+                basename(file),
+                createHash('sha256').update(source).digest('hex'),
+              ]),
+            ),
+            diagnostics: [],
+          },
+          null,
+          2,
+        ),
+      );
+    }
+  }, 20_000);
+
   it('validates composition identity and refuses a TSX product that cannot be reconstructed', () => {
     const base = createDocument('windows-application--live');
     expect(() => parseDocument(JSON.stringify({ ...base, composition: ['product'] }))).toThrow(
@@ -54,15 +159,7 @@ describe('portable design handoff', () => {
   });
 
   it('compiles and renders the actual exported Workshop module with its authored content and live handlers', () => {
-    const document = portableDocument(
-      {
-        ...createDocument('windows-application--live', { locale: 'en', width: 1280, height: 800 }),
-        composition: 'workshop',
-        scene: { surface: 'workshop', scenario: 'default' },
-        overrides: { 'lab.title': { text: 'Reconstructed Workshop' } },
-      },
-      [],
-    );
+    const document = workshopDocument();
     const source = tsxSuggestions(document);
     const compiled = ts.transpileModule(source, {
       compilerOptions: {
@@ -152,30 +249,7 @@ describe('portable design handoff', () => {
   });
 
   it('compiles exported TSX and reconstructs the real shared composition, overrides and working handlers', () => {
-    const document = portableDocument(
-      createDocument('windows-application--live', {
-        locale: 'en',
-        theme: 'light',
-        width: 1280,
-        height: 800,
-      }),
-      [
-        {
-          id: 'recorder.record-button',
-          name: 'Record',
-          source: 'app/quick/ExoSnap/Quick/RecordButton.qml',
-          component: 'Button',
-        },
-      ],
-      { surface: 'record', scenario: 'ready' },
-    );
-    document.name = 'Reconstructed capture';
-    document.overrides['recorder.record-button'] = {
-      component: 'Button',
-      styleTarget: 'component',
-      text: 'Capture from TSX',
-      style: { padding: 18, whiteSpace: 'nowrap' },
-    };
+    const document = replayDocument();
     const source = tsxSuggestions(document);
     const compiled = ts.transpileModule(source, {
       compilerOptions: {
@@ -226,6 +300,7 @@ describe('portable design handoff', () => {
           {
             generatedBy: 'tsxSuggestions',
             compiledBy: 'typescript.transpileModule',
+            sourceSHA256: createHash('sha256').update(source).digest('hex'),
             diagnostics: compiled.diagnostics,
             assertions: [
               'actual generated default component rendered',

@@ -1,0 +1,12 @@
+{
+  "referenceDimensions": [
+    180,
+    100
+  ],
+  "captureDimensions": [
+    180,
+    100
+  ],
+  "comparedPixels": 18000,
+  "mismatchedPixels": 4320
+}

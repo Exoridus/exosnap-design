@@ -1,5 +1,21 @@
 # Continuation — ExoSnap Design
 
+## 2026-12-01 qualification branch — review before publication
+
+Work starts at `7249023849b053b51e8525f30b520d1ffcd8bfd0` on `main` and is isolated on `work/studio-qualification-20261201`. The accepted source remains `cee33654a26bb10e3ad020e62f75e2c4756d337b`; historical captures remain `69a17774178de752f59305330ba05a3a8ec08a8a`. No native repository change or default-site deployment is part of this branch.
+
+The single contextual header and quiet Current preview are retained. Lab gains collapsible panels, a one-panel constrained layout, contextual Experiment access, source disclosure, keyboard-safe menus, a focused import dialog with local errors, and gesture cancellation. Selection follows fit, panel and zoom changes. Pointer/keyboard editing cannot operate product controls.
+
+Saved v1 work and its storage keys remain compatible. Unsupported/unreadable drafts are protected until explicit recovery; named collections refuse destructive capacity eviction. Runtime navigation does not dirty the document. Lab remains independent from Target previews. New Targets are proposed, uniquely named snapshots; explicit approval cannot change Current. JSON/TSX replay saved context rather than a later live simulation.
+
+PNG export corrects border-box dimensions, logical offsets and scrolled SVG/text. The actual generated product/Workshop/custom TSX is semantically checked against project imports; product/Workshop replay operates original handlers. Native handoff exports pin source, review status, settings and changes, with explicit unmapped additions and separate companion files.
+
+Source-backed corrections cover Recorder overlay commit/cancel, keyboard preset submission and empty/long Logs scenes. Local coverage is now 215 presets, 176 mapped families and 43 reference-only families; all 11 screens remain partial and native visual qualification remains zero. Routed audio projection and view-local Recorder scene configuration remain documented gaps.
+
+See the [qualification report and actual evidence](docs/evidence/studio-qualification-2026-12-01/README.md), [native reconciliation](docs/evidence/studio-qualification-2026-12-01/native-coverage.md), and [review build instructions](docs/preview-review.md). The pull-request workflow uploads a review artifact and cannot deploy the default site. Final candidate identity and automated results are attached to the Draft PR.
+
+The sections below describe the preceding published checkpoint; their test totals and coverage counts are historical.
+
 Session checkpoint: 2026-11-29. Target repository `Exoridus/exosnap-design`, branch `main`. Read README, this file, architecture and coverage before continuing.
 
 ## Studio chrome follow-up — 2026-11-30

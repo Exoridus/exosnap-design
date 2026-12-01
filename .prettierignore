@@ -9,3 +9,7 @@ test-results
 playwright-report
 .cache
 .workspace
+docs/evidence/studio-qualification-2026-12-01/exports
+
+# Local qualification traces and reports are not repository source.
+.superpowers

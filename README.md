@@ -12,9 +12,11 @@ The supplied native screenshot suite was captured at the earlier `69a17774178de7
 
 1. Open **Current** and choose a product surface and scenario in the single studio toolbar. Operate the simulation normally. The **View** menu contains theme, accent, locale, logical window size, zoom and reference comparison.
 2. Choose **Open in Lab** to experiment with that composition. Select a canvas layer or named layer-tree item. Edit supported text, component properties, semantic variants, tokens and CSS presentation. Padding, gap, sizing, alignment, wrapping, flex/grid layout, sibling order and eligible resize handles remain layout-aware.
-3. Add shared components to registered containers, duplicate branches or move added components between compatible containers. Use Undo/Redo, Reset or Discard freely. Current's underlying component defaults are unchanged.
-4. **Save experiment** keeps an optional named local copy. **Save as Target** selects a reproducible intended change. Targets remain separate from Current. Temporary Lab work is locally autosaved.
-5. Use **Export** to download a portable JSON design document, a PNG of the visible application/selected component, or a readable repository-native TSX replay. The same menu contains import and sharing. Copy PNG uses a download fallback when the clipboard is unavailable.
+3. Add shared components to registered containers, duplicate branches or move added components between compatible containers. Use Undo/Redo, Reset or Discard freely. Current's underlying component defaults are unchanged. Escape cancels an active gesture; View can collapse either editing panel, and constrained windows show one panel at a time.
+4. **Save experiment** keeps an optional named local copy. **Save as Target** selects a reproducible intended change. Each Target is an independent proposed snapshot with an explicit review status. Later Lab edits and same-name saves preserve previous Targets; approval never advances Current. Temporary Lab work is locally autosaved, with protected recovery if an existing draft cannot be read.
+5. Use **Export** to download a portable JSON design document, a PNG of the visible application/selected component, a readable repository-native TSX replay, or a compact native handoff with pinned sources and overrides. The same menu contains import and sharing. Copy PNG uses a download fallback when the clipboard is unavailable.
+
+Experiment actions remain available through **Experiment** when the Layers panel is closed or Lab is in Preview. Source details live in the inspector disclosure; the pinned native revision is linked from **View**.
 
 The [Current / Lab / Targets guide](docs/current-lab-targets.md) explains restoration, migration and limits. No account, database, server or repository credential is required. Local browser storage belongs to its browser and origin; use JSON to transfer a design elsewhere.
 
@@ -82,3 +84,7 @@ Only **14 individually reviewed native PNGs** are public. Other screenshot recor
 The existing GitHub Pages workflow gates publication on checks, unit tests, reference integrity, production builds and Chromium workflows. After deployment it verifies the exact clean commit in `build-info.json` and repeats the browser suite against the public site.
 
 Code and source-derived assets use **GPL-3.0-only**. Original Hanken Grotesk and IBM Plex Mono licenses are preserved. [Source notices](docs/source-notices.md) explain original glyphs, reviewed captures, synthetic preview media and excluded assets. Original input archives, private machine data and unreviewed controller artwork are not published.
+
+## Review this qualification branch
+
+The [2026-12-01 qualification evidence](docs/evidence/studio-qualification-2026-12-01/README.md) records the inspected starting state, regression cases, before/after captures, export files and remaining native coverage gaps. Pull requests produce a downloadable `exosnap-design-review` build through the existing workflow; [preview instructions](docs/preview-review.md) explain how to open it. Only `main` can deploy the default site.

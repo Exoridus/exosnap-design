@@ -120,6 +120,31 @@ describe('notification bell and nonmodal hub', () => {
     expect(screen.getByRole('button', { name: 'Outside control' })).toHaveFocus();
   });
 
+  it('preserves the hub for Studio controls but dismisses outside presses within its application viewport', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <div data-testid="desktop-viewport">
+          <Fixture scenario="many" />
+        </div>
+        <button type="button">Studio View</button>
+      </>,
+    );
+    const bell = screen.getByRole('button', { name: 'Notifications, 6 unread' });
+    await user.click(bell);
+    const hub = screen.getByRole('dialog', { name: 'Notifications' });
+    await user.click(screen.getByRole('button', { name: 'Studio View' }));
+    expect(hub).toBeVisible();
+    expect(bell).toHaveAttribute('aria-expanded', 'true');
+    expect(bell).toHaveAccessibleName('Notifications, 6 unread');
+    expect(within(hub).getAllByRole('listitem')).toHaveLength(7);
+    expect(screen.getByRole('button', { name: 'Studio View' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Outside control' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(bell).toHaveAccessibleName('Notifications, 6 unread');
+    expect(screen.getByRole('button', { name: 'Outside control' })).toHaveFocus();
+  });
+
   it('retains long history while bounding rendered rows and reaching its oldest entry', async () => {
     const user = userEvent.setup();
     render(<Fixture scenario="history" />);

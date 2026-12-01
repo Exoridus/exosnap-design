@@ -1,0 +1,45 @@
+{
+  "designCommit": "7249023849b053b51e8525f30b520d1ffcd8bfd0",
+  "nativeCommit": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "typecheck": "passed",
+  "lint": "passed",
+  "formatCheck": {
+    "result": "failed",
+    "files": ["tests/studio-toolbar.ts"]
+  },
+  "unitTests": {
+    "files": 48,
+    "passed": 360,
+    "failed": 0
+  },
+  "build": {
+    "storybook": "passed",
+    "studio": "passed"
+  },
+  "beforeBrowser": {
+    "errors": [],
+    "captures": ["current-1440", "lab-1440", "editor-1440", "lab-980"]
+  },
+  "environment": {
+    "node": "24.22.3",
+    "chromium": "158.0.8127.0",
+    "dependencies": "314 exact-lock packages restored sequentially from SHA-512 verified npm cache; no lockfile changes",
+    "resourceLimits": "one verification process, one test worker, one Rayon thread; TypeScript 768 MiB heap and 4 MiB semi-space"
+  },
+  "notes": [
+    "The before build initially reported an untracked dependency symlink; tracked source was unchanged.",
+    "Existing baseline formatting warning is corrected in this branch."
+  ],
+  "initialDesignRemoteHeads": {
+    "main": "7249023849b053b51e8525f30b520d1ffcd8bfd0",
+    "work/design-studio": "618c8ab31e21d0a6263dd0ea1c1f7f12465387fc",
+    "work/released-product-parity": "4c377405f8d435611de42a3be1266d0ddd11d225"
+  },
+  "initialOpenPullRequests": [],
+  "ownershipCheck": {
+    "originalDesignCheckout": "clean main; no changes made by qualification work",
+    "nativeWorkingHeadObservedLater": "bdf1efb8acfcc78e6f9c7272f9b8f14170e5be75",
+    "nativeBaselineUsed": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+    "nativeSourceAccess": "git show at the pinned baseline; the moving native checkout is not the reference"
+  }
+}

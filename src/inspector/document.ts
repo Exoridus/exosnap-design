@@ -3,7 +3,7 @@ import type { DesignComposition, DesignDocument, DesignScene, EditableMetadata }
 import { withComposition } from './composition';
 
 /** Portable metadata comes from explicit registrations, never DOM positions. */
-export function portableDocument(
+export function snapshotDocument(
   document: DesignDocument,
   metadata: Iterable<EditableMetadata>,
   scene?: DesignScene,
@@ -18,9 +18,29 @@ export function portableDocument(
       ...(item.component ? { component: item.component } : {}),
     };
   }
-  return parseDocument(
-    JSON.stringify({ ...withComposition(document, scene, composition), sources }),
-  );
+  return { ...withComposition(document, scene, composition), sources };
+}
+
+export function portableDocument(
+  document: DesignDocument,
+  metadata: Iterable<EditableMetadata>,
+  scene?: DesignScene,
+  composition?: DesignComposition,
+): DesignDocument {
+  return parseDocument(JSON.stringify(snapshotDocument(document, metadata, scene, composition)));
+}
+
+/** Saving a new snapshot must never replace a same-name document implicitly. */
+export function uniqueDocumentName(name: string, usedNames: Iterable<string>): string {
+  const used = new Set(usedNames);
+  const base = name.trim().slice(0, 100);
+  if (!used.has(base)) return base;
+  let number = 2;
+  while (true) {
+    const suffix = ` (${number++})`;
+    const candidate = `${base.slice(0, 100 - suffix.length)}${suffix}`;
+    if (!used.has(candidate)) return candidate;
+  }
 }
 
 /** Legacy overrides are applied to new components only after explicit migration. */
@@ -33,6 +53,7 @@ export function migrateDocument(document: DesignDocument): DesignDocument {
       baseline: BASELINE,
       originBaseline: document.baseline,
       sources: {},
+      ...(document.target ? { target: { status: 'proposed' } } : {}),
     }),
   );
 }

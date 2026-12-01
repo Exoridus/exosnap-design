@@ -12,6 +12,7 @@ export default tseslint.config(
       'playwright-report/**',
       '.cache/**',
       '.workspace/**',
+      '.superpowers/**',
     ],
   },
   js.configs.recommended,

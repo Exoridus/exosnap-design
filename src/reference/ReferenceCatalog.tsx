@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import indexData from '../../references/native-screenshot-index.json';
 import scenarioData from '../../references/scenarios.json';
+import baseline from '../../references/product-baseline.json';
 import { assetUrl, Badge, Button, KeyValueTable, SearchField, Select } from '../components';
 import { publicSamples } from './ReferenceCompare';
 import {
@@ -227,20 +228,29 @@ export function ReferenceCatalog() {
                 { label: 'Dimensions', value: `${current.width} × ${current.height} pixels` },
                 { label: 'SHA-256', value: <code>{current.sha256}</code> },
                 {
-                  label: 'Baseline',
+                  label: 'Capture revision',
                   value: (
                     <a
                       href={`https://github.com/Exoridus/exosnap/tree/${revision}`}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      0.11.0 / {revision.slice(0, 8)}
+                      {revision.slice(0, 8)} · historical
+                    </a>
+                  ),
+                },
+                {
+                  label: 'Current source',
+                  value: (
+                    <a href={baseline.sourceUrl} target="_blank" rel="noreferrer">
+                      {baseline.version} / {baseline.sourceRevision.slice(0, 8)}
                     </a>
                   ),
                 },
                 {
                   label: 'Evidence',
-                  value: 'Native application capture. React visual qualification is separate.',
+                  value:
+                    'Historical native application capture. React visual qualification is separate.',
                 },
               ]}
             />

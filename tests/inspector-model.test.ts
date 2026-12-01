@@ -7,6 +7,7 @@ import {
   cssSuggestions,
 } from '../src/inspector/format';
 import { History } from '../src/inspector/history';
+import { migrateDocument } from '../src/inspector/document';
 import { snapValue, resizeBox } from '../src/inspector/snapping';
 
 describe('portable inspector documents', () => {
@@ -50,6 +51,54 @@ describe('portable inspector documents', () => {
     document.added = [{ id: 'a', parentId: 'a', component: 'Button', text: 'Bad' }];
     expect(() => parseDocument(JSON.stringify(document))).toThrow(/parent|cycle/i);
     expect(() => parseDocument(' '.repeat(600_000))).toThrow(/large|size/i);
+  });
+  it.each(['theme', 'accent', 'locale'] as const)(
+    'rejects an array masquerading as the %s scalar',
+    (key) => {
+      const document = createDocument('test');
+      expect(() =>
+        parseDocument(
+          JSON.stringify({
+            ...document,
+            globals: { ...document.globals, [key]: [document.globals[key]] },
+          }),
+        ),
+      ).toThrow(/theme|locale|accent/i);
+    },
+  );
+  it('rejects an array masquerading as an added component type', () => {
+    const document = createDocument('test');
+    expect(() =>
+      parseDocument(
+        JSON.stringify({
+          ...document,
+          added: [{ id: 'new-button', parentId: 'frame', component: ['Button'], text: 'Action' }],
+        }),
+      ),
+    ).toThrow(/component/i);
+  });
+  it('round-trips explicit Target review status and rejects unsupported approval metadata', () => {
+    const document = { ...createDocument('test'), target: { status: 'approved' } };
+    expect(parseDocument(JSON.stringify(document))).toEqual(document);
+    expect(decodeShare(encodeShare(document as ReturnType<typeof createDocument>))).toEqual(
+      document,
+    );
+    for (const target of [
+      null,
+      { status: ['approved'] },
+      { status: 'accepted' },
+      { approved: true },
+    ])
+      expect(() => parseDocument(JSON.stringify({ ...document, target }))).toThrow(/target/i);
+  });
+  it('requires a new review after migrating an approved historical Target', () => {
+    const migrated = migrateDocument({
+      ...createDocument('test'),
+      baseline: '69a17774178de752f59305330ba05a3a8ec08a8a',
+      target: { status: 'approved' },
+    });
+    expect(migrated.target?.status).toBe('proposed');
+    expect(migrated.originBaseline).toBe('69a17774178de752f59305330ba05a3a8ec08a8a');
   });
   it('exports source-oriented CSS without executable content', () => {
     const document = createDocument('recorder');

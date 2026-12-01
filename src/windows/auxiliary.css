@@ -92,6 +92,10 @@
 .log-line > span {
   color: var(--exo-text-muted);
 }
+.log-line > span:not(.exo-badge) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .log-line p {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;

@@ -105,10 +105,16 @@ test('compact updater uses its 480 by 176 native size and saves a valid share do
   await expect(page.getByTestId('desktop-viewport')).toHaveCSS('height', '176px');
   await expect(page.getByLabel('Window width')).toHaveValue('480');
   await expect(page.getByLabel('Window height')).toHaveValue('176');
-  await expect(page.locator('.workbench-view-footer small')).toHaveAttribute(
-    'title',
-    'Native source: cee33654a26bb10e3ad020e62f75e2c4756d337b',
+  const view = page.getByRole('button', { name: 'View settings', exact: true });
+  await view.click();
+  await expect(
+    page.getByRole('link', { name: 'ExoSnap v0.11.0 · cee33654', exact: true }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/Exoridus/exosnap/tree/cee33654a26bb10e3ad020e62f75e2c4756d337b',
   );
+  await expect(page.locator('.workbench-source small')).toHaveText('Browser simulation');
+  await view.click();
   await studioAction(page, 'Share');
   await expect(page).toHaveURL(/#design=/);
   await page.reload();

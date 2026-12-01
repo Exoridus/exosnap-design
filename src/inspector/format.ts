@@ -217,6 +217,7 @@ export function parseDocument(json: string): DesignDocument {
     'composition',
     'scene',
     'sources',
+    'target',
     'overrides',
     'tokens',
     'added',
@@ -235,6 +236,14 @@ export function parseDocument(json: string): DesignDocument {
       d.baseline === BASELINE && d.originBaseline === LEGACY_BASELINE,
       'Unsupported baseline migration provenance.',
     );
+  if (d.target !== undefined) {
+    assert(
+      safeObject(d.target) &&
+        Object.keys(d.target).length === 1 &&
+        (d.target.status === 'proposed' || d.target.status === 'approved'),
+      'Unsupported Target review metadata.',
+    );
+  }
   if (d.composition !== undefined)
     assert(
       typeof d.composition === 'string' &&
@@ -280,9 +289,12 @@ export function parseDocument(json: string): DesignDocument {
   assert(safeObject(d.globals), 'Missing appearance globals.');
   keys(d.globals, ['theme', 'accent', 'locale', 'width', 'height']);
   assert(
-    ['dark', 'light'].includes(String(d.globals.theme)) &&
-      ['de', 'en'].includes(String(d.globals.locale)) &&
-      ['aqua', 'sky', 'violet', 'magenta'].includes(String(d.globals.accent)),
+    typeof d.globals.theme === 'string' &&
+      ['dark', 'light'].includes(d.globals.theme) &&
+      typeof d.globals.locale === 'string' &&
+      ['de', 'en'].includes(d.globals.locale) &&
+      typeof d.globals.accent === 'string' &&
+      ['aqua', 'sky', 'violet', 'magenta'].includes(d.globals.accent),
     'Unsupported theme, locale or accent.',
   );
   for (const dimension of ['width', 'height'])
@@ -354,7 +366,8 @@ export function parseDocument(json: string): DesignDocument {
       'Duplicate element or invalid parent.',
     );
     assert(
-      ['Button', 'Text', 'Card', 'Badge'].includes(String(item.component)),
+      typeof item.component === 'string' &&
+        ['Button', 'Text', 'Card', 'Badge'].includes(item.component),
       'Unsupported component type.',
     );
     assert(typeof item.text === 'string' && item.text.length <= 4000, 'Invalid component text.');

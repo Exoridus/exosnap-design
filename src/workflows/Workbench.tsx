@@ -63,6 +63,8 @@ export function Workbench({
       ? 'lab'
       : 'current',
   );
+  const viewportGesture = useRef<(() => void) | null>(null);
+  useEffect(() => () => viewportGesture.current?.(), [storyId]);
   const workspaceRef = useRef(workspace);
   workspaceRef.current = workspace;
   const initialComposition: DesignComposition =
@@ -90,6 +92,7 @@ export function Workbench({
   });
   const localRef = useRef(local);
   localRef.current = local;
+  const [viewRevision, setViewRevision] = useState(0);
   const currentSnapshot = useRef({ globals: local, scene: reference, composition });
   const restoreView = useCallback(
     (
@@ -100,6 +103,7 @@ export function Workbench({
       },
       resetRuntime = true,
     ) => {
+      viewportGesture.current?.();
       const scene = next.composition === 'workshop' ? WORKSHOP_SCENE : next.scene;
       const minimum = compositionMinimum(next.composition, scene, !!windowSize);
       compositionRef.current = next.composition;
@@ -133,6 +137,7 @@ export function Workbench({
   const setWorkspace = useCallback(
     (next: WorkspaceMode) => {
       if (next === workspaceRef.current) return;
+      viewportGesture.current?.();
       if (workspaceRef.current === 'current')
         currentSnapshot.current = {
           globals: localRef.current,
@@ -206,6 +211,12 @@ export function Workbench({
     if (windowSize && globals.width === previousDimensions.current[0]) delete next.width;
     if (windowSize && globals.height === previousDimensions.current[1]) delete next.height;
     previousDimensions.current = [globals.width, globals.height];
+    if (
+      (['theme', 'accent', 'locale', 'width', 'height'] as const).some(
+        (key) => next[key] !== undefined && next[key] !== localRef.current[key],
+      )
+    )
+      setViewRevision((revision) => revision + 1);
     localRef.current = { ...localRef.current, ...next };
     setLocal(localRef.current);
     if (next.edit === true && workspaceRef.current === 'current') setWorkspace('lab');
@@ -219,12 +230,20 @@ export function Workbench({
     globals?.edit,
     globals?.compare,
   ]);
-  const set = (value: Partial<WorkbenchGlobals>) => {
+  const set = (value: Partial<WorkbenchGlobals>, authored = true) => {
+    viewportGesture.current?.();
     const next = normalizeWorkbenchGlobals(
       value,
       compositionMinimum(compositionRef.current, referenceRef.current, !!windowSize),
     );
     if (next.edit === true && workspaceRef.current === 'current') setWorkspace('lab');
+    if (
+      authored &&
+      (['theme', 'accent', 'locale', 'width', 'height'] as const).some(
+        (key) => next[key] !== undefined && next[key] !== localRef.current[key],
+      )
+    )
+      setViewRevision((revision) => revision + 1);
     localRef.current = { ...localRef.current, ...next };
     setLocal(localRef.current);
     onGlobalsChange?.(next);
@@ -296,26 +315,64 @@ export function Workbench({
       ? fitScale(local.width, local.height, available.width, available.height)
       : Number(local.scale) / 100;
   const onResize = (event: React.PointerEvent) => {
+    if (event.button !== 0 || viewportGesture.current) return;
     event.preventDefault();
     const start = { x: event.clientX, y: event.clientY, width: local.width, height: local.height };
+    let size = { width: start.width, height: start.height };
     const target = event.currentTarget as HTMLElement;
-    target.setPointerCapture(event.pointerId);
+    const pointerId = event.pointerId;
+    target.setPointerCapture(pointerId);
+    const preview = (value: { width: number; height: number }) => {
+      localRef.current = { ...localRef.current, ...value };
+      setLocal(localRef.current);
+    };
     const move = (e: PointerEvent) => {
-      set({
+      if (e.pointerId !== pointerId) return;
+      size = {
         width: Math.round(
           Math.max(minimum[0], Math.min(4096, start.width + (e.clientX - start.x) / scale)),
         ),
         height: Math.round(
           Math.max(minimum[1], Math.min(4096, start.height + (e.clientY - start.y) / scale)),
         ),
-      });
+      };
+      // A held gesture is a local preview; the authored document and manager
+      // receive one committed size, so history/autosave cannot capture intermediates.
+      preview(size);
     };
-    const up = () => {
+    const finish = (cancelled: boolean) => {
+      if (!viewportGesture.current) return;
+      viewportGesture.current = null;
       target.removeEventListener('pointermove', move);
       target.removeEventListener('pointerup', up);
+      target.removeEventListener('pointercancel', cancel);
+      target.removeEventListener('lostpointercapture', cancel);
+      window.removeEventListener('keydown', escape, true);
+      if (cancelled) preview({ width: start.width, height: start.height });
+      else if (size.width !== start.width || size.height !== start.height) {
+        set(size, false);
+        setViewRevision((revision) => revision + 1);
+      }
+      if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
     };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId === pointerId) finish(false);
+    };
+    const cancel = (e: PointerEvent) => {
+      if (e.pointerId === pointerId) finish(true);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      finish(true);
+    };
+    viewportGesture.current = () => finish(true);
     target.addEventListener('pointermove', move);
     target.addEventListener('pointerup', up);
+    target.addEventListener('pointercancel', cancel);
+    target.addEventListener('lostpointercapture', cancel);
+    window.addEventListener('keydown', escape, true);
   };
   return (
     <ThemeProvider {...local}>
@@ -324,8 +381,8 @@ export function Workbench({
           scene: sceneRequest
             ? { ...sceneRequest.scene, revision: sceneRequest.revision }
             : undefined,
-          setGlobals: (v) => set(v),
-          setViewport: (width, height) => set({ width, height }),
+          setGlobals: (v) => set(v, false),
+          setViewport: (width, height) => set({ width, height }, false),
           setReference,
         }}
       >
@@ -516,9 +573,17 @@ export function Workbench({
                   </select>
                 </label>
                 <div className="workbench-view-footer">
-                  <small title="Native source: cee33654a26bb10e3ad020e62f75e2c4756d337b">
-                    ExoSnap v0.11.0 · simulated
-                  </small>
+                  <div className="workbench-source">
+                    <a
+                      href="https://github.com/Exoridus/exosnap/tree/cee33654a26bb10e3ad020e62f75e2c4756d337b"
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Accepted native source: cee33654a26bb10e3ad020e62f75e2c4756d337b"
+                    >
+                      ExoSnap v0.11.0 · cee33654
+                    </a>
+                    <small>Browser simulation</small>
+                  </div>
                   <IconButton
                     icon="refresh"
                     label="Restore default window size"
@@ -540,6 +605,7 @@ export function Workbench({
             onWorkspaceChange={setWorkspace}
             scene={reference}
             composition={composition}
+            viewRevision={viewRevision}
             onRestoreDocument={restoreDocument}
             globals={{
               theme: local.theme,

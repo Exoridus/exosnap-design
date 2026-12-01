@@ -447,7 +447,7 @@ export function AppShell({
             />
           ) : surface === 'logs' ? (
             <div className="logs-page">
-              <Logs />
+              <Logs scenario={initialSurface === surface ? scenario : 'default'} />
             </div>
           ) : (
             <About scenario={scenario} />

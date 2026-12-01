@@ -235,8 +235,10 @@ test('15-step authoring workflow: native preview, scaled editing, history, persi
     await expect(page.getByRole('status', { name: 'Studio status' })).toContainText(
       'Unsupported or unsafe style',
     );
+    const dialog = page.getByRole('dialog', { name: 'Import design', exact: true });
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(dialog).toBeHidden();
     expect(await exportJSON(page)).toEqual(exported);
-    await studioAction(page, 'Import');
   });
   await test.step('15 Share the complete appearance/story state, then restore native preview interaction', async () => {
     await studioAction(page, 'Share');
@@ -359,8 +361,10 @@ test('typed native and added component props survive save, reload and import, th
   await expect(page.getByRole('status', { name: 'Studio status' })).toContainText(
     'Unsupported or invalid Button property: tone',
   );
+  const dialog = page.getByRole('dialog', { name: 'Import design', exact: true });
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(dialog).toBeHidden();
   expect(await exportJSON(page)).toEqual(exported);
-  await studioAction(page, 'Import');
   await layer(page, 'RecordButton').click();
   await page.getByRole('button', { name: 'Reset component properties', exact: true }).click();
   await expect(native).toBeEnabled();

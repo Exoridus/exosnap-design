@@ -32,10 +32,10 @@
 
 **Files:** docs/evidence/studio-qualification-2026-12-01/, existing scripts and test configuration.
 
-- [ ] Record local/remote refs, open PRs, worktrees, authentication and resources.
-- [ ] Reuse locked cached dependencies in an isolated clone on available storage; do not remove other sessions' files.
-- [ ] Run baseline checks and capture Current, Lab editing, Editor and constrained-width before views at fixed settings.
-- [ ] Preserve the contextual toolbar, existing source provenance and valid user experiments.
+- [x] Record local/remote refs, open PRs, worktrees, authentication and resources.
+- [x] Reuse locked cached dependencies in an isolated clone on available storage; do not remove other sessions' files.
+- [x] Run baseline checks and capture Current, Lab editing, Editor and constrained-width before views at fixed settings.
+- [x] Preserve the contextual toolbar, existing source provenance and valid user experiments.
 
 ### Task 2: Persistence, document lifecycle and Targets
 
@@ -43,11 +43,11 @@
 
 **Interfaces:** Preserve existing exported document and storage entry points. Add optional, validated Target metadata with default proposed status for older targets. Root integrates any later editing UI changes after this task releases shared files.
 
-- [ ] Reproduce failed/delayed hydration data loss, live-scene export drift and malformed scalar imports with tests before correction.
-- [ ] Preserve unreadable saved bytes and expose recovery/retry; retain compatibility with valid v1 and explicit legacy-baseline migration.
-- [ ] Separate simulation/navigation from authored changes and history. Snapshot explicit reproduction context on meaningful authoring or Target creation.
-- [ ] Preserve immutable Target content and source metadata, deterministic export, unique naming/duplication, truthful local save feedback and explicit proposed/approved state.
-- [ ] Verify affected authoring suites and record exact behavior/remaining integration needs.
+- [x] Reproduce failed/delayed hydration data loss, live-scene export drift and malformed scalar imports with tests before correction.
+- [x] Preserve unreadable saved bytes and expose recovery/retry; retain compatibility with valid v1 and explicit legacy-baseline migration.
+- [x] Separate simulation/navigation from authored changes and history. Snapshot explicit reproduction context on meaningful authoring or Target creation.
+- [x] Preserve immutable Target content and source metadata, deterministic export, unique naming/duplication, truthful local save feedback and explicit proposed/approved state.
+- [x] Verify affected authoring suites and record exact behavior/remaining integration needs.
 
 ### Task 3: Trustworthy PNG and TSX exports
 
@@ -55,37 +55,39 @@
 
 **Interfaces:** Existing capturePNG(element) returns actual PNG plus logical dimensions; tsxSuggestions(document) produces a repository-native replay. Target handoff consumes the saved document and its validated status.
 
-- [ ] Reproduce content-box clipping and scrolling/SVG issues using actual browser raster output before fixing.
-- [ ] Preserve font/assets, logical dimensions and selection exclusion; report actual resource/export failures.
-- [ ] Add semantic TypeScript/import-resolution compilation of representative emitted TSX and retain rendered replay checks.
-- [ ] Provide compact deterministic native handoff using existing document/source conventions; clearly state unsupported native/runtime conversion.
-- [ ] Inspect emitted files and verify export regression cases.
+- [x] Reproduce content-box clipping and scrolling/SVG issues using actual browser raster output before fixing.
+- [x] Preserve font/assets, logical dimensions and selection exclusion; report actual resource/export failures.
+- [x] Add semantic TypeScript/import-resolution compilation of representative emitted TSX and retain rendered replay checks.
+- [x] Provide compact deterministic native handoff using existing document/source conventions; clearly state unsupported native/runtime conversion.
+- [x] Inspect emitted files and verify export regression cases.
 
 ### Task 4: Contextual editing and interface qualification
 
 **Owned files:** src/inspector/ToolbarPopover.tsx, src/inspector/inspector.css, src/workflows/workbench.css, dedicated browser tests; StudioEditor interaction/UI sections only after Task 2 releases ownership.
 
-- [ ] Inspect baseline browser views and correct concrete menu, focus, panel and constrained-width defects.
-- [ ] Allow hierarchy and properties to collapse without losing selection or edits; keep Current preview dominant and one primary header.
-- [ ] Verify Preview/Edit isolation and selection; fix gesture cancellation and zoom/history drift where reproduced.
-- [ ] Keep ordinary success feedback quiet and provide useful error/recovery actions.
-- [ ] Capture comparable after views and exercise keyboard-only operation.
+- [x] Inspect baseline browser views and correct concrete menu, focus, panel and constrained-width defects.
+- [x] Allow hierarchy and properties to collapse without losing selection or edits; keep Current preview dominant and one primary header.
+- [x] Verify Preview/Edit isolation and selection; fix gesture cancellation and zoom/history drift where reproduced.
+- [x] Keep ordinary success feedback quiet and provide useful error/recovery actions.
+- [x] Capture comparable after views and exercise keyboard-only operation.
 
 ### Task 5: Source-backed product coverage
 
 **Owned files:** source-backed product component/window fixes and focused tests, references/scenario-support.json only when a new initializer is proven.
 
-- [ ] Verify exact pinned native hashes and classify faithful/partial/approximate/missing behavior honestly.
-- [ ] Correct high-value supported journey discrepancies, prioritizing reversible scene gestures, dialog keyboard behavior and device/audio routing.
-- [ ] Exercise DE/EN, disabled/error/empty states and constrained dimensions for changed surfaces.
-- [ ] Update coverage with exact evidence without claiming full native visual parity.
+- [x] Verify exact pinned native hashes and classify faithful/partial/approximate/missing behavior honestly.
+- [x] Correct high-value supported journey discrepancies, prioritizing reversible scene gestures, dialog keyboard behavior and device/audio routing.
+- [x] Exercise DE/EN, disabled/error/empty states and constrained dimensions for changed surfaces.
+- [x] Update coverage with exact evidence without claiming full native visual parity.
 
 ### Task 6: Integration, review and Draft PR
 
 **Files:** .github/workflows/pages.yml, docs/coverage.md, CONTINUATION.md, docs/evidence/studio-qualification-2026-12-01/.
 
-- [ ] Run check, unit tests, reference verification, production/Storybook builds and complete browser journeys; resolve concrete failures.
+- [x] Run check, unit tests, reference verification, production/Storybook builds and complete browser journeys; resolve concrete failures. See verification.json for the exact multi-run browser results.
 - [ ] Upload a reviewable PR build artifact without invoking main deployment.
 - [ ] Commit coherent changes and obtain independent review of the actual candidate commit; fix confirmed findings and reverify affected behavior.
 - [ ] Push branch and open Draft PR against main with exact refs, evidence, before/after screenshots and explicit acceptance items.
 - [ ] Deliver concise German report separating implemented, verified and unverified behavior.
+
+Publication and independent-review outcomes are recorded on the actual Draft PR, after the candidate commit exists. The remaining boxes describe external integration steps rather than unimplemented product work.

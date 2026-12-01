@@ -188,10 +188,15 @@ export function NotificationHub({
   }, [entries, open]);
   useEffect(() => {
     if (!open || design?.enabled) return;
+    const viewport =
+      anchorRef?.current?.closest('[data-testid="desktop-viewport"]') ??
+      panel.current?.closest('[data-testid="desktop-viewport"]');
     const outside = (event: globalThis.PointerEvent) => {
       const target = event.target;
       if (
         !(target instanceof Node) ||
+        // Studio controls are outside the simulated application, as for NativePopup.
+        (viewport && !viewport.contains(target)) ||
         panel.current?.contains(target) ||
         anchorRef?.current?.contains(target)
       )
