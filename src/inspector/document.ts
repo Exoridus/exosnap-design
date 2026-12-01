@@ -9,7 +9,7 @@ import type {
 import { withComposition } from './composition';
 
 /** Portable metadata comes from explicit registrations, never DOM positions. */
-export function portableDocument(
+export function snapshotDocument(
   document: DesignDocument,
   metadata: Iterable<EditableMetadata>,
   scene?: DesignScene,
@@ -38,12 +38,19 @@ export function portableDocument(
     sources.set(id, source);
     if (source.parentId) required.add(source.parentId);
   }
-  return parseDocument(
-    JSON.stringify({
-      ...withComposition(document, scene, composition),
-      sources: Object.fromEntries(sources),
-    }),
-  );
+  return {
+    ...withComposition(document, scene, composition),
+    sources: Object.fromEntries(sources),
+  };
+}
+
+export function portableDocument(
+  document: DesignDocument,
+  metadata: Iterable<EditableMetadata>,
+  scene?: DesignScene,
+  composition?: DesignComposition,
+): DesignDocument {
+  return parseDocument(JSON.stringify(snapshotDocument(document, metadata, scene, composition)));
 }
 
 /** Legacy overrides are applied to new components only after explicit migration. */

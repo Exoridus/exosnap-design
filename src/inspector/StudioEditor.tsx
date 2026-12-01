@@ -52,6 +52,7 @@ import {
   migrateDocument,
   moveAdded,
   portableDocument,
+  snapshotDocument,
 } from './document';
 import { capturePNG, downloadBlob } from './capture';
 import { tsxSuggestions } from './tsx';
@@ -93,6 +94,8 @@ export interface StudioEditorProps {
   onWorkspaceChange?: (workspace: WorkspaceMode) => void;
   scene?: DesignScene;
   composition?: DesignComposition;
+  /** Changes only for explicit Studio appearance/size controls, never application callbacks. */
+  viewRevision?: number;
   onRestoreDocument?: (document: DesignDocument, options?: DocumentRestoreOptions) => void;
   onSceneChange?: (scene: DesignScene) => void;
   toolbarBrand?: ReactNode;
@@ -205,6 +208,7 @@ export function StudioEditor({
   onWorkspaceChange,
   scene,
   composition,
+  viewRevision,
   onRestoreDocument,
   onSceneChange,
   toolbarBrand,
@@ -302,9 +306,10 @@ export function StudioEditor({
   const appliedForTransition = useRef(false);
   const draftLoadRevision = useRef(0);
   const sourceCache = useRef(new Map<string, EditableMetadata>());
+  const pendingSourceCapture = useRef<DesignDocument | null>(null);
   const registryRef = useRef(registry);
   registryRef.current = registry;
-  const portableSnapshot = useCallback(
+  const snapshot = useCallback(
     (doc: DesignDocument, view?: DesignScene, kind?: DesignComposition) => {
       const metadata = new Map<string, EditableMetadata>(registryRef.current);
       const required = new Set([
@@ -318,9 +323,14 @@ export function StudioEditor({
           if (source.parentId) required.add(source.parentId);
         }
       }
-      return portableDocument(doc, metadata.values(), view, kind);
+      return snapshotDocument(doc, metadata.values(), view, kind);
     },
     [],
+  );
+  const portableSnapshot = useCallback(
+    (doc: DesignDocument, view?: DesignScene, kind?: DesignComposition) =>
+      parseDocument(JSON.stringify(snapshot(doc, view, kind))),
+    [snapshot],
   );
   const [message, setMessage] = useState('');
   useEffect(() => {
@@ -341,6 +351,10 @@ export function StudioEditor({
     importPanel.current?.querySelector('textarea')?.focus();
     return () => importReturn.current?.focus();
   }, [showImport]);
+  const closeImport = () => {
+    setShowImport(false);
+    if (/^(Import failed|File could not be read|File is too large)/.test(message)) setMessage('');
+  };
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
   const [rects, setRects] = useState<{ selected?: DOMRect; hovered?: DOMRect; frame?: DOMRect }>(
     {},
@@ -350,6 +364,8 @@ export function StudioEditor({
   const dragLayer = useRef<string | null>(null);
   const current = useRef(document);
   current.current = document;
+  const globalsRef = useRef(globals);
+  globalsRef.current = globals;
   const globalsCallback = useRef(onGlobalsChange);
   globalsCallback.current = onGlobalsChange;
   const sceneCallback = useRef(onSceneChange);
@@ -469,18 +485,31 @@ export function StudioEditor({
         return next;
       });
   }, []);
-  const change = useCallback((update: (doc: DesignDocument) => DesignDocument) => {
-    draftLoadRevision.current++;
-    setHasDraft(true);
-    autosaveSuppressed.current = draftReadFailed.current;
-    legacyDraft.current = null;
-    setPendingLegacy(null);
-    const next = update(current.current);
-    history.current.set(next);
-    current.current = next;
-    setDocument(next);
-    setMessage('');
-  }, []);
+  const change = useCallback(
+    (update: (doc: DesignDocument) => DesignDocument) => {
+      const updated = update(current.current);
+      if (JSON.stringify(updated) === JSON.stringify(current.current)) return;
+      draftLoadRevision.current++;
+      setHasDraft(true);
+      autosaveSuppressed.current = draftReadFailed.current;
+      legacyDraft.current = null;
+      setPendingLegacy(null);
+      const next = snapshot(
+        { ...updated, globals: createDocument(updated.storyId, globalsRef.current).globals },
+        sceneRef.current,
+        compositionRef.current,
+      );
+      if (next.target) {
+        const { approvedBy: _approvedBy, ...metadata } = next.target;
+        next.target = { ...metadata, status: 'proposed' };
+      }
+      history.current.set(next);
+      current.current = next;
+      setDocument(next);
+      setMessage('');
+    },
+    [snapshot],
+  );
   const patch = useCallback(
     (id: string, override: ElementOverride) =>
       change((doc) => ({
@@ -519,6 +548,7 @@ export function StudioEditor({
       setCriteriaError('');
       autosaveSuppressed.current = draftReadFailed.current;
       if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
+      pendingSourceCapture.current = Object.keys(next.sources ?? {}).length === 0 ? next : null;
       history.current = new History(next);
       current.current = next;
       setDocument(next);
@@ -540,13 +570,18 @@ export function StudioEditor({
     draftReadFailed.current = false;
     setDraftProtected(false);
     pendingAutosave.current = null;
+    pendingSourceCapture.current = null;
     select(null);
     legacyDraft.current = null;
     setPendingLegacy(null);
     setMessage('');
     autosaveSuppressed.current = false;
     appliedForTransition.current = false;
-    const initial = createDocument(storyId, globals);
+    const initial = withComposition(
+      createDocument(storyId, globals),
+      sceneRef.current,
+      compositionRef.current,
+    );
     const loadRevision = ++draftLoadRevision.current;
     setHasDraft(false);
     history.current = new History(initial);
@@ -637,6 +672,12 @@ export function StudioEditor({
       })
       .finally(() => {
         if (!canceled) {
+          if (current.current === initial && !shared) {
+            const next = snapshot(initial, initial.scene, initial.composition);
+            history.current = new History(next);
+            current.current = next;
+            setDocument(next);
+          }
           hydratedStory.current = storyId;
           setReady(true);
         }
@@ -649,27 +690,65 @@ export function StudioEditor({
       hydratedStory.current = null;
     };
     // Story identity owns hydration; changing theme must not discard edits.
-  }, [storyId, apply, flushDraft]);
+  }, [storyId, apply, flushDraft, snapshot]);
   useEffect(() => {
+    const pending = pendingSourceCapture.current;
+    if (!pending || !ready || mode !== 'lab') return;
+    if (pending !== current.current) {
+      pendingSourceCapture.current = null;
+      return;
+    }
+    const incoming = createDocument(storyId, globals).globals;
+    if (
+      registry.size === 0 ||
+      (scene !== undefined &&
+        (pending.scene?.surface !== scene.surface || pending.scene?.scenario !== scene.scenario)) ||
+      (composition !== undefined && pending.composition !== composition) ||
+      pending.globals.theme !== incoming.theme ||
+      pending.globals.accent !== incoming.accent ||
+      pending.globals.locale !== incoming.locale ||
+      pending.globals.width !== incoming.width ||
+      pending.globals.height !== incoming.height
+    )
+      return;
+    // A migrated or source-free import gets its initial mappings only after its
+    // own composition has rendered. Later preview registrations cannot rewrite it.
+    pendingSourceCapture.current = null;
+    const next = snapshot(pending, pending.scene, pending.composition);
+    current.current = next;
+    history.current.current = next;
+    setDocument(next);
+  }, [
+    ready,
+    mode,
+    document,
+    registry,
+    scene,
+    composition,
+    storyId,
+    globals.theme,
+    globals.accent,
+    globals.locale,
+    globals.width,
+    globals.height,
+    snapshot,
+  ]);
+  const appliedViewRevision = useRef(viewRevision);
+  useEffect(() => {
+    const explicitViewChange =
+      viewRevision !== undefined && viewRevision !== appliedViewRevision.current;
+    appliedViewRevision.current = viewRevision;
     if (
       !ready ||
       hydratedStory.current !== storyId ||
       mode !== 'lab' ||
-      previousMode.current !== mode
+      previousMode.current !== mode ||
+      pendingLegacy
     )
       return;
+    if (!explicitViewChange && viewRevision !== undefined) return;
     const incoming = createDocument(storyId, globals).globals;
-    if (
-      JSON.stringify(incoming) !== JSON.stringify(current.current.globals) ||
-      (scene && JSON.stringify(scene) !== JSON.stringify(current.current.scene)) ||
-      (composition && composition !== current.current.composition)
-    ) {
-      const next = withComposition({ ...current.current, globals: incoming }, scene, composition);
-      current.current = next;
-      history.current.current = next;
-      setDocument(next);
-      setHasDraft(true);
-    }
+    change((doc) => ({ ...doc, globals: incoming }));
   }, [
     globals.theme,
     globals.accent,
@@ -679,8 +758,9 @@ export function StudioEditor({
     ready,
     storyId,
     mode,
-    scene,
-    composition,
+    pendingLegacy,
+    viewRevision,
+    change,
   ]);
   useEffect(() => {
     if (pendingRecovery || recoveryUnreadable) return;
@@ -699,7 +779,7 @@ export function StudioEditor({
     }
     try {
       pendingAutosave.current = {
-        document: portableSnapshot(document, sceneRef.current, compositionRef.current),
+        document: parseDocument(JSON.stringify(document)),
         storyId,
       };
     } catch {
@@ -720,13 +800,11 @@ export function StudioEditor({
     document,
     ready,
     mode,
-    scene,
     pendingLegacy,
     pendingRecovery,
     recoveryUnreadable,
     storyId,
     flushDraft,
-    portableSnapshot,
   ]);
   useEffect(() => {
     if (!ready || hydratedStory.current !== storyId) return;
@@ -743,7 +821,7 @@ export function StudioEditor({
         setPendingLegacy(null);
         restore(current.current);
       } else {
-        const next = withComposition(
+        const next = snapshot(
           createDocument(storyId, globals),
           sceneRef.current,
           compositionRef.current,
@@ -754,7 +832,7 @@ export function StudioEditor({
       setPendingLegacy(null);
       if (mode === 'targets' && targetDocument) restore(targetDocument);
     }
-  }, [mode, apply, restore, hasDraft, targetDocument, storyId, globals, ready]);
+  }, [mode, apply, restore, hasDraft, targetDocument, storyId, globals, ready, snapshot]);
   const baselineDocument = withComposition(createDocument(storyId, globals), scene, composition);
   const activeDocument =
     mode === 'current'
@@ -762,10 +840,10 @@ export function StudioEditor({
       : mode === 'targets'
         ? (targetDocument ?? baselineDocument)
         : document;
-  const exportDocument = () => {
-    if (mode === 'targets' && targetDocument) return parseDocument(JSON.stringify(targetDocument));
-    return portableSnapshot(activeDocument, sceneRef.current, compositionRef.current);
-  };
+  const exportDocument = () =>
+    mode === 'current'
+      ? portableSnapshot(activeDocument, sceneRef.current, compositionRef.current)
+      : parseDocument(JSON.stringify(activeDocument));
   const exportPNG = async (selection = false, copy = false) => {
     const element =
       selection && selected
@@ -1136,7 +1214,7 @@ export function StudioEditor({
       current.current = next;
       try {
         pendingAutosave.current = {
-          document: portableSnapshot(next, sceneRef.current, compositionRef.current),
+          document: parseDocument(JSON.stringify(next)),
           storyId,
         };
       } catch {
@@ -1306,7 +1384,7 @@ export function StudioEditor({
       if (next.baseline === BASELINE) setHasDraft(true);
       setShowImport(false);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Import failed.');
+      setMessage(`Import failed: ${error instanceof Error ? error.message : 'invalid document'}`);
     }
   };
   const tokens = Object.fromEntries(
@@ -1903,7 +1981,7 @@ export function StudioEditor({
               if (event.key === 'Escape') {
                 event.preventDefault();
                 event.stopPropagation();
-                setShowImport(false);
+                closeImport();
               }
             }}
           >
@@ -1938,7 +2016,7 @@ export function StudioEditor({
             <button type="button" onClick={() => importDocument(importText)}>
               Apply import
             </button>
-            <button type="button" onClick={() => setShowImport(false)}>
+            <button type="button" onClick={closeImport}>
               Cancel
             </button>
           </div>
