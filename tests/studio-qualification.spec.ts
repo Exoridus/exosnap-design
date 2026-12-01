@@ -434,6 +434,19 @@ for (const width of [900, 390]) {
     if (!panelBounds) throw new Error('The inspector did not produce visible bounds.');
     expect(panelBounds.x).toBeGreaterThanOrEqual(0);
     expect(panelBounds.x + panelBounds.width).toBeLessThanOrEqual(width);
+    if (width === 900) {
+      const selectedButton = page.locator('[data-editable-id="recorder.record-button"] button');
+      await expect
+        .poll(async () => {
+          const button = await selectedButton.boundingBox();
+          const panel = await inspector.boundingBox();
+          return button && panel ? button.x + button.width - panel.x : Infinity;
+        })
+        .toBeLessThanOrEqual(0);
+      // The visible selection must remain directly reachable while its properties are open.
+      await selectedButton.click();
+      await expect(page.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(0);
+    }
     await field(page, 'Layer text', `Narrow ${width}`);
     await inspector.getByRole('button', { name: 'Hide inspector', exact: true }).click();
     await expect(inspector).toHaveCount(0);

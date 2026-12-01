@@ -239,7 +239,7 @@
 .studio-layer-panel,
 .studio-property-panel {
   background: var(--studio-panel);
-  max-height: calc(100vh - 49px);
+  max-height: calc(100dvh - var(--studio-toolbar-height, 49px));
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #3a424e transparent;
@@ -840,11 +840,6 @@
   margin-top: 10px;
 }
 @media (max-width: 1100px) {
-  .studio-editor.is-editing .studio-editor-body,
-  .studio-editor.is-editing .studio-editor-body[data-layers],
-  .studio-editor.is-editing .studio-editor-body[data-inspector] {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .studio-editor-toolbar {
     flex-wrap: wrap;
     gap: 7px;
@@ -853,13 +848,20 @@
     order: 4;
     font-size: 11px;
   }
+}
+@media (max-width: 760px) {
+  .studio-editor.is-editing .studio-editor-body,
+  .studio-editor.is-editing .studio-editor-body[data-layers],
+  .studio-editor.is-editing .studio-editor-body[data-inspector] {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .studio-property-panel,
   .studio-layer-panel {
     position: absolute;
     top: 8px;
     z-index: 15;
     width: min(300px, calc(100vw - 32px));
-    max-height: calc(100dvh - 120px);
+    max-height: calc(100dvh - var(--studio-toolbar-height, 49px) - 16px);
     border: 1px solid var(--studio-line);
     border-radius: 8px;
     box-shadow: 0 8px 24px #0008;
@@ -870,22 +872,11 @@
   .studio-layer-panel {
     left: 8px;
   }
-}
-@media (max-width: 760px) {
-  .studio-editor.is-editing .studio-editor-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .studio-editor.is-editing .studio-canvas {
     grid-row: 1;
   }
-  .studio-property-panel {
-    max-height: calc(100dvh - 160px);
-  }
   .studio-property-panel .studio-fields {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .studio-layer-panel {
-    max-height: calc(100dvh - 160px);
   }
   .studio-toolbar-popover {
     position: static;

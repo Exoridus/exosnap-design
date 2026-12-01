@@ -12,7 +12,16 @@ import { ThemeProvider } from '../src/tokens/theme';
 
 const storage = vi.hoisted(() => ({
   draft: undefined as DesignDocument | undefined,
+  experiments: [] as unknown[],
   targets: [] as { id: string; savedAt: string; document: DesignDocument }[],
+}));
+vi.mock('idb-keyval', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('idb-keyval')>()),
+  update: vi.fn(async (key: string, transform: (value: unknown) => unknown[]) => {
+    if (key !== 'exosnap-design:v1:experiments')
+      throw new Error('Unexpected collection in the workspace persistence fixture.');
+    storage.experiments = structuredClone(transform(structuredClone(storage.experiments)));
+  }),
 }));
 vi.mock('../src/inspector/persistence', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/inspector/persistence')>()),
@@ -52,6 +61,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   storage.draft = undefined;
+  storage.experiments = [];
   storage.targets = [];
   vi.mocked(persistence.loadDraft)
     .mockReset()
