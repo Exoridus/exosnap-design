@@ -14,6 +14,8 @@ const storage = vi.hoisted(() => ({
   data: new Map<string, unknown>(),
   delayedDraft: undefined as Promise<unknown> | undefined,
   failDraft: false,
+  delayedSave: undefined as Promise<void> | undefined,
+  failSave: false,
   download: undefined as Blob | undefined,
 }));
 vi.mock('idb-keyval', () => ({
@@ -25,6 +27,10 @@ vi.mock('idb-keyval', () => ({
     return storage.data.get(key);
   }),
   set: vi.fn(async (key: string, value: unknown) => {
+    if (key.includes(':draft:')) {
+      if (storage.failSave) throw new Error('Storage write unavailable');
+      if (storage.delayedSave) await storage.delayedSave;
+    }
     storage.data.set(key, structuredClone(value));
   }),
   del: vi.fn(async (key: string) => {
@@ -54,6 +60,8 @@ beforeEach(() => {
   storage.data.clear();
   storage.delayedDraft = undefined;
   storage.failDraft = false;
+  storage.delayedSave = undefined;
+  storage.failSave = false;
   storage.download = undefined;
 });
 
@@ -173,6 +181,170 @@ describe('saved document lifecycle', () => {
     expect(JSON.parse(String(storage.data.get(draftKey)))).toEqual(savedDocument());
     expect(screen.getByRole('button', { name: 'Recovered label' })).toBeInTheDocument();
     expect(screen.getByLabelText('Studio theme')).toHaveValue('dark');
+  });
+
+  it('keeps unsupported saved bytes intact when merely visiting Lab', async () => {
+    const original = JSON.stringify({ ...savedDocument(), version: 2 });
+    storage.data.set(draftKey, original);
+    render(<Fixture edit />);
+    await settleDraft();
+    expect(storage.data.get(draftKey)).toBe(original);
+    expect(screen.getByRole('button', { name: 'Retry saved draft' })).toBeEnabled();
+  });
+
+  it('can retry a failed read without discarding its saved document', async () => {
+    storage.data.set(draftKey, JSON.stringify(savedDocument()));
+    storage.failDraft = true;
+    render(<Fixture edit />);
+    const retry = await screen.findByRole('button', { name: 'Retry saved draft' });
+    storage.failDraft = false;
+    fireEvent.click(retry);
+    expect(await screen.findByRole('button', { name: 'Recovered label' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry saved draft' })).not.toBeInTheDocument();
+  });
+
+  it('exports original recovery data and replaces it only through the explicit recovery action', async () => {
+    const original = JSON.stringify({ ...savedDocument(), version: 2 }, null, 2);
+    storage.data.set(draftKey, original);
+    render(<Fixture edit />);
+    fireEvent.change(await screen.findByLabelText('Experiment name'), {
+      target: { value: 'Recovered separately' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save experiment' }));
+    await settleDraft();
+    expect(storage.data.get(draftKey)).toBe(original);
+    expect(storage.data.get('exosnap-design:v1:experiments')).toEqual([
+      expect.objectContaining({ name: 'Recovered separately' }),
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Download original draft' }));
+    await waitFor(() => expect(storage.download).toBeDefined());
+    expect(await readDownload()).toBe(original);
+    fireEvent.click(screen.getByRole('button', { name: 'Replace saved draft' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Retry saved draft' })).not.toBeInTheDocument(),
+    );
+    expect(JSON.parse(String(storage.data.get(draftKey)))).toMatchObject({
+      version: 1,
+      name: 'Recovered separately',
+    });
+  });
+
+  it('preserves current authored work separately before restoring a retried saved draft', async () => {
+    const original = JSON.stringify(savedDocument());
+    storage.data.set(draftKey, original);
+    storage.failDraft = true;
+    render(<Fixture edit />);
+    const retry = await screen.findByRole('button', { name: 'Retry saved draft' });
+    fireEvent.change(screen.getByLabelText('Experiment name'), {
+      target: { value: 'Work after read failure' },
+    });
+    fireEvent.click(screen.getByRole('treeitem', { name: /Capture button/ }));
+    fireEvent.change(screen.getByLabelText('Layer text'), {
+      target: { value: 'Preserve this newer work' },
+    });
+    storage.failDraft = false;
+    fireEvent.click(retry);
+    expect(await screen.findByRole('button', { name: 'Recovered label' })).toBeInTheDocument();
+    expect(storage.data.get('exosnap-design:v1:experiments')).toEqual([
+      expect.objectContaining({
+        name: 'Work after read failure',
+        document: expect.objectContaining({
+          overrides: { capture: { text: 'Preserve this newer work' } },
+        }),
+      }),
+    ]);
+  });
+
+  it('autosaves existing authored work when a retried read finds no saved draft', async () => {
+    storage.failDraft = true;
+    render(<Fixture edit />);
+    const retry = await screen.findByRole('button', { name: 'Retry saved draft' });
+    fireEvent.change(screen.getByLabelText('Experiment name'), {
+      target: { value: 'Work while storage was unavailable' },
+    });
+    fireEvent.click(screen.getByRole('treeitem', { name: /Capture button/ }));
+    fireEvent.change(screen.getByLabelText('Layer text'), {
+      target: { value: 'Save without another edit' },
+    });
+    expect(screen.getByRole('button', { name: '↶ Undo' })).toBeEnabled();
+    storage.failDraft = false;
+    fireEvent.click(retry);
+    await waitFor(() =>
+      expect(JSON.parse(String(storage.data.get(draftKey)))).toMatchObject({
+        name: 'Work while storage was unavailable',
+        overrides: { capture: { text: 'Save without another edit' } },
+      }),
+    );
+    expect(screen.queryByRole('button', { name: 'Retry saved draft' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '↶ Undo' })).toBeEnabled();
+  });
+
+  it('does not replace newer edits when a saved-draft retry completes late', async () => {
+    const original = JSON.stringify(savedDocument());
+    storage.data.set(draftKey, original);
+    storage.failDraft = true;
+    render(<Fixture edit />);
+    const retry = await screen.findByRole('button', { name: 'Retry saved draft' });
+    storage.failDraft = false;
+    let resolveDraft!: (value: unknown) => void;
+    storage.delayedDraft = new Promise((resolve) => {
+      resolveDraft = resolve;
+    });
+    fireEvent.click(retry);
+    fireEvent.change(screen.getByLabelText('Experiment name'), {
+      target: { value: 'Edited while retrying' },
+    });
+    await act(async () => {
+      resolveDraft(original);
+    });
+    await settleDraft();
+    expect(screen.getByLabelText('Experiment name')).toHaveValue('Edited while retrying');
+    expect(screen.getByRole('button', { name: 'Retry saved draft' })).toBeEnabled();
+    expect(storage.data.get(draftKey)).toBe(original);
+  });
+
+  it('keeps original bytes protected when explicit replacement cannot be saved', async () => {
+    const original = JSON.stringify({ ...savedDocument(), version: 2 }, null, 2);
+    storage.data.set(draftKey, original);
+    render(<Fixture edit />);
+    const replace = await screen.findByRole('button', { name: 'Replace saved draft' });
+    storage.failSave = true;
+    fireEvent.click(replace);
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Studio status' })).toHaveTextContent(
+        'Saved draft was kept',
+      ),
+    );
+    expect(storage.data.get(draftKey)).toBe(original);
+    expect(screen.getByRole('button', { name: 'Retry saved draft' })).toBeEnabled();
+  });
+
+  it('retains newer work and protection when an explicit replacement completes late', async () => {
+    const original = JSON.stringify({ ...savedDocument(), version: 2 });
+    storage.data.set(draftKey, original);
+    render(<Fixture edit />);
+    const replace = await screen.findByRole('button', { name: 'Replace saved draft' });
+    fireEvent.change(screen.getByLabelText('Experiment name'), {
+      target: { value: 'Explicit replacement snapshot' },
+    });
+    let resolveSave!: () => void;
+    storage.delayedSave = new Promise((resolve) => {
+      resolveSave = resolve;
+    });
+    fireEvent.click(replace);
+    fireEvent.change(screen.getByLabelText('Experiment name'), {
+      target: { value: 'Edited while replacing' },
+    });
+    await act(async () => {
+      resolveSave();
+    });
+    await settleDraft();
+    expect(screen.getByLabelText('Experiment name')).toHaveValue('Edited while replacing');
+    expect(screen.getByRole('button', { name: 'Retry saved draft' })).toBeEnabled();
+    expect(JSON.parse(String(storage.data.get(draftKey)))).toMatchObject({
+      version: 1,
+      name: 'Explicit replacement snapshot',
+    });
   });
 
   it('keeps Lab exports, stored design and named-save state unchanged by preview activity', async () => {

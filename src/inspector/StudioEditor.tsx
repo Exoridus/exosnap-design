@@ -227,6 +227,8 @@ export function StudioEditor({
   const hydratedStory = useRef<string | null>(null);
   const [status, setStatus] = useState('Draft');
   const [draftProtected, setDraftProtected] = useState(false);
+  const [recoveringDraft, setRecoveringDraft] = useState(false);
+  const draftRecoveryOperation = useRef<object | null>(null);
   const draftReadFailed = useRef(false);
   const pendingAutosave = useRef<{ document: DesignDocument; storyId: string } | null>(null);
   const saveRevision = useRef(0);
@@ -569,6 +571,8 @@ export function StudioEditor({
     setRecoveryUnreadable(false);
     draftReadFailed.current = false;
     setDraftProtected(false);
+    draftRecoveryOperation.current = null;
+    setRecoveringDraft(false);
     pendingAutosave.current = null;
     pendingSourceCapture.current = null;
     select(null);
@@ -1387,6 +1391,125 @@ export function StudioEditor({
       setMessage(`Import failed: ${error instanceof Error ? error.message : 'invalid document'}`);
     }
   };
+  const retrySavedDraft = async () => {
+    if (
+      draftRecoveryOperation.current ||
+      !ready ||
+      modeRef.current !== 'lab' ||
+      pendingLegacy ||
+      pendingRecovery ||
+      recoveryUnreadable
+    )
+      return;
+    activeGesture.current?.();
+    const operation = {};
+    draftRecoveryOperation.current = operation;
+    setRecoveringDraft(true);
+    const revision = ++draftLoadRevision.current;
+    const startingDocument = current.current;
+    const startingLegacy = legacyDraft.current;
+    const startingEpoch = workspaceEpoch.current;
+    const startingView = viewIdentityRef.current;
+    const isCurrent = () =>
+      mounted.current &&
+      draftRecoveryOperation.current === operation &&
+      hydratedStory.current === storyId &&
+      draftLoadRevision.current === revision &&
+      current.current === startingDocument &&
+      legacyDraft.current === startingLegacy &&
+      workspaceEpoch.current === startingEpoch &&
+      viewIdentityRef.current === startingView;
+    try {
+      const saved = await loadDraft(storyId);
+      if (!isCurrent()) return;
+      if (saved && !canRestoreDocument(saved, storyId))
+        throw new Error('This saved draft belongs to an unavailable composition.');
+      if (saved && hasDraft && authoredSignature(saved) !== authoredSignature(startingDocument)) {
+        const all = await preserveExperiment(parseDocument(JSON.stringify(startingDocument)));
+        if (!isCurrent()) return;
+        setExperiments(all);
+      }
+      draftReadFailed.current = false;
+      autosaveSuppressed.current = false;
+      setDraftProtected(false);
+      if (saved) apply(saved);
+      else if (hasDraft) {
+        const next = { ...startingDocument };
+        history.current.current = next;
+        current.current = next;
+        setDocument(next);
+      }
+      setStatus(saved ? 'Saved draft restored' : 'No saved draft found');
+      setMessage('');
+    } catch (error) {
+      if (isCurrent())
+        setMessage(
+          `Saved draft could not be restored: ${error instanceof Error ? error.message : 'storage unavailable'}. The original and current work have been kept.`,
+        );
+    } finally {
+      if (draftRecoveryOperation.current === operation) {
+        draftRecoveryOperation.current = null;
+        if (mounted.current) setRecoveringDraft(false);
+      }
+    }
+  };
+  const replaceSavedDraft = async () => {
+    if (
+      draftRecoveryOperation.current ||
+      !ready ||
+      modeRef.current !== 'lab' ||
+      pendingLegacy ||
+      pendingRecovery ||
+      recoveryUnreadable
+    )
+      return;
+    activeGesture.current?.();
+    const operation = {};
+    draftRecoveryOperation.current = operation;
+    setRecoveringDraft(true);
+    const revision = ++draftLoadRevision.current;
+    const startingDocument = current.current;
+    const startingEpoch = workspaceEpoch.current;
+    const isCurrent = () =>
+      mounted.current &&
+      draftRecoveryOperation.current === operation &&
+      hydratedStory.current === storyId &&
+      draftLoadRevision.current === revision &&
+      current.current === startingDocument &&
+      workspaceEpoch.current === startingEpoch;
+    try {
+      const replacement = parseDocument(JSON.stringify(startingDocument));
+      const recovery = readDraftRecovery(storyId);
+      saveRevision.current++;
+      await saveDraft(replacement, storyId);
+      if (!isCurrent()) return;
+      try {
+        clearDraftRecovery(storyId, recovery ?? replacement);
+      } catch {
+        /* Retain recovery bytes if storage is unavailable after the primary save. */
+      }
+      latestDraftWrites.current.set(storyId, replacement);
+      failedDrafts.current.delete(storyId);
+      setFailedDraftCount(failedDrafts.current.size);
+      draftReadFailed.current = false;
+      autosaveSuppressed.current = false;
+      pendingAutosave.current = null;
+      setDraftProtected(false);
+      setHasDraft(true);
+      setStatus('Draft autosaved');
+      setMessage('');
+    } catch (error) {
+      if (isCurrent())
+        setMessage(
+          `Saved draft was kept: ${error instanceof Error ? error.message : 'storage unavailable'}.`,
+        );
+    } finally {
+      if (draftRecoveryOperation.current === operation) {
+        draftRecoveryOperation.current = null;
+        if (mounted.current) setRecoveringDraft(false);
+      }
+    }
+  };
   const tokens = Object.fromEntries(
     Object.entries(activeDocument.tokens).map(([key, value]) => [
       `--exo-${key.replace(/^--exo-/, '')}`,
@@ -1567,6 +1690,15 @@ export function StudioEditor({
                 <span className="studio-recovery-help">
                   <button
                     type="button"
+                    disabled={
+                      recoveringDraft || !!pendingLegacy || !!pendingRecovery || recoveryUnreadable
+                    }
+                    onClick={() => void retrySavedDraft()}
+                  >
+                    Retry saved draft
+                  </button>
+                  <button
+                    type="button"
                     onClick={async () => {
                       try {
                         download(
@@ -1583,7 +1715,16 @@ export function StudioEditor({
                   >
                     Download original draft
                   </button>
-                  Save this experiment separately. Download the original before discarding it.
+                  <button
+                    type="button"
+                    disabled={
+                      recoveringDraft || !!pendingLegacy || !!pendingRecovery || recoveryUnreadable
+                    }
+                    onClick={() => void replaceSavedDraft()}
+                  >
+                    Replace saved draft
+                  </button>
+                  Save this experiment separately or download the original before replacing it.
                 </span>
               )}
             </span>
@@ -1781,6 +1922,9 @@ export function StudioEditor({
                         viewIdentityRef.current !== startingView
                       )
                         return;
+                      legacyDraft.current = null;
+                      setPendingLegacy(null);
+                      autosaveSuppressed.current = draftReadFailed.current;
                       change(() =>
                         portableDocument(
                           createDocument(storyId, globals),
