@@ -1,4 +1,4 @@
-import reference from '../../references/development-v012.json';
+import reference from '../../references/development-v012.json' with { type: 'json' };
 
 export const DEVELOPMENT_REFERENCE = {
   version: '0.12' as const,

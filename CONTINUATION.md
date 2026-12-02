@@ -30,7 +30,7 @@ Bundled Targets use the existing catalog selector, Lab, history, persistence, ca
 
 Unsupported shared/imported scenes are rejected explicitly. Unsupported stored draft/recovery bytes remain protected and downloadable. Source-free restores cannot capture the previous canvas's mappings. Numeric editing retains intermediate negative-fraction drafts through canonical echoes. Narrow layer-tree arrows preserve navigation; Enter/Space opens and focuses the inspector.
 
-JSON, TSX, PNG and handoff identify both released baseline and development evidence. TSX uses repository-native components; semantic compilation covers all built-in Target exports. Actual browser ZIP downloads are inspected for document equality, source links, scene identity and PNG dimensions. Native source links use development commit only for inventoried paths; other component mappings retain released provenance.
+JSON, TSX and handoff identify both released baseline and development evidence. PNG records the rendered state and is associated with that provenance through the bundle or review manifest. TSX uses repository-native components; semantic compilation covers all built-in Target exports. Actual browser ZIP downloads are inspected for document equality, source links, scene identity and PNG dimensions. Native source links use development commit only for inventoried paths; other component mappings retain released provenance.
 
 ## Qualification and review
 
