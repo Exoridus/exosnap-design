@@ -554,7 +554,7 @@
   left: 0;
   right: 0;
 }
-.studio-property-panel h3 {
+.studio-property-panel h2 {
   font-size: 15px;
   font-weight: 600;
   margin: 8px 14px;
@@ -708,7 +708,7 @@
   font-size: 32px;
   color: #65778d;
 }
-.studio-empty-selection h3 {
+.studio-empty-selection h2 {
   color: #d4dce7;
   margin-inline: 0;
 }

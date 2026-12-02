@@ -2723,7 +2723,7 @@ export function StudioEditor({
                       </button>
                     ))}
                   </nav>
-                  <h3>{node.name}</h3>
+                  <h2>{node.name}</h2>
                   <code className="studio-source">
                     {node.source ?? 'Source mapping unavailable'}
                   </code>
@@ -3124,7 +3124,7 @@ export function StudioEditor({
               ) : (
                 <div className="studio-empty-selection">
                   <span>↖</span>
-                  <h3>Select an element</h3>
+                  <h2>Select an element</h2>
                   <p>Click the canvas or choose a layer to edit its design.</p>
                   <p>
                     Arrow keys nudge 1 px. Shift nudges 8 px. Hold Alt to resize without snapping.
