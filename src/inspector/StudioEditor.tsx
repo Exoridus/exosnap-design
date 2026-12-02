@@ -225,6 +225,9 @@ export function StudioEditor({
   const [document, setDocument] = useState(() => createDocument(storyId, globals));
   const history = useRef(new History(document));
   const [selected, select] = useState<string | null>(null);
+  const treeNavigation = useRef(false);
+  const inspectorPanel = useRef<HTMLElement>(null);
+  const focusInspector = useRef(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [registry, setRegistry] = useState(new Map<string, RegisteredElement>());
   const [ready, setReady] = useState(false);
@@ -461,10 +464,16 @@ export function StudioEditor({
     }
   }, [mode, flushDraft]);
   useEffect(() => {
-    if (enabled && selected)
+    if (enabled && selected && !treeNavigation.current)
       setPanels((old) => ({ ...old, inspector: true, ...(narrow ? { layers: false } : {}) }));
+    treeNavigation.current = false;
     if (!enabled) activeGesture.current?.();
   }, [enabled, selected, narrow]);
+  useLayoutEffect(() => {
+    if (!focusInspector.current || !enabled || !panels.inspector) return;
+    focusInspector.current = false;
+    inspectorPanel.current?.focus({ preventScroll: true });
+  }, [enabled, panels.inspector, selected]);
   const togglePanel = (panel: 'layers' | 'inspector') =>
     setPanels((old) => ({
       ...old,
@@ -2269,6 +2278,7 @@ export function StudioEditor({
                         event.preventDefault();
                         event.stopPropagation();
                         if (next) {
+                          treeNavigation.current = next.id !== selected;
                           select(next.id);
                           const buttons =
                             event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
@@ -2295,8 +2305,15 @@ export function StudioEditor({
                           );
                         dragLayer.current = null;
                       }}
-                      onClick={() => {
+                      onClick={(event) => {
+                        treeNavigation.current = false;
+                        focusInspector.current = narrow && event.detail === 0;
                         select(item.id);
+                        setPanels((old) => ({
+                          ...old,
+                          inspector: true,
+                          ...(narrow ? { layers: false } : {}),
+                        }));
                         item.element.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
                       }}
                     >
@@ -2651,7 +2668,12 @@ export function StudioEditor({
             )}
           </div>
           {enabled && panels.inspector && (
-            <aside className="studio-property-panel" aria-label="Design inspector">
+            <aside
+              ref={inspectorPanel}
+              className="studio-property-panel"
+              aria-label="Design inspector"
+              tabIndex={-1}
+            >
               <div className="studio-panel-heading">
                 Inspector{' '}
                 <button
