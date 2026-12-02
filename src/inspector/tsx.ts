@@ -1,6 +1,7 @@
 import { BASELINE, parseDocument } from './format';
 import type { DesignDocument } from './types';
 import { canRestoreDocument, compositionKind, withComposition } from './composition';
+import { serializeDocument } from './serialize';
 
 export function tsxSuggestions(input: DesignDocument): string {
   const document = withComposition(parseDocument(JSON.stringify(input)));
@@ -27,8 +28,11 @@ export function tsxSuggestions(input: DesignDocument): string {
  * ${document.name.replace(/\*\//g, '').replace(/[\r\n]/g, ' ')}
  * Place this file in src/targets/ and import its default component into a story or route.
  * Uses shared ExoSnap components, the deterministic scenario, and validated design overrides.
+ * Dependencies: this repository's React runtime, shared components, CSS, fonts and public assets.
+ * Keep the repository's asset base URL and build setup when rendering this module.
  * Native baseline: ${document.baseline}
  * Application interaction after the scenario starts is session state; it is not serialized.
+ * Native recording, devices and media processing remain deterministic browser simulations.
  ${knownComposition ? '*' : '* This custom story needs its original composition passed as children.'}
  */
 import { DesignReplay } from '../inspector/DesignReplay';
@@ -36,7 +40,7 @@ import type { DesignDocument } from '../inspector/types';
 ${compositionImport}
 import '../foundations/global.css';
 
-export const design: DesignDocument = ${JSON.stringify(document, null, 2)};
+export const design: DesignDocument = ${serializeDocument(document)};
 
 export default function SavedDesign(${knownComposition ? '' : '{ children }: { children: ReactNode }'}) {
   return (

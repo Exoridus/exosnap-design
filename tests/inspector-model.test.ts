@@ -51,6 +51,31 @@ describe('portable inspector documents', () => {
     expect(() => parseDocument(JSON.stringify(document))).toThrow(/parent|cycle/i);
     expect(() => parseDocument(' '.repeat(600_000))).toThrow(/large|size/i);
   });
+  it.each(['theme', 'accent', 'locale'] as const)(
+    'rejects an array masquerading as the %s scalar',
+    (key) => {
+      const document = createDocument('test');
+      expect(() =>
+        parseDocument(
+          JSON.stringify({
+            ...document,
+            globals: { ...document.globals, [key]: [document.globals[key]] },
+          }),
+        ),
+      ).toThrow(/theme|locale|accent/i);
+    },
+  );
+  it('rejects an array masquerading as an added component type', () => {
+    const document = createDocument('test');
+    expect(() =>
+      parseDocument(
+        JSON.stringify({
+          ...document,
+          added: [{ id: 'new-button', parentId: 'frame', component: ['Button'], text: 'Action' }],
+        }),
+      ),
+    ).toThrow(/component/i);
+  });
   it('exports source-oriented CSS without executable content', () => {
     const document = createDocument('recorder');
     document.overrides['record.button'] = {
@@ -68,6 +93,17 @@ describe('portable inspector documents', () => {
 });
 
 describe('authoring history', () => {
+  it('cancels a gesture without consuming undo or an existing redo branch', () => {
+    const history = new History({ width: 100 });
+    history.set({ width: 120 });
+    history.undo();
+    history.begin();
+    history.set({ width: 148 });
+    expect(history.cancel()).toEqual({ width: 100 });
+    expect(history.canUndo).toBe(false);
+    expect(history.canRedo).toBe(true);
+    expect(history.redo()).toEqual({ width: 120 });
+  });
   it('coalesces a full drag into one undo operation and clears an abandoned redo branch', () => {
     const history = new History({ width: 100 });
     history.begin();

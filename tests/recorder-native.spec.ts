@@ -38,6 +38,42 @@ test('Recorder scene overlays move, resize, hide and remove through actual nativ
   expect(frame.y + frame.height - transport.y - transport.height).toBeCloseTo(16, 0);
 });
 
+test('Recorder overlay capture loss discards a drag while a released grip retains its resize', async ({
+  page,
+}) => {
+  await page.goto('iframe.html?id=windows-recorder--live&globals=locale:en;theme:dark;scale:100');
+  await page.getByRole('checkbox', { name: 'Webcam', exact: true }).check();
+  const webcam = page.getByRole('group', { name: 'Webcam overlay', exact: true });
+  const before = (await webcam.boundingBox())!;
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(before.x + before.width / 2 + 40, before.y + before.height / 2 + 20);
+  await expect.poll(async () => (await webcam.boundingBox())!.x).toBeCloseTo(before.x + 40, 0);
+  await webcam.evaluate((element) => {
+    element.addEventListener(
+      'pointermove',
+      (event) => element.releasePointerCapture((event as PointerEvent).pointerId),
+      { once: true },
+    );
+  });
+  await page.mouse.move(before.x + before.width / 2 + 45, before.y + before.height / 2 + 20);
+  await page.mouse.up();
+  await expect.poll(async () => (await webcam.boundingBox())!.x).toBeCloseTo(before.x, 0);
+  await expect.poll(async () => (await webcam.boundingBox())!.y).toBeCloseTo(before.y, 0);
+
+  const grip = (await webcam.locator('[data-corner="2"]').boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + grip.width / 2 - 30, grip.y + grip.height / 2 - 20);
+  const preview = (await webcam.boundingBox())!;
+  expect(preview.width).toBeLessThan(before.width);
+  await page.mouse.up();
+  await expect.poll(async () => (await webcam.boundingBox())!.width).toBeCloseTo(preview.width, 0);
+  await expect
+    .poll(async () => (await webcam.boundingBox())!.height)
+    .toBeCloseTo(preview.height, 0);
+});
+
 test('active recording settings retain their snapshot while next-recording edits survive navigation', async ({
   page,
 }) => {

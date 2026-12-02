@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 /** A compact disclosure, shared by the standalone studio and Storybook. */
 export function ToolbarPopover({
@@ -15,15 +15,31 @@ export function ToolbarPopover({
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const focusOnOpen = useRef<'first' | 'last' | null>(null);
   const id = useId();
+  const focusable = useCallback(
+    () =>
+      [
+        ...(panel.current?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]',
+        ) ?? []),
+      ].filter((element) => !element.closest('[hidden]')),
+    [],
+  );
   useEffect(() => {
     if (!open) return;
+    if (focusOnOpen.current) {
+      const items = focusable();
+      (focusOnOpen.current === 'last' ? items.at(-1) : items[0])?.focus();
+      focusOnOpen.current = null;
+    }
     const dismiss = (event: PointerEvent) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
     };
     document.addEventListener('pointerdown', dismiss);
     return () => document.removeEventListener('pointerdown', dismiss);
-  }, [open]);
+  }, [open, focusable]);
   return (
     <div
       className="studio-toolbar-popover"
@@ -34,9 +50,39 @@ export function ToolbarPopover({
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
+          event.preventDefault();
           event.stopPropagation();
           setOpen(false);
           trigger.current?.focus();
+        } else if (
+          event.target === trigger.current &&
+          ['ArrowDown', 'ArrowUp'].includes(event.key)
+        ) {
+          event.preventDefault();
+          if (open) {
+            const items = focusable();
+            (event.key === 'ArrowUp' ? items.at(-1) : items[0])?.focus();
+          } else {
+            focusOnOpen.current = event.key === 'ArrowUp' ? 'last' : 'first';
+            setOpen(true);
+          }
+        } else if (
+          open &&
+          closeOnAction &&
+          event.target instanceof HTMLButtonElement &&
+          ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)
+        ) {
+          const items = focusable();
+          if (!items.length) return;
+          event.preventDefault();
+          const index = items.indexOf(event.target);
+          const next =
+            event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? items.length - 1
+                : (index + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+          items[next]?.focus();
         }
       }}
     >
@@ -53,6 +99,7 @@ export function ToolbarPopover({
       </button>
       <div
         id={id}
+        ref={panel}
         className="studio-popover-panel"
         role="group"
         aria-label={label}

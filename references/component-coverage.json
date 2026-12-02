@@ -1,7 +1,7 @@
 {
   "schemaVersion": "exosnap-design.component-coverage.v1",
   "sourceRevision": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
-  "snapshotDate": "2026-11-29",
+  "snapshotDate": "2026-12-01",
   "scope": "Released 0.11.0 source-by-source audit of reusable React controls and bounded deterministic window simulations. Implementation coverage and released availability are recorded separately from native screenshot qualification.",
   "statusDefinitions": {
     "implemented": "An explicit reusable React counterpart implements the principal semantic control behavior. It does not claim every native property or pixel equivalence.",
@@ -820,9 +820,9 @@
       "reactExport": "Logs",
       "implementationFile": "src/windows/Auxiliary.tsx",
       "qualification": "not-qualified",
-      "scope": "Search, severity/area filters and copying operate on synthetic rows. Native log streaming, ring buffer and complete logging controls are absent.",
+      "scope": "Search, severity/category filters and copying operate on synthetic rows, including the released empty and long-message fixtures. Copy is disabled without visible rows.",
       "fidelityNotes": [
-        "Search, severity/area filters and copying operate on synthetic rows. Native log streaming, ring buffer and complete logging controls are absent."
+        "Native log streaming, ring buffer, sequence-based row selection, sticky auto-scroll and the complete logging controls are absent. Native rendering and visual equivalence remain unqualified."
       ],
       "storyId": "windows-settings-and-diagnostics--logs"
     },
@@ -1270,9 +1270,9 @@
       "reactExport": "Logs",
       "implementationFile": "src/windows/Auxiliary.tsx",
       "qualification": "not-qualified",
-      "scope": "Log page simulator filters synthetic fixture rows; native page state and live process logs are not connected.",
+      "scope": "Log page simulator provides default synthetic rows plus explicit released empty and long-message initializers, with search, severity/category filtering and full-message copying.",
       "fidelityNotes": [
-        "Log page simulator filters synthetic fixture rows; native page state and live process logs are not connected."
+        "Native toolbar grouping, sticky auto-scroll, sequence-based row selection, live process logging and native file/support-bundle dialogs remain partial or absent; geometry and visual equivalence are unqualified."
       ],
       "storyId": "windows-settings-and-diagnostics--logs"
     },
@@ -1515,7 +1515,8 @@
       "qualification": "not-qualified",
       "scope": "Inline dock composes RecordSplitButton, RecordActionButton, RecordSourceToggle, elapsed state, source confidence and recording actions.",
       "fidelityNotes": [
-        "There is no standalone dock export; native runtime service bindings and every adaptive layout/state remain partial. Recording Clips stay unavailable in this release."
+        "There is no standalone dock export; native runtime service bindings and every adaptive layout/state remain partial. Recording Clips stay unavailable in this release.",
+        "The browser dock retains legacy SYS/MIC toggles and does not project the Settings audio-routing graph. Source participation and active routed-source mute state need a coherent session model before that cross-screen journey is represented."
       ],
       "storyId": "windows-recorder--active"
     },
@@ -1528,9 +1529,9 @@
       "reactExport": "RecordSceneOverlay",
       "implementationFile": "src/components/RecordSceneOverlay.tsx",
       "qualification": "not-qualified",
-      "scope": "Reusable normalized scene overlay supports selection, bounded drag/corner resize, keyboard moves, output visibility and context actions.",
+      "scope": "Reusable normalized scene overlay supports selection, bounded drag/corner resize with a local pointer draft, one commit on release, cancellation rollback, keyboard moves, output visibility and context actions.",
       "fidelityNotes": [
-        "Native pointer gestures hold a draft, commit on release and discard on cancellation; the generic browser callback commits each move and retains it on cancellation. Scene content is synthetic, and local overlay placement resets on product navigation."
+        "Pointer draft/commit/cancel behavior follows the released RecordWebcamOverlay.qml contract; scene content is synthetic, local overlay placement resets on product navigation, and native visual geometry remains unqualified."
       ],
       "storyId": "windows-recorder--live"
     },
@@ -1950,9 +1951,9 @@
       "reactExport": "SettingsPresetNameDialog",
       "implementationFile": "src/windows/settings/SettingsPresets.tsx",
       "qualification": "not-qualified",
-      "scope": "Reusable save/rename dialog provides controlled name editing, normalized collision rejection, length/reserved validation and guarded actions.",
+      "scope": "Reusable save/rename dialog provides initial name-field focus, guarded Enter/button submission, controlled name editing, normalized collision rejection, length/reserved validation and recording-lock protection.",
       "fidelityNotes": [
-        "The shared Dialog differs from native 380-pixel popup sizing and its Enter-to-submit/focus contract is not fully reproduced."
+        "The shared Dialog differs from native 380-pixel popup geometry, chrome and Escape-only backdrop dismissal. Native rendering and visual equivalence remain unqualified."
       ],
       "storyId": "windows-settings-sections--standard"
     },
@@ -1995,7 +1996,7 @@
       "reactExport": "SettingsUpdatesSection",
       "implementationFile": "src/windows/settings/SettingsSections.tsx",
       "qualification": "not-qualified",
-      "scope": "Dedicated section presents channel/startup checks and deterministic checking/current/failed/managed states with retry.",
+      "scope": "Dedicated section presents channel/startup checks, unchecked/checking/current/failed results with retry, and package-manager ownership retained independently across checks and recording presets.",
       "fidelityNotes": [
         "Native update availability, download/staging/install lifecycle and package-manager policy integration are not fully represented."
       ],

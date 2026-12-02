@@ -8,17 +8,88 @@ import { createAudioSource } from '../src/mocks/audioRouting';
 import { ThemeProvider } from '../src/tokens/theme';
 import { parseFixturePreset, serializeFixturePreset } from '../src/windows/settings/presetCodec';
 
-function Fixture({ initial }: { initial: SettingsState }) {
+function Fixture({
+  initial,
+  locale = 'en',
+  locked = false,
+}: {
+  initial: SettingsState;
+  locale?: 'en' | 'de';
+  locked?: boolean;
+}) {
   const [state, setState] = useState(initial);
   return (
-    <ThemeProvider locale="en">
-      <SettingsPresetControls state={state} onStateChange={setState} onNotice={() => {}} />
+    <ThemeProvider locale={locale}>
+      <SettingsPresetControls
+        state={state}
+        onStateChange={setState}
+        onNotice={() => {}}
+        controlsLocked={locked}
+      />
       <output aria-label="Settings snapshot">{JSON.stringify(state)}</output>
     </ThemeProvider>
   );
 }
 
 describe('preset preservation', () => {
+  it.each([
+    { locale: 'en' as const, trigger: 'Save a copy…', title: 'Save preset', field: 'Preset name' },
+    {
+      locale: 'de' as const,
+      trigger: 'Kopie speichern…',
+      title: 'Preset speichern',
+      field: 'Preset-Name',
+    },
+  ])(
+    'opens on the name and submits a preset using only the keyboard in $locale',
+    async ({ locale, trigger, title, field }) => {
+      const user = userEvent.setup();
+      render(<Fixture initial={createSettingsState()} locale={locale} />);
+      const opener = screen.getByRole('button', { name: trigger });
+      await user.click(opener);
+      const dialog = screen.getByRole('dialog', { name: title });
+      expect(within(dialog).getByRole('textbox', { name: field })).toHaveFocus();
+      await user.keyboard('Keyboard preset{Enter}');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      const saved = JSON.parse(screen.getByLabelText('Settings snapshot').textContent!);
+      expect(Object.keys(saved.presets)).toEqual(['Keyboard preset']);
+      expect(saved.values.preset).toBe('Keyboard preset');
+      expect(opener).toHaveFocus();
+    },
+  );
+
+  it('keeps empty and duplicate names open when Enter is pressed, then saves a valid name', async () => {
+    const user = userEvent.setup();
+    render(<Fixture initial={createSettingsState()} />);
+    await user.click(screen.getByRole('button', { name: 'Save a copy…' }));
+    const field = screen.getByRole('textbox', { name: 'Preset name' });
+    await user.click(field);
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('dialog', { name: 'Save preset' })).toBeVisible();
+    await user.type(field, 'Default{Enter}');
+    expect(field).toBeInvalid();
+    expect(JSON.parse(screen.getByLabelText('Settings snapshot').textContent!).presets).toEqual({});
+    await user.clear(field);
+    await user.type(field, 'Valid preset{Enter}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(JSON.parse(screen.getByLabelText('Settings snapshot').textContent!).values.preset).toBe(
+      'Valid preset',
+    );
+  });
+
+  it('disables the open name field if recording locks preset editing', async () => {
+    const user = userEvent.setup();
+    const initial = createSettingsState();
+    const view = render(<Fixture initial={initial} />);
+    await user.click(screen.getByRole('button', { name: 'Save a copy…' }));
+    const field = screen.getByRole('textbox', { name: 'Preset name' });
+    await user.type(field, 'Pending preset');
+    view.rerender(<Fixture initial={initial} locked />);
+    expect(field).toBeDisabled();
+    await user.keyboard('{Enter}');
+    expect(JSON.parse(screen.getByLabelText('Settings snapshot').textContent!).presets).toEqual({});
+  });
+
   it('offers released built-ins and applies their recording profiles', async () => {
     const user = userEvent.setup();
     render(<Fixture initial={createSettingsState()} />);

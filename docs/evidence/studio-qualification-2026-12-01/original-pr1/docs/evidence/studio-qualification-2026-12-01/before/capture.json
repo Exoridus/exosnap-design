@@ -1,0 +1,48 @@
+{
+  "commit": "7249023849b053b51e8525f30b520d1ffcd8bfd0",
+  "native": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "theme": "dark",
+  "locale": "de",
+  "accent": "aqua",
+  "logicalViewport": [1280, 800],
+  "scale": "fit",
+  "errors": [],
+  "metrics": {
+    "viewport": {
+      "width": 980,
+      "height": 800
+    },
+    "pageWidth": 980,
+    "toolbar": {
+      "x": 0,
+      "y": 0,
+      "width": 980,
+      "height": 95,
+      "top": 0,
+      "right": 980,
+      "bottom": 95,
+      "left": 0
+    },
+    "canvas": {
+      "x": 160,
+      "y": 95,
+      "width": 570,
+      "height": 705,
+      "top": 95,
+      "right": 730,
+      "bottom": 800,
+      "left": 160
+    },
+    "preview": {
+      "x": 176,
+      "y": 111,
+      "width": 538,
+      "height": 336.25,
+      "top": 111,
+      "right": 714,
+      "bottom": 447.25,
+      "left": 176
+    },
+    "fonts": "loaded"
+  }
+}

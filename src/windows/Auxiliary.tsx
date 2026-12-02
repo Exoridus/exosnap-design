@@ -72,10 +72,30 @@ const logRecords: LogRecord[] = [
     message: 'Recording stopped · 750 frames · no lost audio packets',
   },
 ];
+// QuickApplication.cpp::applyDiagnosticsVisualScenarios at the released baseline.
+// The long fixture deliberately contains a placeholder path, never machine data.
+const emptyLogRecords: readonly LogRecord[] = [];
+const longLogRecords: readonly LogRecord[] = [
+  {
+    time: '14:22:31.123',
+    level: 'warning',
+    area: 'CaptureTargetDiscovery',
+    message:
+      'Output folder validation returned a long recoverable warning with enough detail ' +
+      'to wrap across the log surface while remaining selectable and copyable: ' +
+      '<output folder>/Very/Long/Path/That/Still/Needs/To/Be/Readable',
+  },
+];
 export function Logs({
-  records = logRecords,
+  scenario = 'default',
+  records = scenario === 'empty'
+    ? emptyLogRecords
+    : scenario === 'long-message'
+      ? longLogRecords
+      : logRecords,
   initialQuery = '',
 }: {
+  scenario?: string;
   records?: readonly LogRecord[];
   initialQuery?: string;
 } = {}) {
@@ -127,11 +147,15 @@ export function Logs({
         <Select
           label={text('Bereich', 'Area')}
           value={area}
-          options={['all', 'Capture', 'Video', 'Audio', 'Storage', 'Session']}
+          options={[
+            { value: 'all', label: t('all') },
+            ...Array.from(new Set(records.map((record) => record.area))),
+          ]}
           onChange={setArea}
         />
         <Button
           icon="copy"
+          disabled={!rows.length}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(

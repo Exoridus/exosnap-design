@@ -625,10 +625,7 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
         {state.effect && (
           <div className="aux-effect" role="status">
             {state.effect === 'log'
-              ? text(
-                  'Synthetischer Log: Windows Installer meldet Fehler 1603.',
-                  'Synthetic log: Windows Installer reports error 1603.',
-                )
+              ? `${text('Synthetischer Log', 'Synthetic log')}: ${installerFailureDetail(state, text)}`
               : state.effect === 'restart'
                 ? text('Neustart angefordert · Simulation', 'Restart requested · simulation')
                 : text(
@@ -717,34 +714,38 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
   );
 }
 
-function installerDetails(state: InstallerState, copy: InstallerCopy, text: Text) {
+function installerFailureDetail(state: InstallerState, text: Text) {
   if (state.kind === 'setup')
     return text(
       'Windows Installer wurde mit Fehler 1603 beendet.',
       'Windows Installer stopped with error 1603.',
     );
-  const detail =
-    state.page === 'unknown'
+  return state.page === 'unknown'
+    ? text(
+        'Windows Installer wurde abgeschlossen, aber ExoSnap konnte die installierten Dateien nicht überprüfen.',
+        "Windows Installer finished, but ExoSnap couldn't verify the installed files.",
+      )
+    : state.page === 'repair-failed'
       ? text(
-          'Windows Installer wurde abgeschlossen, aber ExoSnap konnte die installierten Dateien nicht überprüfen.',
-          "Windows Installer finished, but ExoSnap couldn't verify the installed files.",
+          'Bestätigen Sie beim erneuten Installationsversuch die Windows-Abfrage.',
+          'Approve the Windows prompt when you retry the installation.',
         )
-      : state.page === 'repair-failed'
+      : state.page === 'red'
         ? text(
-            'Bestätigen Sie beim erneuten Installationsversuch die Windows-Abfrage.',
-            'Approve the Windows prompt when you retry the installation.',
+            'Die installierten Dateien entsprachen nicht dem signierten Release; der Austausch wurde rückgängig gemacht.',
+            "The installed files didn't match the signed release, so the swap was undone.",
           )
-        : state.page === 'red'
-          ? text(
-              'Die installierten Dateien entsprachen nicht dem signierten Release; der Austausch wurde rückgängig gemacht.',
-              "The installed files didn't match the signed release, so the swap was undone.",
-            )
-          : state.page === 'long'
-            ? 'Windows Installer returned 1603: the installation failed because a required file could not be replaced while another process still held it open; close every ExoSnap window and try again.'
-            : text(
-                'Die neuen Dateien konnten nicht installiert werden. Sie können es erneut versuchen.',
-                "The new files couldn't be put in place. You can try again.",
-              );
+        : state.page === 'long'
+          ? 'Windows Installer returned 1603: the installation failed because a required file could not be replaced while another process still held it open; close every ExoSnap window and try again.'
+          : text(
+              'Die neuen Dateien konnten nicht installiert werden. Sie können es erneut versuchen.',
+              "The new files couldn't be put in place. You can try again.",
+            );
+}
+
+function installerDetails(state: InstallerState, copy: InstallerCopy, text: Text) {
+  const detail = installerFailureDetail(state, text);
+  if (state.kind === 'setup') return detail;
   const verifyFailed = ['red', 'unknown'].includes(state.page);
   const steps = [
     text('Update herunterladen', 'Downloading update'),

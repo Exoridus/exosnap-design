@@ -9,6 +9,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
+import { createArchive } from './archive';
 import { DesignContext, type RegisteredElement } from './context';
 import {
   BASELINE,
@@ -27,8 +29,11 @@ import {
   discardDraft,
   listExperiments,
   loadDraft,
+  preserveExperiment,
+  readOriginalDraft,
   saveDraft,
   saveExperiment,
+  uniqueExperimentName,
   type SavedExperiment,
 } from './persistence';
 import type {
@@ -47,10 +52,21 @@ import {
   migrateDocument,
   moveAdded,
   portableDocument,
+  snapshotDocument,
 } from './document';
 import { capturePNG, downloadBlob } from './capture';
 import { tsxSuggestions } from './tsx';
-import { deleteTarget, listTargets, saveTarget, type SavedTarget } from '../targets/persistence';
+import {
+  approveTarget,
+  deleteTarget,
+  listTargets,
+  saveTarget,
+  type SavedTarget,
+} from '../targets/persistence';
+import { createTargetSnapshot, targetForEditing } from '../targets/model';
+import { targetHandoff } from '../targets/handoff';
+import { serializeDocument } from './serialize';
+import { clearDraftRecovery, readDraftRecovery, writeDraftRecovery } from './draftRecovery';
 import { ToolbarPopover } from './ToolbarPopover';
 import './inspector.css';
 import { PropertyInput } from './PropertyInput';
@@ -78,6 +94,8 @@ export interface StudioEditorProps {
   onWorkspaceChange?: (workspace: WorkspaceMode) => void;
   scene?: DesignScene;
   composition?: DesignComposition;
+  /** Changes only for explicit Studio appearance/size controls, never application callbacks. */
+  viewRevision?: number;
   onRestoreDocument?: (document: DesignDocument, options?: DocumentRestoreOptions) => void;
   onSceneChange?: (scene: DesignScene) => void;
   toolbarBrand?: ReactNode;
@@ -175,6 +193,10 @@ function download(name: string, text: string, type: string) {
   downloadBlob(new Blob([text], { type }), name);
 }
 
+const authoredSignature = (document: DesignDocument) =>
+  serializeDocument({ ...document, sources: undefined }, 0);
+const fileStem = (name: string) => name.replace(/[^a-z0-9-]/gi, '-');
+
 export function StudioEditor({
   children,
   storyId,
@@ -186,6 +208,7 @@ export function StudioEditor({
   onWorkspaceChange,
   scene,
   composition,
+  viewRevision,
   onRestoreDocument,
   onSceneChange,
   toolbarBrand,
@@ -201,26 +224,120 @@ export function StudioEditor({
   const [hovered, setHovered] = useState<string | null>(null);
   const [registry, setRegistry] = useState(new Map<string, RegisteredElement>());
   const [ready, setReady] = useState(false);
+  const hydratedStory = useRef<string | null>(null);
   const [status, setStatus] = useState('Draft');
+  const [draftProtected, setDraftProtected] = useState(false);
+  const [recoveringDraft, setRecoveringDraft] = useState(false);
+  const draftRecoveryOperation = useRef<object | null>(null);
+  const draftReadFailed = useRef(false);
+  const pendingAutosave = useRef<{ document: DesignDocument; storyId: string } | null>(null);
+  const saveRevision = useRef(0);
+  const mounted = useRef(true);
+  const activeGesture = useRef<(() => void) | null>(null);
+  const [narrow, setNarrow] = useState(
+    () => window.matchMedia?.('(max-width: 1100px)').matches ?? false,
+  );
+  const [panels, setPanels] = useState(() => ({
+    layers: !(window.matchMedia?.('(max-width: 1100px)').matches ?? false),
+    inspector: !(window.matchMedia?.('(max-width: 1100px)').matches ?? false),
+  }));
+  const [approvalOpen, setApprovalOpen] = useState(false);
+  const [approvedBy, setApprovedBy] = useState('');
+  const [criteriaError, setCriteriaError] = useState('');
+  const approvalPanel = useRef<HTMLDivElement>(null);
+  const approvalReturn = useRef<HTMLElement | null>(null);
+  const importPanel = useRef<HTMLDivElement>(null);
+  const importReturn = useRef<HTMLElement | null>(null);
+  const toolbar = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const header = toolbar.current;
+    if (!header) return;
+    const measure = () =>
+      header.parentElement?.style.setProperty(
+        '--studio-toolbar-height',
+        `${header.offsetHeight}px`,
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 1100px)');
+    if (!query) return;
+    const resize = () => {
+      setNarrow(query.matches);
+      if (query.matches) setPanels((old) => ({ ...old, layers: false }));
+    };
+    query.addEventListener('change', resize);
+    return () => query.removeEventListener('change', resize);
+  }, []);
+  useEffect(() => {
+    if (!approvalOpen) return;
+    approvalReturn.current = window.document.activeElement as HTMLElement | null;
+    approvalPanel.current?.querySelector('input')?.focus();
+    return () => approvalReturn.current?.focus();
+  }, [approvalOpen]);
   const [savedJSON, setSavedJSON] = useState('');
   const [experiments, setExperiments] = useState<SavedExperiment[]>([]);
   const [targets, setTargets] = useState<SavedTarget[]>([]);
   const [targetId, setTargetId] = useState('');
   const targetDocument = targets.find((item) => item.id === targetId)?.document;
+  const targetIdRef = useRef(targetId);
+  targetIdRef.current = targetId;
+  const targetDocumentRef = useRef(targetDocument);
+  targetDocumentRef.current = targetDocument;
   const [hasDraft, setHasDraft] = useState(false);
   const [pendingLegacy, setPendingLegacy] = useState<DesignDocument | null>(null);
+  const [pendingRecovery, setPendingRecovery] = useState<DesignDocument | null>(null);
+  const [recoveryUnreadable, setRecoveryUnreadable] = useState(false);
+  const failedDrafts = useRef(new Map<string, DesignDocument>());
+  const latestDraftWrites = useRef(new Map<string, DesignDocument>());
+  const [failedDraftCount, setFailedDraftCount] = useState(0);
   const legacyDraft = useRef<DesignDocument | null>(null);
-  const enabled = mode === 'lab' && !pendingLegacy && (controlled ?? localEnabled);
+  const enabled =
+    ready &&
+    mode === 'lab' &&
+    !pendingLegacy &&
+    !pendingRecovery &&
+    !recoveryUnreadable &&
+    (controlled ?? localEnabled);
   const [capturing, setCapturing] = useState(false);
   const [cssText, setCSSText] = useState('');
   const autosaveSuppressed = useRef(false);
   const appliedForTransition = useRef(false);
   const draftLoadRevision = useRef(0);
   const sourceCache = useRef(new Map<string, EditableMetadata>());
+  const pendingSourceCapture = useRef<DesignDocument | null>(null);
+  const registryRef = useRef(registry);
+  registryRef.current = registry;
+  const snapshot = useCallback(
+    (doc: DesignDocument, view?: DesignScene, kind?: DesignComposition) => {
+      const metadata = new Map<string, EditableMetadata>(registryRef.current);
+      const required = new Set([
+        ...Object.keys(doc.overrides),
+        ...doc.added.flatMap((item) => [item.id, item.parentId]),
+      ]);
+      for (const id of required) {
+        const source = metadata.get(id) ?? sourceCache.current.get(id);
+        if (source) {
+          metadata.set(id, source);
+          if (source.parentId) required.add(source.parentId);
+        }
+      }
+      return snapshotDocument(doc, metadata.values(), view, kind);
+    },
+    [],
+  );
+  const portableSnapshot = useCallback(
+    (doc: DesignDocument, view?: DesignScene, kind?: DesignComposition) =>
+      parseDocument(JSON.stringify(snapshot(doc, view, kind))),
+    [snapshot],
+  );
   const [message, setMessage] = useState('');
   useEffect(() => {
     if (
-      !/^(?:PNG copied|PNG exported|Clipboard unavailable\. PNG downloaded|Share link copied\.|Named experiment saved|Target saved|Target removed|TSX exported|Draft duplicated|CSS declarations applied)/.test(
+      !/^(?:PNG copied|PNG exported|Clipboard unavailable\. PNG downloaded|Share link copied\.|Named experiment saved|Target saved|Target removed|Target bundle exported|TSX exported|Draft duplicated|CSS declarations applied)/.test(
         message,
       )
     )
@@ -230,6 +347,16 @@ export function StudioEditor({
   }, [message]);
   const [importText, setImportText] = useState('');
   const [showImport, setShowImport] = useState(false);
+  useEffect(() => {
+    if (!showImport) return;
+    importReturn.current = window.document.activeElement as HTMLElement | null;
+    importPanel.current?.querySelector('textarea')?.focus();
+    return () => importReturn.current?.focus();
+  }, [showImport]);
+  const closeImport = () => {
+    setShowImport(false);
+    if (/^(Import failed|File could not be read|File is too large)/.test(message)) setMessage('');
+  };
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
   const [rects, setRects] = useState<{ selected?: DOMRect; hovered?: DOMRect; frame?: DOMRect }>(
     {},
@@ -239,6 +366,8 @@ export function StudioEditor({
   const dragLayer = useRef<string | null>(null);
   const current = useRef(document);
   current.current = document;
+  const globalsRef = useRef(globals);
+  globalsRef.current = globals;
   const globalsCallback = useRef(onGlobalsChange);
   globalsCallback.current = onGlobalsChange;
   const sceneCallback = useRef(onSceneChange);
@@ -255,9 +384,89 @@ export function StudioEditor({
     }
   }, []);
   const modeRef = useRef(mode);
+  const workspaceEpoch = useRef(0);
+  if (modeRef.current !== mode) workspaceEpoch.current++;
   modeRef.current = mode;
+  const viewIdentity = JSON.stringify({ globals, scene, composition });
+  const viewIdentityRef = useRef(viewIdentity);
+  viewIdentityRef.current = viewIdentity;
   const sceneRef = useRef(scene);
   sceneRef.current = scene;
+  const flushDraft = useCallback(async () => {
+    const pending = pendingAutosave.current;
+    if (!pending || draftReadFailed.current || autosaveSuppressed.current || activeGesture.current)
+      return;
+    pendingAutosave.current = null;
+    const revision = ++saveRevision.current;
+    latestDraftWrites.current.set(pending.storyId, pending.document);
+    try {
+      writeDraftRecovery(pending.document, pending.storyId);
+    } catch {
+      /* IndexedDB may still be available; preserve the in-memory snapshot on failure. */
+    }
+    try {
+      await saveDraft(pending.document, pending.storyId);
+      try {
+        clearDraftRecovery(pending.storyId, pending.document);
+      } catch {
+        /* The successfully saved draft remains authoritative; retain any recovery copy. */
+      }
+      if (latestDraftWrites.current.get(pending.storyId) === pending.document)
+        failedDrafts.current.delete(pending.storyId);
+      if (mounted.current) setFailedDraftCount(failedDrafts.current.size);
+      if (mounted.current && revision === saveRevision.current && !pendingAutosave.current) {
+        setStatus('Draft autosaved');
+        setHasDraft(true);
+      }
+    } catch {
+      if (latestDraftWrites.current.get(pending.storyId) !== pending.document) return;
+      failedDrafts.current.set(pending.storyId, pending.document);
+      if (mounted.current) setFailedDraftCount(failedDrafts.current.size);
+      if (revision !== saveRevision.current && mounted.current)
+        setMessage(
+          'An earlier draft could not be saved. Reopen that experiment to recover it, or download its recovery copy from Export before closing this tab.',
+        );
+      if (revision === saveRevision.current && !pendingAutosave.current)
+        pendingAutosave.current = pending;
+      if (mounted.current && revision === saveRevision.current) setStatus('Changes not saved');
+    }
+  }, []);
+  useEffect(() => {
+    mounted.current = true;
+    const flush = () => {
+      activeGesture.current?.();
+      void flushDraft();
+    };
+    const visibility = () => {
+      if (window.document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    window.document.addEventListener('visibilitychange', visibility);
+    return () => {
+      activeGesture.current?.();
+      flush();
+      mounted.current = false;
+      window.removeEventListener('pagehide', flush);
+      window.document.removeEventListener('visibilitychange', visibility);
+    };
+  }, [flushDraft]);
+  useEffect(() => {
+    if (mode !== 'lab') {
+      activeGesture.current?.();
+      void flushDraft();
+    }
+  }, [mode, flushDraft]);
+  useEffect(() => {
+    if (enabled && selected)
+      setPanels((old) => ({ ...old, inspector: true, ...(narrow ? { layers: false } : {}) }));
+    if (!enabled) activeGesture.current?.();
+  }, [enabled, selected, narrow]);
+  const togglePanel = (panel: 'layers' | 'inspector') =>
+    setPanels((old) => ({
+      ...old,
+      [panel]: !old[panel],
+      ...(narrow && !old[panel] ? { [panel === 'layers' ? 'inspector' : 'layers']: false } : {}),
+    }));
   const setEnabled = (value: boolean) => {
     if (value && mode !== 'lab') onWorkspaceChange?.('lab');
     setLocalEnabled(value);
@@ -278,17 +487,31 @@ export function StudioEditor({
         return next;
       });
   }, []);
-  const change = useCallback((update: (doc: DesignDocument) => DesignDocument) => {
-    draftLoadRevision.current++;
-    autosaveSuppressed.current = false;
-    legacyDraft.current = null;
-    setPendingLegacy(null);
-    const next = update(current.current);
-    history.current.set(next);
-    current.current = next;
-    setDocument(next);
-    setMessage('');
-  }, []);
+  const change = useCallback(
+    (update: (doc: DesignDocument) => DesignDocument) => {
+      const updated = update(current.current);
+      if (JSON.stringify(updated) === JSON.stringify(current.current)) return;
+      draftLoadRevision.current++;
+      setHasDraft(true);
+      autosaveSuppressed.current = draftReadFailed.current;
+      legacyDraft.current = null;
+      setPendingLegacy(null);
+      const next = snapshot(
+        { ...updated, globals: createDocument(updated.storyId, globalsRef.current).globals },
+        sceneRef.current,
+        compositionRef.current,
+      );
+      if (next.target) {
+        const { approvedBy: _approvedBy, ...metadata } = next.target;
+        next.target = { ...metadata, status: 'proposed' };
+      }
+      history.current.set(next);
+      current.current = next;
+      setDocument(next);
+      setMessage('');
+    },
+    [snapshot],
+  );
   const patch = useCallback(
     (id: string, override: ElementOverride) =>
       change((doc) => ({
@@ -314,7 +537,7 @@ export function StudioEditor({
   );
   const apply = useCallback(
     (input: DesignDocument, restoreView = true) => {
-      const next = withComposition(input);
+      const next = targetForEditing(withComposition(input));
       if (next.baseline !== BASELINE) {
         autosaveSuppressed.current = true;
         if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
@@ -324,11 +547,14 @@ export function StudioEditor({
       }
       legacyDraft.current = null;
       setPendingLegacy(null);
-      autosaveSuppressed.current = false;
+      setCriteriaError('');
+      autosaveSuppressed.current = draftReadFailed.current;
       if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
+      pendingSourceCapture.current = Object.keys(next.sources ?? {}).length === 0 ? next : null;
       history.current = new History(next);
       current.current = next;
       setDocument(next);
+      setHasDraft(true);
       select(null);
       if (restoreView) restore(next);
     },
@@ -336,14 +562,30 @@ export function StudioEditor({
   );
   useEffect(() => {
     let canceled = false;
+    activeGesture.current?.();
+    void flushDraft();
+    saveRevision.current++;
+    hydratedStory.current = null;
     setReady(false);
+    setPendingRecovery(null);
+    setRecoveryUnreadable(false);
+    draftReadFailed.current = false;
+    setDraftProtected(false);
+    draftRecoveryOperation.current = null;
+    setRecoveringDraft(false);
+    pendingAutosave.current = null;
+    pendingSourceCapture.current = null;
     select(null);
     legacyDraft.current = null;
     setPendingLegacy(null);
     setMessage('');
     autosaveSuppressed.current = false;
     appliedForTransition.current = false;
-    const initial = createDocument(storyId, globals);
+    const initial = withComposition(
+      createDocument(storyId, globals),
+      sceneRef.current,
+      compositionRef.current,
+    );
     const loadRevision = ++draftLoadRevision.current;
     setHasDraft(false);
     history.current = new History(initial);
@@ -362,12 +604,23 @@ export function StudioEditor({
         setMessage(String(error));
       }
     }
-    Promise.allSettled([loadDraft(storyId), listExperiments(), listTargets()])
-      .then(([draftResult, experimentsResult, targetsResult]) => {
+    Promise.allSettled([
+      loadDraft(storyId),
+      listExperiments(),
+      listTargets(),
+      Promise.resolve().then(() => failedDrafts.current.get(storyId) ?? readDraftRecovery(storyId)),
+    ])
+      .then(([draftResult, experimentsResult, targetsResult, recoveryResult]) => {
         if (canceled) return;
         if (experimentsResult.status === 'fulfilled') setExperiments(experimentsResult.value);
         if (targetsResult.status === 'fulfilled') setTargets(targetsResult.value);
         const draft = draftResult.status === 'fulfilled' ? draftResult.value : undefined;
+        if (draftResult.status === 'rejected') {
+          draftReadFailed.current = true;
+          autosaveSuppressed.current = true;
+          setDraftProtected(true);
+          pendingAutosave.current = null;
+        }
         if (
           [draftResult, experimentsResult, targetsResult].some(
             (result) => result.status === 'rejected',
@@ -389,32 +642,117 @@ export function StudioEditor({
           } else {
             apply(draft, modeRef.current === 'lab');
           }
+        } else if (draft && authoredSignature(draft) !== authoredSignature(current.current)) {
+          draftReadFailed.current = true;
+          autosaveSuppressed.current = true;
+          setDraftProtected(true);
+          pendingAutosave.current = null;
+        }
+        if (recoveryResult.status === 'fulfilled' && recoveryResult.value) {
+          const recovered = recoveryResult.value;
+          if (!draft || authoredSignature(recovered) !== authoredSignature(draft)) {
+            setPendingRecovery(recovered);
+            setHasDraft(true);
+            autosaveSuppressed.current = true;
+            pendingAutosave.current = null;
+          } else {
+            try {
+              clearDraftRecovery(storyId, recovered);
+            } catch {
+              /* Retain the matching copy if storage is unavailable. */
+            }
+          }
+        } else if (
+          recoveryResult.status === 'rejected' &&
+          !(recoveryResult.reason instanceof DOMException)
+        ) {
+          setRecoveryUnreadable(true);
+          autosaveSuppressed.current = true;
+          pendingAutosave.current = null;
         }
       })
       .catch(() => {
         if (!canceled) setStatus('Storage unavailable');
       })
       .finally(() => {
-        if (!canceled) setReady(true);
+        if (!canceled) {
+          if (current.current === initial && !shared) {
+            const next = snapshot(initial, initial.scene, initial.composition);
+            history.current = new History(next);
+            current.current = next;
+            setDocument(next);
+          }
+          hydratedStory.current = storyId;
+          setReady(true);
+        }
       });
     return () => {
       canceled = true;
+      activeGesture.current?.();
+      void flushDraft();
+      saveRevision.current++;
+      hydratedStory.current = null;
     };
     // Story identity owns hydration; changing theme must not discard edits.
-  }, [storyId, apply]);
+  }, [storyId, apply, flushDraft, snapshot]);
   useEffect(() => {
-    if (!ready || mode !== 'lab' || previousMode.current !== mode) return;
+    const pending = pendingSourceCapture.current;
+    if (!pending || !ready || mode !== 'lab') return;
+    if (pending !== current.current) {
+      pendingSourceCapture.current = null;
+      return;
+    }
     const incoming = createDocument(storyId, globals).globals;
     if (
-      JSON.stringify(incoming) !== JSON.stringify(current.current.globals) ||
-      (scene && JSON.stringify(scene) !== JSON.stringify(current.current.scene)) ||
-      (composition && composition !== current.current.composition)
-    ) {
-      const next = withComposition({ ...current.current, globals: incoming }, scene, composition);
-      current.current = next;
-      history.current.current = next;
-      setDocument(next);
-    }
+      registry.size === 0 ||
+      (scene !== undefined &&
+        (pending.scene?.surface !== scene.surface || pending.scene?.scenario !== scene.scenario)) ||
+      (composition !== undefined && pending.composition !== composition) ||
+      pending.globals.theme !== incoming.theme ||
+      pending.globals.accent !== incoming.accent ||
+      pending.globals.locale !== incoming.locale ||
+      pending.globals.width !== incoming.width ||
+      pending.globals.height !== incoming.height
+    )
+      return;
+    // A migrated or source-free import gets its initial mappings only after its
+    // own composition has rendered. Later preview registrations cannot rewrite it.
+    pendingSourceCapture.current = null;
+    const next = snapshot(pending, pending.scene, pending.composition);
+    current.current = next;
+    history.current.current = next;
+    setDocument(next);
+  }, [
+    ready,
+    mode,
+    document,
+    registry,
+    scene,
+    composition,
+    storyId,
+    globals.theme,
+    globals.accent,
+    globals.locale,
+    globals.width,
+    globals.height,
+    snapshot,
+  ]);
+  const appliedViewRevision = useRef(viewRevision);
+  useEffect(() => {
+    const explicitViewChange =
+      viewRevision !== undefined && viewRevision !== appliedViewRevision.current;
+    appliedViewRevision.current = viewRevision;
+    if (
+      !ready ||
+      hydratedStory.current !== storyId ||
+      mode !== 'lab' ||
+      previousMode.current !== mode ||
+      pendingLegacy
+    )
+      return;
+    if (!explicitViewChange && viewRevision !== undefined) return;
+    const incoming = createDocument(storyId, globals).globals;
+    change((doc) => ({ ...doc, globals: incoming }));
   }, [
     globals.theme,
     globals.accent,
@@ -424,55 +762,70 @@ export function StudioEditor({
     ready,
     storyId,
     mode,
-    scene,
-    composition,
+    pendingLegacy,
+    viewRevision,
+    change,
   ]);
   useEffect(() => {
-    if (!ready || mode !== 'lab' || pendingLegacy || autosaveSuppressed.current) return;
+    if (pendingRecovery || recoveryUnreadable) return;
+    if (
+      !ready ||
+      hydratedStory.current !== storyId ||
+      mode !== 'lab' ||
+      pendingLegacy ||
+      autosaveSuppressed.current ||
+      activeGesture.current
+    )
+      return;
     if (!document.name.trim()) {
       setStatus('Enter an experiment name');
       return;
     }
+    try {
+      pendingAutosave.current = {
+        document: parseDocument(JSON.stringify(document)),
+        storyId,
+      };
+    } catch {
+      setStatus('Changes not saved');
+      return;
+    }
+    try {
+      writeDraftRecovery(pendingAutosave.current!.document, storyId);
+    } catch {
+      /* Primary storage still gets a save attempt. */
+    }
     setStatus('Saving draft…');
-    const timer = setTimeout(
-      () =>
-        Promise.resolve()
-          .then(() =>
-            saveDraft(
-              portableDocument(
-                document,
-                sourceCache.current.values(),
-                sceneRef.current,
-                compositionRef.current,
-              ),
-              storyId,
-            ),
-          )
-          .then(() => {
-            setStatus('Draft autosaved');
-            setHasDraft(true);
-          })
-          .catch(() => setStatus('Storage unavailable')),
-      450,
-    );
+    const timer = setTimeout(() => {
+      void flushDraft();
+    }, 450);
     return () => clearTimeout(timer);
-  }, [document, ready, mode, scene, pendingLegacy]);
+  }, [
+    document,
+    ready,
+    mode,
+    pendingLegacy,
+    pendingRecovery,
+    recoveryUnreadable,
+    storyId,
+    flushDraft,
+  ]);
   useEffect(() => {
+    if (!ready || hydratedStory.current !== storyId) return;
     if (previousMode.current === mode) return;
-    const before = previousMode.current;
     previousMode.current = mode;
     select(null);
     setHovered(null);
+    setCriteriaError('');
     setMessage('');
     if (mode === 'lab') {
       if (appliedForTransition.current) appliedForTransition.current = false;
-      else if (before === 'targets' && targetDocument) apply(structuredClone(targetDocument));
       else if (legacyDraft.current) apply(legacyDraft.current);
       else if (hasDraft) {
         setPendingLegacy(null);
         restore(current.current);
       } else {
-        const next = withComposition(
+        const next = snapshot(
           createDocument(storyId, globals),
           sceneRef.current,
           compositionRef.current,
@@ -483,7 +836,7 @@ export function StudioEditor({
       setPendingLegacy(null);
       if (mode === 'targets' && targetDocument) restore(targetDocument);
     }
-  }, [mode, apply, restore, hasDraft, targetDocument, storyId, globals]);
+  }, [mode, apply, restore, hasDraft, targetDocument, storyId, globals, ready, snapshot]);
   const baselineDocument = withComposition(createDocument(storyId, globals), scene, composition);
   const activeDocument =
     mode === 'current'
@@ -492,12 +845,9 @@ export function StudioEditor({
         ? (targetDocument ?? baselineDocument)
         : document;
   const exportDocument = () =>
-    portableDocument(
-      activeDocument,
-      mode === 'current' ? registry.values() : sourceCache.current.values(),
-      sceneRef.current,
-      compositionRef.current,
-    );
+    mode === 'current'
+      ? portableSnapshot(activeDocument, sceneRef.current, compositionRef.current)
+      : parseDocument(JSON.stringify(activeDocument));
   const exportPNG = async (selection = false, copy = false) => {
     const element =
       selection && selected
@@ -512,7 +862,7 @@ export function StudioEditor({
     setMessage('Rendering PNG at logical dimensions…');
     try {
       const result = await capturePNG(element);
-      const name = `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}${selection ? '-component' : '-application'}.png`;
+      const name = `${fileStem(activeDocument.name)}-${activeDocument.scene?.surface ?? 'design'}-${activeDocument.globals.theme}-${activeDocument.globals.locale}${selection ? '-component' : '-application'}.png`;
       if (copy && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': result.blob })]);
@@ -532,6 +882,55 @@ export function StudioEditor({
       setCapturing(false);
     }
   };
+  const exportTargetBundle = async () => {
+    if (!targetDocument) return;
+    const snapshot = parseDocument(JSON.stringify(targetDocument));
+    const startingTargetId = targetId;
+    const startingTarget = targetDocument;
+    const startingEpoch = workspaceEpoch.current;
+    let expectedView = viewIdentityRef.current;
+    const validateSnapshot = () => {
+      if (
+        modeRef.current !== 'targets' ||
+        workspaceEpoch.current !== startingEpoch ||
+        targetIdRef.current !== startingTargetId ||
+        targetDocumentRef.current !== startingTarget ||
+        viewIdentityRef.current !== expectedView
+      )
+        throw new Error('The selected Target or view changed before its screenshot was captured');
+    };
+    setCapturing(true);
+    setMessage('Preparing Target files…');
+    try {
+      await window.document.fonts?.ready;
+      validateSnapshot();
+      flushSync(() => restore(snapshot));
+      expectedView = viewIdentityRef.current;
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      const viewport = surface.current?.querySelector<HTMLElement>(
+        '[data-testid="desktop-viewport"]',
+      );
+      if (!viewport)
+        throw new Error('The saved Target is not visible. Reopen it in Targets and retry.');
+      const screenshot = await capturePNG(viewport, { validateSnapshot });
+      const archive = await createArchive([
+        { name: 'design.json', data: serializeDocument(snapshot) },
+        { name: 'Design.tsx', data: tsxSuggestions(snapshot) },
+        { name: 'screenshot.png', data: screenshot.blob },
+        { name: 'HANDOFF.md', data: targetHandoff(snapshot) },
+      ]);
+      downloadBlob(archive, `${fileStem(snapshot.name)}-target.zip`);
+      setMessage('Target bundle exported.');
+    } catch (error) {
+      setMessage(
+        `Target export failed: ${error instanceof Error ? error.message : 'unknown error'}. Reopen the Target and retry.`,
+      );
+    } finally {
+      setCapturing(false);
+    }
+  };
   const node = selected ? registry.get(selected) : undefined;
   const override = selected ? document.overrides[selected] : undefined;
   const added = document.added.find((item) => item.id === selected);
@@ -543,14 +942,30 @@ export function StudioEditor({
     });
   }, [selected, hovered, registry]);
   useLayoutEffect(() => {
+    if (!enabled) return;
     updateRects();
     const observer = new ResizeObserver(updateRects);
-    if (surface.current) observer.observe(surface.current);
-    for (const item of registry.values()) observer.observe(item.element);
+    const transforms = new MutationObserver(updateRects);
+    const observed = new Set<Element>();
+    if (surface.current) observed.add(surface.current);
+    // Zoom changes a viewport's footprint before its transformed descendants resize.
+    // Observe the containing layout as well so selection follows fit and panel changes.
+    for (const item of registry.values()) {
+      let element: HTMLElement | null = item.element;
+      while (element && surface.current?.contains(element)) {
+        observed.add(element);
+        element = element.parentElement;
+      }
+    }
+    for (const element of observed) {
+      observer.observe(element);
+      transforms.observe(element, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
     window.addEventListener('resize', updateRects);
     window.addEventListener('scroll', updateRects, true);
     return () => {
       observer.disconnect();
+      transforms.disconnect();
       window.removeEventListener('resize', updateRects);
       window.removeEventListener('scroll', updateRects, true);
     };
@@ -606,6 +1021,7 @@ export function StudioEditor({
     }
   };
   const undo = () => {
+    activeGesture.current?.();
     const previous = current.current;
     const next = history.current.undo();
     current.current = next;
@@ -617,6 +1033,7 @@ export function StudioEditor({
       restore(next, { resetRuntime: sceneChanged });
   };
   const redo = () => {
+    activeGesture.current?.();
     const previous = current.current;
     const next = history.current.redo();
     current.current = next;
@@ -682,6 +1099,7 @@ export function StudioEditor({
   const handleKeys = (event: React.KeyboardEvent) => {
     if (
       !enabled ||
+      event.defaultPrevented ||
       (event.target instanceof HTMLElement &&
         event.target.closest('input,textarea,select,[contenteditable]'))
     )
@@ -690,11 +1108,22 @@ export function StudioEditor({
       event.preventDefault();
       if (event.shiftKey) redo();
       else undo();
-    } else if (event.key.startsWith('Arrow') && selected) {
+    } else if (activeGesture.current) return;
+    else if (
+      event.key.startsWith('Arrow') &&
+      selected &&
+      event.target instanceof HTMLElement &&
+      event.target.closest('.studio-canvas,[role="tree"]')
+    ) {
       event.preventDefault();
       nudge(event.key, event.shiftKey ? 8 : 1);
     } else if (event.key === 'Escape') select(null);
-    else if ((event.key === 'Delete' || event.key === 'Backspace') && selected) {
+    else if (
+      (event.key === 'Delete' || event.key === 'Backspace') &&
+      selected &&
+      event.target instanceof HTMLElement &&
+      event.target.closest('.studio-canvas,[role="tree"]')
+    ) {
       event.preventDefault();
       patch(selected, { hidden: true });
     }
@@ -721,6 +1150,7 @@ export function StudioEditor({
       .map((item) => item.element.getBoundingClientRect());
     const frame = surface.current?.getBoundingClientRect();
     history.current.begin();
+    pendingAutosave.current = null;
     const move = (e: globalThis.PointerEvent) => {
       const delta = { x: e.clientX - start.x, y: e.clientY - start.y };
       if (handle === 'move') {
@@ -730,12 +1160,20 @@ export function StudioEditor({
           style: free
             ? {
                 position: 'absolute',
-                left: Math.round(((parseFloat(computed.left) || 0) + delta.x / scale) / 8) * 8,
-                top: Math.round(((parseFloat(computed.top) || 0) + delta.y / scale) / 8) * 8,
+                left: e.altKey
+                  ? (parseFloat(computed.left) || 0) + delta.x / scale
+                  : Math.round(((parseFloat(computed.left) || 0) + delta.x / scale) / 8) * 8,
+                top: e.altKey
+                  ? (parseFloat(computed.top) || 0) + delta.y / scale
+                  : Math.round(((parseFloat(computed.top) || 0) + delta.y / scale) / 8) * 8,
               }
             : {
-                marginLeft: Math.round((left + delta.x / scale) / 8) * 8,
-                marginTop: Math.round((top + delta.y / scale) / 8) * 8,
+                marginLeft: e.altKey
+                  ? left + delta.x / scale
+                  : Math.round((left + delta.x / scale) / 8) * 8,
+                marginTop: e.altKey
+                  ? top + delta.y / scale
+                  : Math.round((top + delta.y / scale) / 8) * 8,
               },
         });
         return;
@@ -785,17 +1223,42 @@ export function StudioEditor({
       patch(selected, { style: { ...result, ...anchor, flexShrink: 0 } });
       setGuides(lines);
     };
-    const end = () => {
+    const finish = (cancel = false) => {
       target.removeEventListener('pointermove', move);
       target.removeEventListener('pointerup', end);
-      target.removeEventListener('pointercancel', end);
-      history.current.commit();
+      target.removeEventListener('pointercancel', cancelGesture);
+      target.removeEventListener('lostpointercapture', cancelGesture);
+      window.removeEventListener('keydown', escape, true);
+      activeGesture.current = null;
+      const next = cancel ? history.current.cancel() : history.current.commit();
+      current.current = next;
+      try {
+        pendingAutosave.current = {
+          document: parseDocument(JSON.stringify(next)),
+          storyId,
+        };
+      } catch {
+        pendingAutosave.current = null;
+      }
       setGuides({});
-      setDocument({ ...current.current });
+      setDocument({ ...next });
+      if (target.hasPointerCapture?.(event.pointerId))
+        target.releasePointerCapture(event.pointerId);
     };
+    const end = () => finish();
+    const cancelGesture = () => finish(true);
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      finish(true);
+    };
+    activeGesture.current = cancelGesture;
     target.addEventListener('pointermove', move);
     target.addEventListener('pointerup', end);
-    target.addEventListener('pointercancel', end);
+    target.addEventListener('pointercancel', cancelGesture);
+    target.addEventListener('lostpointercapture', cancelGesture);
+    window.addEventListener('keydown', escape, true);
   };
   const boxStyle = (rect?: DOMRect): CSSProperties => {
     const frame = rects.frame;
@@ -919,6 +1382,12 @@ export function StudioEditor({
     select(id);
   };
   const importDocument = (text: string) => {
+    if (pendingRecovery || recoveryUnreadable) {
+      setMessage(
+        'Restore or discard the available recovery copy before importing another experiment.',
+      );
+      return;
+    }
     try {
       const next = parseDocument(text);
       if (!canRestoreDocument(next, storyId))
@@ -935,7 +1404,126 @@ export function StudioEditor({
       if (next.baseline === BASELINE) setHasDraft(true);
       setShowImport(false);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Import failed.');
+      setMessage(`Import failed: ${error instanceof Error ? error.message : 'invalid document'}`);
+    }
+  };
+  const retrySavedDraft = async () => {
+    if (
+      draftRecoveryOperation.current ||
+      !ready ||
+      modeRef.current !== 'lab' ||
+      pendingLegacy ||
+      pendingRecovery ||
+      recoveryUnreadable
+    )
+      return;
+    activeGesture.current?.();
+    const operation = {};
+    draftRecoveryOperation.current = operation;
+    setRecoveringDraft(true);
+    const revision = ++draftLoadRevision.current;
+    const startingDocument = current.current;
+    const startingLegacy = legacyDraft.current;
+    const startingEpoch = workspaceEpoch.current;
+    const startingView = viewIdentityRef.current;
+    const isCurrent = () =>
+      mounted.current &&
+      draftRecoveryOperation.current === operation &&
+      hydratedStory.current === storyId &&
+      draftLoadRevision.current === revision &&
+      current.current === startingDocument &&
+      legacyDraft.current === startingLegacy &&
+      workspaceEpoch.current === startingEpoch &&
+      viewIdentityRef.current === startingView;
+    try {
+      const saved = await loadDraft(storyId);
+      if (!isCurrent()) return;
+      if (saved && !canRestoreDocument(saved, storyId))
+        throw new Error('This saved draft belongs to an unavailable composition.');
+      if (saved && hasDraft && authoredSignature(saved) !== authoredSignature(startingDocument)) {
+        const all = await preserveExperiment(parseDocument(JSON.stringify(startingDocument)));
+        if (!isCurrent()) return;
+        setExperiments(all);
+      }
+      draftReadFailed.current = false;
+      autosaveSuppressed.current = false;
+      setDraftProtected(false);
+      if (saved) apply(saved);
+      else if (hasDraft) {
+        const next = { ...startingDocument };
+        history.current.current = next;
+        current.current = next;
+        setDocument(next);
+      }
+      setStatus(saved ? 'Saved draft restored' : 'No saved draft found');
+      setMessage('');
+    } catch (error) {
+      if (isCurrent())
+        setMessage(
+          `Saved draft could not be restored: ${error instanceof Error ? error.message : 'storage unavailable'}. The original and current work have been kept.`,
+        );
+    } finally {
+      if (draftRecoveryOperation.current === operation) {
+        draftRecoveryOperation.current = null;
+        if (mounted.current) setRecoveringDraft(false);
+      }
+    }
+  };
+  const replaceSavedDraft = async () => {
+    if (
+      draftRecoveryOperation.current ||
+      !ready ||
+      modeRef.current !== 'lab' ||
+      pendingLegacy ||
+      pendingRecovery ||
+      recoveryUnreadable
+    )
+      return;
+    activeGesture.current?.();
+    const operation = {};
+    draftRecoveryOperation.current = operation;
+    setRecoveringDraft(true);
+    const revision = ++draftLoadRevision.current;
+    const startingDocument = current.current;
+    const startingEpoch = workspaceEpoch.current;
+    const isCurrent = () =>
+      mounted.current &&
+      draftRecoveryOperation.current === operation &&
+      hydratedStory.current === storyId &&
+      draftLoadRevision.current === revision &&
+      current.current === startingDocument &&
+      workspaceEpoch.current === startingEpoch;
+    try {
+      const replacement = parseDocument(JSON.stringify(startingDocument));
+      const recovery = readDraftRecovery(storyId);
+      saveRevision.current++;
+      await saveDraft(replacement, storyId);
+      if (!isCurrent()) return;
+      try {
+        clearDraftRecovery(storyId, recovery ?? replacement);
+      } catch {
+        /* Retain recovery bytes if storage is unavailable after the primary save. */
+      }
+      latestDraftWrites.current.set(storyId, replacement);
+      failedDrafts.current.delete(storyId);
+      setFailedDraftCount(failedDrafts.current.size);
+      draftReadFailed.current = false;
+      autosaveSuppressed.current = false;
+      pendingAutosave.current = null;
+      setDraftProtected(false);
+      setHasDraft(true);
+      setStatus('Draft autosaved');
+      setMessage('');
+    } catch (error) {
+      if (isCurrent())
+        setMessage(
+          `Saved draft was kept: ${error instanceof Error ? error.message : 'storage unavailable'}.`,
+        );
+    } finally {
+      if (draftRecoveryOperation.current === operation) {
+        draftRecoveryOperation.current = null;
+        if (mounted.current) setRecoveringDraft(false);
+      }
     }
   };
   const tokens = Object.fromEntries(
@@ -944,7 +1532,7 @@ export function StudioEditor({
       value,
     ]),
   ) as CSSProperties;
-  const dirty = savedJSON !== JSON.stringify(document);
+  const dirty = savedJSON !== authoredSignature(document);
   return (
     <DesignContext.Provider value={context}>
       <div
@@ -954,7 +1542,12 @@ export function StudioEditor({
         data-testid="studio-editor"
         data-workspace={mode}
       >
-        <header className="studio-editor-toolbar" role="group" aria-label="Authoring toolbar">
+        <header
+          ref={toolbar}
+          className="studio-editor-toolbar"
+          role="group"
+          aria-label="Authoring toolbar"
+        >
           {toolbarBrand}
           {workspace !== undefined && (
             <div className="studio-workspaces" role="group" aria-label="Design workspace">
@@ -998,29 +1591,100 @@ export function StudioEditor({
               </select>
               <button
                 type="button"
-                disabled={!targetDocument}
-                onClick={() => {
-                  onWorkspaceChange?.('lab');
-                  setEnabled(true);
+                disabled={!ready || !targetDocument || !!pendingRecovery || recoveryUnreadable}
+                onClick={async () => {
+                  if (!targetDocument) return;
+                  const revision = draftLoadRevision.current;
+                  const startingEpoch = workspaceEpoch.current;
+                  const startingDocument = current.current;
+                  const startingLegacy = legacyDraft.current;
+                  const startingTarget = targetDocument;
+                  const startingTargetId = targetId;
+                  const startingView = viewIdentityRef.current;
+                  try {
+                    const previous = legacyDraft.current ?? current.current;
+                    if (hasDraft)
+                      setExperiments(
+                        await preserveExperiment(
+                          previous.baseline === BASELINE
+                            ? portableSnapshot(previous, previous.scene, previous.composition)
+                            : previous,
+                        ),
+                      );
+                    if (
+                      revision !== draftLoadRevision.current ||
+                      workspaceEpoch.current !== startingEpoch ||
+                      modeRef.current !== 'targets' ||
+                      current.current !== startingDocument ||
+                      legacyDraft.current !== startingLegacy ||
+                      targetIdRef.current !== startingTargetId ||
+                      targetDocumentRef.current !== startingTarget ||
+                      viewIdentityRef.current !== startingView
+                    )
+                      return;
+                    draftLoadRevision.current++;
+                    apply(structuredClone(startingTarget));
+                    setSavedJSON('');
+                    setEnabled(true);
+                  } catch (error) {
+                    setMessage(
+                      `Cannot open the Target in Lab: ${error instanceof Error ? error.message : 'saving failed'}. Export your current work first.`,
+                    );
+                  }
                 }}
               >
                 Open target in Lab
               </button>
-              <button
-                type="button"
-                disabled={!targetDocument}
-                onClick={async () => {
-                  try {
-                    setTargets(await deleteTarget(targetId));
-                    setTargetId('');
-                    setMessage('Target removed. Its Lab draft and Current remain available.');
-                  } catch {
-                    setMessage('Target could not be removed: storage unavailable.');
-                  }
-                }}
-              >
-                Delete target
-              </button>
+              {targetDocument && (
+                <span className="studio-target-status" aria-label="Target review state">
+                  {targetDocument.target?.status === 'approved' ? 'Approved' : 'Proposed'}
+                </span>
+              )}
+              <ToolbarPopover label="Target options" caption="Target" closeOnAction>
+                <div className="studio-export-actions">
+                  <button
+                    type="button"
+                    disabled={!targetDocument || targetDocument.target?.status === 'approved'}
+                    onClick={() => {
+                      setApprovedBy('');
+                      setApprovalOpen(true);
+                    }}
+                  >
+                    Record approval…
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!targetDocument}
+                    onClick={() => {
+                      if (targetDocument)
+                        download(
+                          `${fileStem(targetDocument.name)}-handoff.md`,
+                          targetHandoff(targetDocument),
+                          'text/markdown',
+                        );
+                    }}
+                  >
+                    Export handoff
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!targetDocument}
+                    onClick={async () => {
+                      try {
+                        setTargets(await deleteTarget(targetId));
+                        setTargetId('');
+                        setMessage('Target removed. Its Lab draft and Current remain available.');
+                      } catch {
+                        setMessage(
+                          'Target could not be removed. Retry or export it before removing.',
+                        );
+                      }
+                    }}
+                  >
+                    Delete target
+                  </button>
+                </div>
+              </ToolbarPopover>
             </div>
           ) : (
             toolbarNavigation
@@ -1028,17 +1692,111 @@ export function StudioEditor({
           <div className="studio-toolbar-spacer" />
           {mode === 'lab' && (
             <span className="studio-draft-status" title="Local draft status">
-              {dirty ? status : 'Named experiment saved'}
+              {draftProtected
+                ? 'Saved draft is protected'
+                : dirty
+                  ? status
+                  : 'Named experiment saved'}
+              {!draftProtected && status === 'Changes not saved' && (
+                <button type="button" onClick={() => void flushDraft()}>
+                  Retry save
+                </button>
+              )}
+              {draftProtected && (
+                <span className="studio-recovery-help">
+                  <button
+                    type="button"
+                    disabled={
+                      recoveringDraft || !!pendingLegacy || !!pendingRecovery || recoveryUnreadable
+                    }
+                    onClick={() => void retrySavedDraft()}
+                  >
+                    Retry saved draft
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        download(
+                          `${fileStem(storyId)}-original-draft.json`,
+                          await readOriginalDraft(storyId),
+                          'application/json',
+                        );
+                      } catch (error) {
+                        setMessage(
+                          `The original draft could not be downloaded: ${error instanceof Error ? error.message : 'storage unavailable'}. Keep the draft and retry.`,
+                        );
+                      }
+                    }}
+                  >
+                    Download original draft
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      recoveringDraft || !!pendingLegacy || !!pendingRecovery || recoveryUnreadable
+                    }
+                    onClick={() => void replaceSavedDraft()}
+                  >
+                    Replace saved draft
+                  </button>
+                  Save this experiment separately or download the original before replacing it.
+                </span>
+              )}
             </span>
           )}
           {toolbarView && (
             <ToolbarPopover label="View settings" caption="View">
               {mode === 'targets' && toolbarNavigation}
               {toolbarView}
+              {enabled && (
+                <div className="studio-panel-options" role="group" aria-label="Editing panels">
+                  <span>Panels</span>
+                  <button
+                    type="button"
+                    aria-pressed={panels.layers}
+                    onClick={() => togglePanel('layers')}
+                  >
+                    Layers
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={panels.inspector}
+                    onClick={() => togglePanel('inspector')}
+                  >
+                    Inspector
+                  </button>
+                </div>
+              )}
             </ToolbarPopover>
           )}
           <ToolbarPopover label="Export options" caption="Export" closeOnAction>
             <div className="studio-export-actions">
+              {failedDraftCount > 0 &&
+                [...failedDrafts.current.entries()].map(([key, recovered]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() =>
+                      download(
+                        `${fileStem(recovered.name)}-recovery.json`,
+                        serializeDocument(recovered),
+                        'application/json',
+                      )
+                    }
+                  >
+                    Recovery: {recovered.name}
+                  </button>
+                ))}
+              {mode === 'targets' && (
+                <button
+                  type="button"
+                  disabled={!targetDocument || capturing}
+                  onClick={() => void exportTargetBundle()}
+                >
+                  Export target bundle
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1065,7 +1823,7 @@ export function StudioEditor({
                   try {
                     download(
                       `${activeDocument.name.replace(/[^a-z0-9-]/gi, '-')}.json`,
-                      JSON.stringify(exportDocument(), null, 2),
+                      serializeDocument(exportDocument()),
                       'application/json',
                     );
                   } catch (error) {
@@ -1153,17 +1911,51 @@ export function StudioEditor({
               {hasDraft && (
                 <button
                   type="button"
-                  onClick={() => {
-                    change(() =>
-                      portableDocument(
-                        createDocument(storyId, globals),
-                        registry.values(),
-                        sceneRef.current,
-                        compositionRef.current,
-                      ),
-                    );
-                    setSavedJSON('');
-                    setEnabled(true);
+                  disabled={!ready || !!pendingRecovery || recoveryUnreadable}
+                  onClick={async () => {
+                    const revision = draftLoadRevision.current;
+                    const startingMode = modeRef.current;
+                    const startingEpoch = workspaceEpoch.current;
+                    const startingDocument = current.current;
+                    const startingLegacy = legacyDraft.current;
+                    const startingView = viewIdentityRef.current;
+                    try {
+                      const previous = legacyDraft.current ?? current.current;
+                      if (hasDraft)
+                        setExperiments(
+                          await preserveExperiment(
+                            previous.baseline === BASELINE
+                              ? portableSnapshot(previous, previous.scene, previous.composition)
+                              : previous,
+                          ),
+                        );
+                      if (
+                        revision !== draftLoadRevision.current ||
+                        modeRef.current !== startingMode ||
+                        workspaceEpoch.current !== startingEpoch ||
+                        current.current !== startingDocument ||
+                        legacyDraft.current !== startingLegacy ||
+                        viewIdentityRef.current !== startingView
+                      )
+                        return;
+                      legacyDraft.current = null;
+                      setPendingLegacy(null);
+                      autosaveSuppressed.current = draftReadFailed.current;
+                      change(() =>
+                        portableDocument(
+                          createDocument(storyId, globals),
+                          registry.values(),
+                          sceneRef.current,
+                          compositionRef.current,
+                        ),
+                      );
+                      setSavedJSON('');
+                      setEnabled(true);
+                    } catch (error) {
+                      setMessage(
+                        `Cannot start a new experiment: ${error instanceof Error ? error.message : 'saving failed'}. Export your current work first.`,
+                      );
+                    }
                   }}
                 >
                   New from Current
@@ -1172,7 +1964,135 @@ export function StudioEditor({
             </div>
           )}
         </header>
-        {mode !== 'current' && pendingLegacy && (
+        {approvalOpen && targetDocument && (
+          <div className="studio-modal-backdrop">
+            <div
+              className="studio-approval-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Approve Target"
+              ref={approvalPanel}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setApprovalOpen(false);
+                }
+                if (event.key === 'Tab') {
+                  const controls = approvalPanel.current?.querySelectorAll<HTMLElement>(
+                    'input,button:not(:disabled)',
+                  );
+                  if (!controls?.length) return;
+                  const first = controls[0],
+                    last = controls[controls.length - 1];
+                  if (event.shiftKey && window.document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                  } else if (!event.shiftKey && window.document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                  }
+                }
+              }}
+            >
+              <h2>Approve “{targetDocument.name}”</h2>
+              <p>
+                Record the maintainer’s acceptance of this snapshot. Current advances after the
+                native change is implemented and accepted.
+              </p>
+              <label>
+                Maintainer name
+                <input
+                  aria-label="Approving maintainer"
+                  value={approvedBy}
+                  maxLength={100}
+                  onChange={(event) => setApprovedBy(event.target.value)}
+                />
+              </label>
+              <div className="studio-dialog-actions">
+                <button type="button" onClick={() => setApprovalOpen(false)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!approvedBy.trim()}
+                  onClick={async () => {
+                    try {
+                      setTargets(await approveTarget(targetId, approvedBy));
+                      setApprovalOpen(false);
+                    } catch (error) {
+                      setMessage(
+                        `Approval could not be saved: ${error instanceof Error ? error.message : 'storage unavailable'}`,
+                      );
+                    }
+                  }}
+                >
+                  Approve snapshot
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {mode === 'lab' && (pendingRecovery || recoveryUnreadable) && (
+          <div className="studio-notice studio-recovery" role="status" aria-label="Draft recovery">
+            <span>
+              {pendingRecovery
+                ? `A recovery copy of “${pendingRecovery.name}” is available.`
+                : 'A recovery copy could not be opened. Download it before discarding it.'}
+            </span>
+            {pendingRecovery && (
+              <button
+                type="button"
+                onClick={() => {
+                  const recovered = pendingRecovery;
+                  setPendingRecovery(null);
+                  setRecoveryUnreadable(false);
+                  autosaveSuppressed.current = draftReadFailed.current;
+                  apply(recovered);
+                  setEnabled(true);
+                }}
+              >
+                Restore recovery
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  const json = pendingRecovery
+                    ? serializeDocument(pendingRecovery)
+                    : localStorage.getItem(`exosnap-design:v1:recovery:${storyId}`);
+                  if (json) download('exosnap-recovery.json', json, 'application/json');
+                } catch {
+                  setMessage('The recovery copy could not be read. Keep this tab open and retry.');
+                }
+              }}
+            >
+              Download recovery
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  clearDraftRecovery(storyId);
+                  failedDrafts.current.delete(storyId);
+                  setFailedDraftCount(failedDrafts.current.size);
+                  setPendingRecovery(null);
+                  setRecoveryUnreadable(false);
+                  autosaveSuppressed.current = draftReadFailed.current;
+                  setDocument({ ...current.current });
+                } catch {
+                  setMessage(
+                    'The recovery copy could not be discarded. Keep this tab open and retry.',
+                  );
+                }
+              }}
+            >
+              Discard recovery copy
+            </button>
+          </div>
+        )}
+        {mode !== 'current' && pendingLegacy && !pendingRecovery && !recoveryUnreadable && (
           <div
             className="studio-notice studio-migration"
             role="status"
@@ -1212,7 +2132,19 @@ export function StudioEditor({
           </div>
         )}
         {showImport && (
-          <div className="studio-import" role="group" aria-label="Import design">
+          <div
+            className="studio-import"
+            ref={importPanel}
+            role="group"
+            aria-label="Import design"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                closeImport();
+              }
+            }}
+          >
             <label>
               Paste an experiment JSON
               <textarea
@@ -1244,16 +2176,27 @@ export function StudioEditor({
             <button type="button" onClick={() => importDocument(importText)}>
               Apply import
             </button>
-            <button type="button" onClick={() => setShowImport(false)}>
+            <button type="button" onClick={closeImport}>
               Cancel
             </button>
           </div>
         )}
-        <div className="studio-editor-body">
-          {enabled && (
+        <div
+          className="studio-editor-body"
+          data-layers={enabled && panels.layers}
+          data-inspector={enabled && panels.inspector}
+        >
+          {enabled && panels.layers && (
             <aside className="studio-layer-panel" aria-label="Layers">
               <div className="studio-panel-heading">
-                LAYERS <span>{registry.size}</span>
+                Layers <span>{registry.size}</span>
+                <button
+                  type="button"
+                  aria-label="Hide layers"
+                  onClick={() => togglePanel('layers')}
+                >
+                  ×
+                </button>
               </div>
               <p className="studio-panel-hint">
                 Select on canvas. Drag siblings to reorder; drop additions on a container to move.
@@ -1273,10 +2216,51 @@ export function StudioEditor({
                       type="button"
                       role="treeitem"
                       aria-selected={selected === item.id}
+                      aria-level={depth + 1}
+                      tabIndex={selected === item.id || (!selected && item === layers[0]) ? 0 : -1}
                       key={item.id}
                       className="studio-layer"
                       style={{ paddingLeft: 12 + depth * 12 }}
                       draggable
+                      onKeyDown={(event) => {
+                        const index = layers.findIndex((layer) => layer.id === item.id);
+                        const next =
+                          event.key === 'ArrowDown'
+                            ? layers[Math.min(layers.length - 1, index + 1)]
+                            : event.key === 'ArrowUp'
+                              ? layers[Math.max(0, index - 1)]
+                              : event.key === 'Home'
+                                ? layers[0]
+                                : event.key === 'End'
+                                  ? layers.at(-1)
+                                  : event.key === 'ArrowLeft'
+                                    ? layers.find((layer) => layer.id === item.parentId)
+                                    : event.key === 'ArrowRight'
+                                      ? layers.find((layer) => layer.parentId === item.id)
+                                      : undefined;
+                        if (
+                          ![
+                            'ArrowDown',
+                            'ArrowUp',
+                            'ArrowLeft',
+                            'ArrowRight',
+                            'Home',
+                            'End',
+                          ].includes(event.key)
+                        )
+                          return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (next) {
+                          select(next.id);
+                          const buttons =
+                            event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                              '[role="treeitem"]',
+                            );
+                          buttons?.[layers.indexOf(next)]?.focus();
+                          next.element.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+                        }
+                      }}
                       onDragStart={(e) => {
                         dragLayer.current = item.id;
                         e.dataTransfer.setData('text/plain', item.id);
@@ -1287,7 +2271,11 @@ export function StudioEditor({
                         const id = dragLayer.current ?? e.dataTransfer.getData('text/plain');
                         if (canMoveAdded(current.current, id, item.id, registry.values()))
                           change((doc) => moveAdded(doc, id, item.id, registry.values()));
-                        else reorder(id, item.id);
+                        else if (registry.get(id)?.parentId === item.parentId) reorder(id, item.id);
+                        else
+                          setMessage(
+                            'This move is not supported. Move added Lab components into a compatible container; product-owned layers keep their parent.',
+                          );
                         dragLayer.current = null;
                       }}
                       onClick={() => {
@@ -1321,7 +2309,7 @@ export function StudioEditor({
                     try {
                       const all = await saveExperiment(exportDocument());
                       setExperiments(all);
-                      setSavedJSON(JSON.stringify(document));
+                      setSavedJSON(authoredSignature(document));
                       setMessage('Named experiment saved on this device.');
                     } catch (error) {
                       setMessage(
@@ -1332,15 +2320,80 @@ export function StudioEditor({
                 >
                   Save experiment
                 </button>
+                <details className="studio-target-intent">
+                  <summary>Target handoff</summary>
+                  <label>
+                    Intended change
+                    <textarea
+                      aria-label="Target intent"
+                      maxLength={2000}
+                      value={document.target?.intent ?? ''}
+                      onChange={(event) =>
+                        change((doc) => ({
+                          ...doc,
+                          target: {
+                            ...(doc.target ?? createTargetSnapshot(doc).target!),
+                            status: 'proposed',
+                            intent: event.target.value,
+                          },
+                        }))
+                      }
+                    />
+                  </label>
+                  <label>
+                    Acceptance criteria
+                    <textarea
+                      aria-label="Target acceptance criteria"
+                      aria-invalid={!!criteriaError}
+                      aria-describedby={criteriaError ? 'studio-criteria-error' : undefined}
+                      placeholder="One criterion per line"
+                      key={document.target?.acceptanceCriteria.join('\n') ?? ''}
+                      defaultValue={document.target?.acceptanceCriteria.join('\n') ?? ''}
+                      onChange={() => setCriteriaError('')}
+                      onBlur={(event) => {
+                        const criteria = event.target.value
+                          .split('\n')
+                          .filter((line) => line.trim());
+                        if (criteria.length > 30) {
+                          setCriteriaError(
+                            'Use at most 30 acceptance criteria. Your text is retained; these changes have not been applied.',
+                          );
+                          return;
+                        }
+                        const longLine = criteria.findIndex((line) => line.length > 1000);
+                        if (longLine !== -1) {
+                          setCriteriaError(
+                            `Criterion ${longLine + 1} exceeds 1,000 characters. Shorten it to apply these changes; your text is retained.`,
+                          );
+                          return;
+                        }
+                        setCriteriaError('');
+                        change((doc) => ({
+                          ...doc,
+                          target: {
+                            ...(doc.target ?? createTargetSnapshot(doc).target!),
+                            status: 'proposed',
+                            acceptanceCriteria: criteria,
+                          },
+                        }));
+                      }}
+                    />
+                    {criteriaError && (
+                      <span id="studio-criteria-error" className="studio-field-error" role="alert">
+                        {criteriaError}
+                      </span>
+                    )}
+                  </label>
+                </details>
                 <button
                   type="button"
-                  disabled={!ready}
+                  disabled={!ready || !!criteriaError}
                   onClick={async () => {
                     try {
-                      const snapshot = exportDocument();
+                      const snapshot = createTargetSnapshot(exportDocument());
                       const all = await saveTarget(snapshot);
                       setTargets(all);
-                      setTargetId(`${snapshot.storyId}:${snapshot.name}`);
+                      setTargetId(all.at(-1)!.id);
                       setMessage(
                         'Target saved on this device. View it in Targets; Current keeps its released design.',
                       );
@@ -1359,7 +2412,10 @@ export function StudioEditor({
                     try {
                       const next = {
                         ...exportDocument(),
-                        name: `${document.name.slice(0, 95)} copy`,
+                        name: uniqueExperimentName(
+                          document.name,
+                          experiments.map((item) => item.name),
+                        ),
                       };
                       apply(next);
                       setSavedJSON('');
@@ -1377,9 +2433,47 @@ export function StudioEditor({
                   type="button"
                   onClick={async () => {
                     autosaveSuppressed.current = true;
-                    draftLoadRevision.current++;
+                    const revision = ++draftLoadRevision.current;
+                    const startingDocument = current.current;
+                    const startingEpoch = workspaceEpoch.current;
+                    saveRevision.current++;
                     try {
+                      const recovery = readDraftRecovery(storyId);
                       await discardDraft(storyId);
+                      if (
+                        revision !== draftLoadRevision.current ||
+                        current.current !== startingDocument ||
+                        hydratedStory.current !== storyId
+                      ) {
+                        if (hydratedStory.current === storyId) {
+                          autosaveSuppressed.current = draftReadFailed.current;
+                          pendingAutosave.current = {
+                            document: portableSnapshot(
+                              current.current,
+                              sceneRef.current,
+                              compositionRef.current,
+                            ),
+                            storyId,
+                          };
+                          void flushDraft();
+                        }
+                        return;
+                      }
+                      clearDraftRecovery(
+                        storyId,
+                        recovery ??
+                          portableSnapshot(
+                            startingDocument,
+                            sceneRef.current,
+                            compositionRef.current,
+                          ),
+                      );
+                      latestDraftWrites.current.delete(storyId);
+                      failedDrafts.current.delete(storyId);
+                      setFailedDraftCount(failedDrafts.current.size);
+                      draftReadFailed.current = false;
+                      setDraftProtected(false);
+                      pendingAutosave.current = null;
                       const next = createDocument(storyId, globals);
                       history.current = new History(next);
                       current.current = next;
@@ -1387,10 +2481,14 @@ export function StudioEditor({
                       setHasDraft(false);
                       setSavedJSON('');
                       select(null);
-                      onWorkspaceChange?.('current');
+                      if (workspaceEpoch.current === startingEpoch) onWorkspaceChange?.('current');
                       setMessage('');
                     } catch {
-                      setMessage('Draft could not be discarded: storage unavailable.');
+                      if (hydratedStory.current === storyId)
+                        autosaveSuppressed.current = draftReadFailed.current;
+                      setMessage(
+                        'Draft could not be discarded: storage unavailable. Export your work or retry.',
+                      );
                     }
                   }}
                 >
@@ -1403,7 +2501,7 @@ export function StudioEditor({
                     const item = experiments.find((item) => item.id === e.target.value);
                     if (item) {
                       apply(item.document);
-                      setSavedJSON(JSON.stringify(item.document));
+                      setSavedJSON(authoredSignature(targetForEditing(item.document)));
                     }
                     e.target.value = '';
                   }}
@@ -1429,6 +2527,7 @@ export function StudioEditor({
           <div
             className="studio-canvas"
             ref={surface}
+            inert={capturing}
             tabIndex={enabled ? 0 : -1}
             style={tokens}
             onPointerDownCapture={(event) => {
@@ -1442,6 +2541,29 @@ export function StudioEditor({
                 event.stopPropagation();
                 select(target.dataset.editableId ?? null);
                 surface.current?.focus({ preventScroll: true });
+              }
+            }}
+            onKeyDownCapture={(event) => {
+              if (
+                !enabled ||
+                event.key === 'Tab' ||
+                event.target === event.currentTarget ||
+                (event.target as HTMLElement).closest(
+                  '.studio-selection-box,[data-capture-exclude]',
+                )
+              )
+                return;
+              handleKeys(event);
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            onBeforeInputCapture={(event) => {
+              if (enabled) event.preventDefault();
+            }}
+            onPasteCapture={(event) => {
+              if (enabled) {
+                event.preventDefault();
+                event.stopPropagation();
               }
             }}
             onClickCapture={(event) => {
@@ -1459,7 +2581,25 @@ export function StudioEditor({
             }}
             onPointerLeave={() => setHovered(null)}
           >
-            {children}
+            {mode === 'targets' && !targetDocument ? (
+              <section className="studio-target-empty">
+                <h2>No Target selected</h2>
+                <p>
+                  Choose a saved Target above, or save an experiment as a proposed Target in Lab.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onWorkspaceChange?.('lab');
+                    setEnabled(true);
+                  }}
+                >
+                  Open Lab
+                </button>
+              </section>
+            ) : (
+              children
+            )}
             {enabled && hovered !== selected && (
               <div className="studio-hover-box" style={boxStyle(rects.hovered)} />
             )}
@@ -1494,9 +2634,18 @@ export function StudioEditor({
               <div className="studio-guide studio-guide-y" style={{ top: guides.y }} />
             )}
           </div>
-          {enabled && (
+          {enabled && panels.inspector && (
             <aside className="studio-property-panel" aria-label="Design inspector">
-              <div className="studio-panel-heading">DESIGN INSPECTOR</div>
+              <div className="studio-panel-heading">
+                Inspector{' '}
+                <button
+                  type="button"
+                  aria-label="Hide inspector"
+                  onClick={() => togglePanel('inspector')}
+                >
+                  ×
+                </button>
+              </div>
               {node ? (
                 <>
                   <nav className="studio-breadcrumbs" aria-label="Selection hierarchy">

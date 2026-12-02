@@ -32,6 +32,8 @@ describe('real editing workflow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Record 0' }));
     expect(screen.getByRole('button', { name: 'Record 1' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Edit design' }));
+    // Selection begins after asynchronous draft hydration makes Edit active.
+    await screen.findByRole('treeitem', { name: /Heading/ });
     fireEvent.pointerDown(screen.getByText('Capture'));
     const field = await screen.findByRole('textbox', { name: 'Layer text' });
     fireEvent.focus(field);
@@ -56,5 +58,46 @@ describe('real editing workflow', () => {
     expect(document.querySelector('.studio-added-button')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Undo/ }));
     expect(document.querySelector('.studio-added-button')).toHaveTextContent('New button');
+  });
+});
+
+describe('authoring keyboard boundaries', () => {
+  it('navigates an export disclosure without nudging the selected layer', async () => {
+    render(<Fixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit design' }));
+    fireEvent.click(await screen.findByRole('treeitem', { name: /Heading/ }));
+    const heading = document.querySelector<HTMLElement>('[data-editable-id="title"]')!;
+    const margin = heading.style.marginTop;
+    const trigger = screen.getByRole('button', { name: 'Export options' });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    expect(screen.getByRole('button', { name: 'Share' })).toHaveFocus();
+    expect(heading.style.marginTop).toBe(margin);
+  });
+  it('intercepts simulated product keyboard actions only while editing', async () => {
+    function KeyboardFixture() {
+      const [count, setCount] = useState(0);
+      return (
+        <StudioEditor storyId="keyboard-fixture">
+          <Editable id="control" name="Product control">
+            <button
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') setCount((value) => value + 1);
+              }}
+            >
+              Action {count}
+            </button>
+          </Editable>
+        </StudioEditor>
+      );
+    }
+    render(<KeyboardFixture />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit design' }));
+    await screen.findByRole('treeitem', { name: /Product control/ });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Action 0' }), { key: 'Enter' });
+    expect(screen.getByRole('button', { name: 'Action 0' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Action 0' }), { key: 'Enter' });
+    expect(screen.getByRole('button', { name: 'Action 1' })).toBeInTheDocument();
   });
 });

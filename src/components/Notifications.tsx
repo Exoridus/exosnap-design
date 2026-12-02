@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { Icon } from './index';
 import { Editable } from '../inspector/Editable';
-import { useDesign } from '../inspector/context';
+import { isWorkspaceControl, useDesign, workspaceOwnsEscape } from '../inspector/context';
 import { useText } from '../locales';
 import { useTheme } from '../tokens/theme';
 import {
@@ -192,6 +192,7 @@ export function NotificationHub({
       const target = event.target;
       if (
         !(target instanceof Node) ||
+        isWorkspaceControl(target, panel.current) ||
         panel.current?.contains(target) ||
         anchorRef?.current?.contains(target)
       )
@@ -199,7 +200,12 @@ export function NotificationHub({
       onClose('outside');
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (
+        event.key !== 'Escape' ||
+        event.defaultPrevented ||
+        workspaceOwnsEscape(event.target, panel.current)
+      )
+        return;
       event.preventDefault();
       event.stopPropagation();
       onClose('escape');

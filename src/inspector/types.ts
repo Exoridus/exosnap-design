@@ -68,6 +68,14 @@ export interface DesignSource {
   component?: string;
 }
 export type WorkspaceMode = 'current' | 'lab' | 'targets';
+export interface TargetMetadata {
+  status: 'proposed' | 'approved';
+  originName: string;
+  intent: string;
+  acceptanceCriteria: string[];
+  /** Local maintainer declaration; never inferred from a save or import. */
+  approvedBy?: string;
+}
 export interface DesignDocument {
   format: typeof DESIGN_FORMAT;
   version: typeof DESIGN_VERSION;
@@ -80,6 +88,7 @@ export interface DesignDocument {
   composition?: DesignComposition;
   scene?: DesignScene;
   sources?: Record<string, DesignSource>;
+  target?: TargetMetadata;
   overrides: Record<string, ElementOverride>;
   tokens: Record<string, string>;
   added: AddedElement[];

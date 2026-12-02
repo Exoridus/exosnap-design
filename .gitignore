@@ -8,3 +8,7 @@ playwright-report/
 *.log
 .env*
 !.env.example
+
+# Local agent recovery and verification evidence (reviewed evidence lives in docs).
+.superpowers/
+.workspace/

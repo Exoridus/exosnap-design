@@ -1,0 +1,110 @@
+{
+  "initialMain": "7249023849b053b51e8525f30b520d1ffcd8bfd0",
+  "source": "review candidate; CI build-info pins the PR checkout",
+  "complete": true,
+  "targetExample": "Created in a separate fresh browser context after the comparable visual captures",
+  "buildInfo": {
+    "product": "ExoSnap Design",
+    "version": "0.1.0",
+    "sourceCommit": "584e9ab18547a7de34c9dadcca34eef145017b57",
+    "sourceDirty": true,
+    "nativeBaseline": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+    "referenceCaptureBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+    "builtAt": "2026-12-01T07:49:42.737Z"
+  },
+  "native": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "theme": "dark",
+  "locale": "de",
+  "accent": "aqua",
+  "logicalViewport": [1280, 800],
+  "scale": "fit",
+  "deviceScaleFactor": 1,
+  "errors": [],
+  "constrained": {
+    "viewport": {
+      "width": 980,
+      "height": 800
+    },
+    "pageWidth": 980,
+    "toolbar": {
+      "x": 0,
+      "y": 0,
+      "width": 980,
+      "height": 95,
+      "top": 0,
+      "right": 980,
+      "bottom": 95,
+      "left": 0
+    },
+    "canvas": {
+      "x": 0,
+      "y": 95,
+      "width": 692,
+      "height": 705,
+      "top": 95,
+      "right": 692,
+      "bottom": 800,
+      "left": 0
+    },
+    "preview": {
+      "x": 16,
+      "y": 111,
+      "width": 660,
+      "height": 412.5,
+      "top": 111,
+      "right": 676,
+      "bottom": 523.5,
+      "left": 16
+    },
+    "fonts": "loaded"
+  },
+  "additionalViewports": [
+    {
+      "viewport": [390, 844],
+      "pageWidth": 390,
+      "application": {
+        "x": 16,
+        "y": 144,
+        "width": 358,
+        "height": 223.75,
+        "top": 144,
+        "right": 374,
+        "bottom": 367.75,
+        "left": 16
+      },
+      "footprint": {
+        "x": 16,
+        "y": 144,
+        "width": 358,
+        "height": 223.75,
+        "top": 144,
+        "right": 374,
+        "bottom": 367.75,
+        "left": 16
+      },
+      "transform": "matrix(0.279687, 0, 0, 0.279687, 0, 0)"
+    }
+  ],
+  "downloads": [
+    {
+      "filename": "Current-application.png",
+      "suggestedFilename": "Untitled-experiment-application.png"
+    },
+    {
+      "filename": "Recorder-Start.json",
+      "suggestedFilename": "Recorder-Start.json"
+    },
+    {
+      "filename": "Recorder-Start.tsx",
+      "suggestedFilename": "Recorder-Start.tsx"
+    },
+    {
+      "filename": "Recorder-Start-handoff.md",
+      "suggestedFilename": "Recorder-Start-handoff.md"
+    },
+    {
+      "filename": "Recorder-Start-application.png",
+      "suggestedFilename": "Recorder-Start-application.png"
+    }
+  ]
+}

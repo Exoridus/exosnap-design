@@ -1,0 +1,390 @@
+{
+  "date": "2026-12-01",
+  "branch": "work/studio-qualification-20261201",
+  "initialMain": "7249023849b053b51e8525f30b520d1ffcd8bfd0",
+  "recoveryCheckpoint": "584e9ab18547a7de34c9dadcca34eef145017b57",
+  "nativeBaseline": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "historicalCaptureBaseline": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "candidateIdentity": "The containing commit and Draft PR head identify the candidate. CI records its checked PR merge revision. Local capture build-info truthfully records the recovery commit plus sourceDirty=true.",
+  "sourceFingerprint": {
+    "algorithm": "SHA-256 of sorted relative path, NUL, complete file bytes, NUL for each input",
+    "scopes": [
+      ".github",
+      ".storybook",
+      "src",
+      "tests",
+      "scripts",
+      "references",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "vite.config.ts",
+      "vite.studio.config.ts",
+      "eslint.config.js",
+      "playwright.config.ts",
+      "vitest.config.ts"
+    ],
+    "files": 277,
+    "sha256": "629b7c2e6da8e6a5a2ae6eefdf52d440aedfbfcab87bf8579d6479f9d46dc825"
+  },
+  "runtime": {
+    "node": "24.22.3",
+    "chromium": "158.0.8127.0",
+    "workers": 1,
+    "automaticBrowserRetries": 0,
+    "lockedDependenciesUnchanged": true,
+    "heapMiB": {
+      "check": 640,
+      "unitAndBrowserRunner": 320,
+      "build": 256
+    }
+  },
+  "checks": [
+    {
+      "command": "npm run check",
+      "result": "passed",
+      "includes": ["TypeScript", "ESLint", "Prettier"]
+    },
+    {
+      "command": "npm test -- --maxWorkers=1",
+      "result": "passed",
+      "files": 53,
+      "tests": 408,
+      "durationSeconds": 103.96
+    },
+    {
+      "command": "npm run verify:references",
+      "result": "passed",
+      "integrityChecks": 7255,
+      "assets": 83,
+      "publicNativePNGs": 14,
+      "sourceComponents": 145,
+      "compositions": 614,
+      "nativeScenarios": 171,
+      "localPresets": 215
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "includes": ["Storybook production build", "Standalone Studio production build"]
+    }
+  ],
+  "browserRuns": [
+    {
+      "command": "npm run test:browser -- --workers=1 --retries=0",
+      "total": 106,
+      "passed": 104,
+      "failed": 2,
+      "durationMinutes": 6.6,
+      "failures": [
+        {
+          "test": "recorder source, pause, resume, review and application navigation",
+          "observation": "28.521s pre-click locator stall; recording assertion began after the test deadline and recorded no received attribute value; teardown also stalled. The trace does not establish an OS-level cause.",
+          "resolution": "Unchanged test passed in 1.2s in the final affected-suite run."
+        },
+        {
+          "test": "native notification hub geometry, urgency, keyboard dismissal and both appearances",
+          "observation": "Confirmed pre-existing defect: document-level outside pointer handling closed the hub when Studio View was clicked.",
+          "resolution": "Scoped the handler to the application viewport, matching NativePopup. New unit regression failed before the fix and passed afterward; original browser assertions retained."
+        }
+      ]
+    },
+    {
+      "command": "npm run test:browser -- tests/application.spec.ts tests/notifications.spec.ts tests/studio-qualification.spec.ts --workers=1 --retries=0",
+      "total": 20,
+      "passed": 19,
+      "failed": 1,
+      "durationMinutes": 2.4,
+      "failure": "Notification case reached the corrected appearance/locale/size/scale flow, then reported Target crashed at boundingBox. No assertion was relaxed.",
+      "includes": "All seven Studio cases passed, including committed layer movement at 50% and 100%, complete JSON equality and visible undo/redo geometry."
+    },
+    {
+      "command": "npm run test:browser -- tests/notifications.spec.ts --grep \"native notification hub geometry\" --workers=1 --retries=0",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 6.3,
+      "result": "Complete unchanged notification journey passed in a fresh browser."
+    },
+    {
+      "command": "npm run test:browser -- tests/studio-qualification.spec.ts --grep \"a constrained editor\" --workers=1 --retries=0",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 2.3,
+      "result": "Additional Current-at-390px assertion waits for application/footprint agreement and full Record-button visibility; fractional IntersectionObserver rounding is tolerated at ratio 0.999."
+    }
+  ],
+  "browserConclusion": "All 106 cases have passing evidence across the recorded runs. A single clean complete local browser run is not claimed. Final full candidate CI results belong to the Draft PR workflow.",
+  "visualQualification": {
+    "captureManifest": "after/capture.json",
+    "comparisonCurrent1440": {
+      "dimensions": [1440, 1000],
+      "differingRGBPixels": 0
+    },
+    "narrow390": {
+      "viewport": [390, 844],
+      "pageWidth": 390,
+      "application": {
+        "x": 16,
+        "y": 144,
+        "width": 358,
+        "height": 223.75,
+        "top": 144,
+        "right": 374,
+        "bottom": 367.75,
+        "left": 16
+      },
+      "footprint": {
+        "x": 16,
+        "y": 144,
+        "width": 358,
+        "height": 223.75,
+        "top": 144,
+        "right": 374,
+        "bottom": 367.75,
+        "left": 16
+      },
+      "transform": "matrix(0.279687, 0, 0, 0.279687, 0, 0)"
+    },
+    "canvasAt980": {
+      "beforeWidth": 570,
+      "afterWidthWithInspector": 692
+    },
+    "captureErrors": [],
+    "independentReview": "Current1366, Current390, Lab1440, Lab980, proposed Target1440 and actual Target PNG inspected; narrow capture corrected by waiting for settled fit scale.",
+    "placeholderContrast": {
+      "foreground": "#8993a2",
+      "background": "#101319",
+      "ratio": 5.99
+    },
+    "nativePixelParityEstablished": false
+  },
+  "exports": {
+    "png": "Actual Current and proposed Target application files are 1280x800. Selected/offscreen, original fonts, glyphs, scrolling and sticky fixtures are separately qualified.",
+    "stickyComparedRGBAPixels": 180720,
+    "stickyDifferingPixels": 0,
+    "stickyPoses": 7,
+    "semanticTSXModules": 3,
+    "semanticDiagnostics": 0,
+    "tsxRendering": "Actual emitted product and Workshop modules rendered in jsdom with their original handlers; custom wrapper requires original children.",
+    "editableDocument": "Exact complete-document round trip in a fresh browser context with independent IndexedDB; legacy v1 migration and unsupported-byte recovery tested.",
+    "realUITarget": "Recorder-Start.json; proposed, label Aufnahme starten, component padding 12px 20px; PNG/TSX/native handoff downloaded through Export."
+  },
+  "knownLimits": [
+    "No native Windows/Qt execution or new accepted native screenshot set. All 11 screens remain partial and native visual qualification remains open.",
+    "Audio-routing projection in the Recorder dock, view-local scene placement persistence, streaming Logs depth and 43 reference-only native families remain explicit coverage gaps.",
+    "PNG captures rendered runtime state; reopen a saved Target for its canonical scenario. Arbitrary live media/session state is not portable.",
+    "Rotated or 3D-transformed sticky ancestors are not qualified.",
+    "React export requires this repository and its assets; it is not a QML converter or standalone package.",
+    "Browser storage is origin-local. No authenticated Save to Git backend is implied."
+  ],
+  "environmentNotes": [
+    "Initial parallel npm extraction and some larger verification processes were killed; locked cached dependencies were recovered with integrity checks and no dependency changes.",
+    "One intermediate report-table formatting failure was corrected before the final successful check.",
+    "Local traces and recovery material were retained. No test assertions were disabled to accommodate execution stalls or renderer crashes."
+  ],
+  "images": {
+    "before/current-1440.png": {
+      "dimensions": [1440, 1000],
+      "sha256": "6a6782d116299cfbe864626dd8fa4712144b440d4e521a7e6963faebccaeaa34"
+    },
+    "before/editor-1440.png": {
+      "dimensions": [1440, 1000],
+      "sha256": "5106adab60a2d8608a1e2585550943fe413457d647e134f9a9376f75f8bd2c6b"
+    },
+    "before/lab-1440.png": {
+      "dimensions": [1440, 1000],
+      "sha256": "58b6f398b6b98920197d365be206a8473844a4f9e1bcfdda93fbe28a85c4064d"
+    },
+    "before/lab-980.png": {
+      "dimensions": [980, 800],
+      "sha256": "80aa18a0fca2e66a2a92288f7ec873710a8d3090a7b671ebb3f719d92fb737b0"
+    },
+    "after/current-1366.png": {
+      "dimensions": [1366, 768],
+      "sha256": "f4fb9ef4ab7eb3f7e79777a86cfd5e27c30e59863b79b9596ada28413be2446d"
+    },
+    "after/current-1440.png": {
+      "dimensions": [1440, 1000],
+      "sha256": "6a6782d116299cfbe864626dd8fa4712144b440d4e521a7e6963faebccaeaa34"
+    },
+    "after/current-390.png": {
+      "dimensions": [390, 844],
+      "sha256": "825e6d0cf2678af7029cb2af9923050f025c00f145763fd82d2ee229818b48f6"
+    },
+    "after/editor-1440.png": {
+      "dimensions": [1440, 1000],
+      "sha256": "0392f53803e3561df4aff608e3e4d88030a20a598008f2dd8cf4f1265f73f5b2"
+    },
+    "after/lab-1440.png": {
+      "dimensions": [1440, 1000],
+      "sha256": "8900e1989cdbef8b68829180277ab2902fdf7778ffadef34a7a35d331b81051c"
+    },
+    "after/lab-980-collapsed.png": {
+      "dimensions": [980, 800],
+      "sha256": "dff013a80dab59ae3cb9d2365b63b57e43f639ed6ba58e6dc4a791128ee4714c"
+    },
+    "after/lab-980.png": {
+      "dimensions": [980, 800],
+      "sha256": "f15151ceeebf4ee7e6995343e691fb3d5d7d791f916d4a37c47bf1d98a11a5eb"
+    },
+    "after/lab-authored-1440.png": {
+      "dimensions": [1440, 1000],
+      "sha256": "0164af59e758e6a15b2d9e8ff41ad95dfbad57f18afc236134187dc5a6cf9d08"
+    },
+    "after/target-proposed-1440.png": {
+      "dimensions": [1440, 1000],
+      "sha256": "6b65154a0710d7a6f7586417e1bb9d089c21223e17d4fefe6dc0a63bb5e753f0"
+    },
+    "native/logs-long-after-de-light.png": {
+      "dimensions": [1600, 1100],
+      "sha256": "3a06b9b697beb9162b8144da11ffe7b515d911b3353c68c208c082bd091d8df8"
+    },
+    "native/logs-long-after-en-dark.png": {
+      "dimensions": [1600, 1100],
+      "sha256": "beec5f19821feab5a76a73babdab21440bd042fc955a0e7d62a4f77893b1099e"
+    },
+    "native/logs-long-before-de-light.png": {
+      "dimensions": [1600, 1100],
+      "sha256": "682e68223a46044e1c8adef54df2dd534fac4e64a79c0be6fd00cc3b548ea692"
+    },
+    "native/logs-long-before-en-dark.png": {
+      "dimensions": [1600, 1100],
+      "sha256": "4831bad32474c257ba69b060eb85aa6ee6253242d06cdcdd7d151ffa8dd1d25e"
+    },
+    "exports/Current-application.png": {
+      "dimensions": [1280, 800],
+      "sha256": "5d5f9b04958c3d2d1145e55cf64307538d840842d4085d2c19670fb5fb6dc00c"
+    },
+    "exports/Recorder-Start-application.png": {
+      "dimensions": [1280, 800],
+      "sha256": "0b9637d560736779ab8edee44e656448a71ea87061b91f69f8aef3fc16dd0b92"
+    },
+    "exports/embedded-original-fonts.png": {
+      "dimensions": [400, 116],
+      "sha256": "fa5912370ad0a0111e26e8a05eae5a5252c5abfd716aa8398cf22109b7dcf7e8"
+    },
+    "exports/offscreen-content-box.png": {
+      "dimensions": [212, 80],
+      "sha256": "08ff2ba37fa4f46868fd275543b13fc3d1ce9c1965e9d7b2a2b120f2413c9927"
+    },
+    "exports/rendered-original-fonts.png": {
+      "dimensions": [400, 116],
+      "sha256": "eb7bb2c145f72ee2c98c97625e103b85206dfa5ca26464f8157dc516d248d35b"
+    },
+    "exports/ci-font-rasterization/ci-rendered-original-fonts.png": {
+      "dimensions": [400, 116],
+      "sha256": "c595599f21b6d386c3ec91999dcf0a6a6587b8b624032382606a7b4dfba8b2c4"
+    },
+    "exports/scrolled-svg.png": {
+      "dimensions": [180, 100],
+      "sha256": "a1eb3de924ee1ed08c9bf19a615518bd3a5f5d7959df04118735a42fc3f47c80"
+    },
+    "exports/scrolled-text.png": {
+      "dimensions": [220, 24],
+      "sha256": "fad4fa919941a1564466586f4c94b3d1a641f8e8e7d28e61439b87402198279c"
+    },
+    "exports/sticky-after/sticky-horizontal-boundary-rendered.png": {
+      "dimensions": [240, 132],
+      "sha256": "e7307ce9cc16053412168ad246d71e29bdcd016f42b498238556101462acf40d"
+    },
+    "exports/sticky-after/sticky-horizontal-boundary.png": {
+      "dimensions": [240, 132],
+      "sha256": "e4bfa64cb982f28da37e3400e2cb34a084b09a6c911cf401c094ecf08a2a1f6b"
+    },
+    "exports/sticky-after/sticky-horizontal-normal-rendered.png": {
+      "dimensions": [240, 132],
+      "sha256": "2be1cf7807905513db72c1119b934b980038f8041b602de7fedaba0cce8ab688"
+    },
+    "exports/sticky-after/sticky-horizontal-normal.png": {
+      "dimensions": [240, 132],
+      "sha256": "f32c6f9dbb6a3bf740af4221a1a33473b4583b4eaf6851f8093efdb7c77ab007"
+    },
+    "exports/sticky-after/sticky-horizontal-pinned-rendered.png": {
+      "dimensions": [240, 132],
+      "sha256": "dfabeaaaba429dcbe41c0f6b1e1e0142b409db98a97b98670d79ea5834278c24"
+    },
+    "exports/sticky-after/sticky-horizontal-pinned.png": {
+      "dimensions": [240, 132],
+      "sha256": "d2733aa6da9076f11b3744b75cb2134e7c392dc96626ba4d799790e2785de234"
+    },
+    "exports/sticky-after/sticky-horizontal-scaled.png": {
+      "dimensions": [240, 132],
+      "sha256": "d2733aa6da9076f11b3744b75cb2134e7c392dc96626ba4d799790e2785de234"
+    },
+    "exports/sticky-after/sticky-vertical-boundary-rendered.png": {
+      "dimensions": [180, 100],
+      "sha256": "623eb85ef1ff599e408b5d55f545c2b7c3149320c56bf63f0dd135fdb0108030"
+    },
+    "exports/sticky-after/sticky-vertical-boundary.png": {
+      "dimensions": [180, 100],
+      "sha256": "133bfcd69f200a7607551d3dbc69f665a6b61a544ad5689aecfb5464b4aed3be"
+    },
+    "exports/sticky-after/sticky-vertical-normal-rendered.png": {
+      "dimensions": [180, 100],
+      "sha256": "19a5d5278cbd441167cc4aff0606718d7c04b461fff7e60814b78e43f2f152b4"
+    },
+    "exports/sticky-after/sticky-vertical-normal.png": {
+      "dimensions": [180, 100],
+      "sha256": "df931e76f4ba15b793ac1d721254471478f7add20b4dfd2a28cfa0a9cc153dbf"
+    },
+    "exports/sticky-after/sticky-vertical-pinned-rendered.png": {
+      "dimensions": [180, 100],
+      "sha256": "74d1266eecc11be73d43faa978791c1ba84b07899750259f8501619e5fd15f17"
+    },
+    "exports/sticky-after/sticky-vertical-pinned.png": {
+      "dimensions": [180, 100],
+      "sha256": "337b5ba8858095cd98137361ad72e9ad28cd15cee78353c2cf5d797780ad53bc"
+    },
+    "exports/sticky-before/sticky-horizontal-pinned-rendered.png": {
+      "dimensions": [240, 132],
+      "sha256": "dfabeaaaba429dcbe41c0f6b1e1e0142b409db98a97b98670d79ea5834278c24"
+    },
+    "exports/sticky-before/sticky-horizontal-pinned.png": {
+      "dimensions": [240, 132],
+      "sha256": "7fade27d380966d4d39b9593e6580cb9151cd48de42dba73a3cbcb4b1176054f"
+    },
+    "exports/sticky-before/sticky-vertical-pinned-rendered.png": {
+      "dimensions": [180, 100],
+      "sha256": "74d1266eecc11be73d43faa978791c1ba84b07899750259f8501619e5fd15f17"
+    },
+    "exports/sticky-before/sticky-vertical-pinned.png": {
+      "dimensions": [180, 100],
+      "sha256": "65c9a580eb5aaee57542e35e3d602ee5ac2e68b3facd328323bb0b2cbfe820d3"
+    }
+  },
+  "ciRuns": [
+    {
+      "runId": 46605593147,
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46605593147",
+      "head": "e1cc853e3e38d123d1bacdb61cd5697ea15ac9e7",
+      "checkedMerge": "74f0675aa19720892395d01998c52657aed2b529",
+      "chromium": "159.0.8154.6",
+      "checks": "TypeScript, ESLint, formatting, 408 unit tests, 7255 reference checks and both production builds passed.",
+      "browser": {
+        "total": 106,
+        "passed": 105,
+        "failed": 1,
+        "failedTest": "PNG embeds the original Hanken Grotesk, IBM Plex Mono and glyph asset with rendered pixels intact",
+        "mismatchRatio": 0.19398907103825136,
+        "assertionThreshold": 0.08,
+        "attempts": 2
+      },
+      "diagnosis": "The CI exported PNG is byte-identical to the local export. Only the CI reference screenshot uses colored LCD subpixel edges; the local screenshot and export have identical decoded RGBA pixels.",
+      "correction": "The original-font fixture alone adds --disable-lcd-text while preserving inherited launch options and every assertion. Production capture code is unchanged. Comparison metrics are attached before assertions.",
+      "exportSHA256": "fa5912370ad0a0111e26e8a05eae5a5252c5abfd716aa8398cf22109b7dcf7e8",
+      "finalResultLocation": "The Draft PR records the subsequent complete CI result, exact candidate head and checked merge revision.",
+      "evidence": "exports/ci-font-rasterization/comparison.json",
+      "localCorrectionVerification": {
+        "browser": "158.0.8127.0",
+        "fontCasePassed": 1,
+        "fontCaseFailed": 0,
+        "textInkMismatchRatio": 0,
+        "missingEmbeddedFontsDiagnosticMismatchRatio": 0.8282602624965093,
+        "thresholdUnchanged": 0.08,
+        "durationSeconds": 2.2
+      }
+    }
+  ]
+}

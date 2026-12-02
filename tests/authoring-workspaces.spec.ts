@@ -112,7 +112,7 @@ test('PNG preserves a real library mask silhouette and reports an HTML resource 
 
 test('Current stays clean while Lab autosaves and independent Targets restore their scene, globals and mappings', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto(studio);
   await setView(page, 'Studio locale', 'en');
   await page.getByRole('button', { name: 'Open in Lab', exact: true }).click();
@@ -133,6 +133,7 @@ test('Current stays clean while Lab autosaves and independent Targets restore th
   expect(saved.scene).toEqual({ surface: 'edit', scenario: 'edit-media' });
   expect(saved.globals).toMatchObject({ theme: 'light', locale: 'en', width: 1000, height: 720 });
   expect(saved.sources?.['editor.toolbar'].source).toContain('EditPage.qml');
+  await page.screenshot({ path: testInfo.outputPath('review-lab-inspector.png') });
   await page.getByRole('textbox', { name: 'Gap', exact: true }).fill('40');
   await page.getByRole('textbox', { name: 'Gap', exact: true }).press('Tab');
   await expect(page.locator('.studio-draft-status')).toHaveText('Draft autosaved');
@@ -153,6 +154,7 @@ test('Current stays clean while Lab autosaves and independent Targets restore th
   await expect(page.getByLabel('Product scenario')).toHaveValue('edit-media');
   await expect(page.getByLabel('Studio theme')).toHaveValue('light');
   expect((await exportDocument(page)).overrides).toEqual(saved.overrides);
+  await page.screenshot({ path: testInfo.outputPath('review-target.png') });
   await page.getByRole('button', { name: 'Open target in Lab', exact: true }).click();
   await page.getByRole('button', { name: 'Duplicate draft', exact: true }).click();
   await expect(page.getByLabel('Experiment name')).toHaveValue('Editor target copy');
@@ -400,7 +402,7 @@ test('a Workshop JSON and Target restore the actual composition across standalon
 
 test('studio chrome is one compact toolbar and keeps secondary controls out of Current', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto(studio);
   const toolbar = page.getByRole('group', { name: 'Authoring toolbar', exact: true });
   await expect(toolbar).toHaveCount(1);
@@ -410,6 +412,7 @@ test('studio chrome is one compact toolbar and keeps secondary controls out of C
   await expect(toolbar.getByRole('button', { name: 'Export JSON', exact: true })).toHaveCount(0);
   await expect(toolbar.getByRole('combobox', { name: 'Studio theme' })).toHaveCount(0);
   expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(64);
+  await page.screenshot({ path: testInfo.outputPath('review-current.png') });
 
   const view = toolbar.getByRole('button', { name: 'View settings', exact: true });
   await view.click();

@@ -1,4 +1,12 @@
-import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { Icon } from './index';
 import { useText } from '../locales';
 import './record-scene-overlay.css';
@@ -73,6 +81,7 @@ export function RecordSceneOverlay({
 }: RecordSceneOverlayProps) {
   const text = useText();
   const root = useRef<HTMLDivElement>(null);
+  const [draftRect, setDraftRect] = useState<SceneRect | null>(null);
   const gesture = useRef<{
     pointerId: number;
     x: number;
@@ -80,10 +89,22 @@ export function RecordSceneOverlay({
     stageWidth: number;
     stageHeight: number;
     rect: SceneRect;
+    draft: SceneRect;
+    target: HTMLElement;
     corner?: SceneCorner;
   } | null>(null);
+  const cancelGesture = useCallback(() => {
+    const current = gesture.current;
+    gesture.current = null;
+    setDraftRect(null);
+    if (current?.target.hasPointerCapture(current.pointerId))
+      current.target.releasePointerCapture(current.pointerId);
+  }, []);
+  useEffect(() => {
+    if (!editable) cancelGesture();
+  }, [editable, cancelGesture]);
   const begin = (event: PointerEvent<HTMLElement>, corner?: SceneCorner) => {
-    if (!editable || event.button !== 0) return;
+    if (!editable || gesture.current || event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
     root.current?.focus();
@@ -97,28 +118,35 @@ export function RecordSceneOverlay({
       stageWidth: stage.width,
       stageHeight: stage.height,
       rect,
+      draft: rect,
+      target: event.currentTarget,
       corner,
     };
+    setDraftRect(rect);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const move = (event: PointerEvent<HTMLElement>) => {
     const current = gesture.current;
     if (!editable || !current || current.pointerId !== event.pointerId) return;
-    onRectChange(
-      moveSceneRect(
-        current.rect,
-        (event.clientX - current.x) / current.stageWidth,
-        (event.clientY - current.y) / current.stageHeight,
-        current.corner,
-      ),
+    current.draft = moveSceneRect(
+      current.rect,
+      (event.clientX - current.x) / current.stageWidth,
+      (event.clientY - current.y) / current.stageHeight,
+      current.corner,
     );
+    setDraftRect(current.draft);
   };
   const end = (event: PointerEvent<HTMLElement>) => {
-    if (gesture.current?.pointerId !== event.pointerId) return;
-    gesture.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    const current = gesture.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    // RecordWebcamOverlay.qml requests the draft on release, never during a gesture.
+    cancelGesture();
+    if (editable) onRectChange(current.draft);
   };
+  const cancel = (event: PointerEvent<HTMLElement>) => {
+    if (gesture.current?.pointerId === event.pointerId) cancelGesture();
+  };
+  const shownRect = (editable ? draftRect : null) ?? rect;
   return (
     <div
       ref={root}
@@ -136,10 +164,10 @@ export function RecordSceneOverlay({
       tabIndex={editable ? 0 : -1}
       style={{
         ...style,
-        left: `${rect.x * 100}%`,
-        top: `${rect.y * 100}%`,
-        width: `${rect.width * 100}%`,
-        height: `${rect.height * 100}%`,
+        left: `${shownRect.x * 100}%`,
+        top: `${shownRect.y * 100}%`,
+        width: `${shownRect.width * 100}%`,
+        height: `${shownRect.height * 100}%`,
       }}
       onFocus={() => {
         if (editable) onSelect();
@@ -147,10 +175,8 @@ export function RecordSceneOverlay({
       onPointerDown={(event) => begin(event)}
       onPointerMove={move}
       onPointerUp={end}
-      onPointerCancel={end}
-      onLostPointerCapture={() => {
-        gesture.current = null;
-      }}
+      onPointerCancel={cancel}
+      onLostPointerCapture={cancel}
       onContextMenu={(event) => {
         event.preventDefault();
         if (!editable) return;

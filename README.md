@@ -8,15 +8,19 @@ Current follows released **ExoSnap v0.11.0**, commit **`cee33654a26bb10e3ad020e6
 
 The supplied native screenshot suite was captured at the earlier `69a17774178de752f59305330ba05a3a8ec08a8a` revision. [Product baseline](references/product-baseline.json) records that distinction and the released-source reconciliation. A source mapping or passing interaction test does not establish native visual equivalence. [Coverage](docs/coverage.md) lists implementation scope and remaining gaps.
 
+## Draft consolidation review
+
+The two Studio qualification candidates are being reconciled in [Draft PR #3](https://github.com/Exoridus/exosnap-design/pull/3). [Review the built candidate](docs/preview-review.md), inspect the [32-path reconciliation and qualification record](docs/studio-consolidation-2026-12-01.md), and consult the [preserved original evidence](docs/evidence/studio-qualification-2026-12-01/README.md). Each hosted run qualifies its exact source head. Maintainer visual acceptance and default-site publication remain separate gates.
+
 ## Inspect and experiment
 
 1. Open **Current** and choose a product surface and scenario in the single studio toolbar. Operate the simulation normally. The **View** menu contains theme, accent, locale, logical window size, zoom and reference comparison.
 2. Choose **Open in Lab** to experiment with that composition. Select a canvas layer or named layer-tree item. Edit supported text, component properties, semantic variants, tokens and CSS presentation. Padding, gap, sizing, alignment, wrapping, flex/grid layout, sibling order and eligible resize handles remain layout-aware.
 3. Add shared components to registered containers, duplicate branches or move added components between compatible containers. Use Undo/Redo, Reset or Discard freely. Current's underlying component defaults are unchanged.
-4. **Save experiment** keeps an optional named local copy. **Save as Target** selects a reproducible intended change. Targets remain separate from Current. Temporary Lab work is locally autosaved.
-5. Use **Export** to download a portable JSON design document, a PNG of the visible application/selected component, or a readable repository-native TSX replay. The same menu contains import and sharing. Copy PNG uses a download fallback when the clipboard is unavailable.
+4. **Save experiment** keeps an optional named local copy. **Save as Target** creates an independent proposed snapshot. Record approval for a selected snapshot through its Target menu; subsequent Lab edits and repeated saves preserve the earlier Target. Temporary Lab work is locally autosaved with interrupted-save recovery.
+5. Use **Export** to download a portable JSON design document, a PNG of the visible application/selected component, or a readable repository-native TSX replay. The same menu contains import, sharing and a Target bundle with the exact JSON, TSX, screenshot and compact native handoff. Copy PNG uses a download fallback when the clipboard is unavailable.
 
-The [Current / Lab / Targets guide](docs/current-lab-targets.md) explains restoration, migration and limits. No account, database, server or repository credential is required. Local browser storage belongs to its browser and origin; use JSON to transfer a design elsewhere.
+The [Current / Lab / Targets guide](docs/current-lab-targets.md) explains restoration, migration and limits. The [Studio qualification report](docs/evidence/studio-qualification-2026-12-01/README.md) records the verified journeys, before/after screenshots, export example and remaining acceptance items. No account, database, server or repository credential is required. Local browser storage belongs to its browser and origin; use JSON to transfer a design elsewhere.
 
 Application scenes are deterministic reproduction starting points. Portable designs preserve the chosen scene, appearance, dimensions, source mappings and authored modifications; they do not serialize arbitrary live media projects, elapsed recording time or every transient menu. Exported TSX imports this repository's actual shared components and `DesignReplay`; it is not arbitrary React source reconstruction.
 
@@ -79,6 +83,6 @@ The catalog contains **145 QML items, 614 reference compositions, 219 scenario f
 
 Only **14 individually reviewed native PNGs** are public. Other screenshot records are sanitized metadata. Native screenshots are comparison evidence, never substitutes for interactive React surfaces. The Reference workspace supports live side-by-side/overlay/difference views and local reference-image selection. Match dimensions, scale, theme, accent, locale, state and fixture content before comparing. Exact Windows rendering remains a separate qualification step.
 
-The existing GitHub Pages workflow gates publication on checks, unit tests, reference integrity, production builds and Chromium workflows. After deployment it verifies the exact clean commit in `build-info.json` and repeats the browser suite against the public site.
+Pull requests qualify their actual head commit and attach a downloadable Storybook/Studio review build without deploying the default site. Maintainer visual acceptance and native acceptance remain separate gates. The existing GitHub Pages workflow gates publication on checks, unit tests, reference integrity, production builds and Chromium workflows. After deployment it verifies the exact clean commit in `build-info.json` and repeats the browser suite against the public site.
 
 Code and source-derived assets use **GPL-3.0-only**. Original Hanken Grotesk and IBM Plex Mono licenses are preserved. [Source notices](docs/source-notices.md) explain original glyphs, reviewed captures, synthetic preview media and excluded assets. Original input archives, private machine data and unreviewed controller artwork are not published.

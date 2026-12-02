@@ -12,6 +12,7 @@ import {
 import { createPortal } from 'react-dom';
 import { useText } from '../locales';
 import { ThemeProvider, useTheme } from '../tokens/theme';
+import { isWorkspaceControl } from '../inspector/context';
 import { Brand } from './Brand';
 import { NumberField } from './NumberField';
 export { Brand };
@@ -714,6 +715,7 @@ export function Menu({
         ].join(' '),
       );
     const outside = (event: PointerEvent) => {
+      if (isWorkspaceControl(event.target, ref.current)) return;
       const target = event.target as Node | null;
       if (target && !ref.current?.contains(target) && !menu.current?.contains(target))
         setOpen(false);
@@ -735,6 +737,7 @@ export function Menu({
       className="exo-menu"
       ref={ref}
       onBlur={(event) => {
+        if (isWorkspaceControl(event.relatedTarget, ref.current)) return;
         const next = event.relatedTarget as Node | null;
         if (!next || (!ref.current?.contains(next) && !menu.current?.contains(next)))
           setOpen(false);

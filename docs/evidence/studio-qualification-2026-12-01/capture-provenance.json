@@ -1,0 +1,78 @@
+{
+  "initialDesignCommit": "7249023849b053b51e8525f30b520d1ffcd8bfd0",
+  "capturedRuntimeCommit": "232c62d474c188d496a20482769da6ffc1b7536f",
+  "capturedRuntimeTree": "41a371b3923540d3f8514b1e70eebf26d7034e8a",
+  "afterCaptureWorkingTreeChanges": "Documentation and evidence only; application source and tests match capturedRuntimeCommit.",
+  "acceptedNativeCommit": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "historicalNativeCaptureCommit": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "browser": "Chromium 158.0.8127.0",
+  "devicePixelRatio": 1,
+  "reducedMotion": "reduce",
+  "route": "/studio/",
+  "appearance": {
+    "theme": "dark",
+    "accent": "aqua",
+    "locale": "de"
+  },
+  "logicalViewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "previewScale": "Fit",
+  "scroll": "Initial document and product scroll position, except the separately documented Settings export pair.",
+  "mainPairs": [
+    {
+      "before": "before-current.png",
+      "after": "after-current.png",
+      "viewport": [1440, 900],
+      "workspace": "Current",
+      "scene": "record/ready"
+    },
+    {
+      "before": "before-lab.png",
+      "after": "after-lab.png",
+      "viewport": [1440, 900],
+      "workspace": "Lab/Edit",
+      "scene": "record/ready",
+      "selection": "recorder.record-button"
+    },
+    {
+      "before": "before-editor.png",
+      "after": "after-editor.png",
+      "viewport": [1440, 900],
+      "workspace": "Current",
+      "scene": "edit/edit-media"
+    },
+    {
+      "before": "before-narrow.png",
+      "after": "after-narrow.png",
+      "viewport": [900, 768],
+      "workspace": "Lab/Edit",
+      "scene": "record/ready",
+      "selection": "recorder.record-button"
+    }
+  ],
+  "additionalEvidence": {
+    "after-mobile-review.png": "390x844 whole-product review; not a claim of detailed mobile authoring.",
+    "after-target.png": "1440x900 proposed Recorder label/spacing Target.",
+    "target-example.png": "1280x800 product PNG extracted byte-for-byte from recorder-target-example.zip.",
+    "exports/long-german-label.png": "260x78 selected-element export; white-space normal, no horizontal or vertical text overflow."
+  },
+  "sha256": {
+    "after-current.png": "8866a0bc7c54bdc902779b21c7f11462395b04c186d7eea651c1ff2f9a5c343b",
+    "after-editor.png": "b83b5e965a74eb9317fe8eb9d9ca51e26cddc8fa5fd657f7d67314a44ffb9125",
+    "after-lab.png": "639568a8a317b3bcc40f009ee35414ea76cdc6d46a3d67799328073de0468816",
+    "after-mobile-review.png": "f6f6739b8ad1c2699071c74f77aaf7f24e728bb53ab39fcba901b7c2393a77f7",
+    "after-narrow.png": "42a72c563cf3ed2a1ac9619e9db89602c827237f7da11458f9bd9f4829603c46",
+    "after-target.png": "2da28cceaae00ddb5b3b102117280075852723957d7ecd13a92a714ddf659833",
+    "before-current.png": "8866a0bc7c54bdc902779b21c7f11462395b04c186d7eea651c1ff2f9a5c343b",
+    "before-editor.png": "3a9cb2bfa0b786ece667b87624ffdc14d684195fa547e9f2dacb4bbca4324be6",
+    "before-lab.png": "2d96e3eae684488ffd059b0fdf114c2ed105e0cde23193ae256231dfc931c201",
+    "before-narrow.png": "c265f375744adc6eadad248e047fb4fac5e35dc08f25f760d01f77eff07d7660",
+    "exports/long-german-label.png": "516cc5dcb27297ae82c73f8ae633d39e74599959f31799bd63e5112c47d84402",
+    "exports/settings-after.png": "7d66ca93941093f526774166cafb168624111f73262868aeadd3ec81e1e2a748",
+    "exports/settings-before.png": "4ebbf3c8257df0fb6b76e6330d8d307ab1f199a28e1bac23102dd7af92c12ca5",
+    "recorder-target-example.zip": "85cdb1230c4564394a3e3b8a3b8ed57a35552140c3bcfc5e8d4f39e272fd7dd6",
+    "target-example.png": "d73c9f0d7f87afe4ae7789e642ae96ad956b9e2bb4742a9fd727d0e67ec29fe1"
+  }
+}
