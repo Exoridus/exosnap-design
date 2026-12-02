@@ -28,7 +28,7 @@ describe('property input drafts', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Edit design' }));
     await user.click(await screen.findByRole('treeitem', { name: /Capture button/ }));
-    const input = screen.getByRole('textbox', { name: 'Margin Left', exact: true });
+    const input = screen.getByRole('textbox', { name: /^Margin Left$/ });
     const layer = mounted.container.querySelector<HTMLElement>('[data-editable-id="capture"]')!;
 
     await user.type(input, '-0.5');
