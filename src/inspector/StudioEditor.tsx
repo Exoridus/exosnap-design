@@ -319,14 +319,24 @@ export function StudioEditor({
   const registryRef = useRef(registry);
   registryRef.current = registry;
   const snapshot = useCallback(
-    (doc: DesignDocument, view?: DesignScene, kind?: DesignComposition) => {
-      const metadata = new Map<string, EditableMetadata>(registryRef.current);
+    (
+      doc: DesignDocument,
+      view?: DesignScene,
+      kind?: DesignComposition,
+      includeRenderedSources = true,
+    ) => {
+      const metadata = new Map<string, EditableMetadata>(
+        includeRenderedSources
+          ? registryRef.current
+          : Object.entries(doc.sources ?? {}).map(([id, source]) => [id, { ...source, id }]),
+      );
       const required = new Set([
         ...Object.keys(doc.overrides),
         ...doc.added.flatMap((item) => [item.id, item.parentId]),
       ]);
       for (const id of required) {
-        const source = metadata.get(id) ?? sourceCache.current.get(id);
+        const source =
+          registryRef.current.get(id) ?? sourceCache.current.get(id) ?? metadata.get(id);
         if (source) {
           metadata.set(id, source);
           if (source.parentId) required.add(source.parentId);
@@ -502,17 +512,35 @@ export function StudioEditor({
   }, []);
   const change = useCallback(
     (update: (doc: DesignDocument) => DesignDocument) => {
-      const updated = update(current.current);
-      if (JSON.stringify(updated) === JSON.stringify(current.current)) return;
+      const previous = current.current;
+      const updated = update(previous);
+      if (JSON.stringify(updated) === JSON.stringify(previous)) return;
       draftLoadRevision.current++;
       setHasDraft(true);
       autosaveSuppressed.current = draftReadFailed.current;
       legacyDraft.current = null;
       setPendingLegacy(null);
+      // Development documents retain their authored initializer while the preview
+      // runs. Explicit scene/view edits alone replace that reproduction context.
+      const development = !!updated.development;
+      const sceneChanged =
+        JSON.stringify(updated.scene) !== JSON.stringify(previous.scene) ||
+        updated.composition !== previous.composition;
+      const renderedSceneMatches =
+        updated.scene?.surface === sceneRef.current?.surface &&
+        updated.scene?.scenario === sceneRef.current?.scenario &&
+        updated.composition === compositionRef.current;
       const next = snapshot(
-        { ...updated, globals: createDocument(updated.storyId, globalsRef.current).globals },
-        sceneRef.current,
-        compositionRef.current,
+        {
+          ...updated,
+          globals:
+            development && !sceneChanged
+              ? updated.globals
+              : createDocument(updated.storyId, globalsRef.current).globals,
+        },
+        development ? updated.scene : sceneRef.current,
+        development ? updated.composition : compositionRef.current,
+        !development || sceneChanged || renderedSceneMatches,
       );
       if (next.target) {
         const { approvedBy: _approvedBy, ...metadata } = next.target;
@@ -520,6 +548,8 @@ export function StudioEditor({
       }
       history.current.set(next);
       current.current = next;
+      if (development && (sceneChanged || pendingSourceCapture.current === previous))
+        pendingSourceCapture.current = next;
       setDocument(next);
       setMessage('');
     },
@@ -740,8 +770,8 @@ export function StudioEditor({
       pending.globals.locale !== incoming.locale
     )
       return;
-    // A migrated or source-free import gets its initial mappings only after its
-    // own composition has rendered and its previous registrations have detached.
+    // Imports and authored scene changes acquire mappings only after their own
+    // composition has rendered and its previous registrations have detached.
     // Native windows may resize after restore; mappings must retain the saved view.
     // Later preview registrations cannot rewrite it.
     pendingSourceCapture.current = null;
