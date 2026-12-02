@@ -1,14 +1,16 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef } from 'react';
 import { Button, Checkbox, Icon, IconButton } from '../../components';
 import { Editable } from '../../inspector/Editable';
 import { useText } from '../../locales';
 import { useEnvironment } from '../../workflows/environment';
+import { useDevelopmentTarget } from '../../targets/development';
 import licenseText from '../../../LICENSE?raw';
 import { AuxiliaryPopup } from './AuxiliaryPopup';
 import {
   createInstaller,
   installerCloseEnabled,
   installerDecision,
+  installerElevationRequired,
   installerReducer,
   installerWorking,
   type InstallerKind,
@@ -27,21 +29,49 @@ interface InstallerCopy {
 function setupCopy(state: InstallerState, text: Text): InstallerCopy {
   const uninstall = state.operation === 'uninstall',
     repair = state.operation === 'repair';
+  const development = state.development;
+  const scopeDescription = development
+    ? [
+        development.scope === 'machine'
+          ? text('Für alle Benutzer dieses Computers.', 'For everyone on this computer.')
+          : text('Für dein Windows-Konto.', 'For your Windows account.'),
+        development.runtimeRequired
+          ? text(
+              'Die enthaltene Microsoft Visual C++ Runtime erfordert die Zustimmung eines Administrators, bevor ExoSnap installiert werden kann.',
+              'The included Microsoft Visual C++ Runtime requires administrator approval before ExoSnap can be installed.',
+            )
+          : '',
+        development.scope === 'user' && !development.installedVersion
+          ? text(
+              'Für alle Benutzer verwende den separaten Download Setup-AllUsers.exe.',
+              'For all users, run the separate Setup-AllUsers.exe download.',
+            )
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
   switch (state.page) {
     case 'install':
       return {
-        title: text('ExoSnap installieren', 'Install ExoSnap'),
-        detail: text(
-          'Für alle Benutzer dieses Computers. Alles für die Installation ist enthalten.',
-          'For everyone on this computer. Everything Setup needs is included.',
-        ),
-        primary: text('Installieren', 'Install'),
+        title: development?.installedVersion
+          ? text('ExoSnap aktualisieren', 'Update ExoSnap')
+          : text('ExoSnap installieren', 'Install ExoSnap'),
+        detail: development
+          ? scopeDescription
+          : text(
+              'Für alle Benutzer dieses Computers. Alles für die Installation ist enthalten.',
+              'For everyone on this computer. Everything Setup needs is included.',
+            ),
+        primary: development?.installedVersion
+          ? text('Aktualisieren', 'Update')
+          : text('Installieren', 'Install'),
         secondary: text('Abbrechen', 'Cancel'),
       };
     case 'manage':
       return {
         title: text('ExoSnap verwalten', 'Manage ExoSnap'),
-        detail: '',
+        detail: development?.runtimeRequired ? scopeDescription : '',
         secondary: text('Schließen', 'Close'),
       };
     case 'uninstall':
@@ -77,7 +107,17 @@ function setupCopy(state: InstallerState, text: Text): InstallerCopy {
                 'Wird abgeschlossen. Dieser Schritt kann nicht unterbrochen werden.',
                 "Finishing up. This step can't be interrupted.",
               )
-            : text('Programmdateien werden vorbereitet', 'Preparing program files'),
+            : development && state.progress === 0
+              ? text(
+                  'Dieser Schritt kann nicht unterbrochen werden.',
+                  "This step can't be interrupted.",
+                )
+              : development?.runtimeRequired && state.progress < 40
+                ? text(
+                    'Microsoft Visual C++ Runtime wird vorbereitet',
+                    'Preparing Microsoft Visual C++ Runtime',
+                  )
+                : text('Programmdateien werden vorbereitet', 'Preparing program files'),
         secondary: installerCloseEnabled(state) ? text('Abbrechen', 'Cancel') : undefined,
       };
     case 'success':
@@ -118,20 +158,30 @@ function setupCopy(state: InstallerState, text: Text): InstallerCopy {
     case 'failure':
       return {
         title: text('Setup wurde nicht abgeschlossen', "Setup didn't complete"),
-        detail: text(
-          'Windows Installer wurde mit Fehler 1603 beendet.',
-          'Windows Installer stopped with error 1603.',
-        ),
+        detail: development?.failure
+          ? text(
+              'Windows Installer wurde mit Fehler 1638 beendet.',
+              'Windows Installer stopped with error 1638.',
+            )
+          : text(
+              'Windows Installer wurde mit Fehler 1603 beendet.',
+              'Windows Installer stopped with error 1603.',
+            ),
         tone: 'error',
         secondary: text('Schließen', 'Close'),
       };
     case 'cancelled':
       return {
         title: text('Setup wurde abgebrochen', 'Setup was cancelled'),
-        detail: text(
-          'Setup wurde beendet. Aufnahmen und exportierte Dateien wurden beibehalten.',
-          'Setup stopped. Recordings and exported files were kept.',
-        ),
+        detail: development?.declined
+          ? text(
+              'Die Administratorzustimmung wurde abgelehnt. Setup wurde beendet.',
+              'Administrator approval was declined. Setup stopped.',
+            )
+          : text(
+              'Setup wurde beendet. Aufnahmen und exportierte Dateien wurden beibehalten.',
+              'Setup stopped. Recordings and exported files were kept.',
+            ),
         secondary: text('Schließen', 'Close'),
       };
     default:
@@ -146,7 +196,34 @@ function setupCopy(state: InstallerState, text: Text): InstallerCopy {
   }
 }
 function updaterCopy(state: InstallerState, text: Text): InstallerCopy {
+  if (state.page === 'amber' && state.development?.failure === 'uac-declined')
+    return {
+      title: text(
+        'Administratorzustimmung wurde abgebrochen',
+        'Administrator approval was canceled',
+      ),
+      detail: text(
+        'Deine aktuelle Version 0.11.0 ist unverändert und funktioniert weiterhin.',
+        'Your current version 0.11.0 is unchanged and still works.',
+      ),
+      primary: text('Erneut versuchen', 'Retry'),
+      secondary: text('Schließen', 'Close'),
+      tone: 'warning',
+    };
   switch (state.page) {
+    case 'package-manager':
+      return {
+        title: text(
+          'Diese Installation mit ihrem Paketmanager aktualisieren',
+          'Update this installation with its package manager',
+        ),
+        detail: text(
+          'Es wurde nichts installiert oder geändert.',
+          'Nothing was installed or changed.',
+        ),
+        primary: text('Schließen', 'Close'),
+        tone: 'warning',
+      };
     case 'idle':
       return {
         title: text('Bereit zur Suche nach Updates', 'Ready to check for updates'),
@@ -225,7 +302,9 @@ function updaterCopy(state: InstallerState, text: Text): InstallerCopy {
       };
     case 'success':
       return {
-        title: text('Version 0.9.0-rc5 ist bereit', 'Version 0.9.0-rc5 is ready'),
+        title: state.development
+          ? text('Version 0.12.0 ist bereit', 'Version 0.12.0 is ready')
+          : text('Version 0.9.0-rc5 ist bereit', 'Version 0.9.0-rc5 is ready'),
         detail: text('ExoSnap startet automatisch.', 'ExoSnap is starting automatically.'),
         tone: 'success',
         secondary: text('Schließen', 'Close'),
@@ -342,16 +421,34 @@ export function SetupProgress({
   );
 }
 
-export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scenario: string }) {
+export function InstallerWindow(props: { kind: InstallerKind; scenario: string }) {
+  const development = useDevelopmentTarget();
+  return <InstallerSession key={String(development)} {...props} development={development} />;
+}
+
+function InstallerSession({
+  kind,
+  scenario,
+  development,
+}: {
+  kind: InstallerKind;
+  scenario: string;
+  development: boolean;
+}) {
   const text = useText();
   const [state, dispatch] = useReducer(installerReducer, undefined, () =>
-    createInstaller(kind, scenario),
+    createInstaller(kind, scenario, development),
   );
   const { setReference, setViewport } = useEnvironment();
   const appliedHeight = useRef<number | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const decision = installerDecision(state),
     working = installerWorking(state),
     closeEnabled = installerCloseEnabled(state);
+  const indeterminate =
+    state.page === 'checking' ||
+    state.page === 'repair' ||
+    !!(state.development && state.kind === 'setup' && working && state.progress === 0);
   const copy = kind === 'setup' ? setupCopy(state, text) : updaterCopy(state, text);
   const failed =
     kind === 'setup'
@@ -361,12 +458,33 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
     setReference(kind, state.page);
   }, [kind, state.page, setReference]);
   useEffect(() => {
+    if (state.development && decision) return;
     const height = decision ? 300 : 176;
     if (appliedHeight.current !== height) {
       appliedHeight.current = height;
       setViewport(480, height);
     }
-  }, [decision, setViewport]);
+  }, [decision, setViewport, state.development]);
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!state.development || !decision || !body) return;
+    const measure = () => {
+      const top = body.getBoundingClientRect().top;
+      const contentHeight = Math.max(
+        0,
+        ...Array.from(body.children).map((child) => child.getBoundingClientRect().bottom - top),
+      );
+      const height = Math.max(300, Math.ceil(40 + 22 + contentHeight + 14 + 32 + 16 + 2));
+      if (appliedHeight.current !== height) {
+        appliedHeight.current = height;
+        setViewport(480, height);
+      }
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(body);
+    return () => observer?.disconnect();
+  }, [decision, copy.detail, state.development, setViewport]);
   useEffect(() => {
     if (!state.advance) return;
     const timer = window.setInterval(() => dispatch({ type: 'tick' }), 600);
@@ -374,8 +492,18 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
   }, [state.advance]);
   const secondary = () => dispatch({ type: 'secondary' });
   const title = kind === 'setup' ? 'ExoSnap Setup' : 'ExoSnap Updater';
-  const version =
-    kind === 'setup'
+  const version = state.development
+    ? kind === 'updater'
+      ? '0.11.0 → 0.12.0'
+      : state.development.upgrading
+        ? state.development.installedVersion + ' → 0.12.0'
+        : decision && state.development.installedVersion
+          ? text(
+              state.development.installedVersion + ' installiert',
+              state.development.installedVersion + ' installed',
+            )
+          : '0.12.0'
+    : kind === 'setup'
       ? ['manage', 'uninstall', 'uninstall-data'].includes(state.page)
         ? text('0.11.0 installiert', '0.11.0 installed')
         : '0.11.0'
@@ -412,6 +540,7 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
         data-kind={kind}
         data-page={state.page}
         data-decision={decision || undefined}
+        data-development={state.development ? '0.12' : undefined}
         onKeyDown={(event) => {
           if (event.defaultPrevented || state.popup) return;
           if (event.key === 'Escape') {
@@ -462,7 +591,7 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
             onClick={() => dispatch({ type: 'close' })}
           />
         </Editable>
-        <div className="aux-installer-body">
+        <div className="aux-installer-body" ref={bodyRef}>
           <div className="aux-installer-heading">
             {!decision && !working && (
               <span className="aux-status-icon" data-tone={copy.tone ?? 'neutral'}>
@@ -481,7 +610,7 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
               </span>
             )}
             <h2 title={copy.title}>{copy.title}</h2>
-            {working && (state.page === 'checking' || state.page === 'repair') ? (
+            {working && indeterminate ? (
               <span className="aux-spinner" role="status" aria-label={copy.title} />
             ) : (
               working && (
@@ -495,7 +624,7 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
           {working ? (
             <SetupProgress
               value={state.progress}
-              indeterminate={state.page === 'checking' || state.page === 'repair'}
+              indeterminate={indeterminate}
               label={copy.title}
             />
           ) : (
@@ -505,7 +634,17 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
             <>
               <div className="aux-install-path">
                 <Icon name="folder" size={14} />
-                <code>C:\Program Files\ExoSnap</code>
+                <code
+                  title={
+                    state.development?.scope === 'user'
+                      ? 'C:\\Users\\Example\\AppData\\Local\\Programs\\ExoSnap'
+                      : 'C:\\Program Files\\ExoSnap'
+                  }
+                >
+                  {state.development?.scope === 'user'
+                    ? 'C:\\Users\\Example\\AppData\\Local\\Programs\\ExoSnap'
+                    : 'C:\\Program Files\\ExoSnap'}
+                </code>
               </div>
               <Checkbox
                 label={text('Desktopverknüpfung erstellen', 'Create a desktop shortcut')}
@@ -519,13 +658,19 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
               <Checkbox
                 label={text('Auch meine ExoSnap-Daten löschen', 'Also delete my ExoSnap data')}
                 checked={state.removeUserData}
+                disabled={state.development?.canRemoveUserData === false}
                 onChange={(value) => dispatch({ type: 'remove-data', value })}
               />
               <p>
-                {text(
-                  'Einstellungen, Voreinstellungen, Verlauf, Caches, Wiederherstellungsdaten, Protokolle und Absturzberichte. Das kann nicht rückgängig gemacht werden.',
-                  "Settings, presets, history, caches, recovery data, logs and crash reports. This can't be undone.",
-                )}
+                {state.development?.canRemoveUserData === false
+                  ? text(
+                      'Führe Setup ohne Administratorrechte aus, um deine lokalen ExoSnap-Daten zu entfernen.',
+                      'Run Setup without administrator elevation to remove your local ExoSnap data.',
+                    )
+                  : text(
+                      'Einstellungen, Voreinstellungen, Verlauf, Caches, Wiederherstellungsdaten, Protokolle und Absturzberichte. Das kann nicht rückgängig gemacht werden.',
+                      "Settings, presets, history, caches, recovery data, logs and crash reports. This can't be undone.",
+                    )}
               </p>
             </div>
           )}
@@ -615,7 +760,7 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
             <Button
               tone={state.removeUserData && decision ? 'destructive' : 'primary'}
               size="compact"
-              icon={decision ? 'shield' : undefined}
+              icon={installerElevationRequired(state) ? 'shield' : undefined}
               onClick={() => dispatch({ type: 'primary' })}
             >
               {copy.primary}
@@ -715,6 +860,21 @@ export function InstallerWindow({ kind, scenario }: { kind: InstallerKind; scena
 }
 
 function installerFailureDetail(state: InstallerState, text: Text) {
+  if (state.development?.failure === 'scope-conflict')
+    return text(
+      'ExoSnap ist für alle Benutzer installiert. Verwende Setup-AllUsers.exe.',
+      'ExoSnap is installed for all users. Use Setup-AllUsers.exe.',
+    );
+  if (state.development?.failure === 'external-owner')
+    return text(
+      'Diese Installation wird von einem MSI-Installationsprogramm oder Paketmanager verwaltet. Verwende dieses Installationsprogramm zur Wartung.',
+      'This installation is maintained by an MSI installer or package manager. Use that installer to maintain it.',
+    );
+  if (state.development?.failure === 'uac-declined')
+    return text(
+      'Bestätige beim erneuten Installationsversuch die Windows-Abfrage.',
+      'Approve the Windows prompt when you retry the installation.',
+    );
   if (state.kind === 'setup')
     return text(
       'Windows Installer wurde mit Fehler 1603 beendet.',

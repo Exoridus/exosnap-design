@@ -118,6 +118,13 @@
   line-height: 1.5;
   -webkit-line-clamp: 3;
 }
+.aux-installer-content[data-development][data-decision] .aux-installer-detail {
+  display: block;
+  overflow: visible;
+}
+.aux-installer-content[data-development][data-decision] .aux-installer-body {
+  flex: 1 0 auto;
+}
 .aux-status-icon {
   width: 20px;
   height: 20px;

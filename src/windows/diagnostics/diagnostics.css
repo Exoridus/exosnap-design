@@ -122,6 +122,9 @@
 .diag-measurement-sources span {
   color: var(--exo-text-muted);
 }
+.diag-measurement-sources [data-tone='measuring'] span {
+  color: var(--exo-text);
+}
 .diag-verdict {
   display: flex;
   align-items: center;
