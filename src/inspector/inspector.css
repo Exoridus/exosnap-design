@@ -429,8 +429,8 @@
   isolation: isolate;
 }
 .studio-target-empty {
-  max-width: 440px;
-  margin: 12vh auto;
+  max-width: 660px;
+  margin: 6vh auto;
   padding: 24px;
   color: var(--studio-ink);
 }
@@ -448,6 +448,50 @@
   border-radius: 6px;
   background: #303944;
   color: var(--studio-ink);
+}
+.studio-target-catalog {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0;
+}
+.studio-target-catalog button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  text-align: left;
+  padding: 16px;
+  background: var(--studio-panel);
+  cursor: pointer;
+}
+.studio-target-catalog button strong {
+  font-size: 15px;
+}
+.studio-target-catalog button span:nth-child(2) {
+  grid-column: 1;
+  color: var(--studio-muted);
+  line-height: 1.5;
+}
+.studio-target-catalog button span:last-child {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: #a7e4df;
+}
+.studio-target-catalog button:hover {
+  background: #242c36;
+}
+.studio-target-catalog button:focus-visible {
+  outline: 2px solid #a7e4df;
+  outline-offset: 3px;
+}
+.studio-target-catalog-note,
+.studio-development-reference {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #a7e4df;
+}
+.studio-development-reference {
+  padding: 4px 8px;
 }
 .is-editing .studio-canvas > [data-editable-id] {
   user-select: none;

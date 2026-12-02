@@ -10,6 +10,24 @@ const expected = new Map([
   ['review-lab-gesture-50.png', 'Lab: completed move/resize and undo/redo at 50%'],
   ['review-lab-gesture-100.png', 'Lab: completed move/resize and undo/redo at 100%'],
   ['review-target-export.png', 'Target PNG: locally approved synthetic browser fixture'],
+  ['review-v012-current-retained.png', 'Current: released default composition retained at 1440px'],
+  ['review-v012-catalog-1440.png', 'v0.12: proposed workflow catalog at desktop width'],
+  ['review-v012-catalog-390.png', 'v0.12: proposed workflow catalog at phone width'],
+  ['review-v012-authoring-900.png', 'v0.12: keyboard authoring in a constrained host'],
+  [
+    'review-v012-authoring-390.png',
+    'v0.12: keyboard activation and inspector focus at phone width',
+  ],
+  ['review-v012-target.png', 'v0.12: independent proposed Target after scene editing'],
+  ['review-v012-target-export.png', 'v0.12: actual PNG extracted from proposed Target ZIP'],
+  ['setup-prerequisite-dark-en.png', 'v0.12: current-user Setup with runtime prerequisite'],
+  ['setup-prerequisite-light-de.png', 'v0.12: prerequisite copy and actions in German/light'],
+  ['diagnostics-companion-running-dark-en.png', 'v0.12: optional collector with sample evidence'],
+  ['diagnostics-policy-stopped-light-en.png', 'v0.12: collection stopped through Settings policy'],
+  ['v012-editor-recovery-dark.png', 'v0.12: retained interrupted-project recovery'],
+  ['v012-editor-relink-review-dark.png', 'v0.12: reviewed missing-media replacement'],
+  ['v012-editor-multitrack-dark.png', 'v0.12: linked multi-track Editor workspace'],
+  ['review-v012-recording-failed.png', 'v0.12: retained recording after failed finalization'],
 ]);
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const source = { commit: git('rev-parse', 'HEAD'), tree: git('rev-parse', 'HEAD^{tree}') };

@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "productVersion": "0.12",
+  "sourceRepository": "Exoridus/exosnap",
+  "sourceBranch": "next",
+  "sourceCommit": "6eeebec5f805cac09e342285cc8f029ba61b2c6c",
+  "acceptedBaseline": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "qualification": "source-inspected; browser behavior separately qualified; native visuals and maintainer acceptance pending",
+  "sourceFiles": [
+    {
+      "path": "app/diagnostics/DiagnosticsController.cpp",
+      "sha256": "1f780fb8b99f8b7a5edbb52cb0cc9fb4f6801ca0bf11e71275f1b86f14d2bc02",
+      "bytes": 90102,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/diagnostics/PrivilegedDiagnosticsClient.cpp",
+      "sha256": "67f5d576e461cced74bde7704a670192403e95fc4adf11b3706cc57341bf3e08",
+      "bytes": 12261,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/diagnostics/PrivilegedDiagnosticsClient.h",
+      "sha256": "5b486982e5a892138dc09628788421386a59a4ac0216362a8df7342521d6ba0e",
+      "bytes": 1033,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/diagnostics/PrivilegedDiagnosticsMain.cpp",
+      "sha256": "62bd52bab7e10f7042e1c3c26a71090f712a4c327c36d41a6afcb011fdba4814",
+      "bytes": 8749,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/diagnostics/PrivilegedDiagnosticsProtocol.h",
+      "sha256": "3dceee27da7373a8f2f7747f06e278a052ded6c7fbc71a618df90e7c2e13969e",
+      "bytes": 3247,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsAdapter.cpp",
+      "sha256": "88d7dd8acc33711a3f1aa17502f74ba67dc0da7cf7343d8b87022a248cb1161c",
+      "bytes": 53014,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsPage.qml",
+      "sha256": "0cfea65716a121a0c9e98a15e692bb6cc3f2a5971d2fb8ea6d73be9621dd48b6",
+      "bytes": 40054,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/DiagnosticsWorkspace.qml",
+      "sha256": "fa03084b4c017c68d11b91cbb355853da6f06129a694101bec40e0693963eeb3",
+      "bytes": 3737,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/QuickApplication.cpp",
+      "sha256": "0ebf7ce0ee764ab7faf3bef1073eb4795cdfef5310359047fedb6310fc3c0ceb",
+      "bytes": 431688,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/SettingsDeveloperSection.qml",
+      "sha256": "5ec8dfbebd2eb667f976aee1984de4754398b9d19783f2b50c1639b0966f4edc",
+      "bytes": 2451,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/settings/AppSettingsStore.h",
+      "sha256": "9bc18508332415201757bd41f89f5e7a8d322a332adac39a3f5c4bc46abe024b",
+      "bytes": 10897,
+      "group": "Diagnostics"
+    },
+    {
+      "path": "app/models/EditProjectCodec.h",
+      "sha256": "19efd2354c522a69b16796b209e2beb824b124e8847244a8dbd22db7ae62e9a2",
+      "bytes": 12254,
+      "group": "Projects"
+    },
+    {
+      "path": "app/models/EditProjectMedia.h",
+      "sha256": "642b41a9c451e0ee60c77599bab414c614276899973d2dce8d9f72e697eb2da5",
+      "bytes": 4350,
+      "group": "Projects"
+    },
+    {
+      "path": "app/models/EditWorkspace.h",
+      "sha256": "12c21d725114013af652bfb97919f59c73c9bc9c1e3aa4ed6695a8179b0cdd7a",
+      "bytes": 163680,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditPage.qml",
+      "sha256": "b7e732046bdd4287297e26d8f001259ead65ae9aea56a2aa4905a1fcc7a8f727",
+      "bytes": 58976,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditProjectActions.qml",
+      "sha256": "885faac63b70b63b60b31f2c590b33cb8f559245f82b2293bb31ab8a126c4c54",
+      "bytes": 9531,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditProjectSession.cpp",
+      "sha256": "3ef4702431932e347e230526a08483bc4099f06db2d2d09f2c21b4483d8f574d",
+      "bytes": 18098,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditSessionAdapter.cpp",
+      "sha256": "a90fd39fc9b825c542c99dae31c4598e1a562ceafffe7cfa9f3ef33c7e19e3c8",
+      "bytes": 42511,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditSessionAdapter.h",
+      "sha256": "eaf8f92ac36c998704d2545263e03da955c96e9c529e2c8da896b4c479c7c0e8",
+      "bytes": 48587,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditSourceReplacement.qml",
+      "sha256": "d019d1939c7d012312a8c6a6cdc8447af9ef856118086fd8d751170f09289dc4",
+      "bytes": 9276,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditTimeline.qml",
+      "sha256": "eb4cd2a4026bdca0568a7a0f175bf315abd37a9b587ae4319cf683d129575643",
+      "bytes": 143183,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditWorkspaceSession.cpp",
+      "sha256": "00c7e0565f4cac5f58cb920a24a1b22d08e3b550c3ff81c6bd5498ba8d6d21bf",
+      "bytes": 221033,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecoveryAdapter.cpp",
+      "sha256": "e5d55b8ee098363c80d556895a2c4daa106fe4bfaed63e3558ebf70413cc356e",
+      "bytes": 11810,
+      "group": "Projects"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/RecoveryOverlay.qml",
+      "sha256": "d26ad8d912ad1003f684e9826bcd363a88deaba1cc2cb438c98d34bf2780ad4c",
+      "bytes": 6217,
+      "group": "Projects"
+    },
+    {
+      "path": "app/services/EditProjectStore.cpp",
+      "sha256": "5d918199e944ffc5b494df54a7cb9b980c469d2b8ed5420ab2677b90f8a0b271",
+      "bytes": 6903,
+      "group": "Projects"
+    },
+    {
+      "path": "app/services/RecoveryService.cpp",
+      "sha256": "f636d43ec1d5b5ba84d85f910f8765eb05161f61abb45b6c5c87c8d1e8a1099c",
+      "bytes": 15792,
+      "group": "Projects"
+    },
+    {
+      "path": "apps/setup/SetupController.cpp",
+      "sha256": "4ad8e9f913ccc8b2c2076fd0d177741cd833d0a67a3f50eedc31559554e8abfc",
+      "bytes": 13948,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/setup/SetupInstallPolicy.h",
+      "sha256": "815b6d3e9b74c8ea41b865618b83401aa6e9e97599edfb9165eba213950f89a9",
+      "bytes": 2484,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/setup/SetupMain.cpp",
+      "sha256": "c6c1410033fc17c8a10e74e3ab0a1a9d643c9de73bbe12952acf06d92e890458",
+      "bytes": 13980,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/setup/native/Bootstrapper.cpp",
+      "sha256": "acf94d55569b77def3ed5433cd675ad2544892ac21969fb5df3e4e28a74d14c9",
+      "bytes": 31230,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/setup/quick/SetupDecision.qml",
+      "sha256": "df53913cad1fc4efb6f51391b7bbf3980ff41e3f268f59617dcba747809715c3",
+      "bytes": 7770,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/setup/quick/SetupMain.qml",
+      "sha256": "c13e00259b36f6de695809606553907055438ee1ac8c274f95bc225eb1be99b8",
+      "bytes": 10778,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/setup/quick/SetupStatus.qml",
+      "sha256": "00cc0d13c50bd2b6420a58c7a53d9f733e2c38799d2b1f498809231cf2d41282",
+      "bytes": 3831,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/updater/UpdaterController.cpp",
+      "sha256": "451d21a73e38d7268be32d15f4d778dd435f0e39e1c4702f72958f3824c6b03f",
+      "bytes": 34773,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/updater/UpdaterViewAdapter.cpp",
+      "sha256": "a0af1966a74bb303c41a8ee37f9b2e6b632619f2e84532bda85bca7562f9454c",
+      "bytes": 25646,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/updater/UpdaterWorker.cpp",
+      "sha256": "182d9eb9337b22a73288cab2eb86c240d52c27a57fd8028f55020673285a5a9a",
+      "bytes": 64274,
+      "group": "Setup"
+    },
+    {
+      "path": "apps/updater/quick/UpdaterMain.qml",
+      "sha256": "41a8d4d23128a5de824e3594896bead3efb764fb8aa0c63e1af9ca5014ca4efa",
+      "bytes": 12630,
+      "group": "Setup"
+    },
+    {
+      "path": "app/quick/ExoSnap/Quick/EditTrackLayoutModel.cpp",
+      "sha256": "d02a61d5181e98c7673a1ec795752ab3d28969a22e830375b142ddeeaa7391cb",
+      "bytes": 6764,
+      "group": "Projects"
+    }
+  ]
+}

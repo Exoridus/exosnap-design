@@ -3,12 +3,14 @@ import * as JSXRuntime from 'react/jsx-runtime';
 import ts from 'typescript';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createDocument } from '../src/inspector/format';
 import { tsxSuggestions } from '../src/inspector/tsx';
 import { DesignReplay } from '../src/inspector/DesignReplay';
 import { CompositionWorkshop } from '../src/experiments/CompositionWorkshop';
 import type { DesignDocument } from '../src/inspector/types';
+import { builtinTargets } from '../src/targets/catalog';
+import { ScenarioComposition } from '../src/workflows/ScenarioComposition';
 
 function workshopDocument(): DesignDocument {
   return {
@@ -89,7 +91,7 @@ describe('repository-native TSX exports', () => {
   });
 
   // Compiling the complete shared import graph needs a larger budget on cold CI workers.
-  it('typechecks the actual emitted product, Workshop and custom exports with their real imports', () => {
+  it('typechecks the actual emitted product, Workshop, development and custom exports with their real imports', () => {
     const workshop = workshopDocument();
     const product: DesignDocument = {
       ...createDocument('windows-application--live'),
@@ -98,10 +100,12 @@ describe('repository-native TSX exports', () => {
     };
     const custom = createDocument('custom-composition');
     const files = new Map(
-      [product, workshop, custom].map((document, index) => [
-        resolve(`src/targets/qualification-export-${index}.tsx`),
-        tsxSuggestions(document),
-      ]),
+      [product, workshop, custom, ...builtinTargets.map((item) => item.document)].map(
+        (document, index) => [
+          resolve(`src/targets/qualification-export-${index}.tsx`),
+          tsxSuggestions(document),
+        ],
+      ),
     );
     const config = ts.readConfigFile(resolve('tsconfig.json'), ts.sys.readFile);
     const options = ts.parseJsonConfigFileContent(config.config, ts.sys, process.cwd()).options;
@@ -121,4 +125,32 @@ describe('repository-native TSX exports', () => {
       }),
     ).toBe('');
   }, 20_000);
+
+  it('runs the actual exported development module with its original installer handlers', () => {
+    const source = builtinTargets.find(
+      (item) => item.id === 'builtin:setup:v012-install',
+    )!.document;
+    const document = { ...source, globals: { ...source.globals, locale: 'en' as const } };
+    const compiled = ts.transpileModule(tsxSuggestions(document), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+    });
+    const modules: Record<string, unknown> = {
+      'react/jsx-runtime': JSXRuntime,
+      '../inspector/DesignReplay': { DesignReplay },
+      '../workflows/ScenarioComposition': { ScenarioComposition },
+      '../foundations/global.css': {},
+    };
+    const exported: { default?: React.ComponentType; design?: DesignDocument } = {};
+    new Function('require', 'exports', compiled.outputText)((name: string) => {
+      if (!(name in modules)) throw new Error(`Unexpected generated import ${name}`);
+      return modules[name];
+    }, exported);
+    const Replay = exported.default!;
+    render(<Replay />);
+    expect(exported.design?.development).toEqual(document.development);
+    expect(exported.design?.baseline).toBe(document.baseline);
+    expect(screen.getByText(/For your Windows account/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Install$/ }));
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+  });
 });

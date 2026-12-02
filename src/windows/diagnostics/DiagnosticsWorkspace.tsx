@@ -343,7 +343,7 @@ function DiagnosticsWorkspaceSession({
       source="app/quick/ExoSnap/Quick/DiagnosticsPage.qml"
       container
       layout="flex"
-      className="diagnostics-page diag-workspace"
+      className={`diagnostics-page diag-workspace${development ? ' diag-development' : ''}`}
     >
       <div className="diag-overview" hidden={tab !== 'overview'}>
         <Editable

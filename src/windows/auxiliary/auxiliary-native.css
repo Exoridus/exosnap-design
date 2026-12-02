@@ -401,6 +401,17 @@
   flex-direction: column;
   gap: 8px;
 }
+.aux-recovery-status {
+  flex: 1;
+  min-width: 0;
+  color: var(--exo-text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.aux-recovery-status.is-error {
+  color: var(--exo-error-text);
+}
 .aux-recovery-row > header {
   display: flex;
   align-items: center;
@@ -419,6 +430,10 @@
     12px 'IBM Plex Mono',
     monospace;
   white-space: nowrap;
+}
+.aux-recovery-development .native-overlay-eyebrow,
+.aux-recovery-development .aux-recovery-row code {
+  color: var(--exo-text-muted);
 }
 .aux-recovery-actions {
   display: flex;

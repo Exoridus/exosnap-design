@@ -44,6 +44,10 @@ The original version-1 format permitted five untyped primitive keys (`variant`, 
 
 ## Validation boundary
 
+Product documents may include `development: { "version": "0.12", "sourceCommit": "6eeebec5f805cac09e342285cc8f029ba61b2c6c" }`. This optional v1 extension is valid only with the accepted released baseline and a product composition. It does not change `baseline`. Only the pinned version/commit pair is supported; extra keys and unknown revisions are rejected. A `v012-` scene requires this metadata and an exact registered surface/scenario pair. Older documents without the field keep their released behavior. Older clients that do not recognize it reject it explicitly.
+
+Product restoration validates the declared scene against existing presets, inspected aliases and registered development states. It never silently substitutes Ready for an unknown state. The same guard protects imports, shared links, saved experiments, draft/recovery hydration and portable handoff. Unsupported stored draft/recovery bytes remain downloadable instead of being overwritten. A source-free restored document acquires mappings only from registrations inside its actual restored canvas.
+
 JSON and shared links pass through `parseDocument` before entering history or persistence. Validation rejects unknown root or override properties, unsupported format/component versions, an unsupported native baseline, invalid IDs, prototype-related keys, invalid scalar types, parent cycles and unsupported component names. Limits are 500,000 JSON characters, 300 overridden elements, 100 additions, 4,000 characters per text field, 200 characters per CSS value, a 240–4096 px viewport width and 120–4096 px height (including compact auxiliary windows).
 
 Styles use an explicit property allowlist. URL values, JavaScript/expression syntax, CSS statements, comments, escapes, HTML delimiters and unknown token references are rejected. Positioning values do not include fixed or sticky; absolute positioning is applied only to children of metadata-declared free-layout parents. Exports are authoring suggestions, not executable scripts or native QML modifications.

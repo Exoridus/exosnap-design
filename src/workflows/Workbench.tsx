@@ -17,7 +17,7 @@ import {
 } from '../inspector/composition';
 import { CompositionWorkshop } from '../experiments/CompositionWorkshop';
 import { ScenarioComposition, productSurfaces } from './ScenarioComposition';
-import { localPresets } from '../reference/scenarioSupport';
+import { ProductNavigation } from './ProductNavigation';
 import {
   ThemeProvider,
   defaultGlobals,
@@ -93,6 +93,7 @@ export function Workbench({
   const localRef = useRef(local);
   localRef.current = local;
   const [viewRevision, setViewRevision] = useState(0);
+  const [sceneRevision, setSceneRevision] = useState(0);
   const currentSnapshot = useRef({ globals: local, scene: reference, composition });
   const restoreView = useCallback(
     (
@@ -176,9 +177,10 @@ export function Workbench({
     [restoreView],
   );
   const restoreScene = useCallback(
-    (scene: DesignScene, globals?: Partial<WorkbenchGlobals>) => {
+    (scene: DesignScene, globals?: Partial<WorkbenchGlobals>, authored = false) => {
       if (!productSurfaces.some((item) => item.id === scene.surface)) return;
       restoreView({ composition: 'product', scene, globals });
+      if (authored) setSceneRevision((revision) => revision + 1);
     },
     [restoreView],
   );
@@ -389,6 +391,7 @@ export function Workbench({
         <main className="workbench">
           <h1 className="workbench-title">ExoSnap Design Studio</h1>
           <StudioEditor
+            sceneRevision={sceneRevision}
             toolbarBrand={
               <div className="workbench-brand" title="ExoSnap Design · v0.11.0">
                 <Brand />
@@ -397,65 +400,11 @@ export function Workbench({
             }
             toolbarNavigation={
               navigation && (
-                <div className="workbench-config" role="group" aria-label="Product reference">
-                  <select
-                    aria-label="Product surface"
-                    value={reference.surface}
-                    onChange={(event) => {
-                      const definition = productSurfaces.find(
-                        (item) => item.id === event.target.value,
-                      );
-                      if (!definition) return;
-                      restoreScene(
-                        { surface: definition.id, scenario: definition.scenario },
-                        {
-                          width: definition.viewport[0],
-                          height: definition.viewport[1],
-                          scale: 'fit',
-                        },
-                      );
-                    }}
-                  >
-                    {composition === 'workshop' && (
-                      <option value="workshop">Composition workshop</option>
-                    )}
-                    {['Application', 'Installer', 'Overlays'].map((group) => (
-                      <optgroup key={group} label={group}>
-                        {productSurfaces
-                          .filter((item) => item.group === group)
-                          .map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.label}
-                            </option>
-                          ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                  <select
-                    aria-label="Product scenario"
-                    value={reference.scenario}
-                    onChange={(event) =>
-                      restoreScene({ surface: reference.surface, scenario: event.target.value })
-                    }
-                  >
-                    {!localPresets.some(
-                      (item) =>
-                        item.surface === reference.surface && item.scenario === reference.scenario,
-                    ) && <option value={reference.scenario}>{reference.scenario}</option>}
-                    {localPresets
-                      .filter((item) => item.surface === reference.surface)
-                      .filter(
-                        (item, index, all) =>
-                          all.findIndex((candidate) => candidate.scenario === item.scenario) ===
-                          index,
-                      )
-                      .map((item) => (
-                        <option key={item.id} value={item.scenario}>
-                          {item.label}
-                        </option>
-                      ))}
-                  </select>
-                </div>
+                <ProductNavigation
+                  composition={composition}
+                  scene={reference}
+                  onChange={restoreScene}
+                />
               )
             }
             toolbarView={

@@ -83,6 +83,11 @@ export interface DesignDocument {
   name: string;
   storyId: string;
   baseline: string;
+  /** Development evidence is separate from the accepted component baseline. */
+  development?: {
+    version: '0.12';
+    sourceCommit: string;
+  };
   /** Explicit origin retained only after the author chooses baseline migration. */
   originBaseline?: string;
   composition?: DesignComposition;

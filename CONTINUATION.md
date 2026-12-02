@@ -1,31 +1,47 @@
 # Continuation — ExoSnap Design
 
-Session checkpoint: 2026-12-01. Repository `Exoridus/exosnap-design`; consolidation branch `integration/studio-consolidation-20261201`; [Draft PR #3](https://github.com/Exoridus/exosnap-design/pull/3), targeting unchanged `main` at `7249023849b053b51e8525f30b520d1ffcd8bfd0`. Keep the final PR Draft pending complete exact-head qualification and maintainer visual acceptance. No default-site deployment is requested.
+Session: 2026-12-02. Write scope is `Exoridus/exosnap-design`; branch `feat/v012-product-targets` targets `main`. Work starts from merged Studio consolidation `d82c6fdacfbf0ae6c07ed9b8671eb3f6f9c482aa` (PR #3). Keep the resulting PR Draft for maintainer review. No merge, native modification or default-site deployment is authorized by this checkpoint.
 
-Read [README](README.md), [architecture](docs/architecture.md), [coverage](docs/coverage.md), the [consolidation record](docs/studio-consolidation-2026-12-01.md) and [review instructions](docs/preview-review.md) before continuing.
+Read [README](README.md), [architecture](docs/architecture.md), [coverage](docs/coverage.md), [workspace guide](docs/current-lab-targets.md) and [preview instructions](docs/preview-review.md) before continuing. The [implementation plan](docs/superpowers/plans/2026-12-02-v012-product-targets.md) records scope and constraints.
 
-## Current integration
+## Source and workspace identity
 
-The selected implementation is PR #2 at `174ae2ff081cd88ce6cb9fc5ad66476b04acc512`. Unique behavior and tests from PR #1 at `3805dc3e67b1c6f44fbdea1627aa611d942b6c58` are reconciled into it, with one active editor, panel model, capture implementation and native handoff. The reconciliation record maps all 32 overlapping paths plus unique source/test paths.
+- Current remains released ExoSnap v0.11.0 at `cee33654a26bb10e3ad020e62f75e2c4756d337b`.
+- Native captures remain historical at `69a17774178de752f59305330ba05a3a8ec08a8a`.
+- Development Targets inspect native `next` at `6eeebec5f805cac09e342285cc8f029ba61b2c6c`; [38 file identities](references/development-v012.json) record exact bytes/hashes. Some contracts predate v0.12.
+- Optional `DesignDocument.development` is validated separately from `baseline`. Existing version-1 formats, storage/recovery keys and stable IDs remain.
+- The 26 built-in proposals do not write user Target storage. Open in Lab preserves existing work; Save as Target creates an independent proposed local copy. Built-ins cannot be approved or deleted. Current never receives development metadata.
 
-Reconciled behavior includes keyboard/popup ownership, scalar validation, no-op history, direct SVG/text scrolling and sticky capture, authored-versus-runtime preview isolation, explicit undoable appearance changes, once-on-release window resizing, protected-draft retry/replacement, native handoff mapping and selection tracking through ancestor transforms. #2's atomic preservation, recovery journal, malformed-record retention, immutable Target snapshots, named approval, source-ancestor pruning and stale-operation protection remain.
+The original [102-file evidence manifest](docs/evidence/studio-qualification-2026-12-01/history-manifest.json) and historical contents remain byte-identical. Do not relabel their images or transfer a previous run's qualification to a changed head.
 
-The ten original #1 lifecycle cases, seven native handoff cases, three history cases, two popover cases, six capture browser cases, seven Studio browser cases and four persistence browser journeys are retained or reconciled against the selected UI/schema. Additional tests cover scalar/keyboard boundaries, canonical source-free import ordering and storage/recovery races. Original #2 suites remain.
+## Implemented product workflows
 
-## Source and evidence identity
+Setup/Updater use the existing installer reducer and window: current-user/all-users scope, runtime prerequisite, permission refusal, scope conflict, external ownership, protected user-data removal, cancellation, protected finishing and verified-package retry.
 
-Current still follows released ExoSnap v0.11.0 at `cee33654a26bb10e3ad020e62f75e2c4756d337b`. Native screenshot evidence remains historical at `69a17774178de752f59305330ba05a3a8ec08a8a`. No source revision is relabeled, and Current's contextual header is retained.
+The existing Editor models immutable project save operations, disk conflicts, failed writes, cancellation, stale consent, retained interrupted-edit recovery, validated missing-media relinking and linked multi-track operations. Opening/recovery clears monitoring-only Solo and collapsed track layout; merely saving preserves live choices. A recovered project remains untitled until explicit successful save. Separate project-setting and workspace revisions prevent stale consent without invalidating unrelated track/relink reviews.
 
-[The history manifest](docs/evidence/studio-qualification-2026-12-01/history-manifest.json) preserves 102 files / 3,084,354 bytes from both original PR trees. Original continuation reports, plans, READMEs, audits, PNGs, generated exports and capture manifests remain byte-identical. CI verifies their Git blob identities; active source and tests remain under the full lint/type/format/unit/reference/build/browser gates.
+Recording recovery shares the existing overlay. Cancellation remains busy until worker settlement. Failed/cancelled candidates remain available; successful finalization or confirmed deletion removes only the affected recording. Continue reports a simulated resume request.
 
-Current-source screenshots belong to their exact CI head and are separate from that history. The normal browser suite records six named review PNGs and a source/hash receipt, including the actual PNG bytes from an exported Target ZIP. Job-log chunks allow independent image inspection when artifact extraction is unavailable. Synthetic local approval in a fixture is not human acceptance.
+Optional Diagnostics state belongs to AppShell, so Settings navigation retains collection. Permission policy, missing/declined/failed companion, waiting and measured evidence remain distinct. Off, policy changes and application Close stop collection; changing policy back to Ask does not implicitly start it. Browser timings and samples are deterministic fixtures.
 
-## Qualification checkpoints and next gate
+## Authoring and exports
 
-The last fully green pre-lifecycle checkpoint was `635105b2450330aa62038401805abdb1180125d6`, [run 46636956891](https://github.com/Exoridus/exosnap-design/actions/runs/46636956891): 513 units, 7,255 reference checks, both builds and 111 Chromium browser cases passed.
+Bundled Targets use the existing catalog selector, Lab, history, persistence, capture, DesignReplay and handoff. Explicit development surface/state changes are authored undo transactions; ordinary runtime transitions retain the saved deterministic initializer. Source mappings are enriched after the destination canvas registers, without another undo step or lost saved viewport.
 
-At `171f02b3d33497697c2f7c9d8fea28fd1c13939b`, [run 46640980883](https://github.com/Exoridus/exosnap-design/actions/runs/46640980883) passed static checks, all 536 units in 63 files, reference checks and builds, then 116/118 browser cases. The failures were an import test trying to dismiss an already-closed error and selection drift after narrowing the host. The next reviewed checkpoint `f8e4551a8c09cd198d05e62eeb6ff0a62cc3a59a` corrected both without weakening geometric assertions and added inspectable current-source captures and the four original persistence journeys. [Run 46642734928](https://github.com/Exoridus/exosnap-design/actions/runs/46642734928) passed all checks, 536/536 units, 7,255 references, both builds, 122/122 browser cases and all six current-image receipts. Review artifact 15484654878 and browser artifact 15484704710 are linked in the reconciliation record. Subsequent history/documentation integration requires its own full exact-head run; do not transfer the earlier pass to a changed head.
+Unsupported shared/imported scenes are rejected explicitly. Unsupported stored draft/recovery bytes remain protected and downloadable. Source-free restores cannot capture the previous canvas's mappings. Numeric editing retains intermediate negative-fraction drafts through canonical echoes. Narrow layer-tree arrows preserve navigation; Enter/Space opens and focuses the inspector.
 
-The local executor became unavailable after process termination. Later changes were independently source-reviewed and published through guarded, non-force branch updates; no later local execution is claimed.
+JSON, TSX, PNG and handoff identify both released baseline and development evidence. TSX uses repository-native components; semantic compilation covers all built-in Target exports. Actual browser ZIP downloads are inspected for document equality, source links, scene identity and PNG dimensions. Native source links use development commit only for inventoried paths; other component mappings retain released provenance.
 
-Before retiring #1/#2, verify that the final exact tree contains every mapped behavior/test and every manifest file and that the full hosted run passes. Keep #3 Draft for the maintainer's workflow and visual acceptance. All 145 components and 614 reference compositions remain visually unqualified; all eleven screens remain partial. A local Target approval or browser screenshot never advances Current, merges a PR or deploys the default site.
+## Qualification and review
+
+The complete source is gated by TypeScript, ESLint, Prettier, unit/component tests, reference integrity, unchanged history, both production builds and the full Chromium suite. Local large-suite runs may need `NODE_OPTIONS=--max-old-space-size=2048 npm test -- --maxWorkers=1` to avoid oversubscribing the executor. The hosted unit gate likewise limits worker count and Node heap. This changes scheduling and memory budgeting only, not the test set, assertions or timeouts. Browser configuration retains two workers; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` can select an installed compatible binary.
+
+`EXOSNAP_NATIVE_SOURCE=/path/to/read-only/exosnap npm run verify:references` additionally checks the native checkout's exact HEAD and every inventoried file's bytes/hash. Without that optional path, CI verifies the committed inventory and released source/assets/scenario contracts.
+
+The PR workflow checks out the exact head, attaches the review build and full browser evidence, and skips deployment for pull requests. `test-results/review-evidence.json` identifies 21 selected review PNGs by source commit/tree, dimensions, bytes and SHA-256, including the actual proposed-Target export. Inspect the images; automated success is not human visual acceptance.
+
+## Remaining boundaries
+
+All eleven native screens remain partial and all 145 component visual qualification statuses remain unchanged. No native Windows/Qt execution, real UAC, actual installation, filesystem project save, real-media recovery, elevated companion or kernel-trace collection was performed. Multi-track preview uses synthetic media; track ordering has keyboard/menu controls and native pointer dragging remains outside this implementation. Full native close guards, hardware-dependent warnings and the complete transient-state matrix remain separate work.
+
+These limitations do not prevent reviewing and editing the implemented deterministic workflows. Keep native implementation/visual acceptance separate from browser qualification; advancing Current requires an explicit future baseline decision.

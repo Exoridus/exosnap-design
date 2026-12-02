@@ -2,6 +2,16 @@
 
 The standalone studio and Storybook use the same Workbench, semantic layers, shared product components, persistence and export code. There is no server or sign-in requirement.
 
+## Proposed v0.12 development workflows
+
+The Targets workspace includes 26 bundled proposed states for Setup/Updater, project persistence and recovery, multi-track editing, interrupted-recording recovery and optional privileged diagnostics. They are read-only starting documents, separate from the local Target collection. Open one in Lab to edit it; Studio preserves an existing draft first. Save as Target creates a local proposed snapshot. Built-in proposals cannot receive local approval or be deleted.
+
+Each proposal retains Current's released v0.11 baseline and separately records native `next` at `6eeebec5f805cac09e342285cc8f029ba61b2c6c`. The `v0.12 development` marker identifies this distinction. The source inventory records exact native files and hashes. Observed contracts can predate v0.12; source-backed behavior is not a claim of native visual parity.
+
+In a development Lab document, changing the product surface or named state is an explicit undoable authoring edit. Ordinary application actions remain runtime state: saving a simulated media project, toggling collection, playing media or advancing installation does not silently rewrite the authored design. Portable export restores its selected deterministic starting scene. JSON, repository-native TSX and Target handoff preserve both source identities. Handoff links use the development revision only for files in its inspected inventory.
+
+Unknown development revisions and unregistered development scenes are rejected before replacing current work. Unsupported saved scenes use the existing protected-original download flow. Source-free imports/drafts capture mappings only after their own canvas has registered, retaining their saved dimensions and source identity. These additions keep version 1 and existing IndexedDB/recovery keys.
+
 ## Three workspaces
 
 **Current** is the interactive released-product composition. Its design context has no instance overrides, additions or token overrides. Loading the page reads the availability of saved work but does not apply a Lab draft or its appearance to Current. The user can operate recording, Editor, Settings and the auxiliary simulations normally. The standalone surface and scenario selectors use the same product composition catalog as exported designs.

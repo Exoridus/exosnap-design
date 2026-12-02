@@ -16,6 +16,7 @@ export type DiagnosticsCollectionAction =
   | { type: 'reset'; scenario: string; development: boolean }
   | { type: 'toggle'; enabled: boolean; requestPrivileged: boolean }
   | { type: 'policy'; policy: DiagnosticsAdminPolicy }
+  | { type: 'close' }
   | { type: 'advance' };
 
 /** Session state is independent from authored Targets and the recording ledger. */
@@ -75,6 +76,8 @@ export function diagnosticsCollectionReducer(
       return state.development && action.policy === 'Without administrator rights'
         ? stopCollection(state)
         : state;
+    case 'close':
+      return state.development ? { ...stopCollection(state), inDepth: false } : state;
     case 'toggle':
       if (state.inDepth === action.enabled || state.companion === 'stopping') return state;
       if (!state.development) return { ...state, inDepth: action.enabled };

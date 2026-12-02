@@ -10,6 +10,13 @@ import { Editor } from './Editor';
 import { Settings } from './Settings';
 import { About, Diagnostics, Logs } from './Auxiliary';
 import { diagnosticsFixture } from './diagnostics/fixtures';
+import {
+  createDiagnosticsCollection,
+  diagnosticsCollectionPending,
+  diagnosticsCollectionReducer,
+  type DiagnosticsAdminPolicy,
+} from './diagnostics/collection';
+import { useDevelopmentTarget } from '../targets/development';
 import { useCompactBrand } from './useCompactBrand';
 import './shell.css';
 import { createRecorder, recorderReducer, type RecorderAction } from '../mocks/recorder';
@@ -29,6 +36,12 @@ function shellNotifications(scenario: string) {
     hubOpen: scenario === 'notification-hub' || scenario === 'notification-hub-many',
   };
 }
+function shellSettings(scenario: string, development: boolean) {
+  const state = createSettingsState(scenario);
+  if (development && scenario.startsWith('v012-companion-') && scenario !== 'v012-companion-off')
+    state.values.adminPolicy = 'Ask when enabled';
+  return state;
+}
 export function AppShell({
   surface: suppliedSurface = 'record',
   scenario: suppliedScenario = 'ready',
@@ -39,6 +52,7 @@ export function AppShell({
   const t = useT(),
     text = useText(),
     environment = useEnvironment();
+  const development = useDevelopmentTarget();
   const restoredScene = environment.scene;
   const restoreRevision = restoredScene?.revision;
   const initialSurface = (
@@ -64,7 +78,21 @@ export function AppShell({
   const completedRecordings = useRef(0);
   const [maximized, setMaximized] = useState(false);
   const [ledger, dispatchLedger] = useReducer(ledgerSessionReducer, scenario, createLedgerSession);
-  const diagnosticHeader = initialSurface === 'diagnostics' ? diagnosticsFixture(scenario) : null;
+  const diagnosticHeader =
+    initialSurface === 'diagnostics' ? diagnosticsFixture(scenario, development) : null;
+  const [companion, dispatchCompanion] = useReducer(
+    diagnosticsCollectionReducer,
+    { scenario, development },
+    (input) => createDiagnosticsCollection(input.scenario, input.development),
+  );
+  useEffect(() => {
+    dispatchCompanion({ type: 'reset', scenario, development });
+  }, [initialSurface, scenario, restoreRevision, development]);
+  useEffect(() => {
+    if (!diagnosticsCollectionPending(companion)) return;
+    const timer = window.setTimeout(() => dispatchCompanion({ type: 'advance' }), 600);
+    return () => window.clearTimeout(timer);
+  }, [companion]);
   const contentRef = useRef<HTMLDivElement>(null);
   const destinationFocus = useRef<'audio' | 'playhead' | null>(null);
   useEffect(() => {
@@ -84,16 +112,23 @@ export function AppShell({
     target.focus({ preventScroll: true });
     destinationFocus.current = null;
   }, [surface, minimized]);
-  const [settings, setSettings] = useState(() => createSettingsState(scenario));
+  const [settings, setSettings] = useState(() => shellSettings(scenario, development));
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const activeSettings = useRef<SettingsState | null>(null);
   useEffect(() => {
-    const seed = createSettingsState(scenario);
+    const seed = shellSettings(scenario, development);
     settingsRef.current = seed;
     activeSettings.current = null;
     setSettings(seed);
-  }, [initialSurface, scenario, restoreRevision]);
+  }, [initialSurface, scenario, restoreRevision, development]);
+  useEffect(() => {
+    if (development)
+      dispatchCompanion({
+        type: 'policy',
+        policy: settings.values.adminPolicy as DiagnosticsAdminPolicy,
+      });
+  }, [settings.values.adminPolicy, development]);
   const [recording, reduceRecording] = useReducer(
     recorderReducer,
     initialSurface === 'record' ? scenario : 'ready',
@@ -142,15 +177,25 @@ export function AppShell({
   }, []);
   const [editorState, dispatchEditor] = useReducer(
     editorReducer,
-    initialSurface === 'edit' ? scenario : 'edit-default',
-    createEditorState,
+    { scenario: initialSurface === 'edit' ? scenario : 'edit-default', development },
+    (input) => createEditorState(input.scenario, input.development),
   );
   useEffect(() => {
     dispatchEditor({
       type: 'LOAD',
       scenario: initialSurface === 'edit' ? scenario : 'edit-default',
+      development,
     });
-  }, [initialSurface, scenario, restoreRevision]);
+  }, [initialSurface, scenario, restoreRevision, development]);
+  useEffect(() => {
+    if (!editorState.development || !editorState.project.operation) return;
+    const id = editorState.project.operation.id;
+    const timer = window.setTimeout(
+      () => dispatchEditor({ type: 'PROJECT_OPERATION_COMPLETE', id }),
+      450,
+    );
+    return () => window.clearTimeout(timer);
+  }, [editorState.development, editorState.project.operation?.id]);
   useEffect(() => {
     if (!editorState.playing) return;
     const timer = window.setInterval(() => dispatchEditor({ type: 'TICK', delta: 0.1 }), 100);
@@ -351,7 +396,10 @@ export function AppShell({
             className="chrome-close"
             type="button"
             aria-label={text('Fenster schließen', 'Close window')}
-            onClick={() => setClosed(true)}
+            onClick={() => {
+              if (development) dispatchCompanion({ type: 'close' });
+              setClosed(true);
+            }}
           >
             <span>×</span>
           </button>
@@ -428,6 +476,9 @@ export function AppShell({
           ) : surface === 'diagnostics' ? (
             <Diagnostics
               scenario={scenario}
+              adminPolicy={settings.values.adminPolicy as DiagnosticsAdminPolicy}
+              companionState={development ? companion : undefined}
+              dispatchCompanion={development ? dispatchCompanion : undefined}
               ledgerState={ledger}
               dispatchLedger={dispatchLedger}
               onOpenAt={(startMs) => {

@@ -338,6 +338,10 @@
   color: var(--exo-text-dim);
   letter-spacing: 1px;
 }
+.diag-development .diag-verdict small,
+.diag-development .diag-pipeline-stage small {
+  color: var(--exo-text-muted);
+}
 .diag-resources,
 .diag-reference,
 .diag-resource-group,

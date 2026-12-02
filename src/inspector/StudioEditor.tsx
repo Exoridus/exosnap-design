@@ -65,6 +65,7 @@ import {
 } from '../targets/persistence';
 import { createTargetSnapshot, targetForEditing } from '../targets/model';
 import { targetHandoff } from '../targets/handoff';
+import { builtinTargets, featuredTargets } from '../targets/catalog';
 import { serializeDocument } from './serialize';
 import { clearDraftRecovery, readDraftRecovery, writeDraftRecovery } from './draftRecovery';
 import { ToolbarPopover } from './ToolbarPopover';
@@ -96,6 +97,8 @@ export interface StudioEditorProps {
   composition?: DesignComposition;
   /** Changes only for explicit Studio appearance/size controls, never application callbacks. */
   viewRevision?: number;
+  /** Explicit development-state authoring; live application navigation stays separate. */
+  sceneRevision?: number;
   onRestoreDocument?: (document: DesignDocument, options?: DocumentRestoreOptions) => void;
   onSceneChange?: (scene: DesignScene) => void;
   toolbarBrand?: ReactNode;
@@ -213,6 +216,7 @@ export function StudioEditor({
   scene,
   composition,
   viewRevision,
+  sceneRevision,
   onRestoreDocument,
   onSceneChange,
   toolbarBrand,
@@ -289,7 +293,9 @@ export function StudioEditor({
   const [experiments, setExperiments] = useState<SavedExperiment[]>([]);
   const [targets, setTargets] = useState<SavedTarget[]>([]);
   const [targetId, setTargetId] = useState('');
-  const targetDocument = targets.find((item) => item.id === targetId)?.document;
+  const allTargets = [...builtinTargets, ...targets];
+  const targetDocument = allTargets.find((item) => item.id === targetId)?.document;
+  const builtinTarget = builtinTargets.some((item) => item.id === targetId);
   const targetIdRef = useRef(targetId);
   targetIdRef.current = targetId;
   const targetDocumentRef = useRef(targetDocument);
@@ -795,6 +801,13 @@ export function StudioEditor({
     snapshot,
   ]);
   const appliedViewRevision = useRef(viewRevision);
+  const appliedSceneRevision = useRef(sceneRevision);
+  useEffect(() => {
+    const explicit = sceneRevision !== undefined && sceneRevision !== appliedSceneRevision.current;
+    appliedSceneRevision.current = sceneRevision;
+    if (!explicit || !ready || mode !== 'lab' || !scene || !current.current.development) return;
+    change((doc) => ({ ...doc, scene, composition }));
+  }, [sceneRevision, ready, mode, scene, composition, change]);
   useEffect(() => {
     const explicitViewChange =
       viewRevision !== undefined && viewRevision !== appliedViewRevision.current;
@@ -1625,7 +1638,7 @@ export function StudioEditor({
                 aria-label="Open saved target"
                 value={targetId}
                 onChange={(event) => {
-                  const next = targets.find((item) => item.id === event.target.value);
+                  const next = allTargets.find((item) => item.id === event.target.value);
                   if (!next) return;
                   if (next.document.baseline !== BASELINE) {
                     setPendingLegacy(next.document);
@@ -1637,13 +1650,25 @@ export function StudioEditor({
                 }}
               >
                 <option value="">Choose a saved target…</option>
-                {targets
-                  .filter((item) => canRestoreDocument(item.document, storyId))
-                  .map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.document.name} · {item.document.scene?.surface ?? item.document.storyId}
-                    </option>
-                  ))}
+                <optgroup label="v0.12 development Targets">
+                  {builtinTargets
+                    .filter((item) => canRestoreDocument(item.document, storyId))
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.group} · {item.document.name.replace('v0.12 · ', '')}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Saved on this device">
+                  {targets
+                    .filter((item) => canRestoreDocument(item.document, storyId))
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.document.name} ·{' '}
+                        {item.document.scene?.surface ?? item.document.storyId}
+                      </option>
+                    ))}
+                </optgroup>
               </select>
               <button
                 type="button"
@@ -1700,7 +1725,16 @@ export function StudioEditor({
                 <div className="studio-export-actions">
                   <button
                     type="button"
-                    disabled={!targetDocument || targetDocument.target?.status === 'approved'}
+                    disabled={
+                      builtinTarget ||
+                      !targetDocument ||
+                      targetDocument.target?.status === 'approved'
+                    }
+                    title={
+                      builtinTarget
+                        ? 'Open in Lab and save your own snapshot before recording approval.'
+                        : undefined
+                    }
                     onClick={() => {
                       setApprovedBy('');
                       setApprovalOpen(true);
@@ -1724,7 +1758,12 @@ export function StudioEditor({
                   </button>
                   <button
                     type="button"
-                    disabled={!targetDocument}
+                    disabled={!targetDocument || builtinTarget}
+                    title={
+                      builtinTarget
+                        ? 'Bundled reference Targets are read-only. Saved copies can be removed.'
+                        : undefined
+                    }
                     onClick={async () => {
                       try {
                         setTargets(await deleteTarget(targetId));
@@ -1744,6 +1783,14 @@ export function StudioEditor({
             </div>
           ) : (
             toolbarNavigation
+          )}
+          {activeDocument.development && (
+            <span
+              className="studio-development-reference"
+              title={`Native development source ${activeDocument.development.sourceCommit}; accepted Current remains v0.11.`}
+            >
+              v0.12 development
+            </span>
           )}
           <div className="studio-toolbar-spacer" />
           {mode === 'lab' && (
@@ -2211,6 +2258,7 @@ export function StudioEditor({
             </label>
             <input
               type="file"
+              aria-label="Choose a design JSON file"
               accept=".json,application/json"
               ref={upload}
               onChange={async (e) => {
@@ -2646,9 +2694,32 @@ export function StudioEditor({
           >
             {mode === 'targets' && !targetDocument ? (
               <section className="studio-target-empty">
-                <h2>No Target selected</h2>
+                <h2>v0.12 design targets</h2>
                 <p>
-                  Choose a saved Target above, or save an experiment as a proposed Target in Lab.
+                  Review a workflow, explore its states, then open a copy in Lab. Current keeps the
+                  released v0.11 reference.
+                </p>
+                <div className="studio-target-catalog">
+                  {featuredTargets.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        const next = builtinTargets.find((target) => target.id === item.id);
+                        if (!next || !canRestoreDocument(next.document, storyId)) return;
+                        setTargetId(next.id);
+                        restore(next.document);
+                      }}
+                    >
+                      <strong>{item.title}</strong>
+                      <span>{item.description}</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="studio-target-catalog-note">
+                  Proposed targets · Native source 6eeebec · Browser simulations · Visual acceptance
+                  pending
                 </p>
                 <button
                   type="button"

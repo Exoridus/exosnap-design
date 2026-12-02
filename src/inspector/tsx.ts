@@ -31,6 +31,7 @@ export function tsxSuggestions(input: DesignDocument): string {
  * Dependencies: this repository's React runtime, shared components, CSS, fonts and public assets.
  * Keep the repository's asset base URL and build setup when rendering this module.
  * Native baseline: ${document.baseline}
+ ${document.development ? `* Development reference: ExoSnap v${document.development.version} @ ${document.development.sourceCommit}\n * Current remains the accepted baseline; this module replays an explicit development Target.` : '* Released component reference.'}
  * Application interaction after the scenario starts is session state; it is not serialized.
  * Native recording, devices and media processing remain deterministic browser simulations.
  ${knownComposition ? '*' : '* This custom story needs its original composition passed as children.'}

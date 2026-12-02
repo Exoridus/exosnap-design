@@ -180,6 +180,10 @@ code {
 }
 .exo-button[data-tone='primary']:hover:not(:disabled) {
   background: color-mix(in srgb, var(--exo-accent) 88%, white);
+  color: var(--exo-accent-ink);
+}
+.exo-theme[data-theme='light'] .exo-button[data-tone='primary']:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--exo-accent) 95.24%, black);
 }
 .exo-button[data-tone='destructive'] {
   color: var(--exo-error-text);

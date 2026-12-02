@@ -8,9 +8,21 @@ Current follows released **ExoSnap v0.11.0**, commit **`cee33654a26bb10e3ad020e6
 
 The supplied native screenshot suite was captured at the earlier `69a17774178de752f59305330ba05a3a8ec08a8a` revision. [Product baseline](references/product-baseline.json) records that distinction and the released-source reconciliation. A source mapping or passing interaction test does not establish native visual equivalence. [Coverage](docs/coverage.md) lists implementation scope and remaining gaps.
 
-## Draft consolidation review
+## v0.12 development Targets
 
-The two Studio qualification candidates are being reconciled in [Draft PR #3](https://github.com/Exoridus/exosnap-design/pull/3). [Review the built candidate](docs/preview-review.md), inspect the [32-path reconciliation and qualification record](docs/studio-consolidation-2026-12-01.md), and consult the [preserved original evidence](docs/evidence/studio-qualification-2026-12-01/README.md). Each hosted run qualifies its exact source head. Maintainer visual acceptance and default-site publication remain separate gates.
+The merged Studio consolidation is the starting point for **26 proposed development Targets**. Open **Targets** in the standalone Studio and choose a workflow or a named state. These proposals reuse the existing product components, Lab, persistence and export paths. Opening one in Lab preserves previous temporary work as a named experiment; saving creates an independent local Target.
+
+| Workflow              | Reviewable behavior                                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Setup and updates     | Current-user/all-users scope, runtime prerequisite, protected user data, cancellation, declined permission and external ownership |
+| Projects and recovery | Save/open transactions, failed writes, disk conflicts, retained interrupted-edit recovery and missing-media relinking             |
+| Multi-track editor    | Linked video/audio editing, track movement and removal, locked/muted/solo tracks and coherent undo                                |
+| Recording recovery    | Finish, request cancellation, retain failed/cancelled recordings, retry, confirm deletion and request resume                      |
+| Optional diagnostics  | Administrator policy, companion lifecycle, unavailable/waiting/measured evidence, navigation retention and shutdown               |
+
+Development contracts are pinned to native `next` **`6eeebec5f805cac09e342285cc8f029ba61b2c6c`** in [the source inventory](references/development-v012.json). Some contracts predate v0.12; the Targets complete their browser representation rather than claiming every behavior was newly introduced. Each document keeps the accepted v0.11 baseline and carries a separate validated `development` reference. Built-in proposals cannot be deleted or approved; a saved local copy uses the existing review workflow. No proposal advances Current.
+
+[Review the built candidate](docs/preview-review.md). The [consolidation record](docs/studio-consolidation-2026-12-01.md) and [original evidence](docs/evidence/studio-qualification-2026-12-01/README.md) remain unchanged. Each hosted run qualifies its exact source head; native Windows execution and maintainer visual acceptance remain separate.
 
 ## Inspect and experiment
 
