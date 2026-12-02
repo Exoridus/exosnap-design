@@ -196,6 +196,10 @@ function download(name: string, text: string, type: string) {
 const authoredSignature = (document: DesignDocument) =>
   serializeDocument({ ...document, sources: undefined }, 0);
 const fileStem = (name: string) => name.replace(/[^a-z0-9-]/gi, '-');
+const restorationError = (document: DesignDocument) =>
+  canRestoreDocument(document, document.storyId)
+    ? `This experiment belongs to “${document.storyId}”. Open that story first.`
+    : `The scene “${document.scene ? `${document.scene.surface}/${document.scene.scenario}` : document.composition}” is unavailable in this version.`;
 
 export function StudioEditor({
   children,
@@ -537,13 +541,17 @@ export function StudioEditor({
   );
   const apply = useCallback(
     (input: DesignDocument, restoreView = true) => {
+      if (!canRestoreDocument(input, storyId)) {
+        setMessage(`Design could not be opened: ${restorationError(input)}`);
+        return false;
+      }
       const next = targetForEditing(withComposition(input));
       if (next.baseline !== BASELINE) {
         autosaveSuppressed.current = true;
         if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
         setPendingLegacy(next);
         setMessage('');
-        return;
+        return true;
       }
       legacyDraft.current = null;
       setPendingLegacy(null);
@@ -557,8 +565,9 @@ export function StudioEditor({
       setHasDraft(true);
       select(null);
       if (restoreView) restore(next);
+      return true;
     },
-    [restore],
+    [restore, storyId],
   );
   useEffect(() => {
     let canceled = false;
@@ -595,13 +604,14 @@ export function StudioEditor({
     if (shared) {
       try {
         const doc = decodeShare(shared);
-        if (canRestoreDocument(doc, storyId)) {
-          apply(doc);
-          onWorkspaceChange?.('lab');
-          if (doc.baseline === BASELINE) setHasDraft(true);
-        }
+        if (!canRestoreDocument(doc, storyId)) throw new Error(restorationError(doc));
+        apply(doc);
+        onWorkspaceChange?.('lab');
+        if (doc.baseline === BASELINE) setHasDraft(true);
       } catch (error) {
-        setMessage(String(error));
+        setMessage(
+          `Shared design could not be opened: ${error instanceof Error ? error.message : 'Invalid document.'} The original link has been kept.`,
+        );
       }
     }
     Promise.allSettled([
@@ -614,14 +624,17 @@ export function StudioEditor({
         if (canceled) return;
         if (experimentsResult.status === 'fulfilled') setExperiments(experimentsResult.value);
         if (targetsResult.status === 'fulfilled') setTargets(targetsResult.value);
-        const draft = draftResult.status === 'fulfilled' ? draftResult.value : undefined;
-        if (draftResult.status === 'rejected') {
+        const savedDraft = draftResult.status === 'fulfilled' ? draftResult.value : undefined;
+        const unsupportedDraft = savedDraft && !canRestoreDocument(savedDraft, storyId);
+        const draft = unsupportedDraft ? undefined : savedDraft;
+        if (draftResult.status === 'rejected' || unsupportedDraft) {
           draftReadFailed.current = true;
           autosaveSuppressed.current = true;
           setDraftProtected(true);
           pendingAutosave.current = null;
         }
         if (
+          unsupportedDraft ||
           [draftResult, experimentsResult, targetsResult].some(
             (result) => result.status === 'rejected',
           )
@@ -650,7 +663,11 @@ export function StudioEditor({
         }
         if (recoveryResult.status === 'fulfilled' && recoveryResult.value) {
           const recovered = recoveryResult.value;
-          if (!draft || authoredSignature(recovered) !== authoredSignature(draft)) {
+          if (!canRestoreDocument(recovered, storyId)) {
+            setRecoveryUnreadable(true);
+            autosaveSuppressed.current = true;
+            pendingAutosave.current = null;
+          } else if (!draft || authoredSignature(recovered) !== authoredSignature(draft)) {
             setPendingRecovery(recovered);
             setHasDraft(true);
             autosaveSuppressed.current = true;
@@ -676,7 +693,7 @@ export function StudioEditor({
       })
       .finally(() => {
         if (!canceled) {
-          if (current.current === initial && !shared) {
+          if (current.current === initial) {
             const next = snapshot(initial, initial.scene, initial.composition);
             history.current = new History(next);
             current.current = next;
@@ -705,18 +722,19 @@ export function StudioEditor({
     const incoming = createDocument(storyId, globals).globals;
     if (
       registry.size === 0 ||
+      [...registry.values()].some((item) => !surface.current?.contains(item.element)) ||
       (scene !== undefined &&
         (pending.scene?.surface !== scene.surface || pending.scene?.scenario !== scene.scenario)) ||
       (composition !== undefined && pending.composition !== composition) ||
       pending.globals.theme !== incoming.theme ||
       pending.globals.accent !== incoming.accent ||
-      pending.globals.locale !== incoming.locale ||
-      pending.globals.width !== incoming.width ||
-      pending.globals.height !== incoming.height
+      pending.globals.locale !== incoming.locale
     )
       return;
     // A migrated or source-free import gets its initial mappings only after its
-    // own composition has rendered. Later preview registrations cannot rewrite it.
+    // own composition has rendered and its previous registrations have detached.
+    // Native windows may resize after restore; mappings must retain the saved view.
+    // Later preview registrations cannot rewrite it.
     pendingSourceCapture.current = null;
     const next = snapshot(pending, pending.scene, pending.composition);
     current.current = next;
@@ -1390,8 +1408,7 @@ export function StudioEditor({
     }
     try {
       const next = parseDocument(text);
-      if (!canRestoreDocument(next, storyId))
-        throw new Error(`This experiment belongs to “${next.storyId}”. Open that story first.`);
+      if (!canRestoreDocument(next, storyId)) throw new Error(restorationError(next));
       for (const [id, item] of Object.entries(next.overrides)) {
         const instance = registry.get(id);
         if (!instance || !item.component) continue;
@@ -2499,8 +2516,7 @@ export function StudioEditor({
                   defaultValue=""
                   onChange={(e) => {
                     const item = experiments.find((item) => item.id === e.target.value);
-                    if (item) {
-                      apply(item.document);
+                    if (item && apply(item.document)) {
                       setSavedJSON(authoredSignature(targetForEditing(item.document)));
                     }
                     e.target.value = '';
