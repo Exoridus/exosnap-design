@@ -27,10 +27,13 @@ import {
 } from '../components';
 import { Editable } from '../inspector/Editable';
 import { useT, useText } from '../locales';
+import { useDevelopmentTarget } from '../targets/development';
 import {
   createEditorState,
   canCreateCrossfade,
   editorReducer,
+  canReorderEditorTrack,
+  editorDocumentIdentity,
   FRAME,
   parseTimecode,
   timecode,
@@ -294,6 +297,7 @@ function SourceReplacementDialog({
   dispatch: Dispatch<EditorAction>;
 }) {
   const text = useText();
+  const development = useDevelopmentTarget() && state.development;
   const review = sourceReplacementReview(state);
   const draft = state.sourceReplacement;
   if (!review || !draft) return null;
@@ -311,7 +315,26 @@ function SourceReplacementDialog({
       'Bestätige, dass überlappende Streams gemeinsam enthalten sein sollen.',
       'Confirm that overlapping streams should be included together.',
     ),
+    locked: text(
+      'Entsperre jede betroffene Spur vor dem Ersetzen der Quelle.',
+      'Unlock every affected track before replacing its source.',
+    ),
+    stale: text(
+      'Die Quelle oder Timeline wurde geändert. Prüfe den Ersatz erneut.',
+      'The source or timeline changed. Review the replacement again.',
+    ),
   };
+  const status = (
+    <p
+      className={`editor-source-replacement-status${review.canApply ? ' is-ready' : ''}`}
+      role="status"
+    >
+      {draft.reviewRevision > 0 && `${text('Prüfung aktualisiert.', 'Review refreshed.')} `}
+      {review.canApply
+        ? text('Ersatz ist zum Übernehmen bereit.', 'Replacement is ready to apply.')
+        : review.reasons.map((reason) => reasons[reason]).join(' ')}
+    </p>
+  );
   return (
     <div className="editor-source-replacement-dialog">
       <Dialog
@@ -323,6 +346,7 @@ function SourceReplacementDialog({
         onClose={() => dispatch({ type: 'REPLACEMENT_CANCEL' })}
         footer={
           <>
+            {development && status}
             <Button size="compact" onClick={() => dispatch({ type: 'REPLACEMENT_CANCEL' })}>
               {text('Abbrechen', 'Cancel')}
             </Button>
@@ -442,15 +466,7 @@ function SourceReplacementDialog({
               onChange={(value) => dispatch({ type: 'REPLACEMENT_OVERLAP', value })}
             />
           )}
-          <p
-            className={`editor-source-replacement-status${review.canApply ? ' is-ready' : ''}`}
-            role="status"
-          >
-            {draft.reviewRevision > 0 && `${text('Prüfung aktualisiert.', 'Review refreshed.')} `}
-            {review.canApply
-              ? text('Ersatz ist zum Übernehmen bereit.', 'Replacement is ready to apply.')
-              : review.reasons.map((reason) => reasons[reason]).join(' ')}
-          </p>
+          {!development && status}
         </Editable>
       </Dialog>
     </div>
@@ -470,15 +486,31 @@ export function Editor({
   dispatch,
   manageClock = true,
 }: EditorProps) {
+  const development = useDevelopmentTarget();
   return state && dispatch ? (
     <EditorSession key={scenario} state={state} dispatch={dispatch} manageClock={manageClock} />
   ) : (
-    <UncontrolledEditor key={scenario} scenario={scenario} manageClock={manageClock} />
+    <UncontrolledEditor
+      key={`${scenario}:${development}`}
+      scenario={scenario}
+      manageClock={manageClock}
+      development={development}
+    />
   );
 }
 
-function UncontrolledEditor({ scenario, manageClock }: { scenario: string; manageClock: boolean }) {
-  const [state, dispatch] = useReducer(editorReducer, scenario, createEditorState);
+function UncontrolledEditor({
+  scenario,
+  manageClock,
+  development,
+}: {
+  scenario: string;
+  manageClock: boolean;
+  development: boolean;
+}) {
+  const [state, dispatch] = useReducer(editorReducer, scenario, (value) =>
+    createEditorState(value, development),
+  );
   return <EditorSession state={state} dispatch={dispatch} manageClock={manageClock} />;
 }
 
@@ -493,6 +525,7 @@ function EditorSession({
 }) {
   const text = useText();
   const t = useT();
+  const development = useDevelopmentTarget() && state.development;
   const [stageRatio, setStageRatio] = useState(0.63);
   const [panelWidth, setPanelWidth] = useState({ left: 300, right: 300 });
   const [pinned, setPinned] = useState({ left: state.panelsPinned, right: state.panelsPinned });
@@ -542,7 +575,22 @@ function EditorSession({
       c.start <= state.playhead &&
       c.start + c.duration > state.playhead,
   );
-  const isMissing = Boolean(previewClip?.missing);
+  const previewLayers = development
+    ? state.document.tracks
+        .filter((track) => track.kind === 'video' && !track.muted)
+        .reverse()
+        .flatMap((track) =>
+          state.document.clips.filter(
+            (clip) =>
+              clip.trackId === track.id &&
+              clip.start <= state.playhead &&
+              clip.start + clip.duration > state.playhead,
+          ),
+        )
+    : [];
+  const isMissing = development
+    ? previewLayers.some((clip) => clip.missing)
+    : Boolean(previewClip?.missing);
   const previewJunction = state.document.junctions.find(
     (j) =>
       j.trackId === previewClip?.trackId && state.playhead >= j.start && state.playhead < j.end,
@@ -590,6 +638,16 @@ function EditorSession({
     const timer = window.setInterval(() => dispatch({ type: 'EXPORT_TICK', delta: 3 }), 240);
     return () => window.clearInterval(timer);
   }, [state.exportJob.status, manageClock, dispatch]);
+
+  useEffect(() => {
+    const operation = state.project.operation;
+    if (!manageClock || !development || !operation) return;
+    const timer = window.setTimeout(
+      () => dispatch({ type: 'PROJECT_OPERATION_COMPLETE', id: operation.id }),
+      450,
+    );
+    return () => window.clearTimeout(timer);
+  }, [development, state.project.operation, manageClock, dispatch]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -1198,7 +1256,7 @@ function EditorSession({
       source={`${SOURCE}EditPage.qml`}
       layout="grid"
       container
-      className="editor-root"
+      className={`editor-root${development ? ' editor-development' : ''}`}
       style={{ '--editor-track-header': `${headerWidth}px` } as CSSProperties}
     >
       <div
@@ -1255,6 +1313,35 @@ function EditorSession({
                     {text('Quelle neu verbinden', 'Relink source')}
                   </Button>
                 </div>
+              ) : development && previewLayers.length ? (
+                previewLayers.map((clip) => {
+                  const junction = state.document.junctions.find(
+                    (item) =>
+                      item.trackId === clip.trackId &&
+                      state.playhead >= item.start &&
+                      state.playhead < item.end,
+                  );
+                  const junctionOpacity = junction
+                    ? junctionGains(junction, state.playhead)[
+                        junction.incoming === clip.id ? 'incoming' : 'outgoing'
+                      ]
+                    : 1;
+                  return (
+                    <div
+                      key={clip.id}
+                      className="editor-preview-frame editor-preview-layer"
+                      data-editor-preview-layer={clip.id}
+                      style={{
+                        opacity:
+                          (editorClipValue(clip, 'opacity', state.playhead) / 100) *
+                          junctionOpacity,
+                        transform: `translate(${editorClipValue(clip, 'x', state.playhead) / 19.2}%,${editorClipValue(clip, 'y', state.playhead) / 10.8}%) scale(${editorClipValue(clip, 'scale', state.playhead) / 100}) rotate(${editorClipValue(clip, 'rotation', state.playhead)}deg)`,
+                      }}
+                    >
+                      <RidgeScene time={clip.sourceIn + state.playhead - clip.start} />
+                    </div>
+                  );
+                })
               ) : previewClip ? (
                 <>
                   <div
@@ -1865,10 +1952,27 @@ function EditorSession({
                         className="editor-track-grip"
                         type="button"
                         aria-label={text(
-                          `${track.name} nach ${index === 0 ? 'unten' : 'oben'} verschieben`,
-                          `Move ${track.name} ${index === 0 ? 'down' : 'up'}`,
+                          development
+                            ? `${track.name} anordnen. Verwende Auf und Ab.`
+                            : `${track.name} nach ${index === 0 ? 'unten' : 'oben'} verschieben`,
+                          development
+                            ? `Reorder ${track.name}. Use Up and Down.`
+                            : `Move ${track.name} ${index === 0 ? 'down' : 'up'}`,
                         )}
+                        disabled={development && track.locked}
+                        onKeyDown={(event) => {
+                          if (!development || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+                          event.preventDefault();
+                          event.stopPropagation();
+                          finishFocusedNumberDraft();
+                          dispatch({
+                            type: 'TRACK_REORDER',
+                            id: track.id,
+                            direction: event.key === 'ArrowUp' ? -1 : 1,
+                          });
+                        }}
                         onClick={() =>
+                          !development &&
                           dispatch({
                             type: 'TRACK_REORDER',
                             id: track.id,
@@ -1879,13 +1983,18 @@ function EditorSession({
                         <Icon name="grip" size={12} />
                       </button>
                       <span>{track.name}</span>
-                      {headerWidth < 120 && (track.muted || track.solo || track.locked) && (
-                        <span className="editor-track-state" aria-hidden="true">
-                          {[track.muted ? 'M' : '', track.solo ? 'S' : '', track.locked ? 'L' : '']
-                            .filter(Boolean)
-                            .join(' ')}
-                        </span>
-                      )}
+                      {(headerWidth < 120 || (development && track.locked && headerWidth < 168)) &&
+                        (track.muted || track.solo || track.locked) && (
+                          <span className="editor-track-state" aria-hidden="true">
+                            {[
+                              track.muted ? 'M' : '',
+                              track.solo ? 'S' : '',
+                              track.locked ? 'L' : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' ')}
+                          </span>
+                        )}
                       <Menu
                         label={`${track.name} ${text('Spuraktionen', 'track actions')}`}
                         items={[
@@ -1920,16 +2029,32 @@ function EditorSession({
                           },
                           {
                             label: text('Spur nach oben', 'Move track up'),
-                            disabled: index === 0,
+                            disabled: development
+                              ? !canReorderEditorTrack(state, track.id, -1)
+                              : index === 0,
                             onClick: () =>
                               dispatch({ type: 'TRACK_REORDER', id: track.id, direction: -1 }),
                           },
                           {
                             label: text('Spur nach unten', 'Move track down'),
-                            disabled: index === state.document.tracks.length - 1,
+                            disabled: development
+                              ? !canReorderEditorTrack(state, track.id, 1)
+                              : index === state.document.tracks.length - 1,
                             onClick: () =>
                               dispatch({ type: 'TRACK_REORDER', id: track.id, direction: 1 }),
                           },
+                          ...(development
+                            ? [
+                                {
+                                  label: text('Spur löschen', 'Delete track'),
+                                  disabled: track.locked,
+                                  onClick: () => {
+                                    finishFocusedNumberDraft();
+                                    dispatch({ type: 'TRACK_DELETE_REQUEST', id: track.id });
+                                  },
+                                },
+                              ]
+                            : []),
                         ]}
                       />
                     </div>
@@ -2305,6 +2430,60 @@ function EditorSession({
           </div>
         </Editable>
         <SourceReplacementDialog state={state} dispatch={dispatch} />
+        {development && state.trackDelete && (
+          <Dialog
+            open
+            title={text(
+              `Spur ${state.document.tracks.find((track) => track.id === state.trackDelete?.id)?.name ?? ''} löschen?`,
+              `Delete track ${state.document.tracks.find((track) => track.id === state.trackDelete?.id)?.name ?? ''}?`,
+            )}
+            onClose={() => dispatch({ type: 'TRACK_DELETE_CANCEL' })}
+            footer={
+              <>
+                <Button
+                  data-dialog-initial-focus="true"
+                  onClick={() => dispatch({ type: 'TRACK_DELETE_CANCEL' })}
+                >
+                  {text('Abbrechen', 'Cancel')}
+                </Button>
+                {state.trackDelete.reviewedRevision !== state.authoredRevision && (
+                  <Button
+                    onClick={() =>
+                      dispatch({ type: 'TRACK_DELETE_REQUEST', id: state.trackDelete!.id })
+                    }
+                  >
+                    {text('Erneut prüfen', 'Review again')}
+                  </Button>
+                )}
+                <Button
+                  tone="destructive"
+                  disabled={
+                    state.trackDelete.reviewedRevision !== state.authoredRevision ||
+                    state.trackDelete.reviewedDocument !== editorDocumentIdentity(state.document)
+                  }
+                  onClick={() => dispatch({ type: 'TRACK_DELETE_CONFIRM' })}
+                >
+                  {text('Spur löschen', 'Delete track')}
+                </Button>
+              </>
+            }
+          >
+            <p>
+              {text(
+                'Diese Spur und ihren gesamten Timeline-Inhalt entfernen? Quelldateien bleiben erhalten.',
+                'Remove this track and all of its timeline content? Source files are kept.',
+              )}
+            </p>
+            {state.trackDelete.reviewedRevision !== state.authoredRevision && (
+              <Notice title={text('Timeline wurde geändert', 'Timeline changed')}>
+                {text(
+                  'Prüfe die aktuellen Inhalte vor dem Löschen erneut.',
+                  'Review the current contents again before deleting.',
+                )}
+              </Notice>
+            )}
+          </Dialog>
+        )}
         <EditorSourceChoice state={state} dispatch={dispatch} />
         <EditorProjectDialogs state={state} dispatch={dispatch} />
         <div className="editor-junction-dialog">
