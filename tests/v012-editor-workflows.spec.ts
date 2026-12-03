@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { setView } from './studio-toolbar';
 import { openDevelopmentTarget } from './v012-helpers';
 
 const projectStatus = (page: Page) =>
@@ -11,6 +12,37 @@ async function capture(page: Page, testInfo: TestInfo, name: string) {
   const path = testInfo.outputPath(name);
   await page.getByTestId('desktop-viewport').screenshot({ path });
   await testInfo.attach(name, { path, contentType: 'image/png' });
+}
+
+for (const [scenario, german, english] of [
+  [
+    'v012-project-conflict',
+    'Dieses Projekt wurde außerhalb des Editors geändert. Verwende „Speichern unter“, um deine Änderungen zu behalten.',
+    'This project changed outside the editor. Use Save As to keep your edits.',
+  ],
+  [
+    'v012-project-save-failed',
+    'Das Projekt konnte nicht gespeichert werden. Deine Änderungen und die zuvor gespeicherte Datei bleiben erhalten. Versuche es erneut oder wähle einen anderen Dateinamen.',
+    'The project could not be saved. Your edits and the previous saved file are kept. Try again or choose another filename.',
+  ],
+]) {
+  test(`v0.12 ${scenario} error body follows live German and English locale changes`, async ({
+    page,
+  }, info) => {
+    await openDevelopmentTarget(page, 'edit', scenario);
+    const notice = page.getByRole('alert');
+    await expect(notice).toContainText(english);
+    await setView(page, 'Studio locale', 'de');
+    await expect(notice).toContainText(german);
+    await expect(page.getByRole('dialog', { name: 'Editor-Projekt', exact: true })).toBeVisible();
+    await capture(page, info, `${scenario}-dark-de.png`);
+    await setView(page, 'Studio theme', 'light');
+    await expect(notice).toContainText(german);
+    await capture(page, info, `${scenario}-light-de.png`);
+    await setView(page, 'Studio locale', 'en');
+    await expect(notice).toContainText(english);
+    await expect(page.locator('.editor-clip')).toHaveCount(6);
+  });
 }
 
 test('v0.12 project save survives navigation and reopens its authored snapshot', async ({

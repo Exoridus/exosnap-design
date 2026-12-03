@@ -201,10 +201,7 @@ function RecoverySurface({
                       <Button
                         tone="primary"
                         disabled={busy}
-                        aria-label={text(
-                          `${row.name} fertig speichern`,
-                          `Finish saving ${row.name}`,
-                        )}
+                        aria-label={text(`Abschließen: ${row.name}`, `Finish saving ${row.name}`)}
                         onClick={() =>
                           setRows((items) =>
                             items.map((item) =>

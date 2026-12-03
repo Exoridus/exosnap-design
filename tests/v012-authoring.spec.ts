@@ -311,7 +311,7 @@ for (const width of [1440, 900, 390]) {
 }
 
 for (const theme of ['dark', 'light']) {
-  for (const [surface, scenario] of [
+  for (const [surface, scenario, locale = 'en'] of [
     ['diagnostics', 'v012-companion-off'],
     ['diagnostics', 'v012-companion-running'],
     ['setup', 'v012-install-prerequisite'],
@@ -320,8 +320,11 @@ for (const theme of ['dark', 'light']) {
     ['edit', 'v012-project-missing'],
     ['edit', 'v012-project-conflict'],
     ['edit', 'v012-project-save-failed'],
+    ['recovery', 'v012-recording-recovery', 'de'],
+    ['recovery', 'v012-recovery-failed', 'de'],
+    ['recovery', 'v012-recovery-cancelled', 'de'],
   ]) {
-    test(`development ${surface}/${scenario} and authoring pass whole-document accessibility in ${theme}`, async ({
+    test(`development ${surface}/${scenario} and authoring pass whole-document accessibility in ${theme}/${locale}`, async ({
       page,
     }, info) => {
       await openDevelopmentTarget(page, surface, scenario);
@@ -329,23 +332,25 @@ for (const theme of ['dark', 'light']) {
         if (phase === 'authoring')
           await page.getByRole('button', { name: 'Open target in Lab', exact: true }).click();
         await setView(page, 'Studio theme', theme);
-        await setView(page, 'Studio locale', 'en');
+        await setView(page, 'Studio locale', locale);
         if (phase === 'authoring' && surface === 'diagnostics') {
           await studioAction(page, 'Import');
           await expect(page.getByLabel('Choose a design JSON file', { exact: true })).toBeVisible();
         }
-        if (surface === 'recovery')
-          await page
-            .getByRole('button', { name: /Finish saving/ })
-            .first()
-            .hover();
+        if (surface === 'recovery') {
+          const finish = page.getByRole('button', { name: /Finish saving/ }).first();
+          const germanFinish = page.getByRole('button').filter({ hasText: 'Abschließen' }).first();
+          if (locale === 'de')
+            await expect(germanFinish).toHaveAccessibleName(/^Abschließen: .+\.(mkv|mp4)$/);
+          await (locale === 'de' ? germanFinish : finish).hover();
+        }
         if (scenario === 'v012-install-prerequisite')
           await page.getByRole('button', { name: 'Install', exact: true }).hover();
         const appearance = await page.getByTestId('desktop-viewport').evaluate((node) => ({
           theme: node.closest('.exo-theme')?.getAttribute('data-theme'),
           locale: node.closest('.exo-theme')?.getAttribute('lang'),
         }));
-        expect(appearance).toEqual({ theme, locale: 'en' });
+        expect(appearance).toEqual({ theme, locale });
         await page.evaluate(() => window.document.fonts.ready);
         await page.addScriptTag({ content: axe.source });
         const result = await page.evaluate(async () => {

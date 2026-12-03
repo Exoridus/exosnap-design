@@ -2,8 +2,26 @@ import { useEffect, useRef, useState, type Dispatch } from 'react';
 import { Button, Dialog, IconButton, Notice, Select, TextField } from '../../components';
 import { Editable } from '../../inspector/Editable';
 import { useText } from '../../locales';
-import { editorProjectDirty, type EditorAction, type EditorState } from '../../mocks/editor';
+import {
+  editorProjectDirty,
+  type EditorAction,
+  type EditorProjectError,
+  type EditorState,
+} from '../../mocks/editor';
 import { useDevelopmentTarget } from '../../targets/development';
+
+// Store errors follow the pinned native German catalog. The two transaction
+// fixture errors describe browser outcomes; the model retains its raw detail.
+const projectErrorGerman: Record<EditorProjectError, string> = {
+  conflict:
+    'Dieses Projekt wurde außerhalb des Editors geändert. Verwende „Speichern unter“, um deine Änderungen zu behalten.',
+  occupied: 'Wähle einen neuen Projektnamen, um die vorhandene Datei zu behalten.',
+  unsupported: 'Dieses Projekt verwendet eine nicht unterstützte Dateiversion.',
+  damaged: 'Das Projekt ist nicht lesbar oder beschädigt.',
+  'write-failed':
+    'Das Projekt konnte nicht gespeichert werden. Deine Änderungen und die zuvor gespeicherte Datei bleiben erhalten. Versuche es erneut oder wähle einen anderen Dateinamen.',
+  changed: 'Der Arbeitsbereich wurde nach der Prüfung geändert. Prüfe ihn und versuche es erneut.',
+};
 
 export function EditorProjectAccess({
   state,
@@ -109,6 +127,10 @@ export function EditorProjectDialogs({
   const [selected, setSelected] = useState('');
   const menu = useRef<HTMLDivElement>(null);
   const project = state.project;
+  const germanError =
+    development && project.errorKind && Object.hasOwn(projectErrorGerman, project.errorKind)
+      ? projectErrorGerman[project.errorKind]
+      : undefined;
   const name = development && nameDraft.project !== project.name ? project.name : nameDraft.value;
   const setName = (value: string) => setNameDraft({ project: project.name, value });
   const open = project.dialog;
@@ -384,7 +406,7 @@ export function EditorProjectDialogs({
                   : text('Projekt konnte nicht geöffnet werden', 'Project could not be opened')
             }
           >
-            {project.message}
+            {germanError ? text(germanError, project.message) : project.message}
           </Notice>
         </Dialog>
       </div>
