@@ -128,6 +128,42 @@ test('v0.12 prerequisite and scope decisions keep actions clear in English and G
   ).toHaveCount(1);
 });
 
+test('v0.12 prerequisite layout preserves logical spacing under Fit scaling', async ({ page }) => {
+  const window = setupWindow(page);
+  for (const locale of ['en', 'de']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openDevelopmentTarget(page, 'setup', 'v012-install-prerequisite');
+    await setView(page, 'Studio locale', locale);
+    await page.evaluate(() => document.fonts.ready);
+    const geometry = () =>
+      window.evaluate((element) => {
+        const body = element.querySelector<HTMLElement>('.aux-installer-body')!;
+        const footer = element.querySelector<HTMLElement>('.aux-installer-actions')!;
+        const bodyBottom = Math.max(
+          ...[...body.children].map((child) => child.getBoundingClientRect().bottom),
+        );
+        return {
+          height: (element as HTMLElement).offsetHeight,
+          overlap: bodyBottom > footer.getBoundingClientRect().top + 0.5,
+        };
+      });
+    await expect.poll(async () => (await geometry()).overlap).toBe(false);
+    const logicalHeight = (await geometry()).height;
+    await page.setViewportSize({ width: 390, height: 900 });
+    await openDevelopmentTarget(page, 'setup', 'v012-install-prerequisite');
+    await setView(page, 'Studio locale', locale);
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(async () => (await geometry()).height).toBe(logicalHeight);
+    await setView(page, 'Preview scale', '50');
+    await expect.poll(async () => (await geometry()).height).toBe(logicalHeight);
+    expect((await geometry()).overlap).toBe(false);
+    await setView(page, 'Preview scale', '100');
+    await expect.poll(async () => (await geometry()).height).toBe(logicalHeight);
+    expect((await geometry()).overlap).toBe(false);
+    await setView(page, 'Preview scale', 'fit');
+  }
+});
+
 test('v0.12 elevated uninstall keeps user data protected through Back', async ({ page }, info) => {
   await openDevelopmentTarget(page, 'setup', 'v012-uninstall-elevated');
   const window = setupWindow(page);
@@ -136,7 +172,16 @@ test('v0.12 elevated uninstall keeps user data protected through Back', async ({
   await expect(deleteData).not.toBeChecked();
   await expect(window.getByText(/Run Setup without administrator elevation/)).toBeVisible();
   await window.getByRole('button', { name: 'Back', exact: true }).press('Enter');
-  await window.getByRole('button', { name: 'Uninstall', exact: true }).press('Enter');
+  const command = window.getByRole('button', {
+    name: 'Uninstall Remove ExoSnap from this computer',
+    exact: true,
+  });
+  const glyphs = command.locator('.exo-icon');
+  expect((await glyphs.nth(0).boundingBox())!.width).toBeCloseTo(16, 1);
+  expect((await glyphs.nth(1).boundingBox())!.width).toBeCloseTo(12, 1);
+  await window
+    .getByRole('button', { name: 'Uninstall Remove ExoSnap from this computer', exact: true })
+    .press('Enter');
   await expect(deleteData).toBeDisabled();
   await expect(deleteData).not.toBeChecked();
   await capture(page, info, 'setup-elevated-uninstall-dark-en');

@@ -469,10 +469,14 @@ function InstallerSession({
     const body = bodyRef.current;
     if (!state.development || !decision || !body) return;
     const measure = () => {
-      const top = body.getBoundingClientRect().top;
+      // Body and direct children share the positioned installer as their offset parent.
+      // Layout offsets exclude the Workbench's Fit transform and its rounding error.
       const contentHeight = Math.max(
         0,
-        ...Array.from(body.children).map((child) => child.getBoundingClientRect().bottom - top),
+        ...Array.from(body.children).map((child) => {
+          const element = child as HTMLElement;
+          return element.offsetTop + element.offsetHeight - body.offsetTop;
+        }),
       );
       const height = Math.max(300, Math.ceil(40 + 22 + contentHeight + 14 + 32 + 16 + 2));
       if (appliedHeight.current !== height) {
@@ -699,14 +703,11 @@ function InstallerSession({
                 <button
                   type="button"
                   key={item.action}
-                  aria-label={item.title}
-                  aria-description={item.detail}
                   onClick={() => dispatch({ type: item.action })}
                 >
                   <Icon name={item.icon} size={16} />
                   <span>
-                    <strong>{item.title}</strong>
-                    <small>{item.detail}</small>
+                    <strong>{item.title}</strong> <small>{item.detail}</small>
                   </span>
                   <Icon name="arrow-right" size={12} />
                 </button>

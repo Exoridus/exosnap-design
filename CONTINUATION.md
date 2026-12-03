@@ -1,6 +1,6 @@
 # Continuation — ExoSnap Design
 
-Session: 2026-12-02. Write scope is `Exoridus/exosnap-design`; branch `feat/v012-product-targets` targets `main`. Work starts from merged Studio consolidation `d82c6fdacfbf0ae6c07ed9b8671eb3f6f9c482aa` (PR #3). Keep the resulting PR Draft for maintainer review. No merge, native modification or default-site deployment is authorized by this checkpoint.
+Session: 2026-12-03. Write scope is `Exoridus/exosnap-design`; branch `feat/v012-product-targets` targets `main`. Work starts from merged Studio consolidation `d82c6fdacfbf0ae6c07ed9b8671eb3f6f9c482aa` (PR #3). Keep PR #4 Draft for maintainer review. No merge, native modification or default-site deployment is authorized by this checkpoint.
 
 Read [README](README.md), [architecture](docs/architecture.md), [coverage](docs/coverage.md), [workspace guide](docs/current-lab-targets.md) and [preview instructions](docs/preview-review.md) before continuing. The [implementation plan](docs/superpowers/plans/2026-12-02-v012-product-targets.md) records scope and constraints.
 
@@ -32,7 +32,17 @@ Unsupported shared/imported scenes are rejected explicitly. Unsupported stored d
 
 JSON, TSX and handoff identify both released baseline and development evidence. PNG records the rendered state and is associated with that provenance through the bundle or review manifest. TSX uses repository-native components; semantic compilation covers all built-in Target exports. Actual browser ZIP downloads are inspected for document equality, source links, scene identity and PNG dimensions. Native source links use development commit only for inventoried paths; other component mappings retain released provenance.
 
-## Qualification and review
+## Independent review corrections — 2026-12-03
+
+The [review record](docs/v012-review-corrections-2026-12-03.md) describes six corrections found by inspecting all 26 Targets in both themes and downloading their actual bundles from the previously qualified clean head `2d689dd30a903b3d6aa6d87031830edd9d429016`.
+
+Setup Manage glyphs retain native 16/12 px sizing; command and Diagnostics disclosure names include their visible detail; Notice uses valid status/alert semantics. Development-only installer layout uses unscaled offsets so Fit cannot shrink the logical canvas or inflate it through transformed-coordinate rounding. Bundle capture checks existing race guards, restores saved dimensions without resetting the initialized product, and checks the resulting canvas at the synchronous capture boundary. `DesignReplay` preserves authored dimensions while its real product handlers and appearance callbacks remain live.
+
+Pre-commit integration qualification passed all 624 unit/component tests in 77 files and all 170 browser cases with two workers and zero retries (Chromium 158.0.8127.0). The 20 focused browser cases passed first after the final corrections, including both custom-size exports, exact Fit dimensions, command glyph sizes and both-theme accessibility cases. Both production builds passed. The reference gate passed 7,496 inventory checks, all 38 pinned native files were independently verified against exact Git objects, and all 102 historical evidence files remained unchanged. An earlier concurrent local unit run hit one existing autosave/hydration wait; its unchanged six-case file and then the full 624-case serial run passed. No assertion, timeout or test set was weakened.
+
+The final commit must receive its own hosted full qualification; the exact head, run and artifact identities are maintained on [Draft PR #4](https://github.com/Exoridus/exosnap-design/pull/4). A fresh clean-head review package supplies all 26 states in both themes, all 26 real portable bundles, the interactive build and a direct-open screenshot index. Its manifest records the actual source, browser and file hashes. Earlier images below remain historical and do not qualify the corrected candidate. Maintainer visual and workflow acceptance is still pending.
+
+## Earlier implementation qualification and evidence
 
 The implementation is published in [Draft PR #4](https://github.com/Exoridus/exosnap-design/pull/4), targeting `main`. The [committed preview evidence](docs/evidence/v012-product-targets-2026-12-02/README.md) contains five starting captures, 21 inspected final-run PNGs, the actual downloaded Target ZIP and source/file hash records. These images identify clean implementation commit `8bb245f4bc8bced7da28b012163d75735b1f0d3a`; subsequent test/documentation/evidence changes retain that capture identity.
 

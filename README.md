@@ -24,6 +24,8 @@ Development contracts are pinned to native `next` **`6eeebec5f805cac09e342285cc8
 
 [Review the built candidate](docs/preview-review.md) in [Draft PR #4](https://github.com/Exoridus/exosnap-design/pull/4), with [actual v0.12 browser captures and a portable Target export](docs/evidence/v012-product-targets-2026-12-02/README.md). The [consolidation record](docs/studio-consolidation-2026-12-01.md) and [original evidence](docs/evidence/studio-qualification-2026-12-01/README.md) remain unchanged. Each hosted run qualifies its exact source head; native Windows execution and maintainer visual acceptance remain separate.
 
+The [independent review corrections](docs/v012-review-corrections-2026-12-03.md) repair command icon sizing, accessible names and notice semantics, Fit-dependent installer height, and agreement between the saved canvas, exported PNG and live TSX replay. The Draft PR links the latest exact-head qualification and review artifacts; older images retain their original capture identity.
+
 ## Inspect and experiment
 
 1. Open **Current** and choose a product surface and scenario in the single studio toolbar. Operate the simulation normally. The **View** menu contains theme, accent, locale, logical window size, zoom and reference comparison.

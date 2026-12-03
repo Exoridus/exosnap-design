@@ -515,7 +515,7 @@ export function Notice({
 }) {
   const text = useText();
   return (
-    <aside role={tone === 'error' ? 'alert' : 'status'} className="exo-notice" data-tone={tone}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className="exo-notice" data-tone={tone}>
       <Icon name={tone === 'error' || tone === 'warning' ? 'warning' : 'info'} />
       <div>
         {title && <strong>{title}</strong>}
@@ -530,7 +530,7 @@ export function Notice({
           size="compact"
         />
       )}
-    </aside>
+    </div>
   );
 }
 export function Progress({

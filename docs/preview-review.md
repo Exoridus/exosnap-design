@@ -32,6 +32,10 @@ Use the layer tree with arrows, Home/End and parent/child navigation. At narrow 
 
 Export the selected Target bundle. It contains `design.json`, `Design.tsx`, `screenshot.png` and `HANDOFF.md`. Confirm the chosen scene, appearance, dimensions and both source identities. Handoff links distinguish inventoried development files from released component sources. TSX imports repository components and assets; it is not standalone QML code.
 
+For the runtime-prerequisite proposal, compare the saved 480 × 360 canvas across all four exports. Open a copy in Lab, set a custom canvas such as 640 × 420, save it as a new Target and repeat at desktop and phone host widths. On a narrow host, **View → Panels → Layers** exposes **Save as Target**. Native auto-sizing must not replace the authored canvas in the bundle or in exported `DesignReplay`; live product actions still operate inside the replay.
+
+Inspect Setup's Manage commands: the leading glyph is 16 px and the trailing arrow is 12 px at 100% preview scale. The full title and supporting text form the accessible command name. Compare prerequisite layout at Fit, 50% and 100%; presentation scale must not change its logical content height. The [review correction record](v012-review-corrections-2026-12-03.md) identifies the original failures and their regression cases.
+
 Malformed imports must leave current work intact. Unknown development commits/scenes are rejected. Unsupported stored draft/recovery bytes remain downloadable. Source-free restored designs acquire mappings from their own scene after registration. Browser storage belongs to its origin; use JSON to move designs between origins.
 
 ## Inspect qualification evidence

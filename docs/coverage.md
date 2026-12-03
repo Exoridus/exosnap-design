@@ -49,6 +49,8 @@ The 26 v0.12 proposed states in `src/targets/developmentReference.ts` are separa
 
 The native project and recovery contracts inspected at `next` can already exist in the released source. These additions describe completed browser behavior, not an assertion that all contracts originated in v0.12. All component visual qualification statuses remain unchanged. Shared primary buttons also retain the native accent-ink foreground during pointer hover; the inspected `ExoButton.qml` hash is identical at the released and development revisions. This corrects a browser contrast bug without changing the accepted source baseline.
 
+The [2026-12-03 independent review corrections](v012-review-corrections-2026-12-03.md) address stretched Setup command glyphs, visible-label accessibility mismatches, invalid notice roles, Fit-dependent installer height, and mismatched portable canvas dimensions. Regression coverage includes custom 640 × 420 proposals at desktop and phone host widths, live replay transitions inside a fixed authored canvas, and both-theme whole-document scans of the affected states. These corrections preserve the released source pin, existing Current document, all historical evidence and every native visual qualification status.
+
 ### Released reference
 
 | Area               | Implemented scope                                                                                                                                                                                                                                                                                                                    | Representative maintained tests                                                                                                     |

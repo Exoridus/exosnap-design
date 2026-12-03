@@ -44,6 +44,56 @@ function bundleFiles(archive: Buffer) {
   return files;
 }
 
+for (const width of [1440, 390]) {
+  test(`prerequisite Target bundles preserve saved logical dimensions at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openDevelopmentTarget(page, 'setup', 'v012-install-prerequisite');
+    const builtin = bundleFiles(await download(page, 'Export target bundle'));
+    const document = JSON.parse(builtin.get('design.json')!.toString('utf8')) as DesignDocument;
+    const png = builtin.get('screenshot.png')!;
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([
+      document.globals.width,
+      document.globals.height,
+    ]);
+    expect(document.globals).toMatchObject({ width: 480, height: 360 });
+
+    const custom = {
+      ...document,
+      name: 'Custom prerequisite canvas',
+      globals: { ...document.globals, width: 640, height: 420, locale: 'en' },
+    };
+    await page.getByRole('button', { name: 'Open target in Lab', exact: true }).click();
+    await studioAction(page, 'Import');
+    await page.getByLabel('Experiment JSON', { exact: true }).fill(JSON.stringify(custom));
+    await page.getByRole('button', { name: 'Apply import', exact: true }).click();
+    if (width <= 900) {
+      await page.getByRole('button', { name: 'View settings', exact: true }).click();
+      await page
+        .getByRole('group', { name: 'Editing panels', exact: true })
+        .getByRole('button', { name: 'Layers', exact: true })
+        .click();
+      await page.keyboard.press('Escape');
+    }
+    await page.getByRole('button', { name: 'Save as Target', exact: true }).click();
+    await expect(page.getByRole('status', { name: 'Studio status', exact: true })).toContainText(
+      'Target saved',
+    );
+    await workspace(page).getByRole('button', { name: 'Targets', exact: true }).click();
+    await chooser(page).selectOption({ label: 'Custom prerequisite canvas · setup' });
+    const proposed = await exported(page);
+    expect(proposed.globals).toMatchObject({ width: 640, height: 420, locale: 'en' });
+    const files = bundleFiles(await download(page, 'Export target bundle'));
+    expect(JSON.parse(files.get('design.json')!.toString('utf8'))).toEqual(proposed);
+    const customPng = files.get('screenshot.png')!;
+    expect([customPng.readUInt32BE(16), customPng.readUInt32BE(20)]).toEqual([640, 420]);
+    expect(files.get('Design.tsx')!.toString('utf8')).toContain('"width": 640');
+    expect(files.get('Design.tsx')!.toString('utf8')).toContain('"height": 420');
+    expect(files.get('HANDOFF.md')!.toString('utf8')).toContain('640 × 420 px');
+  });
+}
+
 async function capture(page: Page, info: TestInfo, name: string, viewportOnly = false) {
   const path = info.outputPath(name + '.png');
   if (viewportOnly)
@@ -262,12 +312,16 @@ for (const width of [1440, 900, 390]) {
 
 for (const theme of ['dark', 'light']) {
   for (const [surface, scenario] of [
+    ['diagnostics', 'v012-companion-off'],
     ['diagnostics', 'v012-companion-running'],
     ['setup', 'v012-install-prerequisite'],
+    ['setup', 'v012-manage'],
     ['recovery', 'v012-recovery-failed'],
     ['edit', 'v012-project-missing'],
+    ['edit', 'v012-project-conflict'],
+    ['edit', 'v012-project-save-failed'],
   ]) {
-    test(`development ${surface} and authoring pass whole-document accessibility in ${theme}`, async ({
+    test(`development ${surface}/${scenario} and authoring pass whole-document accessibility in ${theme}`, async ({
       page,
     }, info) => {
       await openDevelopmentTarget(page, surface, scenario);
@@ -285,7 +339,7 @@ for (const theme of ['dark', 'light']) {
             .getByRole('button', { name: /Finish saving/ })
             .first()
             .hover();
-        if (surface === 'setup')
+        if (scenario === 'v012-install-prerequisite')
           await page.getByRole('button', { name: 'Install', exact: true }).hover();
         const appearance = await page.getByTestId('desktop-viewport').evaluate((node) => ({
           theme: node.closest('.exo-theme')?.getAttribute('data-theme'),

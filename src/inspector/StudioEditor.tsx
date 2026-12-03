@@ -984,7 +984,21 @@ export function StudioEditor({
       );
       if (!viewport)
         throw new Error('The saved Target is not visible. Reopen it in Targets and retry.');
-      const screenshot = await capturePNG(viewport, { validateSnapshot });
+      const screenshot = await capturePNG(viewport, {
+        validateSnapshot: () => {
+          validateSnapshot();
+          // Native auxiliary windows can size themselves while the initializer
+          // settles. Reapply the saved canvas without restarting that state,
+          // immediately before capture copies the DOM and computed styles.
+          flushSync(() => restore(snapshot, { resetRuntime: false }));
+          expectedView = viewIdentityRef.current;
+          if (
+            viewport.offsetWidth !== Math.round(snapshot.globals.width) ||
+            viewport.offsetHeight !== Math.round(snapshot.globals.height)
+          )
+            throw new Error('The rendered Target does not match its saved logical dimensions');
+        },
+      });
       const archive = await createArchive([
         { name: 'design.json', data: serializeDocument(snapshot) },
         { name: 'Design.tsx', data: tsxSuggestions(snapshot) },

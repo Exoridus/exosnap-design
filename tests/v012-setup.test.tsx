@@ -113,7 +113,9 @@ describe('v0.12 Setup development Targets', () => {
     expect(screen.getByRole('checkbox', { name: 'Also delete my ExoSnap data' })).toBeDisabled();
     expect(screen.getByText(/Run Setup without administrator elevation/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Uninstall' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Uninstall Remove ExoSnap from this computer' }),
+    );
     expect(screen.getByRole('checkbox', { name: 'Also delete my ExoSnap data' })).not.toBeChecked();
     expect(screen.getByRole('button', { name: 'Uninstall' }).querySelector('.exo-icon')).toBeNull();
   });
