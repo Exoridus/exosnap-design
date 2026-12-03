@@ -68,34 +68,38 @@ test('Current retains the released default composition and carries no developmen
   expect(document.scene).toEqual({ surface: 'record', scenario: 'ready' });
 });
 
-test('all bundled development states render their registered surface and retain separate source identity', async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await openDevelopmentTarget(page, 'setup', 'v012-install');
-  const targets = await chooser(page)
-    .locator('option[value^="builtin:"]')
-    .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-  expect(targets).toHaveLength(26);
-  for (const target of targets) {
-    const [, surface, scenario] = target.split(':');
-    const scene = { surface, scenario };
-    await chooser(page).selectOption(target);
-    await expect(page.getByText('v0.12 development', { exact: true })).toBeVisible();
-    const id = scene.surface === 'edit' ? 'editor.workspace' : `${scene.surface}.root`;
-    await expect(page.locator(`[data-editable-id="${id}"]`)).toBeVisible();
-    const document = await exported(page);
-    expect(document.scene).toEqual({ surface: scene.surface, scenario: scene.scenario });
-    expect(document.baseline).toBe(baseline);
-    expect(document.development).toEqual(DEVELOPMENT_REFERENCE);
-    expect(document.target?.status).toBe('proposed');
-    expect(document.target?.approvedBy).toBeUndefined();
-    expect(document.sources?.[id]?.source).toBeTruthy();
-  }
-  expect(errors).toEqual([]);
-});
+// Chromium silently throttles a frame after 10 downloads within one second.
+// Keep each isolated page below that burst limit without pacing the test.
+for (const [group, start] of [0, 9, 18].entries()) {
+  test(`all bundled development states render their registered surface and retain separate source identity (group ${group + 1}/3)`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await openDevelopmentTarget(page, 'setup', 'v012-install');
+    const targets = await chooser(page)
+      .locator('option[value^="builtin:"]')
+      .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+    expect(targets).toHaveLength(26);
+    for (const target of targets.slice(start, start + 9)) {
+      const [, surface, scenario] = target.split(':');
+      const scene = { surface, scenario };
+      await chooser(page).selectOption(target);
+      await expect(page.getByText('v0.12 development', { exact: true })).toBeVisible();
+      const id = scene.surface === 'edit' ? 'editor.workspace' : `${scene.surface}.root`;
+      await expect(page.locator(`[data-editable-id="${id}"]`)).toBeVisible();
+      const document = await exported(page);
+      expect(document.scene).toEqual({ surface: scene.surface, scenario: scene.scenario });
+      expect(document.baseline).toBe(baseline);
+      expect(document.development).toEqual(DEVELOPMENT_REFERENCE);
+      expect(document.target?.status).toBe('proposed');
+      expect(document.target?.approvedBy).toBeUndefined();
+      expect(document.sources?.[id]?.source).toBeTruthy();
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
 test('development authoring preserves an earlier Lab experiment, makes scenes undoable and exports a portable proposed snapshot', async ({
   page,
