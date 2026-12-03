@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Inspect actual browser implementation, without declaring native or human visual acceptance.",
+  "source": {
+    "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+    "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+    "cleanAtBuildAndCapture": true
+  },
+  "acceptedCurrent": "cee33654a26bb10e3ad020e62f75e2c4756d337b",
+  "historicalNativeCaptures": "69a17774178de752f59305330ba05a3a8ec08a8a",
+  "developmentSource": "6eeebec5f805cac09e342285cc8f029ba61b2c6c",
+  "browser": {
+    "chromium": "158.0.8127.0",
+    "playwright": "1.65.1",
+    "workers": 1,
+    "retries": 0,
+    "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium npm run test:browser -- --workers=1",
+    "runtimeNote": "Temporary compatible Chromium executable; committed dependencies and browser assertions are unchanged."
+  },
+  "qualification": {
+    "browser": {
+      "passed": 157,
+      "testFiles": 30
+    },
+    "check": "TypeScript, ESLint and Prettier passed on this source commit.",
+    "build": "Storybook and standalone production builds passed on this source commit.",
+    "referenceInventory": {
+      "integrityChecks": 7535,
+      "developmentFilesVerifiedAgainstNativeBytes": 38
+    },
+    "historicalEvidence": {
+      "filesUnchanged": 102,
+      "bytes": 3084354
+    },
+    "unitIntegrationRun": {
+      "passed": 622,
+      "testFiles": 76,
+      "scope": "Local complete integration run before the JSON import-attribute and documentation follow-up. Exact final-head CI is linked from Draft PR #4."
+    },
+    "implementationCI": {
+      "runId": 46997708572,
+      "url": "https://github.com/Exoridus/exosnap-design/actions/runs/46997708572",
+      "sourceCommit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "unitTestsPassed": 622,
+      "unitFilesPassed": 76,
+      "browserFirstPass": 156,
+      "browserPassedOnRetry": 1,
+      "browserRetryCase": "all bundled development states render their registered surface and retain separate source identity",
+      "deployment": "skipped",
+      "note": "The rapid catalog walk was split into three independent browser cases after trace inspection. Runtime code remains unchanged; latest exact-head qualification is on Draft PR #4."
+    },
+    "catalogBurstRegression": {
+      "commit": "c8e0b390a1da3471744e85d53cecbf23016e244f",
+      "cases": 3,
+      "repetitions": 10,
+      "passed": 30,
+      "jsonExports": 260,
+      "workers": 2,
+      "retries": 0,
+      "durationSeconds": 51.2,
+      "completeSuiteCasesAfterGrouping": 159,
+      "runtimeCodeChanged": false,
+      "chromiumSource": "https://chromium.googlesource.com/chromium/src/+/161a1cb83f8996c1e8ce8cd47022bf7936f85d59/third_party/blink/renderer/core/frame/local_frame.cc#4200"
+    }
+  },
+  "before": {
+    "commit": "d82c6fdacfbf0ae6c07ed9b8671eb3f6f9c482aa",
+    "tree": "eba9f363f46f76a913d73e2698a3f27cd005e305",
+    "captureNote": "Manual Playwright captures of the unmodified merged Studio; browser launch options differ from the final suite. These are visual context, not pixel-equivalence assertions.",
+    "images": [
+      {
+        "path": "before/current-1440.png",
+        "bytes": 64519,
+        "sha256": "a253a25f11dc4c82d8ae65444a15c4e5a051104d72f009df39382281cb899f3b",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "path": "before/setup-1440.png",
+        "bytes": 39027,
+        "sha256": "61666efbfe23ed15f1afd40322c348c4d739b857007de986c8ab8ba7e158ee01",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "path": "before/editor-1440.png",
+        "bytes": 88041,
+        "sha256": "fabf8ed9778b998ffa20a0a0b570dc1f5323ea840dbf29fedacac343789e4e58",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "path": "before/lab-900.png",
+        "bytes": 72422,
+        "sha256": "07d8792f5572827e9863a0cf4dbd466f939ec00b83f4528c7fac224e45b19fa2",
+        "width": 900,
+        "height": 810
+      },
+      {
+        "path": "before/lab-390.png",
+        "bytes": 37637,
+        "sha256": "db66b781960153c9f03c490c12333220dcb696d01eb6c855297e174b903b6446",
+        "width": 390,
+        "height": 844
+      }
+    ]
+  },
+  "after": [
+    {
+      "path": "after/review-lab-inspector.png",
+      "bytes": 188159,
+      "sha256": "6a567e0f18637aba34affcdf7e42985c71fdc5821c59b6d4edbea859c62c6a8c",
+      "width": 1600,
+      "height": 1100,
+      "label": "Lab: authored Editor spacing and inspector",
+      "testResultPath": "test-results/authoring-workspaces-Curre-7f8e4--scene-globals-and-mappings-chromium/review-lab-inspector.png"
+    },
+    {
+      "path": "after/review-target.png",
+      "bytes": 114502,
+      "sha256": "228f4bbabf966de1399f4ca249d4b3b87131fe9152ac42a0806a72c16dabd543",
+      "width": 1600,
+      "height": 1100,
+      "label": "Targets: independent proposed Editor snapshot",
+      "testResultPath": "test-results/authoring-workspaces-Curre-7f8e4--scene-globals-and-mappings-chromium/review-target.png"
+    },
+    {
+      "path": "after/review-current.png",
+      "bytes": 65207,
+      "sha256": "ab91e17f721874dc2964505bfad72146f7dce1537e4bc11f4276f09c076b4fe8",
+      "width": 1600,
+      "height": 1100,
+      "label": "Current: quiet contextual header on the released reference",
+      "testResultPath": "test-results/authoring-workspaces-studi-519f1-ary-controls-out-of-Current-chromium/review-current.png"
+    },
+    {
+      "path": "after/review-target-export.png",
+      "bytes": 66208,
+      "sha256": "be9a06acd5544d1c3a3d5304118ec8abf3cd32f6cdec418d0eb8ced46413557c",
+      "width": 1000,
+      "height": 720,
+      "label": "Target PNG: locally approved synthetic browser fixture",
+      "testResultPath": "test-results/studio-qualification-keybo-4c7b4-etains-that-approved-design-chromium/review-target-export.png"
+    },
+    {
+      "path": "after/review-lab-gesture-50.png",
+      "bytes": 121572,
+      "sha256": "e563cf31a42d884c49e00510a28f8c864cecc20466a67bc5e6d5cdc12a8b7fa1",
+      "width": 1600,
+      "height": 1100,
+      "label": "Lab: completed move/resize and undo/redo at 50%",
+      "testResultPath": "test-results/studio-reconciliation-move-6fc9c-undo-and-redo-without-drift-chromium/review-lab-gesture-50.png"
+    },
+    {
+      "path": "after/review-lab-gesture-100.png",
+      "bytes": 135250,
+      "sha256": "caca4cb3128619ee15210569e54d7833cba848906ae3bb4cd385fe1f2cfb3b66",
+      "width": 1600,
+      "height": 1100,
+      "label": "Lab: completed move/resize and undo/redo at 100%",
+      "testResultPath": "test-results/studio-reconciliation-move-f057e-undo-and-redo-without-drift-chromium/review-lab-gesture-100.png"
+    },
+    {
+      "path": "after/review-v012-current-retained.png",
+      "bytes": 62716,
+      "sha256": "8866a0bc7c54bdc902779b21c7f11462395b04c186d7eea651c1ff2f9a5c343b",
+      "width": 1440,
+      "height": 900,
+      "label": "Current: released default composition retained at 1440px",
+      "testResultPath": "test-results/v012-authoring-Current-ret-af066-ies-no-development-identity-chromium/review-v012-current-retained.png"
+    },
+    {
+      "path": "after/review-v012-authoring-390.png",
+      "bytes": 49259,
+      "sha256": "f37b2f30d77cf5f6fa3c83fb89f64ab128f80a9ccab6a79c1e0ca3ab7a0d7bd0",
+      "width": 390,
+      "height": 900,
+      "label": "v0.12: keyboard activation and inspector focus at phone width",
+      "testResultPath": "test-results/v012-authoring-development-4079f-ring-remain-usable-at-390px-chromium/review-v012-authoring-390.png"
+    },
+    {
+      "path": "after/review-v012-catalog-390.png",
+      "bytes": 47347,
+      "sha256": "b65eba199983855ade2a211e6903d0ce25796d3b28426827abce2e8ebf796b65",
+      "width": 390,
+      "height": 982,
+      "label": "v0.12: proposed workflow catalog at phone width",
+      "testResultPath": "test-results/v012-authoring-development-4079f-ring-remain-usable-at-390px-chromium/review-v012-catalog-390.png"
+    },
+    {
+      "path": "after/review-v012-target-export.png",
+      "bytes": 21600,
+      "sha256": "7100faabc81833ceef069ddff1bd633c087975cc9d28f3ec8c86af6d5527f662",
+      "width": 480,
+      "height": 300,
+      "label": "v0.12: actual PNG extracted from proposed Target ZIP",
+      "testResultPath": "test-results/v012-authoring-development-a1f0c--portable-proposed-snapshot-chromium/review-v012-target-export.png"
+    },
+    {
+      "path": "after/review-v012-target.png",
+      "bytes": 42149,
+      "sha256": "67c2aa4c91883c725d5941dc7b1c64b21d195c74a7f876142bbf12f3fa7e94cc",
+      "width": 1600,
+      "height": 1100,
+      "label": "v0.12: independent proposed Target after scene editing",
+      "testResultPath": "test-results/v012-authoring-development-a1f0c--portable-proposed-snapshot-chromium/review-v012-target.png"
+    },
+    {
+      "path": "after/review-v012-catalog-1440.png",
+      "bytes": 53832,
+      "sha256": "9e285468772d69658796647e7e4f605ee54968c392e2ae331df145d0093d66dc",
+      "width": 1440,
+      "height": 900,
+      "label": "v0.12: proposed workflow catalog at desktop width",
+      "testResultPath": "test-results/v012-authoring-development-acc00-ing-remain-usable-at-1440px-chromium/review-v012-catalog-1440.png"
+    },
+    {
+      "path": "after/review-v012-authoring-900.png",
+      "bytes": 69811,
+      "sha256": "09afddf6dba5a3e0fe391b96d3ab5cdadd68290e2eaf6a0e9a074065b76d132f",
+      "width": 900,
+      "height": 900,
+      "label": "v0.12: keyboard authoring in a constrained host",
+      "testResultPath": "test-results/v012-authoring-development-b48c3-ring-remain-usable-at-900px-chromium/review-v012-authoring-900.png"
+    },
+    {
+      "path": "after/review-v012-recording-failed.png",
+      "bytes": 34530,
+      "sha256": "4c820bf39685f7ff21ba78eb22fa189ceac9382e7acd65ee453941544c9562e8",
+      "width": 860,
+      "height": 601,
+      "label": "v0.12: retained recording after failed finalization",
+      "testResultPath": "test-results/v012-authoring-failed-reco-525a7-try-and-deliberate-deletion-chromium/review-v012-recording-failed.png"
+    },
+    {
+      "path": "after/v012-editor-recovery-dark.png",
+      "bytes": 62451,
+      "sha256": "f9b4605013338306a47971d40b9c854aac1827189c0a0845015ec7ddf0407c45",
+      "width": 1280,
+      "height": 801,
+      "label": "v0.12: retained interrupted-project recovery",
+      "testResultPath": "test-results/v012-editor-workflows-v0-1-640e8-el-and-retires-only-on-save-chromium/v012-editor-recovery-dark.png"
+    },
+    {
+      "path": "after/v012-editor-multitrack-dark.png",
+      "bytes": 114324,
+      "sha256": "81e45b489b848b1467a5d351e84841c509037d78bac273b617c7b3c413420eca",
+      "width": 1280,
+      "height": 801,
+      "label": "v0.12: linked multi-track Editor workspace",
+      "testResultPath": "test-results/v012-editor-workflows-v0-1-954a1-rmed-deletion-preserve-undo-chromium/v012-editor-multitrack-dark.png"
+    },
+    {
+      "path": "after/v012-editor-relink-review-dark.png",
+      "bytes": 179792,
+      "sha256": "4511875ef278f45c82091d8a93ca2b0338a67768f4e9101f4b66fab22b6c944e",
+      "width": 1280,
+      "height": 801,
+      "label": "v0.12: reviewed missing-media replacement",
+      "testResultPath": "test-results/v012-editor-workflows-v0-1-c009b-links-all-clips-in-one-undo-chromium/v012-editor-relink-review-dark.png"
+    },
+    {
+      "path": "after/setup-prerequisite-dark-en.png",
+      "bytes": 20805,
+      "sha256": "f34d18b1f884b499380e74ca7ade661fe0d1f41d89978695d5bfdd53d038d8d4",
+      "width": 480,
+      "height": 312,
+      "label": "v0.12: current-user Setup with runtime prerequisite",
+      "testResultPath": "test-results/v012-setup-diagnostics-v0--bdbc1-clear-in-English-and-German-chromium/setup-prerequisite-dark-en.png"
+    },
+    {
+      "path": "after/setup-prerequisite-light-de.png",
+      "bytes": 24027,
+      "sha256": "d994272149d5d35fad96cf4a74a57e874a8a743c2348b6a42dec33787b6ced6d",
+      "width": 480,
+      "height": 331,
+      "label": "v0.12: prerequisite copy and actions in German/light",
+      "testResultPath": "test-results/v012-setup-diagnostics-v0--bdbc1-clear-in-English-and-German-chromium/setup-prerequisite-light-de.png"
+    },
+    {
+      "path": "after/diagnostics-companion-running-dark-en.png",
+      "bytes": 77022,
+      "sha256": "16d9305f9a141221170f91f0b3c0fed6062d5ecbfe1ec4ffb15e5249d41cce3c",
+      "width": 1280,
+      "height": 801,
+      "label": "v0.12: optional collector with sample evidence",
+      "testResultPath": "test-results/v012-setup-diagnostics-v0--e6801--only-privileged-collection-chromium/diagnostics-companion-running-dark-en.png"
+    },
+    {
+      "path": "after/diagnostics-policy-stopped-light-en.png",
+      "bytes": 77840,
+      "sha256": "474dc049f3045aea9d89188d48bc40e87f942a18ff4c04eeec878e1afb54325c",
+      "width": 1280,
+      "height": 801,
+      "label": "v0.12: collection stopped through Settings policy",
+      "testResultPath": "test-results/v012-setup-diagnostics-v0--e6801--only-privileged-collection-chromium/diagnostics-policy-stopped-light-en.png"
+    }
+  ],
+  "export": {
+    "path": "export/v012-target-bundle.zip",
+    "bytes": 32775,
+    "sha256": "1c4c2b730edebe7b987ce443db8df3f062624863ecbdcf9c2b145d936b6b23bf",
+    "testResultPath": "test-results/v012-authoring-development-a1f0c--portable-proposed-snapshot-chromium/v012-target-bundle.zip",
+    "members": [
+      {
+        "path": "Design.tsx",
+        "bytes": 2946,
+        "sha256": "43811f2cac7f986606931bdca4df67ee91999b503401ce4a2df8b8abb78abc5a"
+      },
+      {
+        "path": "HANDOFF.md",
+        "bytes": 6134,
+        "sha256": "132bb710b3ffbf15c33ae45c2eabbbe3da1af897d1a7871952ccd673a09583bb"
+      },
+      {
+        "path": "design.json",
+        "bytes": 1679,
+        "sha256": "e86cc56b696fe38dc9ecd5c12199d722276c1a4ddca18fb15c94611526eb843a"
+      },
+      {
+        "path": "screenshot.png",
+        "bytes": 21600,
+        "sha256": "7100faabc81833ceef069ddff1bd633c087975cc9d28f3ec8c86af6d5527f662"
+      }
+    ]
+  },
+  "records": [
+    {
+      "path": "browser-receipt.json",
+      "bytes": 10174,
+      "sha256": "14be21b2b9efe9a0927137713cc455869d5f9ce780dc0c9b317f9a42b57592ad"
+    },
+    {
+      "path": "build-info.json",
+      "bytes": 321,
+      "sha256": "1b83b230ab981f43beb0372d55eb917806e9b03d688f730e61ea88e8024c3615"
+    }
+  ],
+  "review": {
+    "assistantImagesInspected": true,
+    "humanVisualAcceptance": false,
+    "nativeWindowsExecution": false,
+    "nativeRepositoryModified": false,
+    "releaseDeployed": false,
+    "observations": [
+      "Catalog and proposed states are visually distinct from released Current.",
+      "At 390px the Inspector overlays the native-size canvas; its close control remains visible.",
+      "The existing dismissible saved-Target notification overlaps the lower Inspector in one desktop frame and clears after four seconds without moving focus.",
+      "At 100% zoom a native-size canvas can exceed the available authoring area; Fit and scrolling remain separate presentation controls."
+    ]
+  }
+}

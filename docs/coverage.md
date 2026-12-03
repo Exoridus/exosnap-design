@@ -36,7 +36,7 @@ The six entries without an active counterpart are explicitly explained, rather t
 
 ### Development Target extension
 
-The 26 v0.12 proposed states in `src/targets/developmentReference.ts` are separate from the released preset ledger and its counts above. [The development inventory](../references/development-v012.json) pins inspected `next` source files without replacing Current or historical captures. These Targets reuse the existing components/reducers. Their model, component and production-browser tests are in `tests/v012-*`; portable TSX is compiled through the same export suite as existing designs.
+The 26 v0.12 proposed states in `src/targets/developmentReference.ts` are separate from the released preset ledger and its counts above. [The development inventory](../references/development-v012.json) pins inspected `next` source files without replacing Current or historical captures. These Targets reuse the existing components/reducers. Their model, component and production-browser tests are in `tests/v012-*`; portable TSX is compiled through the same export suite as existing designs. [Actual browser evidence and a downloaded Target bundle](evidence/v012-product-targets-2026-12-02/README.md) retain their qualified implementation commit and review conditions.
 
 | Area                  | Added development coverage                                                                                                               | Bounded simulation                                                  |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |

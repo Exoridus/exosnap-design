@@ -22,7 +22,7 @@ The merged Studio consolidation is the starting point for **26 proposed developm
 
 Development contracts are pinned to native `next` **`6eeebec5f805cac09e342285cc8f029ba61b2c6c`** in [the source inventory](references/development-v012.json). Some contracts predate v0.12; the Targets complete their browser representation rather than claiming every behavior was newly introduced. Each document keeps the accepted v0.11 baseline and carries a separate validated `development` reference. Built-in proposals cannot be deleted or approved; a saved local copy uses the existing review workflow. No proposal advances Current.
 
-[Review the built candidate](docs/preview-review.md). The [consolidation record](docs/studio-consolidation-2026-12-01.md) and [original evidence](docs/evidence/studio-qualification-2026-12-01/README.md) remain unchanged. Each hosted run qualifies its exact source head; native Windows execution and maintainer visual acceptance remain separate.
+[Review the built candidate](docs/preview-review.md) in [Draft PR #4](https://github.com/Exoridus/exosnap-design/pull/4), with [actual v0.12 browser captures and a portable Target export](docs/evidence/v012-product-targets-2026-12-02/README.md). The [consolidation record](docs/studio-consolidation-2026-12-01.md) and [original evidence](docs/evidence/studio-qualification-2026-12-01/README.md) remain unchanged. Each hosted run qualifies its exact source head; native Windows execution and maintainer visual acceptance remain separate.
 
 ## Inspect and experiment
 

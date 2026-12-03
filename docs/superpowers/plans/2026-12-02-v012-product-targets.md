@@ -79,10 +79,10 @@ The requested autonomous implementation supplies execution authorization. Routin
 **Files:** Existing browser tests plus new v0.12 journeys, reviewed evidence and concise updates to existing README/continuation/coverage guides.
 
 - [x] Record representative before captures and verify the unmodified baseline suite/build.
-- [ ] Run `npm run check`, `npm test`, `npm run verify:references`, `npm run build`, and the complete production Chromium suite.
-- [ ] Open and inspect desktop, constrained-width and phone review captures; verify actual exported Target PNG/JSON/TSX/ZIP.
+- [x] Run `npm run check`, `npm test`, `npm run verify:references`, `npm run build`, and the complete production Chromium suite. Local qualification passed 622 unit/component tests and 157 browser cases; exact-head hosted qualification is linked from the Draft PR.
+- [x] Open and inspect desktop, constrained-width and phone review captures; verify actual exported Target PNG/JSON/TSX/ZIP. The committed evidence retains 21 final-run images, five starting captures and the downloaded bundle with source/file identities.
 - [x] Obtain independent source review, fix material findings and run the corresponding regressions.
-- [ ] Prepare qualified commits and the concrete Draft PR handoff; push and create the Draft against main through GitHub.
+- [x] Prepare qualified commits and the concrete Draft PR handoff; publish the review branch and create [Draft PR #4](https://github.com/Exoridus/exosnap-design/pull/4) against main through GitHub. The local Git client had no write credentials; the connected GitHub API preserved each published file tree, and the local branch was reconciled to those published commit identities without changing file contents.
 
 ## Observed baseline
 
