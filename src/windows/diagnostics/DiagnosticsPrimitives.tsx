@@ -149,7 +149,6 @@ export function DiagnosticsReferenceRow({
       <header>
         <button
           type="button"
-          aria-label={title}
           aria-expanded={expanded}
           aria-controls={id}
           onClick={() => {
@@ -158,8 +157,7 @@ export function DiagnosticsReferenceRow({
           }}
         >
           <i className="diag-disclosure-chevron" aria-hidden="true" />
-          <span>{title}</span>
-          <small>{summary}</small>
+          <span>{title}</span> <small>{summary}</small>
         </button>
         {trailing}
       </header>

@@ -118,6 +118,13 @@
   line-height: 1.5;
   -webkit-line-clamp: 3;
 }
+.aux-installer-content[data-development][data-decision] .aux-installer-detail {
+  display: block;
+  overflow: visible;
+}
+.aux-installer-content[data-development][data-decision] .aux-installer-body {
+  flex: 1 0 auto;
+}
 .aux-status-icon {
   width: 20px;
   height: 20px;
@@ -210,7 +217,7 @@
 .aux-manage-actions > button:focus-visible {
   background: var(--exo-surface-hover);
 }
-.aux-manage-actions > button > span {
+.aux-manage-actions > button > span:not(.exo-icon) {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -394,6 +401,17 @@
   flex-direction: column;
   gap: 8px;
 }
+.aux-recovery-status {
+  flex: 1;
+  min-width: 0;
+  color: var(--exo-text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.aux-recovery-status.is-error {
+  color: var(--exo-error-text);
+}
 .aux-recovery-row > header {
   display: flex;
   align-items: center;
@@ -412,6 +430,10 @@
     12px 'IBM Plex Mono',
     monospace;
   white-space: nowrap;
+}
+.aux-recovery-development .native-overlay-eyebrow,
+.aux-recovery-development .aux-recovery-row code {
+  color: var(--exo-text-muted);
 }
 .aux-recovery-actions {
   display: flex;

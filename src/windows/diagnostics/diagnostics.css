@@ -122,6 +122,9 @@
 .diag-measurement-sources span {
   color: var(--exo-text-muted);
 }
+.diag-measurement-sources [data-tone='measuring'] span {
+  color: var(--exo-text);
+}
 .diag-verdict {
   display: flex;
   align-items: center;
@@ -334,6 +337,10 @@
     monospace;
   color: var(--exo-text-dim);
   letter-spacing: 1px;
+}
+.diag-development .diag-verdict small,
+.diag-development .diag-pipeline-stage small {
+  color: var(--exo-text-muted);
 }
 .diag-resources,
 .diag-reference,

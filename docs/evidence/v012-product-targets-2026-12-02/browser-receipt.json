@@ -1,0 +1,218 @@
+{
+  "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+  "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+  "browserResult": "success",
+  "images": [
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/authoring-workspaces-Curre-7f8e4--scene-globals-and-mappings-chromium/review-lab-inspector.png",
+      "label": "Lab: authored Editor spacing and inspector",
+      "bytes": 188159,
+      "sha256": "6a567e0f18637aba34affcdf7e42985c71fdc5821c59b6d4edbea859c62c6a8c",
+      "width": 1600,
+      "height": 1100
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/authoring-workspaces-Curre-7f8e4--scene-globals-and-mappings-chromium/review-target.png",
+      "label": "Targets: independent proposed Editor snapshot",
+      "bytes": 114502,
+      "sha256": "228f4bbabf966de1399f4ca249d4b3b87131fe9152ac42a0806a72c16dabd543",
+      "width": 1600,
+      "height": 1100
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/authoring-workspaces-studi-519f1-ary-controls-out-of-Current-chromium/review-current.png",
+      "label": "Current: quiet contextual header on the released reference",
+      "bytes": 65207,
+      "sha256": "ab91e17f721874dc2964505bfad72146f7dce1537e4bc11f4276f09c076b4fe8",
+      "width": 1600,
+      "height": 1100
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/studio-qualification-keybo-4c7b4-etains-that-approved-design-chromium/review-target-export.png",
+      "label": "Target PNG: locally approved synthetic browser fixture",
+      "bytes": 66208,
+      "sha256": "be9a06acd5544d1c3a3d5304118ec8abf3cd32f6cdec418d0eb8ced46413557c",
+      "width": 1000,
+      "height": 720
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/studio-reconciliation-move-6fc9c-undo-and-redo-without-drift-chromium/review-lab-gesture-50.png",
+      "label": "Lab: completed move/resize and undo/redo at 50%",
+      "bytes": 121572,
+      "sha256": "e563cf31a42d884c49e00510a28f8c864cecc20466a67bc5e6d5cdc12a8b7fa1",
+      "width": 1600,
+      "height": 1100
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/studio-reconciliation-move-f057e-undo-and-redo-without-drift-chromium/review-lab-gesture-100.png",
+      "label": "Lab: completed move/resize and undo/redo at 100%",
+      "bytes": 135250,
+      "sha256": "caca4cb3128619ee15210569e54d7833cba848906ae3bb4cd385fe1f2cfb3b66",
+      "width": 1600,
+      "height": 1100
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-authoring-Current-ret-af066-ies-no-development-identity-chromium/review-v012-current-retained.png",
+      "label": "Current: released default composition retained at 1440px",
+      "bytes": 62716,
+      "sha256": "8866a0bc7c54bdc902779b21c7f11462395b04c186d7eea651c1ff2f9a5c343b",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-authoring-development-4079f-ring-remain-usable-at-390px-chromium/review-v012-authoring-390.png",
+      "label": "v0.12: keyboard activation and inspector focus at phone width",
+      "bytes": 49259,
+      "sha256": "f37b2f30d77cf5f6fa3c83fb89f64ab128f80a9ccab6a79c1e0ca3ab7a0d7bd0",
+      "width": 390,
+      "height": 900
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-authoring-development-4079f-ring-remain-usable-at-390px-chromium/review-v012-catalog-390.png",
+      "label": "v0.12: proposed workflow catalog at phone width",
+      "bytes": 47347,
+      "sha256": "b65eba199983855ade2a211e6903d0ce25796d3b28426827abce2e8ebf796b65",
+      "width": 390,
+      "height": 982
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-authoring-development-a1f0c--portable-proposed-snapshot-chromium/review-v012-target-export.png",
+      "label": "v0.12: actual PNG extracted from proposed Target ZIP",
+      "bytes": 21600,
+      "sha256": "7100faabc81833ceef069ddff1bd633c087975cc9d28f3ec8c86af6d5527f662",
+      "width": 480,
+      "height": 300
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-authoring-development-a1f0c--portable-proposed-snapshot-chromium/review-v012-target.png",
+      "label": "v0.12: independent proposed Target after scene editing",
+      "bytes": 42149,
+      "sha256": "67c2aa4c91883c725d5941dc7b1c64b21d195c74a7f876142bbf12f3fa7e94cc",
+      "width": 1600,
+      "height": 1100
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-authoring-development-acc00-ing-remain-usable-at-1440px-chromium/review-v012-catalog-1440.png",
+      "label": "v0.12: proposed workflow catalog at desktop width",
+      "bytes": 53832,
+      "sha256": "9e285468772d69658796647e7e4f605ee54968c392e2ae331df145d0093d66dc",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-authoring-development-b48c3-ring-remain-usable-at-900px-chromium/review-v012-authoring-900.png",
+      "label": "v0.12: keyboard authoring in a constrained host",
+      "bytes": 69811,
+      "sha256": "09afddf6dba5a3e0fe391b96d3ab5cdadd68290e2eaf6a0e9a074065b76d132f",
+      "width": 900,
+      "height": 900
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-authoring-failed-reco-525a7-try-and-deliberate-deletion-chromium/review-v012-recording-failed.png",
+      "label": "v0.12: retained recording after failed finalization",
+      "bytes": 34530,
+      "sha256": "4c820bf39685f7ff21ba78eb22fa189ceac9382e7acd65ee453941544c9562e8",
+      "width": 860,
+      "height": 601
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-editor-workflows-v0-1-640e8-el-and-retires-only-on-save-chromium/v012-editor-recovery-dark.png",
+      "label": "v0.12: retained interrupted-project recovery",
+      "bytes": 62451,
+      "sha256": "f9b4605013338306a47971d40b9c854aac1827189c0a0845015ec7ddf0407c45",
+      "width": 1280,
+      "height": 801
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-editor-workflows-v0-1-954a1-rmed-deletion-preserve-undo-chromium/v012-editor-multitrack-dark.png",
+      "label": "v0.12: linked multi-track Editor workspace",
+      "bytes": 114324,
+      "sha256": "81e45b489b848b1467a5d351e84841c509037d78bac273b617c7b3c413420eca",
+      "width": 1280,
+      "height": 801
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-editor-workflows-v0-1-c009b-links-all-clips-in-one-undo-chromium/v012-editor-relink-review-dark.png",
+      "label": "v0.12: reviewed missing-media replacement",
+      "bytes": 179792,
+      "sha256": "4511875ef278f45c82091d8a93ca2b0338a67768f4e9101f4b66fab22b6c944e",
+      "width": 1280,
+      "height": 801
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-setup-diagnostics-v0--bdbc1-clear-in-English-and-German-chromium/setup-prerequisite-dark-en.png",
+      "label": "v0.12: current-user Setup with runtime prerequisite",
+      "bytes": 20805,
+      "sha256": "f34d18b1f884b499380e74ca7ade661fe0d1f41d89978695d5bfdd53d038d8d4",
+      "width": 480,
+      "height": 312
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-setup-diagnostics-v0--bdbc1-clear-in-English-and-German-chromium/setup-prerequisite-light-de.png",
+      "label": "v0.12: prerequisite copy and actions in German/light",
+      "bytes": 24027,
+      "sha256": "d994272149d5d35fad96cf4a74a57e874a8a743c2348b6a42dec33787b6ced6d",
+      "width": 480,
+      "height": 331
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-setup-diagnostics-v0--e6801--only-privileged-collection-chromium/diagnostics-companion-running-dark-en.png",
+      "label": "v0.12: optional collector with sample evidence",
+      "bytes": 77022,
+      "sha256": "16d9305f9a141221170f91f0b3c0fed6062d5ecbfe1ec4ffb15e5249d41cce3c",
+      "width": 1280,
+      "height": 801
+    },
+    {
+      "commit": "8bb245f4bc8bced7da28b012163d75735b1f0d3a",
+      "tree": "24c06e5e324320fba81b042cbb0d7d7441fa33ff",
+      "path": "test-results/v012-setup-diagnostics-v0--e6801--only-privileged-collection-chromium/diagnostics-policy-stopped-light-en.png",
+      "label": "v0.12: collection stopped through Settings policy",
+      "bytes": 77840,
+      "sha256": "474dc049f3045aea9d89188d48bc40e87f942a18ff4c04eeec878e1afb54325c",
+      "width": 1280,
+      "height": 801
+    }
+  ],
+  "missing": []
+}

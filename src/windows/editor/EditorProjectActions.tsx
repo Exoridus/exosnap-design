@@ -2,7 +2,26 @@ import { useEffect, useRef, useState, type Dispatch } from 'react';
 import { Button, Dialog, IconButton, Notice, Select, TextField } from '../../components';
 import { Editable } from '../../inspector/Editable';
 import { useText } from '../../locales';
-import { editorProjectDirty, type EditorAction, type EditorState } from '../../mocks/editor';
+import {
+  editorProjectDirty,
+  type EditorAction,
+  type EditorProjectError,
+  type EditorState,
+} from '../../mocks/editor';
+import { useDevelopmentTarget } from '../../targets/development';
+
+// Store errors follow the pinned native German catalog. The two transaction
+// fixture errors describe browser outcomes; the model retains its raw detail.
+const projectErrorGerman: Record<EditorProjectError, string> = {
+  conflict:
+    'Dieses Projekt wurde außerhalb des Editors geändert. Verwende „Speichern unter“, um deine Änderungen zu behalten.',
+  occupied: 'Wähle einen neuen Projektnamen, um die vorhandene Datei zu behalten.',
+  unsupported: 'Dieses Projekt verwendet eine nicht unterstützte Dateiversion.',
+  damaged: 'Das Projekt ist nicht lesbar oder beschädigt.',
+  'write-failed':
+    'Das Projekt konnte nicht gespeichert werden. Deine Änderungen und die zuvor gespeicherte Datei bleiben erhalten. Versuche es erneut oder wähle einen anderen Dateinamen.',
+  changed: 'Der Arbeitsbereich wurde nach der Prüfung geändert. Prüfe ihn und versuche es erneut.',
+};
 
 export function EditorProjectAccess({
   state,
@@ -12,6 +31,7 @@ export function EditorProjectAccess({
   dispatch: Dispatch<EditorAction>;
 }) {
   const text = useText();
+  const development = useDevelopmentTarget() && state.development;
   return (
     <Editable
       id="editor.project-access"
@@ -23,11 +43,14 @@ export function EditorProjectAccess({
       <IconButton
         icon="layers"
         label={
-          editorProjectDirty(state)
-            ? text('Projekt (ungespeicherte Änderungen)', 'Project (unsaved changes)')
-            : text('Projekt', 'Project')
+          development && state.project.operation
+            ? text('Projekt wird verarbeitet', 'Project operation in progress')
+            : editorProjectDirty(state)
+              ? text('Projekt (ungespeicherte Änderungen)', 'Project (unsaved changes)')
+              : text('Projekt', 'Project')
         }
         selected={state.project.dialog === 'menu'}
+        disabled={development && Boolean(state.project.operation)}
         onClick={() =>
           dispatch({
             type: 'PROJECT_DIALOG',
@@ -42,6 +65,52 @@ export function EditorProjectAccess({
   );
 }
 
+export function EditorProjectStatus({ state }: { state: EditorState }) {
+  const text = useText();
+  const development = useDevelopmentTarget() && state.development;
+  if (!development) return null;
+  const operation = state.project.operation;
+  const status = operation
+    ? operation.kind === 'save'
+      ? text('Projekt wird gespeichert…', 'Saving project…')
+      : text('Projekt wird geöffnet…', 'Opening project…')
+    : state.project.recovered
+      ? text('Wiederhergestellte Kopie', 'Recovered copy')
+      : editorProjectDirty(state)
+        ? text('Ungespeicherte Änderungen', 'Unsaved changes')
+        : !state.project.path
+          ? text('Noch nicht gespeichert', 'Not saved yet')
+          : text('Gespeichert', 'Saved');
+  return (
+    <Editable
+      id="editor.project-status"
+      name="Project save state"
+      source="app/quick/ExoSnap/Quick/EditProjectActions.qml"
+      layout="flow"
+      className="editor-project-status"
+    >
+      <div role="status" aria-label={text('Projektstatus', 'Project status')} aria-live="polite">
+        <strong title={state.project.name}>{state.project.name}</strong>
+        <span
+          className={
+            operation || editorProjectDirty(state) ? 'editor-project-status-pending' : undefined
+          }
+        >
+          {status}
+        </span>
+      </div>
+      {state.project.recovered && (
+        <p>
+          {text(
+            'Mit Speichern unter bleibt die Kopie erhalten. Der ursprüngliche Projektstand bleibt bestehen.',
+            'Save As keeps the recovered copy and preserves the original project.',
+          )}
+        </p>
+      )}
+    </Editable>
+  );
+}
+
 export function EditorProjectDialogs({
   state,
   dispatch,
@@ -50,10 +119,20 @@ export function EditorProjectDialogs({
   dispatch: Dispatch<EditorAction>;
 }) {
   const text = useText();
-  const [name, setName] = useState(state.project.name);
+  const development = useDevelopmentTarget() && state.development;
+  const [nameDraft, setNameDraft] = useState({
+    project: state.project.name,
+    value: state.project.name,
+  });
   const [selected, setSelected] = useState('');
   const menu = useRef<HTMLDivElement>(null);
   const project = state.project;
+  const germanError =
+    development && project.errorKind && Object.hasOwn(projectErrorGerman, project.errorKind)
+      ? projectErrorGerman[project.errorKind]
+      : undefined;
+  const name = development && nameDraft.project !== project.name ? project.name : nameDraft.value;
+  const setName = (value: string) => setNameDraft({ project: project.name, value });
   const open = project.dialog;
   const close = () => dispatch({ type: 'PROJECT_CANCEL' });
   useEffect(() => {
@@ -75,6 +154,10 @@ export function EditorProjectDialogs({
     </Button>
   );
   const save = () => dispatch({ type: 'PROJECT_SAVE', name: project.name });
+  const saveAs = (copy = false) => {
+    setName(copy ? project.name.replace(/\.exoproj$/i, '') + ' copy.exoproj' : project.name);
+    dispatch({ type: 'PROJECT_DIALOG', dialog: 'save' });
+  };
   return (
     <>
       {open === 'menu' && (
@@ -130,8 +213,7 @@ export function EditorProjectDialogs({
             role="menuitem"
             type="button"
             onClick={() => {
-              setName(project.name);
-              dispatch({ type: 'PROJECT_DIALOG', dialog: 'save' });
+              saveAs();
             }}
           >
             {text('Projekt speichern unter…', 'Save project as…')}
@@ -180,7 +262,9 @@ export function EditorProjectDialogs({
               <Button
                 tone="primary"
                 disabled={!name.trim()}
-                onClick={() => dispatch({ type: 'PROJECT_SAVE', name })}
+                onClick={() =>
+                  dispatch({ type: 'PROJECT_SAVE', name, ...(development ? { saveAs: true } : {}) })
+                }
               >
                 {text('Speichern', 'Save')}
               </Button>
@@ -267,6 +351,14 @@ export function EditorProjectDialogs({
             </>
           }
         >
+          {development && (
+            <p className="editor-project-recovery-note">
+              {text(
+                'Die Wiederherstellung öffnet eine ungespeicherte Kopie. Der Wiederherstellungsstand bleibt bis zum erfolgreichen Speichern erhalten.',
+                'Recovery opens an unsaved copy. Its recovery snapshot stays available until an explicit save succeeds.',
+              )}
+            </p>
+          )}
           <Select
             label={text('Wiederherstellung', 'Recovery')}
             value="recovery"
@@ -287,16 +379,34 @@ export function EditorProjectDialogs({
           title={text('Editor-Projekt', 'Editor project')}
           onClose={close}
           footer={
-            <Button data-dialog-initial-focus="true" onClick={close}>
-              OK
-            </Button>
+            <>
+              <Button data-dialog-initial-focus="true" onClick={close}>
+                OK
+              </Button>
+              {development && project.errorKind === 'write-failed' && (
+                <Button onClick={save}>{text('Erneut versuchen', 'Try again')}</Button>
+              )}
+              {development &&
+                ['write-failed', 'conflict', 'occupied'].includes(project.errorKind ?? '') && (
+                  <Button tone="primary" onClick={() => saveAs(true)}>
+                    {text('Projekt speichern unter…', 'Save project as…')}
+                  </Button>
+                )}
+            </>
           }
         >
           <Notice
             tone="error"
-            title={text('Projekt konnte nicht geöffnet werden', 'Project could not be opened')}
+            title={
+              development &&
+              ['write-failed', 'conflict', 'occupied'].includes(project.errorKind ?? '')
+                ? text('Projekt wurde nicht gespeichert', 'Project was not saved')
+                : development && project.errorKind === 'changed'
+                  ? text('Projekt wurde geändert', 'Project changed')
+                  : text('Projekt konnte nicht geöffnet werden', 'Project could not be opened')
+            }
           >
-            {project.message}
+            {germanError ? text(germanError, project.message) : project.message}
           </Notice>
         </Dialog>
       </div>

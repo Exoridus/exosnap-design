@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
 /** A compact disclosure, shared by the standalone studio and Storybook. */
 export function ToolbarPopover({
@@ -27,6 +35,32 @@ export function ToolbarPopover({
       ].filter((element) => !element.closest('[hidden]')),
     [],
   );
+  useLayoutEffect(() => {
+    const element = panel.current;
+    if (!open || !element) return;
+    const place = () => {
+      // Measure the CSS anchor afresh so resize corrections never accumulate.
+      element.style.transform = '';
+      const bounds = element.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      const left = Math.max(8, Math.min(bounds.left, viewportWidth - bounds.width - 8));
+      const offset = left - bounds.left;
+      if (offset) element.style.transform = `translateX(${offset}px)`;
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    observer?.observe(element);
+    const toolbar = root.current?.closest('.studio-editor-toolbar') ?? root.current;
+    if (toolbar) observer?.observe(toolbar);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+      observer?.disconnect();
+      element.style.transform = '';
+    };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     if (focusOnOpen.current) {

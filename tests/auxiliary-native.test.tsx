@@ -33,11 +33,15 @@ describe('native auxiliary decisions', () => {
   it('returns from uninstall to Manage and clears the destructive data choice', async () => {
     const user = userEvent.setup();
     fixture('setup', 'manage');
-    await user.click(screen.getByRole('button', { name: 'Uninstall' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Uninstall Remove ExoSnap from this computer' }),
+    );
     await user.click(screen.getByRole('checkbox', { name: 'Also delete my ExoSnap data' }));
     expect(screen.getByRole('button', { name: 'Uninstall and delete data' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await user.click(screen.getByRole('button', { name: 'Uninstall' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Uninstall Remove ExoSnap from this computer' }),
+    );
     expect(screen.getByRole('checkbox', { name: 'Also delete my ExoSnap data' })).not.toBeChecked();
   });
 

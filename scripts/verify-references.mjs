@@ -2,6 +2,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const revision = 'cee33654a26bb10e3ad020e62f75e2c4756d337b';
@@ -303,6 +304,53 @@ for (const relative of [
   assert((await stat(safePath(relative))).size > 4000, `Missing/short license notice: ${relative}`);
 const ibm = await readFile(safePath('public/assets/licenses/IBM-Plex-OFL.txt'));
 assert(sha(ibm) === assets.fontLicenseSupplement.sha256, 'IBM notice hash mismatch');
+const development = await json('references/development-v012.json');
+assert(
+  development.version === 1 && development.productVersion === '0.12',
+  'Unknown development inventory',
+);
+assert(
+  development.acceptedBaseline === revision,
+  'Development inventory must preserve accepted Current',
+);
+assert(
+  development.sourceCommit === '6eeebec5f805cac09e342285cc8f029ba61b2c6c' &&
+    development.sourceRepository === 'Exoridus/exosnap' &&
+    development.sourceBranch === 'next',
+  'Unexpected development source identity',
+);
+assert(
+  new Set(development.sourceFiles.map((file) => file.path)).size === development.sourceFiles.length,
+  'Duplicate development provenance',
+);
+const nativeRoot = process.env.EXOSNAP_NATIVE_SOURCE
+  ? path.resolve(root, process.env.EXOSNAP_NATIVE_SOURCE)
+  : null;
+if (nativeRoot)
+  assert(
+    execFileSync('git', ['-C', nativeRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() ===
+      development.sourceCommit,
+    'Local native reference must be the pinned development commit',
+  );
+for (const file of development.sourceFiles) {
+  safePath(file.path);
+  assert(/^[a-f0-9]{64}$/.test(file.sha256), `Missing development source hash: ${file.path}`);
+  assert(
+    Number.isSafeInteger(file.bytes) && file.bytes > 0,
+    `Invalid development source size: ${file.path}`,
+  );
+  assert(
+    ['Setup', 'Projects', 'Diagnostics'].includes(file.group),
+    `Unknown development workflow: ${file.path}`,
+  );
+  if (nativeRoot) {
+    const bytes = await readFile(path.join(nativeRoot, file.path));
+    assert(
+      sha(bytes) === file.sha256 && bytes.length === file.bytes,
+      `Development source differs: ${file.path}`,
+    );
+  }
+}
 console.log(
-  `Reference verification passed: ${checks} integrity checks; ${assets.assets.length} assets, ${samples.samples.length} original PNGs, ${components.components.length} source components, ${support.counts.compositions} compositions, ${scenarios.scenarios?.length ?? 171} native scenarios, ${support.counts.localPresets} local presets.`,
+  `Reference verification passed: ${checks} integrity checks; ${assets.assets.length} assets, ${samples.samples.length} original PNGs, ${components.components.length} source components, ${support.counts.compositions} compositions, ${scenarios.scenarios?.length ?? 171} native scenarios, ${support.counts.localPresets} local presets; ${development.sourceFiles.length} pinned development sources${nativeRoot ? ' verified against native bytes' : ' (inventory validated)'}.`,
 );

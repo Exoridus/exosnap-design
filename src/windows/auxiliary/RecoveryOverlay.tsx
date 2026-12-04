@@ -3,6 +3,7 @@ import { Button, Progress } from '../../components';
 import { NativeOverlayCard } from '../../components/NativeOverlayCard';
 import { Editable } from '../../inspector/Editable';
 import { useText } from '../../locales';
+import { useDevelopmentTarget } from '../../targets/development';
 
 interface Candidate {
   id: string;
@@ -13,16 +14,25 @@ interface Candidate {
   progress: number;
   busy: boolean;
   finished: boolean;
+  cancelRequested: boolean;
+  outcome: 'success' | 'failed';
+  status: '' | 'failed' | 'cancelled';
 }
-export function RecoveryOverlay({
-  scenario = 'recovery',
-  onDismiss,
-  onContinue,
-}: {
+interface RecoveryOverlayProps {
   scenario?: string;
   onDismiss?: () => void;
   onContinue?: () => void;
-}) {
+}
+export function RecoveryOverlay(props: RecoveryOverlayProps) {
+  const development = useDevelopmentTarget();
+  return <RecoverySurface key={String(development)} {...props} development={development} />;
+}
+function RecoverySurface({
+  scenario = 'recovery',
+  onDismiss,
+  onContinue,
+  development,
+}: RecoveryOverlayProps & { development: boolean }) {
   const text = useText();
   const [dismissed, setDismissed] = useState(false);
   const [continued, setContinued] = useState(false);
@@ -36,8 +46,16 @@ export function RecoveryOverlay({
       progress: 0,
       busy: false,
       finished: false,
+      cancelRequested: false,
+      outcome: development && scenario === 'v012-recovery-failed' ? 'failed' : 'success',
+      status:
+        development && scenario === 'v012-recovery-failed'
+          ? 'failed'
+          : development && scenario === 'v012-recovery-cancelled'
+            ? 'cancelled'
+            : '',
     },
-    ...(scenario === 'recovery-multi'
+    ...(scenario === 'recovery-multi' || (development && scenario.startsWith('v012-'))
       ? [
           {
             id: 'recording-b',
@@ -48,6 +66,9 @@ export function RecoveryOverlay({
             progress: 0,
             busy: false,
             finished: false,
+            cancelRequested: false,
+            outcome: 'success' as const,
+            status: '' as const,
           },
         ]
       : []),
@@ -59,22 +80,28 @@ export function RecoveryOverlay({
       () =>
         setRows((items) =>
           items
-            .map((row) =>
-              row.busy
-                ? {
-                    ...row,
-                    progress: Math.min(100, row.progress + 20),
-                    busy: row.progress + 20 < 100,
-                    finished: row.progress + 20 >= 100,
-                  }
-                : row,
-            )
+            .map((row): Candidate => {
+              if (!row.busy) return row;
+              // Native cancellation is a request; the worker's completion owns the result.
+              if (development && row.cancelRequested)
+                return {
+                  ...row,
+                  busy: false,
+                  cancelRequested: false,
+                  progress: 0,
+                  status: 'cancelled',
+                };
+              const progress = Math.min(100, row.progress + 20);
+              if (development && progress === 100 && row.outcome === 'failed')
+                return { ...row, progress, busy: false, finished: false, status: 'failed' };
+              return { ...row, progress, busy: progress < 100, finished: progress === 100 };
+            })
             .filter((row) => !row.finished),
         ),
       400,
     );
     return () => window.clearInterval(timer);
-  }, [busy]);
+  }, [busy, development]);
   useEffect(() => {
     if (!rows.length && !dismissed) {
       setDismissed(true);
@@ -96,7 +123,12 @@ export function RecoveryOverlay({
               'No interrupted recordings remain.',
             )
           : continued
-            ? text('Aufnahme wird fortgesetzt · Simulation', 'Recording continues · simulation')
+            ? development
+              ? text(
+                  'Fortsetzen der Aufnahme angefordert · Simulation',
+                  'Recording resume requested · simulation',
+                )
+              : text('Aufnahme wird fortgesetzt · Simulation', 'Recording continues · simulation')
             : text('Für den nächsten Start behalten', 'Kept for the next launch')}
       </div>
     );
@@ -105,7 +137,7 @@ export function RecoveryOverlay({
       id="recovery.root"
       name="RecoveryOverlay"
       source="app/quick/ExoSnap/Quick/RecoveryOverlay.qml"
-      className="aux-modal-stage"
+      className={`aux-modal-stage${development ? ' aux-recovery-development' : ''}`}
       container
     >
       <NativeOverlayCard
@@ -148,7 +180,11 @@ export function RecoveryOverlay({
                     onClick={() =>
                       setRows((items) =>
                         items.map((item) =>
-                          item.id === row.id ? { ...item, busy: false, progress: 0 } : item,
+                          item.id === row.id
+                            ? development
+                              ? { ...item, cancelRequested: true }
+                              : { ...item, busy: false, progress: 0 }
+                            : item,
                         ),
                       )
                     }
@@ -165,15 +201,19 @@ export function RecoveryOverlay({
                       <Button
                         tone="primary"
                         disabled={busy}
-                        aria-label={text(
-                          `${row.name} fertig speichern`,
-                          `Finish saving ${row.name}`,
-                        )}
+                        aria-label={text(`Abschließen: ${row.name}`, `Finish saving ${row.name}`)}
                         onClick={() =>
                           setRows((items) =>
                             items.map((item) =>
                               item.id === row.id
-                                ? { ...item, busy: true, armed: false, progress: 0 }
+                                ? {
+                                    ...item,
+                                    busy: true,
+                                    armed: false,
+                                    progress: 0,
+                                    status: '',
+                                    cancelRequested: false,
+                                  }
                                 : { ...item, armed: false },
                             ),
                           )
@@ -199,7 +239,20 @@ export function RecoveryOverlay({
                       )}
                     </>
                   )}
-                  <span className="exo-spacer" />
+                  {row.status && (
+                    <span
+                      className={`aux-recovery-status ${row.status === 'failed' ? 'is-error' : ''}`}
+                      role={row.status === 'failed' ? 'alert' : 'status'}
+                    >
+                      {row.status === 'failed'
+                        ? text(
+                            'Die Aufnahme konnte nicht gespeichert werden. Die Originaldaten bleiben erhalten.',
+                            'The recording could not be saved. The original data is retained.',
+                          )
+                        : text('Abgebrochen', 'Cancelled')}
+                    </span>
+                  )}
+                  {!row.status && <span className="exo-spacer" />}
                   <Button
                     tone="destructive"
                     disabled={busy}

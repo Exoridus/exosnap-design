@@ -1,8 +1,9 @@
 import sourceManifest from '../../references/source-manifest.json';
-import { withComposition } from '../inspector/composition';
+import { canRestoreDocument, compositionKind, withComposition } from '../inspector/composition';
 import { parseDocument } from '../inspector/format';
 import { serializeDocument } from '../inspector/serialize';
 import type { DesignDocument } from '../inspector/types';
+import { developmentScenario, developmentSources } from './developmentReference';
 
 const nativePaths = new Set(sourceManifest.sourceFiles.map((file) => file.path));
 const plain = (value: string) => value.replace(/[\r\n]/g, ' ').replace(/[|]/g, '\\|');
@@ -10,6 +11,10 @@ const plain = (value: string) => value.replace(/[\r\n]/g, ' ').replace(/[|]/g, '
 /** Companion to the exact JSON, rendered PNG and repository-native TSX in a Target bundle. */
 export function targetHandoff(input: DesignDocument): string {
   const document = withComposition(parseDocument(JSON.stringify(input)));
+  if (compositionKind(document) === 'product' && !canRestoreDocument(document, document.storyId))
+    throw new Error(
+      'Unsupported product scene. Choose a registered ExoSnap state before exporting a handoff.',
+    );
   const target = document.target;
   const portable = JSON.parse(serializeDocument(document)) as DesignDocument;
   const state =
@@ -17,6 +22,13 @@ export function targetHandoff(input: DesignDocument): string {
       ? `Maintainer-approved by ${plain(target.approvedBy!)}`
       : 'Proposed — maintainer acceptance pending';
   const sources = portable.sources ?? {};
+  const development = document.development;
+  const developmentPaths = new Set(developmentSources.map((file) => file.path));
+  const sourceLink = (path: string) => {
+    const revision =
+      development && developmentPaths.has(path) ? development.sourceCommit : document.baseline;
+    return `https://github.com/Exoridus/exosnap/blob/${revision}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  };
   const instances = Object.keys(portable.overrides)
     .sort()
     .map((id) => {
@@ -46,8 +58,9 @@ export function targetHandoff(input: DesignDocument): string {
   const mappings = affected.map((id) => {
     const source = sources[id];
     const native =
-      source?.source && nativePaths.has(source.source)
-        ? `[${plain(source.source)}](https://github.com/Exoridus/exosnap/blob/${document.baseline}/${source.source.split('/').map(encodeURIComponent).join('/')})`
+      source?.source &&
+      (nativePaths.has(source.source) || (development && developmentPaths.has(source.source)))
+        ? `[${plain(source.source)}](${sourceLink(source.source)})`
         : 'Unknown native mapping';
     return `| ${plain(id)} | ${plain(source?.name ?? id)} | ${native} |`;
   });
@@ -63,7 +76,13 @@ export function targetHandoff(input: DesignDocument): string {
     '',
     `**Review state:** ${state}.`,
     `**Origin:** ${plain(target?.originName ?? document.name)}.`,
-    `**Source baseline:** [${document.baseline}](https://github.com/Exoridus/exosnap/tree/${document.baseline}).`,
+    `**${development ? 'Accepted Current baseline' : 'Source baseline'}:** [${document.baseline}](https://github.com/Exoridus/exosnap/tree/${document.baseline}).`,
+    ...(development
+      ? [
+          `**Development evidence:** ExoSnap v${development.version}, [${development.sourceCommit}](https://github.com/Exoridus/exosnap/tree/${development.sourceCommit}).`,
+          'This proposal exercises native contracts observed at the development revision. Some contracts already exist in the released source; this is not a claim that every behavior was introduced in v0.12.',
+        ]
+      : []),
     ...(document.originBaseline ? [`**Migrated origin:** ${document.originBaseline}.`] : []),
     '',
     '## Intended change',
@@ -86,6 +105,7 @@ export function targetHandoff(input: DesignDocument): string {
         name: document.name,
         status: target?.status ?? 'proposed',
         baseline: document.baseline,
+        ...(development ? { development } : {}),
         ...(document.originBaseline ? { originBaseline: document.originBaseline } : {}),
         storyId: document.storyId,
         composition: document.composition,
@@ -99,13 +119,32 @@ export function targetHandoff(input: DesignDocument): string {
     '',
     '## Native mappings',
     '',
-    '| Stable identity | Component | Accepted native source |',
+    `| Stable identity | Component | ${development ? 'Pinned native source' : 'Accepted native source'} |`,
     '| --- | --- | --- |',
     ...(mappings.length
       ? mappings
       : ['| — | No instance overrides | Inspect token changes below |']),
     '',
     'Only paths recorded in the native source inventory receive links. Other supplied paths remain unverified; added components need a native implementation in their mapped parent.',
+    ...(development
+      ? [
+          '',
+          '## Development source evidence',
+          '',
+          'The following source files establish the workflow contracts. SHA-256 identifies the inspected bytes; it does not establish native visual acceptance. Instance mappings outside this inventory retain their accepted baseline links.',
+          '',
+          '| Native source | SHA-256 |',
+          '| --- | --- |',
+          ...developmentSources
+            .filter((file) => {
+              const scenario = document.scene
+                ? developmentScenario(document.scene.surface, document.scene.scenario)
+                : undefined;
+              return !scenario || file.group === scenario.group;
+            })
+            .map((file) => `| [${file.path}](${sourceLink(file.path)}) | ${file.sha256} |`),
+        ]
+      : []),
     '',
     '## Exact authored changes',
     '',

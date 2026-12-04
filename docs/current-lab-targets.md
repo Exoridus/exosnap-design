@@ -2,6 +2,16 @@
 
 The standalone studio and Storybook use the same Workbench, semantic layers, shared product components, persistence and export code. There is no server or sign-in requirement.
 
+## Proposed v0.12 development workflows
+
+The Targets workspace includes 26 bundled proposed states for Setup/Updater, project persistence and recovery, multi-track editing, interrupted-recording recovery and optional privileged diagnostics. They are read-only starting documents, separate from the local Target collection. Open one in Lab to edit it; Studio preserves an existing draft first. Save as Target creates a local proposed snapshot. Built-in proposals cannot receive local approval or be deleted.
+
+Each proposal retains Current's released v0.11 baseline and separately records native `next` at `6eeebec5f805cac09e342285cc8f029ba61b2c6c`. The `v0.12 development` marker identifies this distinction. The source inventory records exact native files and hashes. Observed contracts can predate v0.12; source-backed behavior is not a claim of native visual parity.
+
+In a development Lab document, changing the product surface or named state is an explicit undoable authoring edit. Ordinary application actions remain runtime state: saving a simulated media project, toggling collection, playing media or advancing installation does not silently rewrite the authored design. Portable export restores its selected deterministic starting scene. JSON, repository-native TSX and Target handoff preserve both source identities. Handoff links use the development revision only for files in its inspected inventory.
+
+Unknown development revisions and unregistered development scenes are rejected before replacing current work. Unsupported saved scenes use the existing protected-original download flow. Source-free imports/drafts capture mappings only after their own canvas has registered, retaining their saved dimensions and source identity. These additions keep version 1 and existing IndexedDB/recovery keys.
+
 ## Three workspaces
 
 **Current** is the interactive released-product composition. Its design context has no instance overrides, additions or token overrides. Loading the page reads the availability of saved work but does not apply a Lab draft or its appearance to Current. The user can operate recording, Editor, Settings and the auxiliary simulations normally. The standalone surface and scenario selectors use the same product composition catalog as exported designs.
@@ -48,6 +58,8 @@ The capture uses SVG foreignObject and canvas. It is intended for the project's 
 
 **Export TSX** emits a readable module intended for `src/targets/`. It imports the real shared `ScenarioComposition` (or `CompositionWorkshop` for that Lab story) and the new `DesignReplay` wrapper, then includes a readable typed document with all configuration. Import the module's default component into a Storybook story or a route. `DesignReplay` applies the validated overrides and tokens to existing `Editable` instances; original component defaults, controlled state and event handlers continue to come from the shared implementation.
 
+The saved document owns the replay's logical canvas. Native window-size callbacks cannot replace those authored dimensions, including when a live installer changes from its decision page to progress. Appearance callbacks and product handlers remain interactive inside that canvas.
+
 The export is a repository-native composition plus reproducible configuration. It does not reverse engineer arbitrary React source from DOM positions. For an unregistered custom story, the generated wrapper explicitly accepts the original composition as `children`. Exports never reconstruct private application state or invent missing source mappings.
 
 The reconstruction unit test compiles the actual exported TSX with TypeScript, loads its shared modules, renders it, verifies styled text and dimensions, and operates the original Record/Pause handler. The PNG and Target browser tests validate the resulting downloaded PNG dimensions and pixels and restore a Target after reloading the application.
@@ -55,6 +67,8 @@ The reconstruction unit test compiles the actual exported TSX with TypeScript, l
 ## Target handoff
 
 In Lab, **Target handoff** accepts an intended change and one acceptance criterion per line. More than 30 criteria or a criterion over 1,000 characters is rejected inline without truncating the input or invalidating the previously committed document. **Export → Target bundle** creates a ZIP of the exact selected snapshot: `design.json`, `Design.tsx`, `screenshot.png` and `HANDOFF.md`. Before capture the simulation resets to the Target’s stored deterministic scene. This keeps the screenshot aligned with the portable JSON rather than an unrelated transient session. The selected Target and view are checked again at the capture boundary; navigating before that boundary cancels the bundle with a retry message. The DOM, computed styles, controls, scroll offsets, canvases and owned product portals are frozen together before asset loading. Later screen changes cannot alter the captured snapshot. Ordinary PNG export captures the current rendered state.
+
+After the initializer settles, bundle capture reapplies the saved logical dimensions without restarting the product simulation. It verifies the resulting canvas before copying the DOM. This keeps the PNG, JSON, TSX replay and handoff dimensions consistent even for custom-sized installer proposals and a narrow host using Fit. Existing Target/view/epoch guards run before that reapplication, so intervening user changes still cancel the export.
 
 The handoff identifies the accepted native commit, migration origin if any, affected semantic IDs, known native source links, exact tokens and overrides, appearance, dimensions, state and review status. Unknown mappings are explicit. The ZIP uses stable entry order and fixed archive timestamps. JSON sorts unordered metadata while preserving CSS declaration and addition order where order changes rendering. Save timestamps remain in local storage wrappers, outside the document. PNG encoding and font rendering remain browser-dependent; semantic export determinism does not establish native pixel parity.
 

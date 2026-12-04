@@ -64,7 +64,18 @@ export const DIAGNOSTICS_SCENARIOS = [
   'diagnostics-paused',
 ] as const;
 
-export function diagnosticsFixture(scenario: string): DiagnosticFixture {
+export function diagnosticsFixture(scenario: string, development = false): DiagnosticFixture {
+  if (
+    development &&
+    ['off', 'declined', 'running', 'missing', 'failed', 'waiting'].some(
+      (phase) => scenario === 'v012-companion-' + phase,
+    )
+  )
+    return {
+      ...diagnosticsFixture('diagnostics-live-healthy-collapsed'),
+      inDepth: scenario !== 'v012-companion-off',
+      presentation: 'access-denied',
+    };
   const known = (DIAGNOSTICS_SCENARIOS as readonly string[]).includes(scenario)
     ? scenario
     : 'diagnostics-healthy';

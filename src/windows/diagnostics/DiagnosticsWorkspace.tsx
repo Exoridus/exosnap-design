@@ -10,6 +10,7 @@ import {
 import { Button, Dialog, Icon, KeyValueTable, Switch } from '../../components';
 import { Editable } from '../../inspector/Editable';
 import { useText } from '../../locales';
+import { useDevelopmentTarget } from '../../targets/development';
 import {
   createLedgerSession,
   isLedgerScenario,
@@ -30,12 +31,24 @@ import {
 import { DiagnosticsResourcesCard, type ResourceGroup } from './DiagnosticsResources';
 import { DiagnosticsSession } from './DiagnosticsSession';
 import { diagnosticsFixture, liveTiles, readinessTiles } from './fixtures';
+import {
+  createDiagnosticsCollection,
+  diagnosticsCollectionPending,
+  diagnosticsCollectionReducer,
+  diagnosticsDpcSource,
+  type DiagnosticsAdminPolicy,
+  type DiagnosticsCollectionAction,
+  type DiagnosticsCollectionState,
+} from './collection';
 import './diagnostics.css';
 
 export interface DiagnosticsWorkspaceProps {
   scenario?: string;
   ledgerState?: LedgerSessionState;
   dispatchLedger?: Dispatch<LedgerSessionAction>;
+  adminPolicy?: DiagnosticsAdminPolicy;
+  companionState?: DiagnosticsCollectionState;
+  dispatchCompanion?: Dispatch<DiagnosticsCollectionAction>;
   onOpenAt?: (startMs: number) => void;
   onAssistedFix?: (fixId: string) => void;
   baseLogs: readonly {
@@ -49,21 +62,53 @@ export interface DiagnosticsWorkspaceProps {
 }
 
 /** Resident overview and lazy, retained logs mirror DiagnosticsWorkspace.qml. */
-export function DiagnosticsWorkspace({
+export function DiagnosticsWorkspace(props: DiagnosticsWorkspaceProps) {
+  const development = useDevelopmentTarget();
+  return (
+    <DiagnosticsWorkspaceSession key={String(development)} {...props} development={development} />
+  );
+}
+
+function DiagnosticsWorkspaceSession({
   scenario = 'diagnostics-healthy',
   ledgerState,
   dispatchLedger: externalDispatch,
+  adminPolicy,
+  companionState,
+  dispatchCompanion,
   onOpenAt,
   onAssistedFix,
   baseLogs,
   renderLogs,
-}: DiagnosticsWorkspaceProps) {
+  development,
+}: DiagnosticsWorkspaceProps & { development: boolean }) {
   const text = useText(),
-    fixture = diagnosticsFixture(scenario);
+    fixture = diagnosticsFixture(scenario, development);
   const [tab, setTab] = useState(scenario === 'diagnostics-logs' ? 'logs' : 'overview');
   const [logsLoaded, setLogsLoaded] = useState(tab === 'logs');
   const [logTarget, setLogTarget] = useState({ query: '', revision: 0 });
-  const [inDepth, setInDepth] = useState(fixture.inDepth);
+  const [internalCollection, reduceCollection] = useReducer(
+    diagnosticsCollectionReducer,
+    undefined,
+    () => createDiagnosticsCollection(scenario, development),
+  );
+  const collection = development && companionState ? companionState : internalCollection;
+  const dispatchCollection =
+    development && dispatchCompanion ? dispatchCompanion : reduceCollection;
+  const inDepth = collection.inDepth;
+  const policy =
+    adminPolicy ??
+    (collection.development && scenario !== 'v012-companion-off'
+      ? 'Ask when enabled'
+      : 'Without administrator rights');
+  useEffect(() => {
+    if (development) dispatchCollection({ type: 'policy', policy });
+  }, [development, dispatchCollection, policy]);
+  useEffect(() => {
+    if (companionState || !diagnosticsCollectionPending(collection)) return;
+    const timer = window.setTimeout(() => dispatchCollection({ type: 'advance' }), 600);
+    return () => window.clearTimeout(timer);
+  }, [collection, companionState, dispatchCollection]);
   const [checked, setChecked] = useState(!fixture.unchecked);
   const [status, setStatus] = useState('');
   const [bundleOpen, setBundleOpen] = useState(false);
@@ -121,9 +166,11 @@ export function DiagnosticsWorkspace({
     ],
     [
       'DPC / ISR',
-      recording && inDepth
-        ? text('Wird gemessen', 'Measuring')
-        : text('Diagnose mit Administratorrechten ist aus', 'Privileged diagnostics are off'),
+      collection.development
+        ? diagnosticsDpcSource(collection, text).label
+        : recording && inDepth
+          ? text('Wird gemessen', 'Measuring')
+          : text('Diagnose mit Administratorrechten ist aus', 'Privileged diagnostics are off'),
     ],
   ];
   const groups: ResourceGroup[] = [
@@ -296,7 +343,7 @@ export function DiagnosticsWorkspace({
       source="app/quick/ExoSnap/Quick/DiagnosticsPage.qml"
       container
       layout="flex"
-      className="diagnostics-page diag-workspace"
+      className={`diagnostics-page diag-workspace${development ? ' diag-development' : ''}`}
     >
       <div className="diag-overview" hidden={tab !== 'overview'}>
         <Editable
@@ -321,7 +368,14 @@ export function DiagnosticsWorkspace({
             <Switch
               label={text('Ausführliche Diagnose', 'In-depth diagnostics')}
               checked={inDepth}
-              onChange={setInDepth}
+              disabled={collection.development && collection.companion === 'stopping'}
+              onChange={(enabled) =>
+                dispatchCollection({
+                  type: 'toggle',
+                  enabled,
+                  requestPrivileged: policy === 'Ask when enabled',
+                })
+              }
             />
           </div>
         </Editable>
@@ -341,7 +395,15 @@ export function DiagnosticsWorkspace({
                   <DiagnosticsSectionHeader title={text('Messquellen', 'Measurement sources')} />
                   <div>
                     {sources.map(([title, value]) => (
-                      <div key={title}>
+                      <div
+                        key={title}
+                        data-measurement-source={title === 'DPC / ISR' ? 'dpc-isr' : undefined}
+                        data-tone={
+                          title === 'DPC / ISR' && collection.development
+                            ? diagnosticsDpcSource(collection, text).tone
+                            : undefined
+                        }
+                      >
                         <strong>{title}</strong>
                         <span>{value}</span>
                       </div>
@@ -388,16 +450,39 @@ export function DiagnosticsWorkspace({
                   layout="grid"
                   className="diag-tiles"
                 >
-                  {liveTiles(text, degraded, inDepth).map((tile, i) => (
-                    <Editable
-                      key={tile.id}
-                      id={`diagnostics.tile.${i}`}
-                      name="ExoStatusTile"
-                      source="app/quick/ExoSnap/Quick/ExoStatusTile.qml"
-                    >
-                      <DiagnosticsStatusTile tile={tile} />
-                    </Editable>
-                  ))}
+                  {liveTiles(text, degraded, inDepth)
+                    .map((tile) =>
+                      collection.development && tile.id === 'dpc-isr'
+                        ? collection.dpcAvailable
+                          ? {
+                              ...tile,
+                              value: '210 µs',
+                              sub: text(
+                                'Ø 80 µs · rohe Spitze; Auswirkungen separat bewertet',
+                                'avg 80 µs · raw peak; impact assessed separately',
+                              ),
+                              detail: text('Kein Treiber zugeordnet', 'no driver attributed'),
+                            }
+                          : {
+                              ...tile,
+                              value: '—',
+                              detail: text(
+                                'DPC/ISR-Trace meldet keine Daten',
+                                'DPC/ISR trace is not reporting',
+                              ),
+                            }
+                        : tile,
+                    )
+                    .map((tile, i) => (
+                      <Editable
+                        key={tile.id}
+                        id={`diagnostics.tile.${i}`}
+                        name="ExoStatusTile"
+                        source="app/quick/ExoSnap/Quick/ExoStatusTile.qml"
+                      >
+                        <DiagnosticsStatusTile tile={tile} />
+                      </Editable>
+                    ))}
                 </Editable>
               </>
             )}

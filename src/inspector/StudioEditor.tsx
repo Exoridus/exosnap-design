@@ -65,6 +65,7 @@ import {
 } from '../targets/persistence';
 import { createTargetSnapshot, targetForEditing } from '../targets/model';
 import { targetHandoff } from '../targets/handoff';
+import { builtinTargets, featuredTargets } from '../targets/catalog';
 import { serializeDocument } from './serialize';
 import { clearDraftRecovery, readDraftRecovery, writeDraftRecovery } from './draftRecovery';
 import { ToolbarPopover } from './ToolbarPopover';
@@ -96,6 +97,8 @@ export interface StudioEditorProps {
   composition?: DesignComposition;
   /** Changes only for explicit Studio appearance/size controls, never application callbacks. */
   viewRevision?: number;
+  /** Explicit development-state authoring; live application navigation stays separate. */
+  sceneRevision?: number;
   onRestoreDocument?: (document: DesignDocument, options?: DocumentRestoreOptions) => void;
   onSceneChange?: (scene: DesignScene) => void;
   toolbarBrand?: ReactNode;
@@ -196,6 +199,10 @@ function download(name: string, text: string, type: string) {
 const authoredSignature = (document: DesignDocument) =>
   serializeDocument({ ...document, sources: undefined }, 0);
 const fileStem = (name: string) => name.replace(/[^a-z0-9-]/gi, '-');
+const restorationError = (document: DesignDocument) =>
+  canRestoreDocument(document, document.storyId)
+    ? `This experiment belongs to “${document.storyId}”. Open that story first.`
+    : `The scene “${document.scene ? `${document.scene.surface}/${document.scene.scenario}` : document.composition}” is unavailable in this version.`;
 
 export function StudioEditor({
   children,
@@ -209,6 +216,7 @@ export function StudioEditor({
   scene,
   composition,
   viewRevision,
+  sceneRevision,
   onRestoreDocument,
   onSceneChange,
   toolbarBrand,
@@ -221,6 +229,9 @@ export function StudioEditor({
   const [document, setDocument] = useState(() => createDocument(storyId, globals));
   const history = useRef(new History(document));
   const [selected, select] = useState<string | null>(null);
+  const treeNavigation = useRef(false);
+  const inspectorPanel = useRef<HTMLElement>(null);
+  const focusInspector = useRef(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [registry, setRegistry] = useState(new Map<string, RegisteredElement>());
   const [ready, setReady] = useState(false);
@@ -282,7 +293,9 @@ export function StudioEditor({
   const [experiments, setExperiments] = useState<SavedExperiment[]>([]);
   const [targets, setTargets] = useState<SavedTarget[]>([]);
   const [targetId, setTargetId] = useState('');
-  const targetDocument = targets.find((item) => item.id === targetId)?.document;
+  const allTargets = [...builtinTargets, ...targets];
+  const targetDocument = allTargets.find((item) => item.id === targetId)?.document;
+  const builtinTarget = builtinTargets.some((item) => item.id === targetId);
   const targetIdRef = useRef(targetId);
   targetIdRef.current = targetId;
   const targetDocumentRef = useRef(targetDocument);
@@ -312,14 +325,24 @@ export function StudioEditor({
   const registryRef = useRef(registry);
   registryRef.current = registry;
   const snapshot = useCallback(
-    (doc: DesignDocument, view?: DesignScene, kind?: DesignComposition) => {
-      const metadata = new Map<string, EditableMetadata>(registryRef.current);
+    (
+      doc: DesignDocument,
+      view?: DesignScene,
+      kind?: DesignComposition,
+      includeRenderedSources = true,
+    ) => {
+      const metadata = new Map<string, EditableMetadata>(
+        includeRenderedSources
+          ? registryRef.current
+          : Object.entries(doc.sources ?? {}).map(([id, source]) => [id, { ...source, id }]),
+      );
       const required = new Set([
         ...Object.keys(doc.overrides),
         ...doc.added.flatMap((item) => [item.id, item.parentId]),
       ]);
       for (const id of required) {
-        const source = metadata.get(id) ?? sourceCache.current.get(id);
+        const source =
+          registryRef.current.get(id) ?? sourceCache.current.get(id) ?? metadata.get(id);
         if (source) {
           metadata.set(id, source);
           if (source.parentId) required.add(source.parentId);
@@ -457,10 +480,16 @@ export function StudioEditor({
     }
   }, [mode, flushDraft]);
   useEffect(() => {
-    if (enabled && selected)
+    if (enabled && selected && !treeNavigation.current)
       setPanels((old) => ({ ...old, inspector: true, ...(narrow ? { layers: false } : {}) }));
+    treeNavigation.current = false;
     if (!enabled) activeGesture.current?.();
   }, [enabled, selected, narrow]);
+  useLayoutEffect(() => {
+    if (!focusInspector.current || !enabled || !panels.inspector) return;
+    focusInspector.current = false;
+    inspectorPanel.current?.focus({ preventScroll: true });
+  }, [enabled, panels.inspector, selected]);
   const togglePanel = (panel: 'layers' | 'inspector') =>
     setPanels((old) => ({
       ...old,
@@ -489,17 +518,35 @@ export function StudioEditor({
   }, []);
   const change = useCallback(
     (update: (doc: DesignDocument) => DesignDocument) => {
-      const updated = update(current.current);
-      if (JSON.stringify(updated) === JSON.stringify(current.current)) return;
+      const previous = current.current;
+      const updated = update(previous);
+      if (JSON.stringify(updated) === JSON.stringify(previous)) return;
       draftLoadRevision.current++;
       setHasDraft(true);
       autosaveSuppressed.current = draftReadFailed.current;
       legacyDraft.current = null;
       setPendingLegacy(null);
+      // Development documents retain their authored initializer while the preview
+      // runs. Explicit scene/view edits alone replace that reproduction context.
+      const development = !!updated.development;
+      const sceneChanged =
+        JSON.stringify(updated.scene) !== JSON.stringify(previous.scene) ||
+        updated.composition !== previous.composition;
+      const renderedSceneMatches =
+        updated.scene?.surface === sceneRef.current?.surface &&
+        updated.scene?.scenario === sceneRef.current?.scenario &&
+        updated.composition === compositionRef.current;
       const next = snapshot(
-        { ...updated, globals: createDocument(updated.storyId, globalsRef.current).globals },
-        sceneRef.current,
-        compositionRef.current,
+        {
+          ...updated,
+          globals:
+            development && !sceneChanged
+              ? updated.globals
+              : createDocument(updated.storyId, globalsRef.current).globals,
+        },
+        development ? updated.scene : sceneRef.current,
+        development ? updated.composition : compositionRef.current,
+        !development || sceneChanged || renderedSceneMatches,
       );
       if (next.target) {
         const { approvedBy: _approvedBy, ...metadata } = next.target;
@@ -507,6 +554,8 @@ export function StudioEditor({
       }
       history.current.set(next);
       current.current = next;
+      if (development && (sceneChanged || pendingSourceCapture.current === previous))
+        pendingSourceCapture.current = next;
       setDocument(next);
       setMessage('');
     },
@@ -537,13 +586,17 @@ export function StudioEditor({
   );
   const apply = useCallback(
     (input: DesignDocument, restoreView = true) => {
+      if (!canRestoreDocument(input, storyId)) {
+        setMessage(`Design could not be opened: ${restorationError(input)}`);
+        return false;
+      }
       const next = targetForEditing(withComposition(input));
       if (next.baseline !== BASELINE) {
         autosaveSuppressed.current = true;
         if (restoreView && modeRef.current !== 'lab') appliedForTransition.current = true;
         setPendingLegacy(next);
         setMessage('');
-        return;
+        return true;
       }
       legacyDraft.current = null;
       setPendingLegacy(null);
@@ -557,8 +610,9 @@ export function StudioEditor({
       setHasDraft(true);
       select(null);
       if (restoreView) restore(next);
+      return true;
     },
-    [restore],
+    [restore, storyId],
   );
   useEffect(() => {
     let canceled = false;
@@ -595,13 +649,14 @@ export function StudioEditor({
     if (shared) {
       try {
         const doc = decodeShare(shared);
-        if (canRestoreDocument(doc, storyId)) {
-          apply(doc);
-          onWorkspaceChange?.('lab');
-          if (doc.baseline === BASELINE) setHasDraft(true);
-        }
+        if (!canRestoreDocument(doc, storyId)) throw new Error(restorationError(doc));
+        apply(doc);
+        onWorkspaceChange?.('lab');
+        if (doc.baseline === BASELINE) setHasDraft(true);
       } catch (error) {
-        setMessage(String(error));
+        setMessage(
+          `Shared design could not be opened: ${error instanceof Error ? error.message : 'Invalid document.'} The original link has been kept.`,
+        );
       }
     }
     Promise.allSettled([
@@ -614,14 +669,17 @@ export function StudioEditor({
         if (canceled) return;
         if (experimentsResult.status === 'fulfilled') setExperiments(experimentsResult.value);
         if (targetsResult.status === 'fulfilled') setTargets(targetsResult.value);
-        const draft = draftResult.status === 'fulfilled' ? draftResult.value : undefined;
-        if (draftResult.status === 'rejected') {
+        const savedDraft = draftResult.status === 'fulfilled' ? draftResult.value : undefined;
+        const unsupportedDraft = savedDraft && !canRestoreDocument(savedDraft, storyId);
+        const draft = unsupportedDraft ? undefined : savedDraft;
+        if (draftResult.status === 'rejected' || unsupportedDraft) {
           draftReadFailed.current = true;
           autosaveSuppressed.current = true;
           setDraftProtected(true);
           pendingAutosave.current = null;
         }
         if (
+          unsupportedDraft ||
           [draftResult, experimentsResult, targetsResult].some(
             (result) => result.status === 'rejected',
           )
@@ -650,7 +708,11 @@ export function StudioEditor({
         }
         if (recoveryResult.status === 'fulfilled' && recoveryResult.value) {
           const recovered = recoveryResult.value;
-          if (!draft || authoredSignature(recovered) !== authoredSignature(draft)) {
+          if (!canRestoreDocument(recovered, storyId)) {
+            setRecoveryUnreadable(true);
+            autosaveSuppressed.current = true;
+            pendingAutosave.current = null;
+          } else if (!draft || authoredSignature(recovered) !== authoredSignature(draft)) {
             setPendingRecovery(recovered);
             setHasDraft(true);
             autosaveSuppressed.current = true;
@@ -676,7 +738,7 @@ export function StudioEditor({
       })
       .finally(() => {
         if (!canceled) {
-          if (current.current === initial && !shared) {
+          if (current.current === initial) {
             const next = snapshot(initial, initial.scene, initial.composition);
             history.current = new History(next);
             current.current = next;
@@ -705,18 +767,19 @@ export function StudioEditor({
     const incoming = createDocument(storyId, globals).globals;
     if (
       registry.size === 0 ||
+      [...registry.values()].some((item) => !surface.current?.contains(item.element)) ||
       (scene !== undefined &&
         (pending.scene?.surface !== scene.surface || pending.scene?.scenario !== scene.scenario)) ||
       (composition !== undefined && pending.composition !== composition) ||
       pending.globals.theme !== incoming.theme ||
       pending.globals.accent !== incoming.accent ||
-      pending.globals.locale !== incoming.locale ||
-      pending.globals.width !== incoming.width ||
-      pending.globals.height !== incoming.height
+      pending.globals.locale !== incoming.locale
     )
       return;
-    // A migrated or source-free import gets its initial mappings only after its
-    // own composition has rendered. Later preview registrations cannot rewrite it.
+    // Imports and authored scene changes acquire mappings only after their own
+    // composition has rendered and its previous registrations have detached.
+    // Native windows may resize after restore; mappings must retain the saved view.
+    // Later preview registrations cannot rewrite it.
     pendingSourceCapture.current = null;
     const next = snapshot(pending, pending.scene, pending.composition);
     current.current = next;
@@ -738,6 +801,13 @@ export function StudioEditor({
     snapshot,
   ]);
   const appliedViewRevision = useRef(viewRevision);
+  const appliedSceneRevision = useRef(sceneRevision);
+  useEffect(() => {
+    const explicit = sceneRevision !== undefined && sceneRevision !== appliedSceneRevision.current;
+    appliedSceneRevision.current = sceneRevision;
+    if (!explicit || !ready || mode !== 'lab' || !scene || !current.current.development) return;
+    change((doc) => ({ ...doc, scene, composition }));
+  }, [sceneRevision, ready, mode, scene, composition, change]);
   useEffect(() => {
     const explicitViewChange =
       viewRevision !== undefined && viewRevision !== appliedViewRevision.current;
@@ -914,7 +984,21 @@ export function StudioEditor({
       );
       if (!viewport)
         throw new Error('The saved Target is not visible. Reopen it in Targets and retry.');
-      const screenshot = await capturePNG(viewport, { validateSnapshot });
+      const screenshot = await capturePNG(viewport, {
+        validateSnapshot: () => {
+          validateSnapshot();
+          // Native auxiliary windows can size themselves while the initializer
+          // settles. Reapply the saved canvas without restarting that state,
+          // immediately before capture copies the DOM and computed styles.
+          flushSync(() => restore(snapshot, { resetRuntime: false }));
+          expectedView = viewIdentityRef.current;
+          if (
+            viewport.offsetWidth !== Math.round(snapshot.globals.width) ||
+            viewport.offsetHeight !== Math.round(snapshot.globals.height)
+          )
+            throw new Error('The rendered Target does not match its saved logical dimensions');
+        },
+      });
       const archive = await createArchive([
         { name: 'design.json', data: serializeDocument(snapshot) },
         { name: 'Design.tsx', data: tsxSuggestions(snapshot) },
@@ -1390,8 +1474,7 @@ export function StudioEditor({
     }
     try {
       const next = parseDocument(text);
-      if (!canRestoreDocument(next, storyId))
-        throw new Error(`This experiment belongs to “${next.storyId}”. Open that story first.`);
+      if (!canRestoreDocument(next, storyId)) throw new Error(restorationError(next));
       for (const [id, item] of Object.entries(next.overrides)) {
         const instance = registry.get(id);
         if (!instance || !item.component) continue;
@@ -1569,7 +1652,7 @@ export function StudioEditor({
                 aria-label="Open saved target"
                 value={targetId}
                 onChange={(event) => {
-                  const next = targets.find((item) => item.id === event.target.value);
+                  const next = allTargets.find((item) => item.id === event.target.value);
                   if (!next) return;
                   if (next.document.baseline !== BASELINE) {
                     setPendingLegacy(next.document);
@@ -1581,13 +1664,25 @@ export function StudioEditor({
                 }}
               >
                 <option value="">Choose a saved target…</option>
-                {targets
-                  .filter((item) => canRestoreDocument(item.document, storyId))
-                  .map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.document.name} · {item.document.scene?.surface ?? item.document.storyId}
-                    </option>
-                  ))}
+                <optgroup label="v0.12 development Targets">
+                  {builtinTargets
+                    .filter((item) => canRestoreDocument(item.document, storyId))
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.group} · {item.document.name.replace('v0.12 · ', '')}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Saved on this device">
+                  {targets
+                    .filter((item) => canRestoreDocument(item.document, storyId))
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.document.name} ·{' '}
+                        {item.document.scene?.surface ?? item.document.storyId}
+                      </option>
+                    ))}
+                </optgroup>
               </select>
               <button
                 type="button"
@@ -1644,7 +1739,16 @@ export function StudioEditor({
                 <div className="studio-export-actions">
                   <button
                     type="button"
-                    disabled={!targetDocument || targetDocument.target?.status === 'approved'}
+                    disabled={
+                      builtinTarget ||
+                      !targetDocument ||
+                      targetDocument.target?.status === 'approved'
+                    }
+                    title={
+                      builtinTarget
+                        ? 'Open in Lab and save your own snapshot before recording approval.'
+                        : undefined
+                    }
                     onClick={() => {
                       setApprovedBy('');
                       setApprovalOpen(true);
@@ -1668,7 +1772,12 @@ export function StudioEditor({
                   </button>
                   <button
                     type="button"
-                    disabled={!targetDocument}
+                    disabled={!targetDocument || builtinTarget}
+                    title={
+                      builtinTarget
+                        ? 'Bundled reference Targets are read-only. Saved copies can be removed.'
+                        : undefined
+                    }
                     onClick={async () => {
                       try {
                         setTargets(await deleteTarget(targetId));
@@ -1688,6 +1797,14 @@ export function StudioEditor({
             </div>
           ) : (
             toolbarNavigation
+          )}
+          {activeDocument.development && (
+            <span
+              className="studio-development-reference"
+              title={`Native development source ${activeDocument.development.sourceCommit}; accepted Current remains v0.11.`}
+            >
+              v0.12 development
+            </span>
           )}
           <div className="studio-toolbar-spacer" />
           {mode === 'lab' && (
@@ -2155,6 +2272,7 @@ export function StudioEditor({
             </label>
             <input
               type="file"
+              aria-label="Choose a design JSON file"
               accept=".json,application/json"
               ref={upload}
               onChange={async (e) => {
@@ -2252,6 +2370,7 @@ export function StudioEditor({
                         event.preventDefault();
                         event.stopPropagation();
                         if (next) {
+                          treeNavigation.current = next.id !== selected;
                           select(next.id);
                           const buttons =
                             event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
@@ -2278,8 +2397,15 @@ export function StudioEditor({
                           );
                         dragLayer.current = null;
                       }}
-                      onClick={() => {
+                      onClick={(event) => {
+                        treeNavigation.current = false;
+                        focusInspector.current = narrow && event.detail === 0;
                         select(item.id);
+                        setPanels((old) => ({
+                          ...old,
+                          inspector: true,
+                          ...(narrow ? { layers: false } : {}),
+                        }));
                         item.element.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
                       }}
                     >
@@ -2499,8 +2625,7 @@ export function StudioEditor({
                   defaultValue=""
                   onChange={(e) => {
                     const item = experiments.find((item) => item.id === e.target.value);
-                    if (item) {
-                      apply(item.document);
+                    if (item && apply(item.document)) {
                       setSavedJSON(authoredSignature(targetForEditing(item.document)));
                     }
                     e.target.value = '';
@@ -2583,9 +2708,32 @@ export function StudioEditor({
           >
             {mode === 'targets' && !targetDocument ? (
               <section className="studio-target-empty">
-                <h2>No Target selected</h2>
+                <h2>v0.12 design targets</h2>
                 <p>
-                  Choose a saved Target above, or save an experiment as a proposed Target in Lab.
+                  Review a workflow, explore its states, then open a copy in Lab. Current keeps the
+                  released v0.11 reference.
+                </p>
+                <div className="studio-target-catalog">
+                  {featuredTargets.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        const next = builtinTargets.find((target) => target.id === item.id);
+                        if (!next || !canRestoreDocument(next.document, storyId)) return;
+                        setTargetId(next.id);
+                        restore(next.document);
+                      }}
+                    >
+                      <strong>{item.title}</strong>
+                      <span>{item.description}</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="studio-target-catalog-note">
+                  Proposed targets · Native source 6eeebec · Browser simulations · Visual acceptance
+                  pending
                 </p>
                 <button
                   type="button"
@@ -2635,7 +2783,12 @@ export function StudioEditor({
             )}
           </div>
           {enabled && panels.inspector && (
-            <aside className="studio-property-panel" aria-label="Design inspector">
+            <aside
+              ref={inspectorPanel}
+              className="studio-property-panel"
+              aria-label="Design inspector"
+              tabIndex={-1}
+            >
               <div className="studio-panel-heading">
                 Inspector{' '}
                 <button
@@ -2655,7 +2808,7 @@ export function StudioEditor({
                       </button>
                     ))}
                   </nav>
-                  <h3>{node.name}</h3>
+                  <h2>{node.name}</h2>
                   <code className="studio-source">
                     {node.source ?? 'Source mapping unavailable'}
                   </code>
@@ -3056,7 +3209,7 @@ export function StudioEditor({
               ) : (
                 <div className="studio-empty-selection">
                   <span>↖</span>
-                  <h3>Select an element</h3>
+                  <h2>Select an element</h2>
                   <p>Click the canvas or choose a layer to edit its design.</p>
                   <p>
                     Arrow keys nudge 1 px. Shift nudges 8 px. Hold Alt to resize without snapping.

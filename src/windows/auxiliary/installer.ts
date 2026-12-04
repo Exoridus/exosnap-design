@@ -34,6 +34,15 @@ export const updaterScenarios = [
   'green',
 ] as const;
 export type InstallerKind = 'setup' | 'updater';
+export interface InstallerDevelopment {
+  scope: 'user' | 'machine';
+  runtimeRequired: boolean;
+  canRemoveUserData: boolean;
+  installedVersion: string;
+  upgrading: boolean;
+  declined: boolean;
+  failure?: 'scope-conflict' | 'external-owner' | 'uac-declined';
+}
 export interface InstallerState {
   kind: InstallerKind;
   page: string;
@@ -47,6 +56,7 @@ export interface InstallerState {
   closed: boolean;
   minimized: boolean;
   effect: '' | 'launch' | 'restart' | 'log';
+  development?: InstallerDevelopment;
 }
 export type InstallerAction =
   | {
@@ -66,7 +76,12 @@ export type InstallerAction =
   | { type: 'popup'; popup: 'license' | 'details' }
   | { type: 'shortcut' | 'remove-data'; value: boolean };
 
-export function createInstaller(kind: InstallerKind, scenario: string): InstallerState {
+export function createInstaller(
+  kind: InstallerKind,
+  scenario: string,
+  development = false,
+): InstallerState {
+  const target = development && scenario.startsWith('v012-');
   const aliases: Record<string, string> =
     kind === 'setup'
       ? {
@@ -85,12 +100,27 @@ export function createInstaller(kind: InstallerKind, scenario: string): Installe
           'unknown-details': 'unknown',
           'repair-failed-details': 'repair-failed',
         };
-  const name = scenario.replace(new RegExp(`^${kind}-`), '');
-  const page = aliases[name] ?? name;
+  const name = (target ? scenario.slice(5) : scenario).replace(new RegExp(`^${kind}-`), '');
+  const developmentAliases: Record<string, string> =
+    kind === 'setup'
+      ? {
+          'install-machine': 'install',
+          'install-prerequisite': 'install',
+          update: 'install',
+          'uninstall-elevated': 'uninstall',
+          denied: 'cancelled',
+          'scope-conflict': 'failure',
+          'external-owner': 'failure',
+        }
+      : { 'uac-declined': 'amber' };
+  const page = (target ? developmentAliases[name] : undefined) ?? aliases[name] ?? name;
   const supported: readonly string[] = kind === 'setup' ? setupScenarios : updaterScenarios;
   return {
     kind,
-    page: supported.includes(page) ? page : 'unsupported',
+    page:
+      supported.includes(page) || (target && kind === 'updater' && page === 'package-manager')
+        ? page
+        : 'unsupported',
     operation:
       page === 'removed' || page.startsWith('uninstall')
         ? 'uninstall'
@@ -119,6 +149,26 @@ export function createInstaller(kind: InstallerKind, scenario: string): Installe
     closed: false,
     minimized: false,
     effect: '',
+    ...(target
+      ? {
+          development: {
+            scope: name === 'install-machine' ? ('machine' as const) : ('user' as const),
+            runtimeRequired: name === 'install-prerequisite',
+            canRemoveUserData: name !== 'uninstall-elevated',
+            installedVersion:
+              name === 'update'
+                ? '0.11.0'
+                : ['manage', 'uninstall', 'uninstall-data'].includes(page)
+                  ? '0.12.0'
+                  : '',
+            upgrading: name === 'update',
+            declined: name === 'denied',
+            ...(['scope-conflict', 'external-owner', 'uac-declined'].includes(name)
+              ? { failure: name as InstallerDevelopment['failure'] }
+              : {}),
+          },
+        }
+      : {}),
   };
 }
 export function installerDecision(state: InstallerState) {
@@ -140,6 +190,14 @@ export function installerCloseEnabled(state: InstallerState) {
       !(state.page === 'progress' && state.progress === 0)
     );
   return !['progress', 'verifying', 'repair'].includes(state.page);
+}
+export function installerElevationRequired(state: InstallerState) {
+  return (
+    installerDecision(state) &&
+    (!state.development ||
+      state.development.scope === 'machine' ||
+      (state.development.runtimeRequired && state.operation !== 'uninstall'))
+  );
 }
 function begin(state: InstallerState, operation: InstallerState['operation']): InstallerState {
   return {
@@ -179,7 +237,10 @@ export function installerReducer(state: InstallerState, action: InstallerAction)
         ? { ...state, desktopShortcut: action.value }
         : state;
     case 'remove-data':
-      return state.kind === 'setup' && state.operation === 'uninstall' && installerDecision(state)
+      return state.kind === 'setup' &&
+        state.operation === 'uninstall' &&
+        installerDecision(state) &&
+        state.development?.canRemoveUserData !== false
         ? {
             ...state,
             removeUserData: action.value,
@@ -212,6 +273,9 @@ export function installerReducer(state: InstallerState, action: InstallerAction)
         if (state.page === 'reboot') return { ...state, effect: 'restart' };
         return state;
       }
+      if (state.page === 'package-manager') return requestClose(state);
+      if (state.page === 'amber' && state.development?.failure === 'uac-declined')
+        return { ...state, page: 'progress', progress: 60, advance: true, popup: null, effect: '' };
       if (['idle', 'uptodate'].includes(state.page))
         return { ...state, page: 'checking', progress: 0, advance: true };
       if (['available', 'amber', 'red', 'long'].includes(state.page))

@@ -20,6 +20,7 @@ import {
 } from '../../mocks/editor';
 
 import { EditorDialog } from './EditorDialog';
+import { EditorProjectStatus } from './EditorProjectActions';
 
 const SOURCE = 'app/quick/ExoSnap/Quick/';
 
@@ -215,6 +216,7 @@ export function EditorSourceBrowser({
           />
         )}
       </div>
+      {state.mediaTab === 'project' && <EditorProjectStatus state={state} />}
       {state.pendingImports.length > 0 && (
         <div className="editor-import-actions">
           <Button size="compact" onClick={() => dispatch({ type: 'PLACE_IMPORTED' })}>

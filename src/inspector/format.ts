@@ -1,5 +1,6 @@
 import { DESIGN_FORMAT, DESIGN_VERSION, type DesignDocument, type EditableMetadata } from './types';
 import { isEditableComponent, validateComponentProps } from './componentProps';
+import { DEVELOPMENT_REFERENCE, developmentScenario } from '../targets/developmentReference';
 import {
   COMPONENT_STYLE_SELECTORS,
   hasComponentStyleTarget,
@@ -213,6 +214,7 @@ export function parseDocument(json: string): DesignDocument {
     'name',
     'storyId',
     'baseline',
+    'development',
     'originBaseline',
     'composition',
     'scene',
@@ -231,6 +233,17 @@ export function parseDocument(json: string): DesignDocument {
     d.baseline === BASELINE || d.baseline === LEGACY_BASELINE,
     'This experiment uses an incompatible native baseline.',
   );
+  if (d.development !== undefined) {
+    assert(safeObject(d.development), 'Invalid development reference.');
+    assert(
+      Object.keys(d.development).every((key) => ['version', 'sourceCommit'].includes(key)) &&
+        d.development.version === DEVELOPMENT_REFERENCE.version &&
+        d.development.sourceCommit === DEVELOPMENT_REFERENCE.sourceCommit &&
+        d.baseline === BASELINE &&
+        d.composition === 'product',
+      'Unsupported development reference. Keep the accepted baseline and use a registered development source.',
+    );
+  }
   if (d.originBaseline !== undefined)
     assert(
       d.baseline === BASELINE && d.originBaseline === LEGACY_BASELINE,
@@ -283,6 +296,16 @@ export function parseDocument(json: string): DesignDocument {
     keys(d.scene, ['surface', 'scenario']);
     identifier(d.scene.surface);
     identifier(d.scene.scenario);
+    if (String(d.scene.scenario).startsWith('v012-')) {
+      assert(
+        d.development !== undefined,
+        'Development scene requires its pinned development reference.',
+      );
+      assert(
+        developmentScenario(String(d.scene.surface), String(d.scene.scenario)),
+        'Unsupported development scene. Choose a registered v0.12 state.',
+      );
+    }
   }
   if (d.sources !== undefined) {
     assert(

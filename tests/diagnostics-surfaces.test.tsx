@@ -30,7 +30,7 @@ describe('native Diagnostics surfaces', () => {
     expect(screen.getByRole('region', { name: 'Measurement sources' })).toHaveTextContent(
       'Waiting for a recording',
     );
-    expect(screen.getByRole('button', { name: 'Self-test' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Self-test PASS/ })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
@@ -98,7 +98,7 @@ describe('native Diagnostics surfaces', () => {
   it('renders a typed not-run self-test before a local fixture recheck', async () => {
     const user = userEvent.setup();
     mount('diagnostics-unchecked');
-    await user.click(screen.getByRole('button', { name: 'Self-test' }));
+    await user.click(screen.getByRole('button', { name: 'Self-test Not run yet' }));
     const capture = screen.getByLabelText('Capture: Not run');
     expect(capture).toHaveAttribute('data-not-run', 'true');
     expect(capture).not.toHaveTextContent('PASS');

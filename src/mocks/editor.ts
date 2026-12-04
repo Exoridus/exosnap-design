@@ -30,8 +30,10 @@ export interface EditorSourceReplacement {
   selectedStreams: string[];
   overlapConfirmed: boolean;
   reviewRevision: number;
+  reviewedDocument?: string;
 }
-export type SourceReplacementIssue = 'identity' | 'duration' | 'audio' | 'overlap';
+export type SourceReplacementIssue =
+  'identity' | 'duration' | 'audio' | 'overlap' | 'locked' | 'stale';
 export interface EditorTrack {
   id: string;
   name: string;
@@ -55,15 +57,43 @@ export interface EditorSourceChoice {
   overlapConfirmed: boolean;
 }
 export type EditorProjectAction = 'new' | 'open' | 'recover';
+export type EditorProjectError =
+  'write-failed' | 'conflict' | 'occupied' | 'unsupported' | 'damaged' | 'changed';
+export interface EditorProjectSnapshot {
+  id: string;
+  name: string;
+  document: EditorDocument;
+  crossfade?: boolean;
+  status?: 'ready' | 'unsupported' | 'damaged';
+}
+export interface EditorProjectOperation {
+  id: number;
+  kind: 'save' | 'open' | 'recover';
+  name: string;
+  document: EditorDocument;
+  crossfade: boolean;
+  reviewedDocument: string;
+  reviewedRevision: number;
+  result: 'success' | EditorProjectError;
+}
 export interface EditorProject {
   name: string;
   savedDocument: string;
   dialog: 'none' | 'menu' | 'open' | 'save' | 'discard' | 'recovery' | 'error';
   pendingAction: EditorProjectAction | null;
   pendingProjectId: string | null;
-  savedProjects: { id: string; name: string; document: EditorDocument }[];
+  savedProjects: EditorProjectSnapshot[];
   recovery: EditorDocument | null;
   message: string;
+  path?: string | null;
+  operation?: EditorProjectOperation | null;
+  nextOperationId?: number;
+  saveOutcome?: 'success' | 'write-failed' | 'conflict';
+  errorKind?: EditorProjectError;
+  reviewedDocument?: string;
+  reviewedRevision?: number;
+  recovered?: boolean;
+  recoveryCrossfade?: boolean;
 }
 export interface EditorClip {
   id: string;
@@ -124,6 +154,9 @@ export interface ExportOptions {
   filename: string;
 }
 export interface EditorState {
+  development: boolean;
+  authoredRevision?: number;
+  projectSettingsRevision?: number;
   document: EditorDocument;
   selection: string[];
   selectedJunction: string | null;
@@ -131,6 +164,7 @@ export interface EditorState {
   sourceReplacement: EditorSourceReplacement | null;
   sourceChoice: EditorSourceChoice | null;
   project: EditorProject;
+  trackDelete?: { id: string; reviewedDocument: string; reviewedRevision: number } | null;
   mediaTab: 'project' | 'folders' | 'recordings';
   folderAdded: boolean;
   folderExpanded: boolean;
@@ -165,7 +199,7 @@ export interface EditorState {
   };
 }
 export type EditorAction =
-  | { type: 'LOAD'; scenario: string }
+  | { type: 'LOAD'; scenario: string; development?: boolean }
   | { type: 'SELECT'; id: string; additive?: boolean }
   | { type: 'CLEAR_SELECTION' }
   | { type: 'PLAY' }
@@ -203,6 +237,9 @@ export type EditorAction =
   | { type: 'TRACK_REORDER'; id: string; direction: -1 | 1 }
   | { type: 'TRACK_GAIN'; id: string; value: number }
   | { type: 'TRACK_COLLAPSE'; id: string }
+  | { type: 'TRACK_DELETE_REQUEST'; id: string }
+  | { type: 'TRACK_DELETE_CONFIRM' }
+  | { type: 'TRACK_DELETE_CANCEL' }
   | { type: 'AUTO_KEY'; value: boolean }
   | { type: 'ANIMATION_EXPANDED'; value: boolean }
   | { type: 'KEYFRAME_TOGGLE'; id: string; field: VideoProperty }
@@ -240,7 +277,8 @@ export type EditorAction =
   | { type: 'SOURCE_CHOICE_CANCEL' }
   | { type: 'PROJECT_DIALOG'; dialog: EditorProject['dialog'] }
   | { type: 'PROJECT_REQUEST'; action: EditorProjectAction }
-  | { type: 'PROJECT_SAVE'; name: string }
+  | { type: 'PROJECT_SAVE'; name: string; saveAs?: boolean }
+  | { type: 'PROJECT_OPERATION_COMPLETE'; id: number }
   | { type: 'PROJECT_DISCARD' }
   | { type: 'PROJECT_CANCEL' }
   | { type: 'PROJECT_OPEN_SAVED'; id: string }
@@ -350,6 +388,19 @@ export function sourceReplacementReview(state: EditorState) {
   if (identityChanged && !draft.adoptChangedBytes) reasons.push('identity');
   if (audioStreams.length && selectedStreams.length === 0) reasons.push('audio');
   if (overlapRequired && !draft.overlapConfirmed) reasons.push('overlap');
+  if (state.development) {
+    if (
+      affectedClips.some(
+        (clip) => state.document.tracks.find((track) => track.id === clip.trackId)?.locked,
+      )
+    )
+      reasons.push('locked');
+    if (
+      draft.reviewedDocument !== editorDocumentIdentity(state.document) ||
+      draft.reviewRevision !== state.authoredRevision
+    )
+      reasons.push('stale');
+  }
   return {
     source,
     candidate,
@@ -409,7 +460,22 @@ export function editorDocumentIdentity(document: EditorDocument): string {
   });
 }
 export function editorProjectDirty(state: EditorState): boolean {
-  return editorDocumentIdentity(state.document) !== state.project.savedDocument;
+  return (
+    Boolean(state.development && state.project.recovered) ||
+    editorProjectIdentity(state) !== state.project.savedDocument
+  );
+}
+export function editorProjectIdentity(
+  state: Pick<EditorState, 'development' | 'document' | 'crossfade'>,
+): string {
+  const document = editorDocumentIdentity(state.document);
+  return state.development
+    ? JSON.stringify({ document, autoCrossfade: state.crossfade })
+    : document;
+}
+function projectReviewRevision(state: EditorState): number {
+  // Session preferences affect project replacement consent, not workspace-only reviews.
+  return (state.authoredRevision ?? 0) + (state.projectSettingsRevision ?? 0);
 }
 export function sourceChoiceReview(state: EditorState) {
   const choice = state.sourceChoice;
@@ -505,7 +571,13 @@ export function editorOriginalStreamsReason(state: EditorState): string | null {
   return null;
 }
 
-export function createEditorState(scenario = 'edit-default'): EditorState {
+export function createEditorState(scenario = 'edit-default', development = false): EditorState {
+  const requestedScenario = scenario;
+  if (development) {
+    if (scenario === 'v012-project-missing') scenario = 'edit-missing-media';
+    else if (scenario === 'v012-multitrack') scenario = 'edit-multitrack';
+    else if (scenario.startsWith('v012-project-')) scenario = 'edit-default';
+  }
   const sources = [
     fixtureSource('ridge', 'Ridge Run.mkv', 'video', 180),
     fixtureSource('summit', 'Summit Loop.mkv', 'video', 180),
@@ -558,6 +630,7 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
       });
   }
   const state: EditorState = {
+    development,
     document: { sources, tracks, clips, junctions: [] },
     selection: [],
     selectedJunction: null,
@@ -950,7 +1023,75 @@ export function createEditorState(scenario = 'edit-default'): EditorState {
   }
   state.project.savedDocument =
     scenario === 'edit-project-discard' ? '' : editorDocumentIdentity(state.document);
+  if (development) initializeDevelopmentEditor(state, requestedScenario);
   return state;
+}
+
+function initializeDevelopmentEditor(state: EditorState, scenario: string): void {
+  state.authoredRevision = 0;
+  state.projectSettingsRevision = 0;
+  state.crossfade = true;
+  state.trackDelete = null;
+  state.project.path = state.project.name;
+  state.project.operation = null;
+  state.project.nextOperationId = 1;
+  state.project.saveOutcome = 'success';
+  state.project.recovered = false;
+  state.project.recoveryCrossfade = true;
+  if (scenario === 'v012-multitrack') {
+    state.document.tracks.unshift({
+      id: 'track-overlay',
+      name: 'V2 Overlay',
+      kind: 'video',
+      muted: false,
+      solo: false,
+      locked: false,
+      gain: 0,
+    });
+    state.document.clips.push({
+      ...state.document.clips[0],
+      id: 'video-overlay',
+      trackId: 'track-overlay',
+      linkedGroup: 'overlay',
+      start: 20,
+      duration: 35,
+      scale: 45,
+      x: 420,
+      y: -210,
+    });
+    state.rightPanel = 'mix';
+  }
+  if (scenario.startsWith('v012-project-')) state.leftPanel = 'media';
+  state.project.savedProjects = [
+    {
+      id: state.project.name,
+      name: state.project.name,
+      document: snapshotProjectDocument(state.document),
+      crossfade: state.crossfade,
+    },
+  ];
+  state.project.savedDocument = editorProjectIdentity(state);
+  if (scenario === 'v012-project-recovery') {
+    state.project.recovery = snapshotProjectDocument(state.document);
+    state.document = createEditorState('edit-media-empty').document;
+    state.project.name = 'Untitled project';
+    state.project.path = null;
+    state.project.savedDocument = editorProjectIdentity(state);
+    state.project.dialog = 'recovery';
+    state.playhead = 0;
+  }
+  if (scenario === 'v012-project-conflict' || scenario === 'v012-project-save-failed') {
+    state.document = {
+      ...state.document,
+      clips: state.document.clips.map((clip) =>
+        clip.id === 'audio-1' ? { ...clip, gain: -6 } : clip,
+      ),
+    };
+    state.project.saveOutcome = scenario === 'v012-project-conflict' ? 'conflict' : 'write-failed';
+    state.project.errorKind = state.project.saveOutcome;
+    state.project.dialog = 'error';
+    state.project.message = projectErrorMessage(state.project.errorKind);
+  }
 }
 function affected(state: EditorState, id: string): EditorClip[] {
   const clip = state.document.clips.find((c) => c.id === id);
@@ -1074,6 +1215,7 @@ function commit(
   if (JSON.stringify(document) === JSON.stringify(state.document)) return state;
   return {
     ...state,
+    ...(state.development ? { authoredRevision: (state.authoredRevision ?? 0) + 1 } : {}),
     document,
     selection,
     selectedJunction: document.junctions.some((j) => j.id === selectedJunction)
@@ -1082,7 +1224,9 @@ function commit(
     junctionPopup: document.junctions.some((j) => j.id === state.junctionPopup)
       ? state.junctionPopup
       : null,
-    crossfade: document.junctions.some((j) => j.kind === 'crossfade'),
+    crossfade: state.development
+      ? state.crossfade
+      : document.junctions.some((j) => j.kind === 'crossfade'),
     playhead: Math.min(state.playhead, timelineEnd(document)),
     playing: state.playing && timelineEnd(document) > 0,
     past: [
@@ -1096,15 +1240,237 @@ function commit(
     future: [],
   };
 }
+
+function projectErrorMessage(error: EditorProjectError): string {
+  const messages: Record<EditorProjectError, string> = {
+    'write-failed':
+      'The project could not be saved. Your edits and the previous saved file are kept. Try again or choose another filename.',
+    conflict: 'This project changed outside the editor. Use Save As to keep your edits.',
+    occupied: 'Choose a new project filename to preserve the existing file.',
+    unsupported: 'This project uses an unsupported file version.',
+    damaged: 'The project is unreadable or damaged.',
+    changed: 'The workspace changed after review. Review it and try again.',
+  };
+  return messages[error];
+}
+
+function projectFailure(state: EditorState, error: EditorProjectError): EditorState {
+  return {
+    ...state,
+    project: {
+      ...state.project,
+      operation: null,
+      dialog: 'error',
+      errorKind: error,
+      message: projectErrorMessage(error),
+      pendingAction: null,
+      pendingProjectId: null,
+    },
+  };
+}
+
+function snapshotProjectDocument(document: EditorDocument): EditorDocument {
+  return structuredClone({
+    ...document,
+    tracks: document.tracks.map((track) => ({ ...track, solo: false, collapsed: false })),
+  });
+}
+
+function startProjectOperation(
+  state: EditorState,
+  kind: EditorProjectOperation['kind'],
+  name: string,
+  document: EditorDocument,
+  crossfade: boolean,
+  result: EditorProjectOperation['result'] = 'success',
+): EditorState {
+  const id = state.project.nextOperationId ?? 1;
+  return {
+    ...state,
+    playing: false,
+    project: {
+      ...state.project,
+      dialog: 'none',
+      errorKind: undefined,
+      message: '',
+      nextOperationId: id + 1,
+      operation: {
+        id,
+        kind,
+        name,
+        document: snapshotProjectDocument(document),
+        crossfade,
+        reviewedDocument: editorProjectIdentity(state),
+        reviewedRevision: projectReviewRevision(state),
+        result,
+      },
+    },
+  };
+}
+
+function completeProjectOperation(state: EditorState, id: number): EditorState {
+  const operation = state.project.operation;
+  if (!state.development || !operation || operation.id !== id) return state;
+  if (operation.result !== 'success') {
+    const failed = projectFailure(state, operation.result);
+    return {
+      ...failed,
+      project: {
+        ...failed.project,
+        saveOutcome: operation.result === 'write-failed' ? 'success' : state.project.saveOutcome,
+      },
+    };
+  }
+  if (operation.kind === 'save') {
+    const saved: EditorProjectSnapshot = {
+      id: operation.name,
+      name: operation.name,
+      document: operation.document,
+      crossfade: operation.crossfade,
+    };
+    const next: EditorState = {
+      ...state,
+      project: {
+        ...state.project,
+        operation: null,
+        path: operation.name,
+        name: operation.name,
+        savedDocument: editorProjectIdentity({
+          development: true,
+          document: operation.document,
+          crossfade: operation.crossfade,
+        }),
+        savedProjects: [
+          ...state.project.savedProjects.filter((project) => project.id !== saved.id),
+          saved,
+        ],
+        recovered: false,
+        recovery: state.project.recovered ? null : state.project.recovery,
+        errorKind: undefined,
+        saveOutcome: 'success',
+        message: 'Project saved.',
+      },
+    };
+    if (!next.project.pendingAction) return next;
+    if (editorProjectDirty(next))
+      return {
+        ...next,
+        project: {
+          ...next.project,
+          dialog: 'discard',
+          reviewedDocument: editorProjectIdentity(next),
+          reviewedRevision: projectReviewRevision(next),
+        },
+      };
+    return finishProjectAction(next, next.project.pendingAction);
+  }
+  if (
+    operation.reviewedDocument !== editorProjectIdentity(state) ||
+    operation.reviewedRevision !== projectReviewRevision(state)
+  )
+    return projectFailure(state, 'changed');
+  const recovered = operation.kind === 'recover';
+  return {
+    ...state,
+    document: structuredClone(operation.document),
+    crossfade: operation.crossfade,
+    authoredRevision: (state.authoredRevision ?? 0) + 1,
+    selection: [],
+    selectedJunction: null,
+    junctionPopup: null,
+    sourceChoice: null,
+    sourceReplacement: null,
+    past: [],
+    future: [],
+    playing: false,
+    playhead: 0,
+    timeRange: null,
+    selectedGap: null,
+    pendingImports: [],
+    trackDelete: null,
+    rangeTracks: operation.document.tracks.map((track) => track.id),
+    project: {
+      ...state.project,
+      operation: null,
+      dialog: 'none',
+      path: recovered ? null : operation.name,
+      name: recovered ? 'Untitled project' : operation.name,
+      recovered,
+      savedDocument: editorProjectIdentity({
+        development: true,
+        document: operation.document,
+        crossfade: operation.crossfade,
+      }),
+      pendingAction: null,
+      pendingProjectId: null,
+      errorKind: undefined,
+      message: recovered
+        ? 'Recovered as an unsaved copy. Save As keeps this version and retires its recovery snapshot.'
+        : 'Project opened.',
+    },
+  };
+}
+
+export function canReorderEditorTrack(state: EditorState, id: string, direction: -1 | 1): boolean {
+  const index = state.document.tracks.findIndex((track) => track.id === id);
+  const next = index + direction;
+  if (index < 0 || next < 0 || next >= state.document.tracks.length) return false;
+  return (
+    !state.development ||
+    (!state.document.tracks[index].locked &&
+      state.document.tracks[index].kind === state.document.tracks[next].kind)
+  );
+}
+
+function deleteEditorTrack(state: EditorState, id: string): EditorState {
+  const tracks = state.document.tracks.filter((track) => track.id !== id);
+  const needsVideo = !tracks.some((track) => track.kind === 'video');
+  if (needsVideo)
+    tracks.unshift({
+      id: `track-${state.nextId}`,
+      name: 'V1',
+      kind: 'video',
+      muted: false,
+      solo: false,
+      locked: false,
+      gain: 0,
+    });
+  const clips = state.document.clips.filter((clip) => clip.trackId !== id);
+  return {
+    ...commit(
+      state,
+      { ...state.document, tracks, clips },
+      state.selection.filter((selected) => clips.some((clip) => clip.id === selected)),
+    ),
+    trackDelete: null,
+    rangeTracks: state.rangeTracks.filter((track) => track !== id),
+    nextId: state.nextId + Number(needsVideo),
+  };
+}
+
 function finishProjectAction(state: EditorState, action: EditorProjectAction): EditorState {
   if (action === 'open' && !state.project.pendingProjectId)
     return { ...state, project: { ...state.project, dialog: 'open', pendingAction: null } };
   const saved = state.project.savedProjects.find(
     (project) => project.id === state.project.pendingProjectId,
   );
+  if (state.development && action !== 'new') {
+    const snapshot = action === 'recover' ? state.project.recovery : saved?.document;
+    if (!snapshot) return projectFailure(state, 'damaged');
+    return startProjectOperation(
+      state,
+      action,
+      saved?.name ?? 'Recovered project',
+      snapshot,
+      action === 'recover' ? (state.project.recoveryCrossfade ?? true) : (saved?.crossfade ?? true),
+      saved?.status === 'unsupported' || saved?.status === 'damaged' ? saved.status : 'success',
+    );
+  }
   const document =
     action === 'new'
-      ? { ...state.document, clips: [], junctions: [], sources: [] }
+      ? state.development
+        ? createEditorState('edit-media-empty').document
+        : { ...state.document, clips: [], junctions: [], sources: [] }
       : action === 'recover'
         ? state.project.recovery
         : saved?.document;
@@ -1120,6 +1486,14 @@ function finishProjectAction(state: EditorState, action: EditorProjectAction): E
     };
   return {
     ...state,
+    ...(state.development
+      ? {
+          crossfade: true,
+          authoredRevision: (state.authoredRevision ?? 0) + 1,
+          trackDelete: null,
+          rangeTracks: [],
+        }
+      : {}),
     document: structuredClone(document),
     selection: [],
     selectedJunction: null,
@@ -1137,11 +1511,23 @@ function finishProjectAction(state: EditorState, action: EditorProjectAction): E
       ...state.project,
       name:
         action === 'new'
-          ? 'Untitled project.exoproj'
+          ? state.development
+            ? 'Untitled project'
+            : 'Untitled project.exoproj'
           : action === 'recover'
             ? 'Recovered project.exoproj'
             : saved!.name,
-      savedDocument: action === 'recover' ? '' : editorDocumentIdentity(document),
+      savedDocument:
+        action === 'recover'
+          ? ''
+          : editorProjectIdentity({
+              development: state.development,
+              document,
+              crossfade: state.development ? true : state.crossfade,
+            }),
+      ...(state.development
+        ? { path: null, recovered: false, operation: null, errorKind: undefined }
+        : {}),
       dialog: 'none',
       pendingAction: null,
       pendingProjectId: null,
@@ -1158,7 +1544,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
   const end = timelineEnd(state.document);
   switch (action.type) {
     case 'LOAD':
-      return createEditorState(action.scenario);
+      return createEditorState(action.scenario, action.development ?? false);
     case 'SELECT': {
       const ids = affected(state, action.id).map((c) => c.id);
       return {
@@ -1207,7 +1593,13 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'ZOOM':
       return { ...state, zoom: clamp(action.value, 0.5, 8) };
     case 'OPTION':
-      return { ...state, [action.key]: action.value };
+      return {
+        ...state,
+        [action.key]: action.value,
+        ...(state.development && action.key === 'crossfade' && action.value !== state.crossfade
+          ? { projectSettingsRevision: (state.projectSettingsRevision ?? 0) + 1 }
+          : {}),
+      };
     case 'LEFT_PANEL':
       return { ...state, leftPanel: action.panel };
     case 'RIGHT_PANEL':
@@ -1226,6 +1618,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return {
         ...state,
         ...entry,
+        ...(state.development ? { authoredRevision: (state.authoredRevision ?? 0) + 1 } : {}),
         document: {
           ...entry.document,
           tracks: entry.document.tracks.map((track) => {
@@ -1240,7 +1633,9 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         past: backwards ? state.past.slice(0, -1) : [...state.past, current],
         future: backwards ? [...state.future, current] : state.future.slice(0, -1),
         playhead: Math.min(state.playhead, timelineEnd(entry.document)),
-        crossfade: entry.document.junctions.some((j) => j.kind === 'crossfade'),
+        crossfade: state.development
+          ? state.crossfade
+          : entry.document.junctions.some((j) => j.kind === 'crossfade'),
         junctionPopup: entry.document.junctions.some((j) => j.id === state.junctionPopup)
           ? state.junctionPopup
           : null,
@@ -1562,21 +1957,22 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     }
     case 'TRACK_ADD': {
       const index = state.document.tracks.filter((t) => t.kind === action.kind).length + 1;
+      const added: EditorTrack = {
+        id: `track-${state.nextId}`,
+        kind: action.kind,
+        name: `${action.kind === 'video' ? 'V' : 'A'}${index}`,
+        muted: false,
+        solo: false,
+        locked: false,
+        gain: 0,
+      };
       return {
         ...commit(state, {
           ...state.document,
-          tracks: [
-            ...state.document.tracks,
-            {
-              id: `track-${state.nextId}`,
-              kind: action.kind,
-              name: `${action.kind === 'video' ? 'V' : 'A'}${index}`,
-              muted: false,
-              solo: false,
-              locked: false,
-              gain: 0,
-            },
-          ],
+          tracks:
+            state.development && action.kind === 'video'
+              ? [added, ...state.document.tracks]
+              : [...state.document.tracks, added],
         }),
         nextId: state.nextId + 1,
       };
@@ -1615,6 +2011,34 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
           ),
         },
       };
+    case 'TRACK_DELETE_REQUEST': {
+      const track = state.document.tracks.find((item) => item.id === action.id);
+      if (!state.development || !track || track.locked) return state;
+      return state.document.clips.some((clip) => clip.trackId === action.id)
+        ? {
+            ...state,
+            trackDelete: {
+              id: action.id,
+              reviewedDocument: editorDocumentIdentity(state.document),
+              reviewedRevision: state.authoredRevision ?? 0,
+            },
+          }
+        : deleteEditorTrack(state, action.id);
+    }
+    case 'TRACK_DELETE_CONFIRM': {
+      const review = state.trackDelete;
+      if (
+        !state.development ||
+        !review ||
+        review.reviewedDocument !== editorDocumentIdentity(state.document) ||
+        review.reviewedRevision !== state.authoredRevision ||
+        state.document.tracks.find((track) => track.id === review.id)?.locked
+      )
+        return state;
+      return deleteEditorTrack(state, review.id);
+    }
+    case 'TRACK_DELETE_CANCEL':
+      return state.development ? { ...state, trackDelete: null } : state;
     case 'AUTO_KEY':
       return { ...state, autoKey: action.value };
     case 'ANIMATION_EXPANDED':
@@ -1853,7 +2277,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const tracks = [...state.document.tracks],
         index = tracks.findIndex((t) => t.id === action.id),
         next = index + action.direction;
-      if (index < 0 || next < 0 || next >= tracks.length) return state;
+      if (!canReorderEditorTrack(state, action.id, action.direction)) return state;
       [tracks[index], tracks[next]] = [tracks[next], tracks[index]];
       return commit(state, { ...state.document, tracks });
     }
@@ -1947,21 +2371,51 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       };
     }
     case 'PROJECT_DIALOG':
-      return { ...state, project: { ...state.project, dialog: action.dialog, message: '' } };
+      return state.development && state.project.operation
+        ? state
+        : {
+            ...state,
+            project: {
+              ...state.project,
+              dialog: action.dialog,
+              message: '',
+              ...(state.development ? { errorKind: undefined } : {}),
+            },
+          };
     case 'PROJECT_REQUEST':
+      if (state.development && state.project.operation) return state;
       return editorProjectDirty(state)
         ? {
             ...state,
             playing: false,
-            project: { ...state.project, dialog: 'discard', pendingAction: action.action },
+            project: {
+              ...state.project,
+              dialog: 'discard',
+              pendingAction: action.action,
+              ...(state.development
+                ? {
+                    reviewedDocument: editorProjectIdentity(state),
+                    reviewedRevision: projectReviewRevision(state),
+                  }
+                : {}),
+            },
           }
         : finishProjectAction(state, action.action);
     case 'PROJECT_CANCEL':
+      if (state.development && state.project.operation) return state;
       return {
         ...state,
         project: { ...state.project, dialog: 'none', pendingAction: null, pendingProjectId: null },
       };
     case 'PROJECT_DISCARD':
+      if (state.development && state.project.operation) return state;
+      if (
+        state.development &&
+        state.project.pendingAction &&
+        (state.project.reviewedDocument !== editorProjectIdentity(state) ||
+          state.project.reviewedRevision !== projectReviewRevision(state))
+      )
+        return projectFailure(state, 'changed');
       return state.project.pendingAction
         ? finishProjectAction(state, state.project.pendingAction)
         : state;
@@ -1969,6 +2423,26 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const name = action.name.trim();
       if (!name) return state;
       const normalized = name.endsWith('.exoproj') ? name : `${name}.exoproj`;
+      if (state.development) {
+        if (state.project.operation) return state;
+        if (!action.saveAs && !state.project.path)
+          return { ...state, project: { ...state.project, dialog: 'save', errorKind: undefined } };
+        if (
+          normalized !== state.project.path &&
+          state.project.savedProjects.some((project) => project.id === normalized)
+        )
+          return projectFailure(state, 'occupied');
+        const outcome =
+          normalized === state.project.path ? (state.project.saveOutcome ?? 'success') : 'success';
+        return startProjectOperation(
+          state,
+          'save',
+          normalized,
+          state.document,
+          state.crossfade,
+          outcome,
+        );
+      }
       const saved = { id: normalized, name: normalized, document: structuredClone(state.document) };
       const next = {
         ...state,
@@ -1988,7 +2462,10 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         ? finishProjectAction(next, state.project.pendingAction)
         : next;
     }
+    case 'PROJECT_OPERATION_COMPLETE':
+      return completeProjectOperation(state, action.id);
     case 'PROJECT_OPEN_SAVED': {
+      if (state.development && state.project.operation) return state;
       if (!state.project.savedProjects.some((project) => project.id === action.id)) return state;
       return editorReducer(
         { ...state, project: { ...state.project, pendingProjectId: action.id } },
@@ -2059,7 +2536,19 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         : state.document.sources.find((item) => !item.available) ||
           state.document.sources.find((item) => item.id === selectedSource);
       return source
-        ? { ...state, sourceReplacement: replacementDraft(source), playing: false }
+        ? {
+            ...state,
+            sourceReplacement: {
+              ...replacementDraft(source),
+              ...(state.development
+                ? {
+                    reviewedDocument: editorDocumentIdentity(state.document),
+                    reviewRevision: state.authoredRevision ?? 0,
+                  }
+                : {}),
+            },
+            playing: false,
+          }
         : state;
     }
     case 'REPLACEMENT_CANCEL':
@@ -2069,7 +2558,18 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         (item) => item.id === state.sourceReplacement?.sourceId,
       );
       return source && ['recovered', 'changed', 'short'].includes(action.candidate)
-        ? { ...state, sourceReplacement: replacementDraft(source, action.candidate) }
+        ? {
+            ...state,
+            sourceReplacement: {
+              ...replacementDraft(source, action.candidate),
+              ...(state.development
+                ? {
+                    reviewedDocument: editorDocumentIdentity(state.document),
+                    reviewRevision: state.authoredRevision ?? 0,
+                  }
+                : {}),
+            },
+          }
         : state;
     }
     case 'REPLACEMENT_ADOPT':
@@ -2108,7 +2608,12 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
             ...state,
             sourceReplacement: {
               ...state.sourceReplacement,
-              reviewRevision: state.sourceReplacement.reviewRevision + 1,
+              reviewRevision: state.development
+                ? (state.authoredRevision ?? 0)
+                : state.sourceReplacement.reviewRevision + 1,
+              ...(state.development
+                ? { reviewedDocument: editorDocumentIdentity(state.document) }
+                : {}),
             },
           }
         : state;

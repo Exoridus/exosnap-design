@@ -64,7 +64,9 @@ export function DesignReplay({
         value={{
           scene: document.scene ? { ...document.scene, revision: 0 } : undefined,
           setGlobals: (value) => setGlobals((old) => ({ ...old, ...value })),
-          setViewport: (width, height) => setGlobals((old) => ({ ...old, width, height })),
+          // A portable design owns its logical canvas. Product interactions may
+          // change their state, but native window sizing must not rewrite it.
+          setViewport: () => {},
           setReference: () => {},
         }}
       >
@@ -72,7 +74,7 @@ export function DesignReplay({
           <div
             data-testid="design-replay"
             className="design-replay"
-            style={{ ...tokens, width: globals.width, height: globals.height }}
+            style={{ ...tokens, width: document.globals.width, height: document.globals.height }}
           >
             {children}
           </div>

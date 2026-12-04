@@ -1,9 +1,9 @@
 import type { DesignComposition, DesignDocument, DesignScene } from './types';
-import { productSurfaces } from '../workflows/ScenarioComposition';
+import { isSupportedProductScene, productSurfaces } from '../workflows/ScenarioComposition';
 
 export const WORKSHOP_STORY = 'design-lab-compositions--workshop';
 export const WORKSHOP_SCENE: DesignScene = { surface: 'workshop', scenario: 'default' };
-type Identity = Pick<DesignDocument, 'storyId' | 'composition' | 'scene'>;
+type Identity = Pick<DesignDocument, 'storyId' | 'composition' | 'scene' | 'development'>;
 
 /** Missing discriminators retain the original v1 Workshop and product behavior. */
 export function compositionKind(document: Identity): DesignComposition {
@@ -18,7 +18,7 @@ export function compositionScene(document: Identity): DesignScene | undefined {
 
 export function canRestoreDocument(document: Identity, storyId: string): boolean {
   const kind = compositionKind(document);
-  if (kind === 'product' && !productSurfaces.some((item) => item.id === document.scene?.surface))
+  if (kind === 'product' && !isSupportedProductScene(document.scene, document.development))
     return false;
   return (
     document.storyId === storyId || (storyId === 'windows-application--live' && kind !== 'custom')
